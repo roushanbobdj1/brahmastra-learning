@@ -1,0 +1,51 @@
+name: Deploy Brahmastra to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract the reviewed source archive
+        run: |
+          printf '%s  %s\n' '55fed2effe2fe428539784f51ad45150619712838fc7f6a89bbc677bfdc8c7d9' 'Brahmastra_Learning_Source_v0.1.zip' | sha256sum --check
+          unzip -q Brahmastra_Learning_Source_v0.1.zip -d source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: source/brahmastra-learning/package-lock.json
+      - run: npm ci
+        working-directory: source/brahmastra-learning
+      - run: npm run build
+        working-directory: source/brahmastra-learning
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_WEB_PUSH_PUBLIC_KEY: ${{ vars.VITE_WEB_PUSH_PUBLIC_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/brahmastra-learning/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
