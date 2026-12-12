@@ -2,11 +2,13 @@
 
 An installable English and Hindi learning app with five course levels, daily quizzes, weekly tests, practical skills, progress sync, and study reminders.
 
-[Open the app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download the current source](./Brahmastra_Learning_Source_v0.3.zip)
+[Open the app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download the current source](./Brahmastra_Learning_Source_v0.4.zip)
 
 ## Sign in and practice
 
 Use the same email on each device. Open the sign-in email link to connect your progress. Email delivery for general sign-ups requires a verified SMTP sender in Supabase. Enable notifications under Settings on each device where you want a reminder.
+
+On Home, open **Find your starting level** and choose English or Hindi. Take the 10-question check or pick your level directly. Home recommends your next lesson, and Settings includes help for signing in, installing the app and setting reminders. Sign in on both devices to sync starting levels and progress.
 
 Choose English or Hindi in Lessons. Intermediate, Advanced and Master lessons include recording prompts, timing feedback and self-review checklists. The eight-question Weekly Test refreshes each Monday in the learner's timezone, and signed-in learners can review their score on another device.
 
