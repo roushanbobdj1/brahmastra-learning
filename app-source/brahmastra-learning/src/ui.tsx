@@ -5,21 +5,22 @@ import { ArrowLeft, Volume2 } from 'lucide-react';
 export function SpeakButton({ text, lang = 'en', label = 'Listen', onComplete, rate }: {
   text:string; lang?:string; label?:string; onComplete?:() => void; rate?:number;
 }) {
-  const [playing,setPlaying] = useState(false);
+  const [state,setState] = useState<'idle' | 'starting' | 'playing'>('idle');
   const [error,setError] = useState('');
   const cancel = useRef<(() => void) | undefined>(undefined);
   useEffect(() => { setError(''); return () => cancel.current?.(); },[text,lang]);
   function speak() {
-    if (playing) { cancel.current?.(); return; }
-    setError(''); setPlaying(true);
+    if (state !== 'idle') { cancel.current?.(); return; }
+    setError(''); setState('starting');
     cancel.current = playSpeech(text,lang,{
-      stop: () => setPlaying(false), end: onComplete,
-      error: value => { setPlaying(false); setError(value); },
+      start: () => setState('playing'),
+      stop: () => setState('idle'), end: onComplete,
+      error: value => { setState('idle'); setError(value); },
     },rate);
   }
   return <span className="speech-control"><button className="button outline compact speak-button" type="button"
-    disabled={!text.trim()} aria-pressed={playing} aria-label={playing ? `Stop ${label}` : label} onClick={speak}>
-    <Volume2 size={17}/><span>{playing ? 'Stop' : label}</span>
+    disabled={!text.trim()} aria-pressed={state !== 'idle'} aria-label={state !== 'idle' ? `Stop ${label}` : label} onClick={speak}>
+    <Volume2 size={17}/><span>{state === 'playing' ? 'Stop' : state === 'starting' ? 'Starting audio…' : label}</span>
   </button>{error && <small role="alert" className="inline-error">{error}</small>}</span>;
 }
 

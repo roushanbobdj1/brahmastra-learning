@@ -15,7 +15,7 @@ export function speechParts(text: string, language = 'en') {
 }
 
 export function playSpeech(text: string, language = 'en', events: {
-  end?: () => void; stop?: () => void; error?: (message:string) => void;
+  start?: () => void; end?: () => void; stop?: () => void; error?: (message:string) => void;
 } = {}, rate = .86) {
   stopSpeech();
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -25,12 +25,11 @@ export function playSpeech(text: string, language = 'en', events: {
   const engine = window.speechSynthesis;
   let alive = true;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let voiceTimer: ReturnType<typeof setTimeout> | undefined;
+  let startTimer: ReturnType<typeof setTimeout> | undefined;
   let current: SpeechSynthesisUtterance | undefined;
   const stop = () => {
     if (!alive) return;
-    alive = false; clearTimeout(timer); clearTimeout(voiceTimer);
-    engine.removeEventListener('voiceschanged', start);
+    alive = false; clearTimeout(timer); clearTimeout(startTimer);
     document.removeEventListener('visibilitychange', hidden);
     if (stopCurrent === stop) { stopCurrent = undefined; engine.cancel(); }
     current = undefined; events.stop?.();
@@ -38,7 +37,9 @@ export function playSpeech(text: string, language = 'en', events: {
   function hidden() { if (document.hidden) stop(); }
   document.addEventListener('visibilitychange',hidden);
   stopCurrent = stop;
-  const fail = () => { stop(); events.error?.('Voice could not play. Check your device speech voices, then try again.'); };
+  const fail = (reason = 'Voice could not play. Check your device speech voices, then try again.') => {
+    stop(); events.error?.(reason);
+  };
   // Short chunks avoid browser speech engines stopping in the middle of long text.
   const parts = speechParts(text.replace(/\s+/g,' '),language).flatMap(part =>
     (part.text.match(/.{1,160}(?:\s|$)|\S{1,160}/g) ?? []).map(chunk => ({text:chunk,lang:part.lang})));
@@ -54,17 +55,19 @@ export function playSpeech(text: string, language = 'en', events: {
     utterance.voice = voices.find(v => v.lang.toLowerCase().replace('_','-') === part.lang.toLowerCase())
       ?? voices.find(v => v.lang.toLowerCase().startsWith(part.lang.slice(0,2))) ?? null;
     utterance.rate = Math.max(.6, Math.min(1.1, rate));
-    utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); next(); } };
+    utterance.onstart = () => { if (alive && current === utterance) { clearTimeout(startTimer); events.start?.(); } };
+    utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); clearTimeout(startTimer); next(); } };
     utterance.onerror = event => { if (alive && event.error !== 'interrupted' && event.error !== 'canceled') fail(); else if (alive) stop(); };
     timer = setTimeout(fail,45000);
-    try { engine.speak(utterance); } catch { fail(); }
+    startTimer = setTimeout(() => {
+      if (alive && current === utterance && !engine.speaking) fail('Audio did not start. Turn up media volume and check your device speech voices, then try again.');
+    },8000);
+    try {
+      if (engine.paused) engine.resume();
+      engine.speak(utterance);
+    } catch { fail(); }
   }
-  let started = false;
-  function start() {
-    if (!alive || started) return;
-    started = true; clearTimeout(voiceTimer); engine.removeEventListener('voiceschanged',start); next();
-  }
-  if (engine.getVoices().length) start();
-  else { engine.addEventListener('voiceschanged',start); voiceTimer = setTimeout(start,800); }
+  // Calling speak during the user's tap preserves the gesture required by mobile browsers.
+  next();
   return stop;
 }

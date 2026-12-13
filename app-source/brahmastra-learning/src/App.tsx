@@ -18,7 +18,7 @@ import { QuizView } from './QuizView';
 import { Placement } from './Placement';
 import { checkAdmin } from './adminApi';
 import { Settings } from './Settings';
-import { message } from './ui';
+import { message, SpeakButton } from './ui';
 import { CourseHome, ProgressTracker, StudyLessons } from './StudyDashboard';
 import { studyRpc, type StudyCourse } from './study';
 import { DailyKnowledge, DailyWords } from './DailyContent';
@@ -61,7 +61,7 @@ export function App() {
     return () => subscription.unsubscribe();
   }, []);
   if (!authReady) return <div className="loading">Opening Brahmastra…</div>;
-  if (supabase && !session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26} /></span><h1>Brahmastra</h1><p>Build professional English and Hindi skills through a course made for you.</p><span>Learn · Write · Speak · Practise</span></div><div className="panel login-panel"><h2>Welcome to your learning journey</h2><Account session={null} close={() => undefined} /></div></div>;
+  if (supabase && !session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26} /></span><h1>Brahmastra</h1><p>Build professional English and Hindi skills through a course made for you.</p><span>Learn · Write · Speak · Practise</span><SpeakButton text="Hello! Welcome to Brahmastra." lang="en" label="Test sound" /></div><div className="panel login-panel"><h2>Welcome to your learning journey</h2><Account session={null} close={() => undefined} /></div></div>;
   return session ? <RoleGate key={session.user.id} session={session} /> : <Workspace key="guest" session={null} />;
 }
 
