@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
+import { geminiFetch } from '../_shared/gemini-usage.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 const categories = ['en', 'hi', 'gk', 'current'] as const;
@@ -53,7 +54,7 @@ async function generate(prompt: string, output?: object): Promise<Candidate> {
     ...(output ? { generationConfig: { responseMimeType: 'application/json', responseJsonSchema: output, maxOutputTokens: 8192 } }
       : { tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 4096 } }),
   };
-  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+  const response = await geminiFetch('editorial-ai',model,'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
     body: JSON.stringify(payload), signal: AbortSignal.timeout(18000),
   });
