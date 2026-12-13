@@ -60,7 +60,7 @@ Deno.serve(async request => {
   if (request.method !== 'POST') return reply({ error: 'Use POST' }, 405);
   const bearer = request.headers.get('Authorization') ?? '';
   if (!bearer.startsWith('Bearer ')) return reply({ error: 'Sign in to continue' }, 401);
-  const model = env('GEMINI_MODEL') || 'gemini-3.6-flash';
+  const model = env('GEMINI_WEEKLY_MODEL') || 'gemini-3.1-flash-lite';
 
   const server = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
   const { data: { user } } = await server.auth.getUser(bearer.slice(7));
