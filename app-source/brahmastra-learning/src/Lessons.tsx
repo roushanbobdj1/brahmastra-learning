@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Clock3, Globe, Lightbulb, Mic, Square, Volume2 } from 'lucide-react';
 import { levels } from './types';
 import type { Article, Lesson, Track } from './types';
-import { CurrentAffairsSource, BackButton, message } from './ui';
+import { CurrentAffairsSource, BackButton, message, SpeakButton } from './ui';
 import { supabase } from './api';
 import { studyRpc } from './study';
 import { useStudyTimer } from './useStudyTimer';
@@ -124,19 +124,19 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
     </div>
     <section className="panel lesson-panel">
       <div className="panel-title"><h2>Learn the pattern</h2><button className="button outline compact" onClick={listen}><Volume2 size={17} /> Listen</button></div>
-      <p lang={lesson.track}>{lesson.explanation}</p>
+      <div className="device-actions"><p lang={lesson.track}>{lesson.explanation}</p><SpeakButton text={lesson.explanation} lang={lesson.track}/></div>
       <div className="examples">{lesson.examples.map(([first, second]) => <div key={first}><strong lang={lesson.track}>{first}</strong><small>{second}</small></div>)}</div>
     </section>
     <section className="panel lesson-panel">
       <h2>Try it yourself</h2>
-      <p lang={lesson.track}>{practicePrompt || lesson.prompt}</p>
+      <div className="device-actions"><p lang={lesson.track}>{practicePrompt || lesson.prompt}</p><SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track}/></div>
       <label className="input-label">Your answer<textarea ref={answerRef} value={answer} onChange={(event) => edit(event.target.value)} rows={4} maxLength={2000}
         lang={lesson.track} inputMode="text" autoComplete="off" placeholder={lesson.track === 'hi' ? 'यहाँ लिखिए…' : 'Write your answer here…'} /></label>
       {saved && <small role="status">{saved}</small>}
       {lesson.track === 'hi' && <div className="hindi-keyboard" aria-label="Hindi writing keyboard"><small>हिन्दी अक्षर · फ़ोन पर अपने हिन्दी कीबोर्ड का भी उपयोग करें</small><div>{'अ आ इ ई उ ऊ ए ऐ ओ औ क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व स ह ा ि ी ु ू े ै ो ौ ं ः ् ।'.split(' ').map(char =>
         <button type="button" key={char} onClick={() => { const box=answerRef.current; const start=box?.selectionStart??answer.length; const end=box?.selectionEnd??start; edit(answer.slice(0,start)+char+answer.slice(end)); requestAnimationFrame(() => { box?.focus(); box?.setSelectionRange(start+char.length,start+char.length); }); }}>{char}</button>)}</div></div>}
       <button className="text-button" onClick={() => setModel(!model)} aria-expanded={model}>{model ? 'Hide sample answer' : 'Show sample answer'}</button>
-      {model && <div className="sample-answer" lang={lesson.track}>{lesson.model}</div>}
+      {model && <div className="sample-answer" lang={lesson.track}>{lesson.model}<SpeakButton text={lesson.model} lang={lesson.track}/></div>}
       {feedback && <div className="tutor-feedback" role="status"><h3>{feedback.passed ? 'Practice passed' : 'Keep practising'} · {feedback.score}/100</h3>
         <p><strong>What worked</strong> {feedback.strengths.join(' ')}</p>
         <p><strong>Improve next</strong> {feedback.improvements.join(' ')}</p>
@@ -177,7 +177,7 @@ function ListeningPractice({ lesson, userId }: { lesson: Lesson; userId: string 
   }
   return <section className="panel lesson-panel"><h2>Listening check</h2><p>Listen to the clip, then choose the sentence you heard.</p>
     <button className="button outline" onClick={play}><Volume2 size={18}/> Play clip</button>
-    {heard && <div className="device-actions">{options.map(value => <button className="button outline" key={value} lang={lesson.track} onClick={() => void check(value)}>{value}</button>)}</div>}
+    {heard && <div className="device-actions">{options.map(value => <button className="button outline" key={value} lang={lesson.track} onClick={() => void check(value)}>{value}</button>)}<SpeakButton text={options.join('. ')} lang={lesson.track}/></div>}
     {result!==null && <p role="status">{result?'Correct. Listening check complete.':'Listen again and try another answer.'}</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
   </section>;

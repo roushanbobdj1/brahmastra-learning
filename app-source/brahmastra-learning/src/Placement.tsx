@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, Check, Clock3 } from 'lucide-react';
 import { levels, type Level, type Track } from './types';
 import { placementQuestions, recommendLevel, type CheckQuestion } from './placement';
-import { message } from './ui';
+import { message, SpeakButton } from './ui';
 import { supabase } from './api';
 
 const descriptions: Record<Level, [string, string]> = {
@@ -97,7 +97,7 @@ export function Placement({ initialTrack, initialLevel, signedIn, onSave, onSign
       <div className="quiz-meta"><span>Question {index + 1} of {questions.length}</span><span>{track === 'en' ? 'English' : 'हिन्दी'}</span></div>
       <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={answers.length} aria-valuemin={0} aria-valuemax={questions.length}>
         <i style={{width: `${answers.length * 100 / questions.length}%`}} /></div>
-      <fieldset><legend lang={track}>{question.prompt}</legend>
+      <fieldset><legend lang={track}>{question.prompt}</legend><SpeakButton text={`${question.prompt}. ${question.choices.join('. ')}`} lang={track === 'hi' ? 'hi' : 'en'}/>
         {question.choices.map((choice, choiceIndex) => <label className={'quiz-option' + (answers[index] === choiceIndex ? ' selected' : '')} lang={track} key={choice}>
           <input type="radio" name={`placement-${index}`} checked={answers[index] === choiceIndex} onChange={() => setAnswers(previous => {
             const next = [...previous];

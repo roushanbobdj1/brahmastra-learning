@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Brain, Check, ChevronDown, Lightbulb, Search, Volume2 } from 'lucide-react';
+import { BookOpen, Brain, Check, ChevronDown, Lightbulb, Search } from 'lucide-react';
 import type { Article, WordReview } from './types';
 import type { Word } from './journey';
 import { reviewWord } from './journey';
 import { dayIn } from './api';
 import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
-import { CurrentAffairsSource, message } from './ui';
+import { CurrentAffairsSource, message, SpeakButton } from './ui';
 
 type DailyWord = Word & { learned: boolean; example_hi?: string };
 type WordResult = { score: number; answers: Record<string, { correct: boolean; answer: string }> };
@@ -33,14 +33,6 @@ function EditionPicker({ edition, selected, change, kind }: { edition: Edition; 
   return <label className="edition-select">Edition<select value={selected} onChange={event => change(event.target.value)}>
     <option value="">Today</option>{edition.dates.filter(item => item[kind] && (item.day !== edition.day || selected)).map(item => <option key={item.day}>{item.day}</option>)}
   </select></label>;
-}
-
-function speak(text: string, lang = 'en-IN') {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = lang; speech.rate = .85;
-  speechSynthesis.speak(speech);
 }
 
 export function DailyWords({ userId, timezone, reviews, vocabulary, refresh }: {
@@ -86,8 +78,9 @@ export function DailyWords({ userId, timezone, reviews, vocabulary, refresh }: {
           <option value="all">All words</option><option value="new">To learn</option><option value="learned">Learned</option>
           <option value="weak">Weak</option><option value="mastered">Mastered</option></select></label></div>
         <div className="daily-cards">{visibleWords.map(word => <article className="panel vocabulary-card" key={word.id}>
-          <div className="panel-title"><h2>{word.en}</h2><button className="button outline compact" aria-label={`Pronounce ${word.en}`} onClick={() => speak(word.en)}><Volume2 size={18}/></button></div>
-          <p className="vocabulary-meaning" lang="hi">{word.hi}</p><blockquote>{word.example}{word.example_hi && <span lang="hi">{word.example_hi}</span>}</blockquote>
+          <div className="panel-title"><h2>{word.en}</h2><SpeakButton text={word.en} lang="en" /></div>
+          <div className="device-actions"><p className="vocabulary-meaning" lang="hi">{word.hi}</p><SpeakButton text={word.hi} lang="hi" /></div>
+          <blockquote>{word.example}<SpeakButton text={word.example} lang="en"/>{word.example_hi && <span lang="hi">{word.example_hi}<SpeakButton text={word.example_hi} lang="hi"/></span>}</blockquote>
           <button className={word.learned ? 'button outline' : 'button primary'} disabled={busy || word.learned}
             onClick={() => void run(() => studyRpc('study_mark_word', { word_key: word.id }))}>{word.learned ? <><Check size={17}/> Learned</> : 'Mark as learned'}</button>
         </article>)}</div>{!visibleWords.length && <p>No words match your search and filter.</p>}</> : <div className="panel study-focus"><h2>Words are being prepared</h2><p>Select an earlier edition to revise while today’s words are prepared.</p></div>}
@@ -104,7 +97,7 @@ export function DailyWords({ userId, timezone, reviews, vocabulary, refresh }: {
       <div className="daily-cards">{due.map(item => {
         const word = vocabulary.find(candidate => candidate.id===item.word_id)!;
         return <article className="panel vocabulary-card" key={word.id}><h2>{word.en}</h2><p>{word.example}</p><details><summary>Reveal meaning <ChevronDown size={16}/></summary><p lang="hi">{word.hi}</p>
-          <div className="device-actions"><button className="button outline" disabled={busy} onClick={() => void run(() => reviewWord(userId,word,false,item,timezone), false)}>Review tomorrow</button>
+          <div className="device-actions"><SpeakButton text={`${word.en}. ${word.hi}. ${word.example}`} lang="en"/><button className="button outline" disabled={busy} onClick={() => void run(() => reviewWord(userId,word,false,item,timezone), false)}>Review tomorrow</button>
             <button className="button primary" disabled={busy} onClick={() => void run(() => reviewWord(userId,word,true,item,timezone), false)}>I remembered</button></div>
         </details></article>;
       })}</div></>}
@@ -132,13 +125,15 @@ function VocabularyTest({ edition, done }: { edition: Edition; done: () => Promi
         const change = (value: string) => setAnswers({ ...answers, [word.id]: value });
         const choices = [word,...[1,2,3].map(offset => edition.words[(index+offset)%10])]
           .sort((a,b) => a.en.localeCompare(b.en)).map(candidate => type===2 ? candidate.hi : candidate.en);
-        return <label className="edition-select" key={word.id}>
-          <strong>{index+1}. {type===0 ? `Hindi meaning of “${word.en}”` : type===1 ? `English for “${word.hi}”` : type===2 ? `Match “${word.en}”` : type===3
+        const prompt = `${index+1}. ${type===0 ? `Hindi meaning of “${word.en}”` : type===1 ? `English for “${word.hi}”` : type===2 ? `Match “${word.en}”` : type===3
             ? `Fill the blank: ${word.example.replace(word.en,'____') === word.example ? '____ ('+word.hi+')' : word.example.replace(word.en,'____')}`
-            : `Choose the English word for “${word.hi}”`}</strong>
-          {type===2 || type===4 ? <select required value={value} onChange={event => change(event.target.value)}><option value="">Choose an answer</option>{[...new Set(choices)].map(choice => <option key={choice}>{choice}</option>)}</select>
-            : <input required maxLength={160} value={value} onChange={event => change(event.target.value)}/>}
-        </label>;
+            : `Choose the English word for “${word.hi}”`}`;
+        return <div className="edition-select" key={word.id}>
+          <strong id={`word-question-${word.id}`}>{prompt}</strong>
+          <span className="device-actions"><SpeakButton text={type===0 || type===2 ? word.en : word.hi} lang={type===0 || type===2 ? 'en' : 'hi'}/><SpeakButton text={word.hi} lang="hi"/><SpeakButton text={word.en} lang="en"/></span>
+          {type===2 || type===4 ? <select aria-labelledby={`word-question-${word.id}`} required value={value} onChange={event => change(event.target.value)}><option value="">Choose an answer</option>{[...new Set(choices)].map(choice => <option key={choice}>{choice}</option>)}</select>
+            : <input aria-labelledby={`word-question-${word.id}`} required maxLength={160} value={value} onChange={event => change(event.target.value)}/>}
+        </div>;
       })}<button className="button primary" disabled={working}>{working ? 'Checking…' : 'Check answers'}</button></>}
     {error && <p className="inline-error" role="alert">{error}</p>}
   </form>;
@@ -169,9 +164,9 @@ export function DailyKnowledge() {
     <div className="daily-cards">{topics.map(topic => {
       const finished = topic.completed || completed.includes(topic.id);
       return <article className="panel vocabulary-card" key={topic.id}><span className="topic-category"><Lightbulb size={16}/>{topic.category}</span>
-        <h2>{topic.title}</h2><p>{topic.summary}</p><details><summary>Read and practise <ChevronDown size={17}/></summary>
+        <h2>{topic.title}</h2><div className="device-actions"><p>{topic.summary}</p><SpeakButton text={`${topic.title}. ${topic.summary}`} lang="en"/></div><details><summary>Read and practise <ChevronDown size={17}/></summary>
           {topic.paragraphs.map((part,index) => <p key={index}>{part}</p>)}<p><strong>Try it</strong> {topic.action}</p>
-          {topic.practice && <fieldset><legend>{topic.practice.prompt}</legend>{topic.practice.options.map((option,index) =>
+          {topic.practice && <fieldset><legend>{topic.practice.prompt}</legend><SpeakButton text={`${topic.practice.prompt}. ${topic.practice.options.join('. ')}`} lang="en"/>{topic.practice.options.map((option,index) =>
             <label key={option}><input type="radio" name={topic.id} checked={answers[topic.id]===index}
               onChange={() => setAnswers({ ...answers,[topic.id]:index })}/>{option}</label>)}
             {answers[topic.id]!==undefined && <p role="status"><strong>{answers[topic.id]===topic.practice.answer ? 'Correct' : 'Correct answer: '+topic.practice.options[topic.practice.answer]}</strong> {topic.practice.explanation}</p>}</fieldset>}
