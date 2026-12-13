@@ -1,27 +1,21 @@
 # Brahmastra Learning
 
-Installable English and Hindi learning app with a guided course, writing and speaking practice, daily vocabulary, quizzes, weekly tests, GK, games, progress sync and reminders.
+Installable English and Hindi learning app with guided lessons, writing practice, vocabulary, daily quizzes, Sunday tests, GK, games, progress sync and study reminders.
 
-[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.7.5 source](Brahmastra_Learning_Source_v0.7.5.zip)
+[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.8.0 source](Brahmastra_Learning_Source_v0.8.0.zip)
 
 ## Learners
 
-Sign in with the same email on mobile and laptop. New learners must complete course setup before opening lessons; if they close the app midway, setup appears again on the next visit. Set your language, starting and target levels, daily minutes and study reminder. Practice at your own pace; missed days do not end the course. Your lessons, quizzes and word reviews sync through Supabase. The weekly test runs on Sunday and the leaderboard is opt-in.
+Sign in on mobile or laptop. New learners complete course setup first: choose languages, starting and target levels, daily minutes and reminder time. Missed days do not end the course. Progress syncs in Supabase. The Sunday test and opt-in leaderboard provide review and motivation.
 
-## Administration
+Writing practice now sends a learner answer to a private Supabase Edge Function for a Gemini rubric on task completion, clarity, language accuracy and structure. A passing evaluation is required to finish the lesson. Feedback and retries are saved per learner. Speaking practice currently records duration and self-review; it does not yet assess pronunciation or fluency. The existing course inventory is still limited, so the app does not certify Master-level proficiency.
 
-Approved administrators open a dedicated dashboard after login. It includes content editing, user overview, generation runs, question coverage and automation settings. The role is enforced in Supabase. Daily Gemini runs create up to 24 questions according to configured subject quotas, spread language questions across underrepresented levels and publish valid scheduled questions when automatic publishing is enabled. A single later retry seeks cited current-affairs questions if the morning run produced none. Current affairs are published only with a recent event date and grounded source; otherwise the regular GK bank stays available. Gemini quotas and source availability can prevent fresh questions, so monitor the dashboard.
+## AI course and question management
+
+The scheduled editorial-ai job fills gaps in the question bank and can create English/Hindi lessons and vocabulary when their inventory is below target. Valid scheduled items publish automatically after database validation and duplicate checks. The administration dashboard shows coverage and generation reports; normal daily publishing does not require a person to approve items. Gemini quotas, generation failures and current-affairs source checks can reduce output. Generated educational content should still be monitored for quality.
+
+Current affairs require a recent event date and source. The job runs at the configured time and can retry a short run later. A signed-in learner writing is assessed separately by learning-tutor, with a daily attempt limit.
 
 ## Source and deployment
 
-The source archive contains the Vite/React app, SQL migrations, Supabase Edge Functions and setup instructions. GitHub Pages builds the archive pinned by SHA-256 in `.github/workflows/pages.yml`. The Gemini key stays in Supabase Function Secrets, never in the browser build or repository. See the README inside the source archive for setup and migration details.
-
-## Gemini rate limits
-
-The v0.7.2 live current-affairs test received Gemini HTTP 429 and published no new questions. The v0.7.3 Edge Function reports the rate limit in Content Studio and skips the immediate second grounding request. To apply the fix, deploy `editorial-ai` from the updated archive in Supabase. Under **Automation → Generate now**, request one Current affairs question and check that the draft has a cited source and event date once Gemini requests succeed. Check the next scheduled run separately to verify automatic publishing.
-
-## Adaptive daily publishing
-
-v0.7.4 uses the published question bank to request only missing inventory. The default targets are 12 eligible questions per English or Hindi level and per quiz mode, 12 regular GK questions per mode, and one recent, cited Current Affairs question checked today. The four subject limits in Automation cap the number requested. A subject with sufficient coverage makes no Gemini request. A short run can retry once after 30 minutes. The admin dashboard shows coverage, generated and published counts, and rate-limit or source-check failures.
-
-To activate v0.7.4, apply [migration 009](Brahmastra_v0.7.4_Adaptive_Editorial.sql) after migration 008 and deploy `editorial-ai` from the v0.7.4 archive in the connected Supabase project. After the frontend deploys, check that **Run automatically every day** and **Automatically publish scheduled questions** are enabled. Existing counts become maximums, and the existing schedule and secrets are reused.
+The v0.8.0 archive contains the Vite/React app, SQL migrations and Supabase Edge Functions. GitHub Pages verifies the archive SHA-256 and builds it via .github/workflows/pages.yml. Gemini and service-role secrets stay in Supabase Function Secrets, never in the browser build or public repository. Read the archive README and migrations for setup and operational details.
