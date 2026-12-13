@@ -118,9 +118,7 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
     </section>
     <section className="panel lesson-panel">
       <h2>Try it yourself</h2>
-      <p lang={lesson.track}>{practicePrompt || lesson.prompt}</p>
-      <div className="listening-controls"><SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track} label="Listen to question"/>
-        <SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track} label="Listen slowly" rate={.68}/></div>
+      <div className="device-actions"><p lang={lesson.track}>{practicePrompt || lesson.prompt}</p><SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track}/></div>
       <label className="input-label">Your answer<textarea ref={answerRef} value={answer} onChange={(event) => edit(event.target.value)} rows={4} maxLength={2000}
         lang={lesson.track} inputMode="text" autoComplete="off" placeholder={lesson.track === 'hi' ? 'यहाँ लिखिए…' : 'Write your answer here…'} /></label>
       {saved && <small role="status">{saved}</small>}
@@ -144,28 +142,19 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
 }
 
 function ListeningPractice({ lesson, userId }: { lesson: Lesson; userId: string | null }) {
+  const [heard, setHeard] = useState(false);
   const [result, setResult] = useState<boolean | null>(null);
   const [error, setError] = useState('');
-  const [checking, setChecking] = useState(false);
   const options = [...new Set(lesson.examples.map(([sample]) => sample))].sort((a,b) => a.localeCompare(b,lesson.track));
   const sample = lesson.examples[0]?.[0];
   if (options.length<2 || !sample) return null;
   async function check(value: string) {
-    setChecking(true); setError(''); setResult(null);
     try { setResult(userId ? await studyRpc<boolean>('study_listening_check',{ lesson_key:lesson.id,picked:value }) : value===sample); }
     catch (failure) { setError(message(failure)); }
-    finally { setChecking(false); }
   }
-  return <section className="panel lesson-panel listening-panel"><h2>Listening check</h2><p>Play the sentence, then choose what you heard. You can replay it slowly as many times as you need.</p>
-    <div className="listening-controls"><SpeakButton text={sample} lang={lesson.track} label="Play sentence"/>
-      <SpeakButton text={sample} lang={lesson.track} label="Play slowly" rate={.68}/></div>
-    <fieldset className="listening-choices"><legend>Which sentence did you hear?</legend>
-      {options.map((value,index) => <div className="listening-choice" key={value}>
-        <button className="button outline" type="button" disabled={checking} lang={lesson.track} onClick={() => void check(value)}>
-          <strong>{String.fromCharCode(65+index)}</strong><span>{value}</span>
-        </button><SpeakButton text={value} lang={lesson.track} label={`Hear option ${String.fromCharCode(65+index)}`} rate={.78}/>
-      </div>)}
-    </fieldset>
+  return <section className="panel lesson-panel"><h2>Listening check</h2><p>Listen to the clip, then choose the sentence you heard.</p>
+    <SpeakButton text={sample} lang={lesson.track} label="Play clip" onComplete={() => setHeard(true)}/>
+    {heard && <div className="device-actions">{options.map(value => <button className="button outline" key={value} lang={lesson.track} onClick={() => void check(value)}>{value}</button>)}<SpeakButton text={options.join('. ')} lang={lesson.track}/></div>}
     {result!==null && <p role="status">{result?'Correct. Listening check complete.':'Listen again and try another answer.'}</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
   </section>;

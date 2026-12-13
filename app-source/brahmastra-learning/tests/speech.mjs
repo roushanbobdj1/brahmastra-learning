@@ -10,8 +10,8 @@ const engine={getVoices:()=>voices,addEventListener:(n,f)=>listeners.add(f),remo
 globalThis.window={speechSynthesis:engine,SpeechSynthesisUtterance:class {constructor(text){this.text=text}}};globalThis.SpeechSynthesisUtterance=window.SpeechSynthesisUtterance;
 assert.deepEqual(speechParts('English for नमस्ते'),[{text:'English for ',lang:'en-IN'},{text:'नमस्ते',lang:'hi-IN'}]);
 let end=0;const cancel=playSpeech('English for नमस्ते','en',{end:()=>end++});
-assert.equal(spoken[0].voice.lang,'en-IN');assert.equal(spoken[0].rate,.86);spoken[0].onend();assert.equal(spoken[1].voice.lang,'hi-IN');spoken[1].onend();assert.equal(end,1);cancel();
-spoken=[];playSpeech('slow question','en',{},.68);assert.equal(spoken[0].rate,.68);spoken=[];let stale=0;playSpeech('old','en',{end:()=>stale++});const old=spoken[0];playSpeech('new');old.onend();assert.equal(stale,0);
+assert.equal(spoken[0].voice.lang,'en-IN');spoken[0].onend();assert.equal(spoken[1].voice.lang,'hi-IN');spoken[1].onend();assert.equal(end,1);cancel();
+spoken=[];let stale=0;playSpeech('old','en',{end:()=>stale++});const old=spoken[0];playSpeech('new');old.onend();assert.equal(stale,0);
 spoken=[];voices=[];playSpeech('late');assert.equal(spoken.length,0);voices=[{lang:'en-IN'}];for(const fn of [...listeners])fn();assert.equal(spoken.length,1);
 let error='';playSpeech('fail','en',{error:e=>error=e});spoken.at(-1).onerror({error:'synthesis-failed'});assert.match(error,/could not play/);
 playSpeech('cancelled');const last=spoken.at(-1);const cleanup=playSpeech('next');cleanup();last.onend();

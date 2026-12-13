@@ -16,7 +16,7 @@ export function speechParts(text: string, language = 'en') {
 
 export function playSpeech(text: string, language = 'en', events: {
   end?: () => void; stop?: () => void; error?: (message:string) => void;
-} = {}, rate = .86) {
+} = {}) {
   stopSpeech();
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
     events.error?.('Voice playback is unavailable in this browser. Try Chrome or Safari with speech voices enabled.');
@@ -53,7 +53,7 @@ export function playSpeech(text: string, language = 'en', events: {
     utterance.lang = part.lang;
     utterance.voice = voices.find(v => v.lang.toLowerCase().replace('_','-') === part.lang.toLowerCase())
       ?? voices.find(v => v.lang.toLowerCase().startsWith(part.lang.slice(0,2))) ?? null;
-    utterance.rate = Math.max(.6, Math.min(1.1, rate));
+    utterance.rate = .86;
     utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); next(); } };
     utterance.onerror = event => { if (alive && event.error !== 'interrupted' && event.error !== 'canceled') fail(); else if (alive) stop(); };
     timer = setTimeout(fail,45000);

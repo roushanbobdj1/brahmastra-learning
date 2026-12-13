@@ -97,16 +97,15 @@ export function Placement({ initialTrack, initialLevel, signedIn, onSave, onSign
       <div className="quiz-meta"><span>Question {index + 1} of {questions.length}</span><span>{track === 'en' ? 'English' : 'हिन्दी'}</span></div>
       <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={answers.length} aria-valuemin={0} aria-valuemax={questions.length}>
         <i style={{width: `${answers.length * 100 / questions.length}%`}} /></div>
-      <fieldset><legend lang={track}>{question.prompt}</legend><div className="listening-controls"><SpeakButton text={question.prompt} lang={track === 'hi' ? 'hi' : 'en'} label="Listen to question"/>
-          <SpeakButton text={question.prompt} lang={track === 'hi' ? 'hi' : 'en'} label="Listen slowly" rate={.68}/></div>
-        {question.choices.map((choice, choiceIndex) => <div className="quiz-choice-row" key={choice}><label className={'quiz-option' + (answers[index] === choiceIndex ? ' selected' : '')} lang={track}>
+      <fieldset><legend lang={track}>{question.prompt}</legend><SpeakButton text={`${question.prompt}. ${question.choices.join('. ')}`} lang={track === 'hi' ? 'hi' : 'en'}/>
+        {question.choices.map((choice, choiceIndex) => <label className={'quiz-option' + (answers[index] === choiceIndex ? ' selected' : '')} lang={track} key={choice}>
           <input type="radio" name={`placement-${index}`} checked={answers[index] === choiceIndex} onChange={() => setAnswers(previous => {
             const next = [...previous];
             next[index] = choiceIndex;
             return next;
           })} />
           <span>{String.fromCharCode(65 + choiceIndex)}</span><strong>{choice}</strong>
-        </label><SpeakButton text={choice} lang={track === 'hi' ? 'hi' : 'en'} label={`Hear option ${String.fromCharCode(65 + choiceIndex)}`} rate={.78}/></div>)}
+        </label>)}
       </fieldset>
       <div className="quiz-actions">
         <button className="button outline" onClick={() => index ? setIndex(index - 1) : setStage('start')}><ArrowLeft size={17} /> {index ? 'Previous' : 'Back'}</button>
