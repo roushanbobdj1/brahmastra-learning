@@ -156,6 +156,7 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     {notice && <p className="notice studio-success" role="status">{notice}</p>}
     {tab === 'overview' ? overview && <AdminOverview overview={overview} courseCoverage={courseCoverage} open={changeTab} /> : tab === 'users' ? <UsersPanel /> : tab === 'automation' ? <>
       {overview && <Automation key={JSON.stringify(overview.settings)} overview={overview} courseCoverage={courseCoverage} refresh={() => refresh(value => value + 1)} />}
+      <GeminiUsage/>
     </> : editor ? <Editor key={editor.entry?.id ?? 'new'} type={editor.type} entry={editor.entry} close={() => open(null)}
       onSaved={(action) => {
         open(null);
@@ -508,5 +509,30 @@ function UsersPanel() {
     {list && <div className="studio-pagination"><button className="button outline" disabled={page===0} onClick={() => setPage(page-1)}>Previous</button>
       <span>{list.total ? page*20+1 : 0}–{Math.min((page+1)*20,list.total)} of {list.total}</span>
       <button className="button outline" disabled={(page+1)*20>=list.total} onClick={() => setPage(page+1)}>Next</button></div>}
+  </section>;
+}
+
+type Usage = { feature:string; model:string; requests:number; errors:number; throttled:number;
+  input_tokens:number; output_tokens:number; total_tokens:number };
+function GeminiUsage() {
+  const [usage,setUsage] = useState<Usage[] | null>(null);
+  const [error,setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    studyRpc<Usage[]>('admin_gemini_usage').then(value => { if (active) setUsage(value); })
+      .catch(failure => { if (active) setError(message(failure)); });
+    return () => { active=false; };
+  }, []);
+  return <section className="studio-panel"><div className="studio-heading"><div><h2>Gemini API usage</h2>
+    <p>Requests and provider-reported tokens in the last seven days.</p></div></div>
+    {error && <p role="alert" className="inline-error">{error}</p>}
+    {!usage && !error && <p role="status">Loading usage…</p>}
+    {usage?.length===0 && <p>Usage appears here after the next AI request.</p>}
+    {usage?.map(row => <div className="studio-list-row" key={row.feature+'-'+row.model}>
+      <div className="studio-list-content"><strong>{row.feature}</strong><small>{row.model}</small>
+        <small>{row.requests.toLocaleString()} requests · {row.errors.toLocaleString()} failures · {row.throttled.toLocaleString()} rate limits</small></div>
+      <div className="studio-entry-meta"><strong>{row.total_tokens.toLocaleString()} tokens</strong>
+        <small>{row.input_tokens.toLocaleString()} input · {row.output_tokens.toLocaleString()} output</small></div>
+    </div>)}
   </section>;
 }
