@@ -97,12 +97,14 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
         <span>{question.kind === 'hi' ? 'हिन्दी' : question.kind === 'en' ? 'English' : question.kind === 'gk' ? 'General knowledge' : 'Practical skills'}</span></div>
       <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={Object.keys(choices).length} aria-valuemin={0} aria-valuemax={quiz.questions.length}>
         <i style={{ width: `${Object.keys(choices).length / quiz.questions.length * 100}%` }} /></div>
-      <fieldset><legend lang={question.kind === 'hi' ? 'hi' : 'en'}>{question.prompt}</legend><SpeakButton text={`${question.prompt}. ${question.options.join('. ')}`} lang={question.kind === 'hi' ? 'hi' : 'en'}/>
-        {question.options.map((option, index) => <label className={'quiz-option' + (choices[question.id] === index ? ' selected' : '')} key={index}>
+      <fieldset><legend lang={question.kind === 'hi' ? 'hi' : 'en'}>{question.prompt}</legend>
+        <div className="listening-controls"><SpeakButton text={question.prompt} lang={question.kind === 'hi' ? 'hi' : 'en'} label="Listen to question"/>
+          <SpeakButton text={question.prompt} lang={question.kind === 'hi' ? 'hi' : 'en'} label="Listen slowly" rate={.68}/></div>
+        {question.options.map((option, index) => <div className="quiz-choice-row" key={index}><label className={'quiz-option' + (choices[question.id] === index ? ' selected' : '')}>
           <input type="radio" name={question.id} checked={choices[question.id] === index}
             onChange={() => setChoices({ ...choices, [question.id]: index })} />
           <span>{String.fromCharCode(65 + index)}</span><strong lang={question.kind === 'hi' ? 'hi' : 'en'}>{option}</strong>
-        </label>)}
+        </label><SpeakButton text={option} lang={question.kind === 'hi' ? 'hi' : 'en'} label={`Hear option ${String.fromCharCode(65 + index)}`} rate={.78}/></div>)}
       </fieldset>
       <div className="quiz-actions">
         <button className="button outline" disabled={position === 0 || working} onClick={() => setPosition(position - 1)}><ArrowLeft size={18} /> Previous</button>
