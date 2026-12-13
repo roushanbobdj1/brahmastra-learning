@@ -25,7 +25,7 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
   const language=plan.language==='both'?'English + हिन्दी':plan.language==='hi'?'हिन्दी':'English';
   return <div className="journey-page course-home learner-home">
     <section className="learner-hero"><div className="learner-hero-copy"><span className="eyebrow"><Sparkles size={16}/> Your learning adventure</span>
-      <h1>Ready to grow, {plan.display_name}?</h1><p>{language} · {plan.start_level} to {plan.target_level}</p>
+      <h1>Welcome back, {plan.display_name}!</h1><p>{language} · {plan.start_level} to {plan.target_level}</p>
       <div className="learner-hero-actions">{next&&<button className="button hero-start" onClick={()=>open(next)}>{continuing?'Continue today’s lesson':'Start today’s lesson'} <ArrowRight size={18}/></button>}
         <span>{plan.minutes} min daily goal</span></div></div>
       <div className="book-scene" aria-hidden="true"><span className="book-spark one">✦</span><span className="book-spark two">✧</span><div className="book-mascot"><div className="book-face"><span className="book-eye"/><span className="book-eye"/><span className="book-smile"/></div><div className="book-spine"/></div><span className="book-pencil">✏</span></div>
