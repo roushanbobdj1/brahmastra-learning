@@ -1,22 +1,26 @@
+import { useEffect, useRef, useState } from 'react';
+import { playSpeech } from './speech';
 import { ArrowLeft, Volume2 } from 'lucide-react';
 
-export function SpeakButton({ text, lang = 'en' }: { text: string; lang?: string }) {
+export function SpeakButton({ text, lang = 'en', label = 'Listen', onComplete }: {
+  text:string; lang?:string; label?:string; onComplete?:() => void;
+}) {
+  const [playing,setPlaying] = useState(false);
+  const [error,setError] = useState('');
+  const cancel = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => { setError(''); return () => cancel.current?.(); },[text,lang]);
   function speak() {
-    if (!('speechSynthesis' in window) || !text.trim()) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const locale = lang.startsWith('hi') ? 'hi-IN' : 'en-IN';
-    utterance.lang = locale;
-    utterance.rate = 0.86;
-    const voices = window.speechSynthesis.getVoices();
-    utterance.voice = voices.find(voice => voice.lang.toLowerCase() === locale.toLowerCase())
-      ?? voices.find(voice => voice.lang.toLowerCase().startsWith(locale.slice(0, 2)))
-      ?? null;
-    window.speechSynthesis.speak(utterance);
+    if (playing) { cancel.current?.(); return; }
+    setError(''); setPlaying(true);
+    cancel.current = playSpeech(text,lang,{
+      stop: () => setPlaying(false), end: onComplete,
+      error: value => { setPlaying(false); setError(value); },
+    });
   }
-  return <button className="button outline compact speak-button" type="button" aria-label="Listen" title="Listen in Indian voice" onClick={speak}>
-    <Volume2 size={17} /><span>Listen</span>
-  </button>;
+  return <span className="speech-control"><button className="button outline compact speak-button" type="button"
+    disabled={!text.trim()} aria-pressed={playing} aria-label={playing ? `Stop ${label}` : label} onClick={speak}>
+    <Volume2 size={17}/><span>{playing ? 'Stop' : label}</span>
+  </button>{error && <small role="alert" className="inline-error">{error}</small>}</span>;
 }
 
 export function message(error: unknown) {

@@ -86,11 +86,11 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
         const correct = answer.correct === answer.selected;
         return <article className="panel" key={item.id}><span className={'row-icon ' + (correct ? 'mint' : 'peach')}>{correct ? <Check size={19} /> : <X size={19} />}</span>
           <div><h3 lang={item.kind === 'hi' ? 'hi' : 'en'}>{item.prompt}</h3><SpeakButton text={`${item.prompt}. ${item.options.join('. ')}`} lang={item.kind === 'hi' ? 'hi' : 'en'}/><p><strong>Correct answer</strong> {item.options[answer.correct]} <SpeakButton text={item.options[answer.correct]} lang={item.kind === 'hi' ? 'hi' : 'en'}/></p>
-            <p>{answer.explanation}</p><CurrentAffairsSource {...item} />{!correct && <p>Your answer was {item.options[answer.selected]}.</p>}</div></article>;
+            <p>{answer.explanation} <SpeakButton text={answer.explanation} label="Listen to explanation"/></p><CurrentAffairsSource {...item} />{!correct && <p>Your answer was {item.options[answer.selected]}.</p>}</div></article>;
       })}</div>
     </>}
     {review?.revision && <div className="answer-review"><h2>Revision · {review.day}</h2>{review.questions.map(item =>
-      <article className="panel" key={item.id}><div><h3>{item.prompt}</h3><p><strong>Correct answer</strong> {item.options[item.answer ?? -1]}</p>
+      <article className="panel" key={item.id}><div><h3>{item.prompt}</h3><SpeakButton text={`${item.prompt}. ${item.options.join(". ")}`} lang={item.kind === "hi" ? "hi" : "en"}/><p><strong>Correct answer</strong> {item.options[item.answer ?? -1]}</p>
       <p>{item.explanation}</p><CurrentAffairsSource {...item}/></div></article>)}</div>}
     {quiz && question && !finalScore && !review && <section className="panel quiz-panel">
       <div className="quiz-meta"><span><CircleHelp size={18} /> Question {position + 1} of {quiz.questions.length}</span>

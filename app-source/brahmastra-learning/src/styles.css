@@ -466,3 +466,7 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 .game-finish { display:grid; justify-items:start; gap:.65rem; }
 .game-finish>svg { color:#a36d0a; }
 @media (prefers-reduced-motion:reduce) { .arcade-card { transition:none; } .arcade-card:hover { transform:none; } }
+
+.speech-control { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; max-width:100%; vertical-align:middle; }
+.speech-control small { flex-basis:100%; }
+.speak-button { white-space:normal; min-height:44px; }

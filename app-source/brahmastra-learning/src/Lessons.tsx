@@ -7,6 +7,7 @@ import { supabase } from './api';
 import { studyRpc } from './study';
 import { useStudyTimer } from './useStudyTimer';
 import { wavBase64 } from './audio';
+import { stopSpeech } from './speech';
 
 type TutorFeedback = { score: number; passed: boolean; strengths: string[]; improvements: string[];
   corrected_example: string; next_prompt: string };
@@ -82,18 +83,6 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
       });
     return () => { active = false; };
   }, [lesson.id,userId,draftKey]);
-  function listen() {
-    if (!('speechSynthesis' in window)) { setIssue('Read the sample aloud. This browser has no speech playback.'); return; }
-    speechSynthesis.cancel();
-    const sample = new SpeechSynthesisUtterance(lesson.examples.map(([line]) => line).join(' '));
-    sample.lang = lesson.track === 'hi' ? 'hi-IN' : 'en-IN';
-    sample.rate = 0.85;
-    sample.onerror = (event) => {
-      if (event.error !== 'canceled' && event.error !== 'interrupted') setIssue('Playback is unavailable. You can still read the examples.');
-    };
-    speechSynthesis.speak(sample);
-  }
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
   async function save() {
     setIssue('');
     setSaving(true);
@@ -123,7 +112,7 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
       <h1 lang={lesson.track}>{lesson.title}</h1><p>{lesson.description}</p>
     </div>
     <section className="panel lesson-panel">
-      <div className="panel-title"><h2>Learn the pattern</h2><button className="button outline compact" onClick={listen}><Volume2 size={17} /> Listen</button></div>
+      <div className="panel-title"><h2>Learn the pattern</h2><SpeakButton text={lesson.examples.map(([line]) => line).join(". ")} lang={lesson.track} label="Listen to examples"/></div>
       <div className="device-actions"><p lang={lesson.track}>{lesson.explanation}</p><SpeakButton text={lesson.explanation} lang={lesson.track}/></div>
       <div className="examples">{lesson.examples.map(([first, second]) => <div key={first}><strong lang={lesson.track}>{first}</strong><small>{second}</small></div>)}</div>
     </section>
@@ -159,24 +148,12 @@ function ListeningPractice({ lesson, userId }: { lesson: Lesson; userId: string 
   const options = [...new Set(lesson.examples.map(([sample]) => sample))].sort((a,b) => a.localeCompare(b,lesson.track));
   const sample = lesson.examples[0]?.[0];
   if (options.length<2 || !sample) return null;
-  function play() {
-    if (!('speechSynthesis' in window)) { setError('This browser cannot play the listening sample.'); return; }
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(sample);
-    utterance.lang = lesson.track==='hi'?'hi-IN':'en-IN';
-    utterance.rate = .8;
-    utterance.onend = () => setHeard(true);
-    utterance.onerror = event => {
-      if (event.error!=='interrupted' && event.error!=='canceled') setError('The listening sample could not be played.');
-    };
-    speechSynthesis.speak(utterance);
-  }
   async function check(value: string) {
     try { setResult(userId ? await studyRpc<boolean>('study_listening_check',{ lesson_key:lesson.id,picked:value }) : value===sample); }
     catch (failure) { setError(message(failure)); }
   }
   return <section className="panel lesson-panel"><h2>Listening check</h2><p>Listen to the clip, then choose the sentence you heard.</p>
-    <button className="button outline" onClick={play}><Volume2 size={18}/> Play clip</button>
+    <SpeakButton text={sample} lang={lesson.track} label="Play clip" onComplete={() => setHeard(true)}/>
     {heard && <div className="device-actions">{options.map(value => <button className="button outline" key={value} lang={lesson.track} onClick={() => void check(value)}>{value}</button>)}<SpeakButton text={options.join('. ')} lang={lesson.track}/></div>}
     {result!==null && <p role="status">{result?'Correct. Listening check complete.':'Listen again and try another answer.'}</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
@@ -246,6 +223,7 @@ function RecordAnswer({ lesson, userId }: { lesson: Lesson; userId: string | nul
     setStarting(true);
     try {
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('Recording is unavailable here. Use a supported browser over HTTPS.');
+      stopSpeech();
       const input = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!mounted.current) { input.getTracks().forEach((track) => track.stop()); return; }
       stream.current = input;

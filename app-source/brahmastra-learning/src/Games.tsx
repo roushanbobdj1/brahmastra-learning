@@ -4,7 +4,8 @@ import { supabase } from './api';
 import { coursePath } from './journey';
 import type { Word } from './journey';
 import { levels, type LearningPlan, type Lesson } from './types';
-import { message } from './ui';
+import { message, SpeakButton } from './ui';
+import { playSpeech, stopSpeech } from './speech';
 
 const games = [
   { id:'match', name:'Word Match', icon:Brain, description:'Match a word with its meaning.' },
@@ -140,15 +141,9 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
     if (!finished || persisted) return;
     void persist();
   }, [finished]);
-  useEffect(() => () => window.speechSynthesis?.cancel(),[]);
-
-  function say(value: string) {
-    if (!value || !('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(value);
-    utterance.lang = language==='hi'?'hi-IN':'en-IN'; utterance.rate=.8;
-    speechSynthesis.speak(utterance);
-  }
+  useEffect(() => () => stopSpeech(), [round,game]);
+  useEffect(() => { if (!sound) stopSpeech(); },[sound]);
+  function say(value: string) { playSpeech(value,language); }
   function grade(value: string, expected: string) {
     if (verdict!==null) return;
     const correct = normalize(value)===normalize(expected);
@@ -198,7 +193,7 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
     {game==='grammar' && <div className="game-options">{shuffle([sentence,wrongSentence],seed+round).map((option,index) =>
       <button key={index} disabled={verdict!==null} onClick={() => grade(option,sentence)}>{option}</button>)}</div>}
     {game==='spell' && <form className="study-focus spell-form" onSubmit={event => {event.preventDefault();grade(answer,target!);}}>
-      <button type="button" className="button outline" disabled={!('speechSynthesis' in window)} onClick={() => say(listenWord!)}><Volume2 size={17}/> Hear the word</button>
+      <SpeakButton text={listenWord ?? ''} lang={language} label="Hear the word"/>
       {language==='en' && <p lang="hi">Meaning · {word.hi}</p>}
       <label>Type the word<input value={answer} onChange={event => setAnswer(event.target.value)} disabled={verdict!==null} lang={language}/></label>
       <button className="button primary" disabled={!answer.trim()||verdict!==null}>Check spelling</button></form>}
