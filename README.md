@@ -1,21 +1,17 @@
 # Brahmastra Learning
 
-An installable English and Hindi learning app with five course levels, daily quizzes, weekly tests, practical skills, progress sync, and study reminders.
+Installable English and Hindi learning app with a guided course, writing and speaking practice, daily vocabulary, quizzes, weekly tests, GK, games, progress sync and reminders.
 
-[Open the app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download the current source](./Brahmastra_Learning_Source_v0.5.zip)
+[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.7.2 source](Brahmastra_Learning_Source_v0.7.2.zip)
 
-## Sign in and practice
+## Learners
 
-Use the same email on each device. Open the sign-in email link to connect your progress. Email delivery for general sign-ups requires a verified SMTP sender in Supabase. Enable notifications under Settings on each device where you want a reminder.
+Sign in with the same email on mobile and laptop. Set your language, starting and target levels, daily minutes and study reminder. Practice at your own pace; missed days do not end the course. Your lessons, quizzes and word reviews sync through Supabase. The weekly test runs on Sunday and the leaderboard is opt-in.
 
-On Home, open **Find your starting level** and choose English or Hindi. Take the 10-question check or pick your level directly. Home recommends your next lesson, and Settings includes help for signing in, installing the app and setting reminders. Sign in on both devices to sync starting levels and progress.
+## Administration
 
-Choose English or Hindi in Lessons. Intermediate, Advanced and Master lessons include recording prompts, timing feedback and self-review checklists. The eight-question Weekly Test refreshes each Monday in the learner's timezone, and signed-in learners can review their score on another device.
+Approved administrators open a dedicated dashboard after login. It includes content editing, user overview, generation runs, question coverage and automation settings. The role is enforced in Supabase. Daily Gemini runs create up to 24 questions according to configured subject quotas, spread language questions across underrepresented levels and publish valid scheduled questions when automatic publishing is enabled. A single later retry seeks cited current-affairs questions if the morning run produced none. Current affairs are published only with a recent event date and grounded source; otherwise the regular GK bank stays available. Gemini quotas and source availability can prevent fresh questions, so monitor the dashboard.
 
-## Content Studio
+## Source and deployment
 
-Approved admins can use **Admin** in the app header to manage lessons, GK articles and the question bank, review Gemini drafts, schedule questions and track coverage. Instructions for the Supabase role and optional Gemini automation are in the source README.
-
-## Development
-
-Extract the source archive, open the `brahmastra-learning` directory, and run `npm ci` and `npm run dev` using Node.js 24. The included project README describes the database, email, and push setup. The [weekly review upgrade](./Brahmastra_Weekly_Review_Upgrade.sql) applies the new tables and lessons to an existing v0.2 database.
+The source archive contains the Vite/React app, SQL migrations, Supabase Edge Functions and setup instructions. GitHub Pages builds the archive pinned by SHA-256 in `.github/workflows/pages.yml`. The Gemini key stays in Supabase Function Secrets, never in the browser build or repository. See the README inside the source archive for setup and migration details.
