@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Trophy, X } from 
 import { loadQuiz, submitQuiz } from './api';
 import type { Profile, Quiz, QuizMode, Result } from './types';
 import { CurrentAffairsSource, message } from './ui';
+import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
 
 export function QuizView({ period, mode, changeMode, profile, existing, userId, ready, onFinish }: {
@@ -70,6 +71,8 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     {userId && history.length > 0 && <label className="edition-select">History<select value={review?.day ?? ''} onChange={event => void viewReview(event.target.value)}>
       <option value="">Current {weekly ? 'week' : 'day'}</option>{history.map(item => <option key={item.day} value={item.day}>{item.day} · {item.total==null ? 'Revision' : `${item.score}/${item.total}`}</option>)}
     </select></label>}
+    {userId && !review && !finalScore && (weekly || quiz) && <SkipOptionalActivity
+      key={weekly ? period : quiz?.day} activity={weekly ? 'weekly_test' : 'daily_quiz'} edition={weekly ? period : quiz?.day}/>}
     {weekly && shownQuiz?.questions[0]?.skill==='recall' && <p>Course recall edition · based on your completed lessons.</p>}
     {reviewError && <p className="inline-error" role="alert">{reviewError}</p>}
     {weekly && userId && !generateWeekly && !review && <button className="button primary" onClick={() => setGenerateWeekly(true)}>Open this week’s test</button>}

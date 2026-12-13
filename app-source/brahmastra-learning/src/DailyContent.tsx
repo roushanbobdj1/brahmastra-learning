@@ -4,6 +4,7 @@ import type { Article, WordReview } from './types';
 import type { Word } from './journey';
 import { reviewWord } from './journey';
 import { dayIn } from './api';
+import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
 import { CurrentAffairsSource, message } from './ui';
 
@@ -76,6 +77,8 @@ export function DailyWords({ userId, timezone, reviews, vocabulary, refresh }: {
       <div><strong>{learned}/{edition.words.length || 10} words learned</strong><div className="progress-bar" role="progressbar" aria-label="Words learned" aria-valuemin={0} aria-valuemax={10} aria-valuenow={learned}><i style={{width:learned*10+'%'}}/></div></div></div>}
     {(error || issue) && <div className="notice error" role="alert">{error || issue}<button className="text-button" onClick={reload}>Retry</button></div>}
     {!edition && !error && view!=='revision' && <p role="status">Loading the edition…</p>}
+    {view==='words' && edition && learned<edition.words.length &&
+      <SkipOptionalActivity key={edition.day} activity="daily_words" edition={edition.day}/>}
     {view==='words' && edition && <>
       {edition.words.length>0 ? <><div className="edition-filters">
         <label>Search words<Search size={15}/><input type="search" value={query} onChange={event => setQuery(event.target.value)}/></label>
@@ -161,6 +164,8 @@ export function DailyKnowledge() {
     {(error || issue) && <div className="notice error" role="alert">{error || issue}<button className="text-button" onClick={reload}>Retry</button></div>}
     {!edition && !error && <p role="status">Loading topics…</p>}
     {edition && !topics.length && <div className="panel study-focus"><h2>More topics are on the way</h2><p>Choose an earlier date to revise.</p></div>}
+    {edition?.knowledge.some(topic => !topic.completed && !completed.includes(topic.id)) &&
+      <SkipOptionalActivity key={edition.day} activity="daily_knowledge" edition={edition.day}/>}
     <div className="daily-cards">{topics.map(topic => {
       const finished = topic.completed || completed.includes(topic.id);
       return <article className="panel vocabulary-card" key={topic.id}><span className="topic-category"><Lightbulb size={16}/>{topic.category}</span>
