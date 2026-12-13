@@ -1,5 +1,7 @@
 name: Deploy Brahmastra to GitHub Pages
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -8,37 +10,44 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: brahmastra-pages-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  APP_DIR: app-source/brahmastra-learning
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify and extract the reviewed source archive
-        run: |
-          printf '%s  %s\n' '49777a04b09a45944fe0298d66c3ec46bff4339978a77e5e2f675feff535871f' 'Brahmastra_Learning_Source_v0.8.3.zip' | sha256sum --check
-          unzip -q Brahmastra_Learning_Source_v0.8.3.zip -d source
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: source/brahmastra-learning/package-lock.json
+          cache-dependency-path: app-source/brahmastra-learning/package-lock.json
       - run: npm ci
-        working-directory: source/brahmastra-learning
+        working-directory: ${{ env.APP_DIR }}
       - run: npm run build
-        working-directory: source/brahmastra-learning
+        working-directory: ${{ env.APP_DIR }}
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_WEB_PUSH_PUBLIC_KEY: ${{ vars.VITE_WEB_PUSH_PUBLIC_KEY }}
+      - name: Check production configuration
+        if: github.event_name != 'pull_request'
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY"
       - uses: actions/configure-pages@v5
-
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
-          path: source/brahmastra-learning/dist
+          path: app-source/brahmastra-learning/dist
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
