@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectStudy} from './study-engine.mjs';
+const ls=Array.from({length:9},(_,i)=>({id:String(i),minutes:10}));
+const p=(id,day)=>({lesson_id:String(id),completed_day:day});
+const calc=(records,today='2026-12-13',target=30)=>projectStudy(ls,records,target,90,'2026-12-10',today);
+test('partial plan and absence do not consume a study day',()=>{const r=calc([p(0,'2026-12-10'),p(1,'2026-12-10')]);assert.equal(r.remaining,90);assert.equal(r.next.id,'2');});
+test('completed plan credits once, only after all tasks',()=>{const r=calc([p(0,'2026-12-10'),p(1,'2026-12-10'),p(2,'2026-12-12')]);assert.equal(r.remaining,89);assert.equal(r.next.id,'3');assert.equal(r.streak,1);});
+test('current day completion pauses required plan and counts minutes',()=>{const r=calc([p(0,'2026-12-13'),p(1,'2026-12-13'),p(2,'2026-12-13'),p(2,'2026-12-13')]);assert.equal(r.todayMinutes,30);assert.equal(r.remaining,89);assert.equal(r.next,undefined);});
+test('target changes batch size',()=>{assert.equal(calc([],undefined,60).current.items.length,6);});
+test('future progress is ignored',()=>{assert.equal(calc([p(0,'2026-12-14')]).next.id,'0');});
