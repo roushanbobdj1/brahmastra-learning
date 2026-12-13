@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Trophy, X } from 'lucide-react';
 import { loadQuiz, submitQuiz } from './api';
 import type { Profile, Quiz, QuizMode, Result } from './types';
-import { CurrentAffairsSource, message } from './ui';
+import { CurrentAffairsSource, message, SpeakButton } from './ui';
 import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
 
@@ -85,7 +85,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
         if (!answer) return null;
         const correct = answer.correct === answer.selected;
         return <article className="panel" key={item.id}><span className={'row-icon ' + (correct ? 'mint' : 'peach')}>{correct ? <Check size={19} /> : <X size={19} />}</span>
-          <div><h3 lang={item.kind === 'hi' ? 'hi' : 'en'}>{item.prompt}</h3><p><strong>Correct answer</strong> {item.options[answer.correct]}</p>
+          <div><h3 lang={item.kind === 'hi' ? 'hi' : 'en'}>{item.prompt}</h3><SpeakButton text={`${item.prompt}. ${item.options.join('. ')}`} lang={item.kind === 'hi' ? 'hi' : 'en'}/><p><strong>Correct answer</strong> {item.options[answer.correct]} <SpeakButton text={item.options[answer.correct]} lang={item.kind === 'hi' ? 'hi' : 'en'}/></p>
             <p>{answer.explanation}</p><CurrentAffairsSource {...item} />{!correct && <p>Your answer was {item.options[answer.selected]}.</p>}</div></article>;
       })}</div>
     </>}
@@ -97,7 +97,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
         <span>{question.kind === 'hi' ? 'हिन्दी' : question.kind === 'en' ? 'English' : question.kind === 'gk' ? 'General knowledge' : 'Practical skills'}</span></div>
       <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={Object.keys(choices).length} aria-valuemin={0} aria-valuemax={quiz.questions.length}>
         <i style={{ width: `${Object.keys(choices).length / quiz.questions.length * 100}%` }} /></div>
-      <fieldset><legend lang={question.kind === 'hi' ? 'hi' : 'en'}>{question.prompt}</legend>
+      <fieldset><legend lang={question.kind === 'hi' ? 'hi' : 'en'}>{question.prompt}</legend><SpeakButton text={`${question.prompt}. ${question.options.join('. ')}`} lang={question.kind === 'hi' ? 'hi' : 'en'}/>
         {question.options.map((option, index) => <label className={'quiz-option' + (choices[question.id] === index ? ' selected' : '')} key={index}>
           <input type="radio" name={question.id} checked={choices[question.id] === index}
             onChange={() => setChoices({ ...choices, [question.id]: index })} />
