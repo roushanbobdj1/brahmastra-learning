@@ -2,11 +2,11 @@
 
 Installable English and Hindi learning app with a guided course, writing and speaking practice, daily vocabulary, quizzes, weekly tests, GK, games, progress sync and reminders.
 
-[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.7.4 source](Brahmastra_Learning_Source_v0.7.4.zip)
+[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.7.5 source](Brahmastra_Learning_Source_v0.7.5.zip)
 
 ## Learners
 
-Sign in with the same email on mobile and laptop. Set your language, starting and target levels, daily minutes and study reminder. Practice at your own pace; missed days do not end the course. Your lessons, quizzes and word reviews sync through Supabase. The weekly test runs on Sunday and the leaderboard is opt-in.
+Sign in with the same email on mobile and laptop. New learners must complete course setup before opening lessons; if they close the app midway, setup appears again on the next visit. Set your language, starting and target levels, daily minutes and study reminder. Practice at your own pace; missed days do not end the course. Your lessons, quizzes and word reviews sync through Supabase. The weekly test runs on Sunday and the leaderboard is opt-in.
 
 ## Administration
 
