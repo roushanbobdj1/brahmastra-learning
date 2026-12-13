@@ -1,6 +1,8 @@
-# Brahmastra Learning v0.9.1
+# Brahmastra Learning v0.9.2
 
 ## Release
+
+Listening and question playback now separate the question from each answer choice, offer a slower replay, and leave listening choices visible even if speech synthesis does not finish. The app still uses device speech voices, so pronunciation quality depends on installed English/Hindi voices.
 
 The learner dashboard now has a responsive illustrated study hero, gentle motion, prominent study-day and lesson-minute cards, and a clearer daily plan. On phones, five navigation buttons stay on one row; the remaining sections open from More. The bottom content padding accounts for the bar and safe area. Reduced-motion preferences disable the animations. The study-day completion and assessment rules remain server-controlled.
 
