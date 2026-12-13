@@ -73,6 +73,10 @@ begin
 end;
 $$;
 
+create function learning_private.skill_rank(learner uuid, skill text)
+returns integer language sql stable set search_path=''
+as $$ select 7 $$;
+
 create function learning_private.assign_study_day(learner uuid)
 returns void language plpgsql set search_path = ''
 as $$
@@ -118,7 +122,7 @@ begin
       and not exists(select 1 from public.lesson_progress p where p.user_id=learner and p.lesson_id=l.id)
     order by abs(array_position(level_names,l.data->>'level')-preferred_rank),
       case when (l.data->>'minutes')::integer<=plan.minutes/cardinality(tracks) then 0 else 1 end,
-      l.position,l.id limit 1;
+      learning_private.skill_rank(learner,l.data->>'skill'),l.position,l.id limit 1;
     if not found then return; end if;
     selected:=array_append(selected,chosen.id);
     spent:=spent+chosen.minutes;
@@ -130,7 +134,7 @@ begin
     where l.published and l.data->>'track'=any(tracks) and not (l.id=any(selected))
       and array_position(level_names,l.data->>'level') between start_rank and preferred_rank
       and not exists(select 1 from public.lesson_progress p where p.user_id=learner and p.lesson_id=l.id)
-    order by abs(array_position(level_names,l.data->>'level')-preferred_rank),l.position,l.id
+    order by abs(array_position(level_names,l.data->>'level')-preferred_rank),learning_private.skill_rank(learner,l.data->>'skill'),l.position,l.id
   loop
     if chosen.minutes<=plan.minutes-spent then
       selected:=array_append(selected,chosen.id);

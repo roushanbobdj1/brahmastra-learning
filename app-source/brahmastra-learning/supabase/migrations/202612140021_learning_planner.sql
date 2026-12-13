@@ -73,6 +73,17 @@ begin
 end;
 $$;
 
+create or replace function learning_private.skill_rank(learner uuid, skill text)
+returns integer language sql stable set search_path=''
+as $$
+  select coalesce((
+    select prioritised.position::integer
+    from learning_private.course_guidance g join public.learning_plans p using(user_id)
+      cross join lateral jsonb_array_elements_text(g.roadmap->'skills') with ordinality prioritised(name,position)
+    where g.user_id=learner and g.preference_version=p.updated_at and prioritised.name=skill
+  ),7);
+$$;
+
 revoke execute on function public.reserve_learning_planner(uuid,text),public.save_course_guidance(uuid,timestamptz,jsonb),public.get_course_guidance()
   from public,anon,authenticated;
 grant execute on function public.reserve_learning_planner(uuid,text),public.save_course_guidance(uuid,timestamptz,jsonb) to service_role;
