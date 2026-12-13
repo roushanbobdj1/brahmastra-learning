@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, Check, Clock3 } from 'lucide-react';
 import { levels, type Level, type Track } from './types';
 import { placementQuestions, recommendLevel, type CheckQuestion } from './placement';
@@ -25,18 +25,25 @@ export function Placement({ initialTrack, initialLevel, signedIn, onSave, onSign
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [generated,setGenerated] = useState<CheckQuestion[] | null>(null);
+  const pending = useRef<AbortController | null>(null);
   const [opening,setOpening] = useState(false);
+  useEffect(() => () => { pending.current?.abort(); }, []);
   const questions = generated ?? placementQuestions[track];
   async function start() {
     setOpening(true); setGenerated(null);
+    const controller = new AbortController();
+    pending.current = controller;
     try {
       if (signedIn && supabase) {
-        const request = supabase.functions.invoke('learning-planner',{body:{purpose:'placement',track}});
-        const timeout = new Promise<null>(resolve => window.setTimeout(() => resolve(null),6000));
-        const result = await Promise.race([request,timeout]);
+        const result = await supabase.functions.invoke('learning-planner', {
+          body: { purpose: 'placement', track }, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(50000)]),
+        });
         if (Array.isArray(result?.data?.questions) && result.data.questions.length===10) setGenerated(result.data.questions);
       }
+    } catch {
+      // The bundled check is available when AI preparation is interrupted.
     } finally {
+      pending.current = null;
       setAnswers([]);setIndex(0);setStage('test');setOpening(false);
     }
   }
@@ -81,6 +88,7 @@ export function Placement({ initialTrack, initialLevel, signedIn, onSave, onSign
       <p className="placement-time"><Clock3 size={16} /> 10 questions · About 5 minutes</p>
       <div className="device-actions">
         <button className="button primary" disabled={opening} onClick={() => void start()}>{opening?'Preparing questions…':'Start level check'} <ArrowRight size={17} /></button>
+        {opening && <button className="text-button" type="button" onClick={() => pending.current?.abort()}>Use standard check now</button>}
         <button className="button outline" disabled={opening} onClick={() => setStage('choose')}>Choose my level</button>
       </div>
       {!signedIn && <p className="placement-note">Guest progress stays on this device. <button className="text-button" onClick={onSignIn}>Sign in to sync</button></p>}

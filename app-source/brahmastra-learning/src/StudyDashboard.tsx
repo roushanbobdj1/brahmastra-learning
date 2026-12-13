@@ -118,6 +118,7 @@ export function ProgressTracker({ plan, course, lessons, progress, results, revi
   results: Result[]; reviews: WordReview[]; timezone: string; settings: () => void;
 }) {
   const [month, setMonth] = useState(course.today.slice(0,7));
+  const [skips, setSkips] = useState<number | null>(null);
   const [skills, setSkills] = useState<Record<string,number> | null>(null);
   const [summary, setSummary] = useState<{
     knowledge: number; words: number; word_tests: number;
@@ -125,6 +126,7 @@ export function ProgressTracker({ plan, course, lessons, progress, results, revi
   } | null>(null);
   useEffect(() => {
     let active = true;
+    studyRpc<number>('study_optional_skip_count').then(data => { if (active) setSkips(data); }).catch(() => undefined);
     studyRpc<Record<string,number>>('study_skill_evidence').then(data => { if (active) setSkills(data); }).catch(() => undefined);
     studyRpc<NonNullable<typeof summary>>('study_progress_summary').then(data => { if (active) setSummary(data); }).catch(() => undefined);
     return () => { active = false; };
@@ -152,7 +154,7 @@ export function ProgressTracker({ plan, course, lessons, progress, results, revi
   const scoreValues = [...scores.values()];
   const stats = [
     ['Course days',plan.target_days],['Completed days',days.length],['Remaining days',remaining],['Missed calendar days',missed],
-    ['Incomplete calendar days',incompleteDates.size],['Completed lessons',progress.length],['Published lessons pending',path.remaining.length],
+    ['Incomplete calendar days',incompleteDates.size],['Skipped optional activities',skips ?? '—'],['Completed lessons',progress.length],['Published lessons pending',path.remaining.length],
     ['Passed assessments',course.attempts.filter(item => item.status === 'passed').length],
     ['Failed assessments',course.attempts.filter(item => item.status === 'retry').length],
     ['Retry attempts',course.attempts.length - scores.size],['Active study minutes',activeMinutes],

@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
-import { geminiFetch } from '../_shared/gemini-usage.ts';
+import { assessmentThinking, geminiFetch } from '../_shared/gemini-usage.ts';
 
 const env = (key: string) => Deno.env.get(key) ?? '';
 const cors = {
@@ -72,8 +72,8 @@ Deno.serve(async request => {
     const response = await geminiFetch('learning-tutor',model,`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
       body: JSON.stringify({ contents: [{ parts: [{ text: instruction }] }], generationConfig: {
-        responseMimeType: 'application/json', responseJsonSchema: rubric, maxOutputTokens: 1400,
-      } }), signal: AbortSignal.timeout(18000),
+        ...assessmentThinking(model), responseMimeType: 'application/json', responseJsonSchema: rubric, maxOutputTokens: 1400,
+      } }), signal: AbortSignal.timeout(45000),
     });
     if (response.status === 429) throw new Error('Tutor is busy today. Try again later. Your answer was saved.');
     if (!response.ok) throw new Error('Tutor feedback is temporarily unavailable. Try again later.');
@@ -87,8 +87,9 @@ Deno.serve(async request => {
     if (saveError) throw new Error('Could not save feedback. Try again later.');
     return reply({ feedback });
   } catch (error) {
+    console.warn('Writing feedback failed:', error instanceof Error ? error.message : String(error));
     await admin.from('lesson_attempts').update({ status: 'failed', graded_at: new Date().toISOString() })
       .eq('id', attemptId).eq('user_id', user.id);
-    return reply({ error: error instanceof Error ? error.message : 'Tutor unavailable' }, 503);
+    return reply({ error: 'Writing feedback is temporarily unavailable. Your answer was saved. Try again shortly.' }, 503);
   }
 });
