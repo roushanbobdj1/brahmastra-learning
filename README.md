@@ -2,7 +2,7 @@
 
 Installable English and Hindi learning app with guided lessons, writing practice, vocabulary, daily quizzes, Sunday tests, GK, games, progress sync and study reminders.
 
-[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.8.0 source](Brahmastra_Learning_Source_v0.8.0.zip)
+[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.8.1 source](Brahmastra_Learning_Source_v0.8.1.zip)
 
 ## Learners
 
@@ -18,4 +18,8 @@ Current affairs require a recent event date and source. The job runs at the conf
 
 ## Source and deployment
 
-The v0.8.0 archive contains the Vite/React app, SQL migrations and Supabase Edge Functions. GitHub Pages verifies the archive SHA-256 and builds it via .github/workflows/pages.yml. Gemini and service-role secrets stay in Supabase Function Secrets, never in the browser build or public repository. Read the archive README and migrations for setup and operational details.
+The v0.8.1 archive contains the Vite/React app, SQL migrations and Supabase Edge Functions. GitHub Pages verifies the archive SHA-256 and builds it via .github/workflows/pages.yml. Gemini and service-role secrets stay in Supabase Function Secrets, never in the browser build or public repository. Read the archive README and migrations for setup and operational details.
+
+## Latest visible update
+
+The admin dashboard now shows the live version, published lesson and word counts, and where to find learner writing feedback. Installed apps may need to be closed and reopened to update. An administrator account opens the dashboard only; use a separate learner account to test a lesson.
