@@ -6,6 +6,8 @@ The signed-in dashboard keeps the existing Welcome section. Study days are count
 
 Daily Quiz, Daily Words, and GK & Skills share one Asia/Kolkata date. Learner study dates and streaks use the learner's study timezone. Historical editions remain date-addressable. The activity timer counts visible, recently interacted-with lesson time in deduplicated, server-timestamped intervals. It ignores games and pauses in hidden or unfocused tabs. A browser heartbeat is not a proof of human presence.
 
+Optional practice skip controls are available on the current Daily Quiz, Weekly Test, Daily Words, and GK & Skills editions. The Progress Tracker counts explicit skips once per edition. Undoing a skip or completing the activity removes it from the count.
+
 ## Production deployment
 
 - The Pages workflow builds the checked-in app directory with the GitHub repository's existing public Supabase variables. Pull requests build without deploying. Pushing to `main` builds and deploys Pages.

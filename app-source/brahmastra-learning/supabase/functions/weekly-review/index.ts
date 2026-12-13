@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
-import { geminiFetch } from '../_shared/gemini-usage.ts';
+import { assessmentThinking, geminiFetch } from '../_shared/gemini-usage.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 const headers = {
@@ -79,11 +79,11 @@ Deno.serve(async request => {
     const response = await geminiFetch('weekly-review',model,`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
       body: JSON.stringify({ contents: [{ parts: [{ text: instruction }] }], generationConfig: {
-        responseMimeType: 'application/json', maxOutputTokens: 8192, responseJsonSchema: {
+        ...assessmentThinking(model), responseMimeType: 'application/json', maxOutputTokens: 8192, responseJsonSchema: {
           type: 'array', minItems: 30, maxItems: 30,
           items: { type: 'object', properties, required: Object.keys(properties) },
         },
-      } }), signal: AbortSignal.timeout(45000),
+      } }), signal: AbortSignal.timeout(75000),
     });
     if (!response.ok) throw new Error(`Gemini returned ${response.status}`);
     const result = await response.json();

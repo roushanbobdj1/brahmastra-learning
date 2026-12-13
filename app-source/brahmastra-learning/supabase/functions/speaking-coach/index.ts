@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
-import { geminiFetch } from '../_shared/gemini-usage.ts';
+import { assessmentThinking, geminiFetch } from '../_shared/gemini-usage.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 const headers = {
@@ -41,8 +41,8 @@ Deno.serve(async request => {
     const response = await geminiFetch('speaking-coach',model,`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':env('GEMINI_API_KEY')},
       body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:'audio/wav',data:body.audio}}]}],
-        generationConfig:{ responseMimeType:'application/json',responseJsonSchema:schema,maxOutputTokens:900 }}),
-      signal:AbortSignal.timeout(30000),
+        generationConfig:{ ...assessmentThinking(model), responseMimeType:'application/json',responseJsonSchema:schema,maxOutputTokens:900 }}),
+      signal:AbortSignal.timeout(55000),
     });
     if (!response.ok) throw new Error('Gemini HTTP ' + response.status);
     const data = await response.json();

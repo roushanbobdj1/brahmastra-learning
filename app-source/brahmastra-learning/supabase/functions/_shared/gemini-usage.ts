@@ -33,3 +33,10 @@ export async function geminiFetch(feature: string, model: string, url: string, i
   await record(feature,model,response.status,payload?.usageMetadata);
   return response;
 }
+
+// Keep interactive assessments within the Edge Function's request window.
+export function assessmentThinking(model: string) {
+  if (/^gemini-3(?:[.-]|$)/.test(model)) return { thinkingConfig: { thinkingLevel: 'low' } };
+  if (model.startsWith('gemini-2.5-flash')) return { thinkingConfig: { thinkingBudget: 0 } };
+  return {};
+}
