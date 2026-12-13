@@ -2,7 +2,7 @@
 
 Installable English and Hindi learning app with a guided course, writing and speaking practice, daily vocabulary, quizzes, weekly tests, GK, games, progress sync and reminders.
 
-[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.7.2 source](Brahmastra_Learning_Source_v0.7.2.zip)
+[Open the live app](https://roushanbobdj1.github.io/brahmastra-learning/) · [Download v0.7.3 source](Brahmastra_Learning_Source_v0.7.3.zip)
 
 ## Learners
 
@@ -15,3 +15,7 @@ Approved administrators open a dedicated dashboard after login. It includes cont
 ## Source and deployment
 
 The source archive contains the Vite/React app, SQL migrations, Supabase Edge Functions and setup instructions. GitHub Pages builds the archive pinned by SHA-256 in `.github/workflows/pages.yml`. The Gemini key stays in Supabase Function Secrets, never in the browser build or repository. See the README inside the source archive for setup and migration details.
+
+## Gemini rate limits
+
+The v0.7.2 live current-affairs test received Gemini HTTP 429 and published no new questions. The v0.7.3 Edge Function reports the rate limit in Content Studio and skips the immediate second grounding request. To apply the fix, deploy `editorial-ai` from the updated archive in Supabase. Under **Automation → Generate now**, request one Current affairs question and check that the draft has a cited source and event date once Gemini requests succeed. Check the next scheduled run separately to verify automatic publishing.

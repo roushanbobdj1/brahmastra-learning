@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify and extract the reviewed source archive
         run: |
-          printf '%s  %s\n' '981d750cf5471bf937be27a8e7f4e7a1691187dc58f059efddaeda6fdc0c10b7' 'Brahmastra_Learning_Source_v0.7.2.zip' | sha256sum --check
-          unzip -q Brahmastra_Learning_Source_v0.7.2.zip -d source
+          printf '%s  %s\n' '17f7f95b5dfc5d69821895e2f6e13d1c4d77d581293f19f5b925aaa73714b942' 'Brahmastra_Learning_Source_v0.7.3.zip' | sha256sum --check
+          unzip -q Brahmastra_Learning_Source_v0.7.3.zip -d source
       - uses: actions/setup-node@v4
         with:
           node-version: 24
