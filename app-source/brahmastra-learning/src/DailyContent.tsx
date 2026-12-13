@@ -1,0 +1,178 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { BookOpen, Brain, Check, ChevronDown, Lightbulb, Search, Volume2 } from 'lucide-react';
+import type { Article, WordReview } from './types';
+import type { Word } from './journey';
+import { reviewWord } from './journey';
+import { dayIn } from './api';
+import { studyRpc } from './study';
+import { CurrentAffairsSource, message } from './ui';
+
+type DailyWord = Word & { learned: boolean; example_hi?: string };
+type WordResult = { score: number; answers: Record<string, { correct: boolean; answer: string }> };
+type Topic = Article & { completed: boolean; practice?: { prompt: string; options: string[]; answer: number; explanation: string } };
+type Edition = { day: string; dates: { day: string; words: boolean; knowledge: boolean }[]; words: DailyWord[];
+  word_result: WordResult | null; knowledge: Topic[] };
+
+function useEdition() {
+  const [selected, setSelected] = useState('');
+  const [edition, setEdition] = useState<Edition | null>(null);
+  const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setEdition(null); setError('');
+    studyRpc<Edition>('study_daily_content', selected ? { selected_day: selected } : {})
+      .then(data => { if (active) setEdition(data); }).catch(failure => { if (active) setError(message(failure)); });
+    return () => { active = false; };
+  }, [selected, version]);
+  return { edition, selected, setSelected, error, reload: () => setVersion(value => value + 1) };
+}
+
+function EditionPicker({ edition, selected, change, kind }: { edition: Edition; selected: string; change: (date: string) => void; kind: 'words' | 'knowledge' }) {
+  return <label className="edition-select">Edition<select value={selected} onChange={event => change(event.target.value)}>
+    <option value="">Today</option>{edition.dates.filter(item => item[kind] && (item.day !== edition.day || selected)).map(item => <option key={item.day}>{item.day}</option>)}
+  </select></label>;
+}
+
+function speak(text: string, lang = 'en-IN') {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = lang; speech.rate = .85;
+  speechSynthesis.speak(speech);
+}
+
+export function DailyWords({ userId, timezone, reviews, vocabulary, refresh }: {
+  userId: string; timezone: string; reviews: WordReview[]; vocabulary: Word[]; refresh: () => Promise<void>;
+}) {
+  const { edition, selected, setSelected, error, reload } = useEdition();
+  const [view, setView] = useState<'words' | 'revision' | 'test'>('words');
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [busy, setBusy] = useState(false);
+  const [issue, setIssue] = useState('');
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  const today = dayIn(timezone);
+  const due = reviews.filter(review => review.next_on <= today && vocabulary.some(word => word.id === review.word_id));
+  const score = (id: string) => reviews.find(review => review.word_id === id)?.strength;
+  const matches = (word: Word) => [word.en,word.hi,word.example].some(text => text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const visibleWords = edition?.words.filter(word => matches(word) && (filter === 'all' || (filter === 'new' && !word.learned)
+    || (filter === 'learned' && word.learned) || (filter === 'weak' && score(word.id) === 0)
+    || (filter === 'mastered' && (score(word.id) ?? 0) >= 4))) ?? [];
+  const learned = edition?.words.filter(word => word.learned).length ?? 0;
+  async function run(action: () => Promise<unknown>, updateEdition = true) {
+    setBusy(true); setIssue('');
+    try { await action(); await refresh(); if (updateEdition) reload(); }
+    catch (failure) { setIssue(message(failure)); }
+    finally { setBusy(false); }
+  }
+  return <div className="journey-page"><div className="intro"><h1>Daily Words</h1><p>Ten English words with Hindi meanings, shared by every learner.</p></div>
+    <div className="segments" role="group" aria-label="Vocabulary practice">
+      <button aria-pressed={view==='words'} onClick={() => setView('words')}>Word editions</button>
+      <button aria-pressed={view==='revision'} onClick={() => setView('revision')}>Spaced revision</button>
+      <button aria-pressed={view==='test'} disabled={learned!==10} onClick={() => setView('test')}>Vocabulary test</button>
+    </div>
+    {edition && view!=='revision' && <div className="edition-filters"><EditionPicker edition={edition} selected={selected} kind="words" change={date => {setSelected(date);setView('words');}}/>
+      <div><strong>{learned}/{edition.words.length || 10} words learned</strong><div className="progress-bar" role="progressbar" aria-label="Words learned" aria-valuemin={0} aria-valuemax={10} aria-valuenow={learned}><i style={{width:learned*10+'%'}}/></div></div></div>}
+    {(error || issue) && <div className="notice error" role="alert">{error || issue}<button className="text-button" onClick={reload}>Retry</button></div>}
+    {!edition && !error && view!=='revision' && <p role="status">Loading the edition…</p>}
+    {view==='words' && edition && <>
+      {edition.words.length>0 ? <><div className="edition-filters">
+        <label>Search words<Search size={15}/><input type="search" value={query} onChange={event => setQuery(event.target.value)}/></label>
+        <label>Filter<select value={filter} onChange={event => setFilter(event.target.value)}>
+          <option value="all">All words</option><option value="new">To learn</option><option value="learned">Learned</option>
+          <option value="weak">Weak</option><option value="mastered">Mastered</option></select></label></div>
+        <div className="daily-cards">{visibleWords.map(word => <article className="panel vocabulary-card" key={word.id}>
+          <div className="panel-title"><h2>{word.en}</h2><button className="button outline compact" aria-label={`Pronounce ${word.en}`} onClick={() => speak(word.en)}><Volume2 size={18}/></button></div>
+          <p className="vocabulary-meaning" lang="hi">{word.hi}</p><blockquote>{word.example}{word.example_hi && <span lang="hi">{word.example_hi}</span>}</blockquote>
+          <button className={word.learned ? 'button outline' : 'button primary'} disabled={busy || word.learned}
+            onClick={() => void run(() => studyRpc('study_mark_word', { word_key: word.id }))}>{word.learned ? <><Check size={17}/> Learned</> : 'Mark as learned'}</button>
+        </article>)}</div>{!visibleWords.length && <p>No words match your search and filter.</p>}</> : <div className="panel study-focus"><h2>Words are being prepared</h2><p>Select an earlier edition to revise while today’s words are prepared.</p></div>}
+      {learned<10 && <p>Learn all ten words to unlock the vocabulary test.</p>}
+      {edition.word_result && <p>Last test for {edition.day} · {edition.word_result.score}/10</p>}
+    </>}
+    {view==='test' && edition && learned===10 && <VocabularyTest key={edition.day} edition={edition} done={refresh}/>}
+    {view==='revision' && <><div className="journey-metrics">
+      <div><BookOpen/><strong>{reviews.length}</strong><span>Words studied</span></div>
+      <div><Brain/><strong>{reviews.filter(word => word.strength>0).length}</strong><span>Retained words</span></div>
+      <div><Check/><strong>{reviews.filter(word => word.strength>=4).length}</strong><span>Mastered words</span></div>
+      <div><Lightbulb/><strong>{reviews.filter(word => word.strength===0).length}</strong><span>Weak words</span></div></div>
+      <h2>Due for review</h2>{due.length===0 && <p>You’re caught up. Learn words from an edition to start a review schedule.</p>}
+      <div className="daily-cards">{due.map(item => {
+        const word = vocabulary.find(candidate => candidate.id===item.word_id)!;
+        return <article className="panel vocabulary-card" key={word.id}><h2>{word.en}</h2><p>{word.example}</p><details><summary>Reveal meaning <ChevronDown size={16}/></summary><p lang="hi">{word.hi}</p>
+          <div className="device-actions"><button className="button outline" disabled={busy} onClick={() => void run(() => reviewWord(userId,word,false,item,timezone), false)}>Review tomorrow</button>
+            <button className="button primary" disabled={busy} onClick={() => void run(() => reviewWord(userId,word,true,item,timezone), false)}>I remembered</button></div>
+        </details></article>;
+      })}</div></>}
+  </div>;
+}
+
+function VocabularyTest({ edition, done }: { edition: Edition; done: () => Promise<void> }) {
+  const [answers, setAnswers] = useState<Record<string,string>>({});
+  const [result, setResult] = useState<WordResult | null>(edition.word_result);
+  const [error, setError] = useState('');
+  const [working, setWorking] = useState(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError(''); setWorking(true);
+    try { setResult(await studyRpc<WordResult>('study_grade_words', { selected_day: edition.day, picks: answers })); await done(); }
+    catch (failure) { setError(message(failure)); }
+    finally { setWorking(false); }
+  }
+  return <form className="panel study-focus" onSubmit={submit}><h2>Vocabulary test</h2>
+    {result ? <><p>Score · {result.score}/10</p>
+      <ul>{edition.words.map(word => <li key={word.id}>{word.en} · {result.answers[word.id]?.correct ? 'Correct' : `Revise: ${result.answers[word.id]?.answer}`}</li>)}</ul>
+      <button type="button" className="button outline" onClick={() => { setResult(null); setAnswers({}); }}>Try again</button></>
+      : <>{edition.words.map((word,index) => {
+        const type = index%5;
+        const value = answers[word.id] ?? '';
+        const change = (value: string) => setAnswers({ ...answers, [word.id]: value });
+        const choices = [word,...[1,2,3].map(offset => edition.words[(index+offset)%10])]
+          .sort((a,b) => a.en.localeCompare(b.en)).map(candidate => type===2 ? candidate.hi : candidate.en);
+        return <label className="edition-select" key={word.id}>
+          <strong>{index+1}. {type===0 ? `Hindi meaning of “${word.en}”` : type===1 ? `English for “${word.hi}”` : type===2 ? `Match “${word.en}”` : type===3
+            ? `Fill the blank: ${word.example.replace(word.en,'____') === word.example ? '____ ('+word.hi+')' : word.example.replace(word.en,'____')}`
+            : `Choose the English word for “${word.hi}”`}</strong>
+          {type===2 || type===4 ? <select required value={value} onChange={event => change(event.target.value)}><option value="">Choose an answer</option>{[...new Set(choices)].map(choice => <option key={choice}>{choice}</option>)}</select>
+            : <input required maxLength={160} value={value} onChange={event => change(event.target.value)}/>}
+        </label>;
+      })}<button className="button primary" disabled={working}>{working ? 'Checking…' : 'Check answers'}</button></>}
+    {error && <p className="inline-error" role="alert">{error}</p>}
+  </form>;
+}
+
+export function DailyKnowledge() {
+  const { edition, selected, setSelected, error, reload } = useEdition();
+  const [category, setCategory] = useState('');
+  const [answers, setAnswers] = useState<Record<string,number>>({});
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [issue, setIssue] = useState('');
+  useEffect(() => { setCategory(''); setAnswers({}); setCompleted([]); setIssue(''); }, [selected]);
+  async function complete(article: Topic) {
+    if (!edition) return;
+    try { await studyRpc('study_mark_knowledge', { selected_day: edition.day, article_key: article.id }); setCompleted(current => [...current,article.id]); }
+    catch (failure) { setIssue(message(failure)); }
+  }
+  const topics = edition?.knowledge.filter(topic => !category || topic.category===category) ?? [];
+  return <div className="journey-page"><div className="intro"><h1>GK &amp; Skills</h1><p>Explore a shared edition of general knowledge and practical skills.</p></div>
+    {edition && <div className="edition-filters"><EditionPicker edition={edition} selected={selected} change={setSelected} kind="knowledge"/>
+      <label>Category<select value={category} onChange={event => setCategory(event.target.value)}><option value="">All topics</option>
+        {[...new Set(edition.knowledge.map(topic => topic.category))].map(value => <option key={value}>{value}</option>)}</select></label></div>}
+    {(error || issue) && <div className="notice error" role="alert">{error || issue}<button className="text-button" onClick={reload}>Retry</button></div>}
+    {!edition && !error && <p role="status">Loading topics…</p>}
+    {edition && !topics.length && <div className="panel study-focus"><h2>More topics are on the way</h2><p>Choose an earlier date to revise.</p></div>}
+    <div className="daily-cards">{topics.map(topic => {
+      const finished = topic.completed || completed.includes(topic.id);
+      return <article className="panel vocabulary-card" key={topic.id}><span className="topic-category"><Lightbulb size={16}/>{topic.category}</span>
+        <h2>{topic.title}</h2><p>{topic.summary}</p><details><summary>Read and practise <ChevronDown size={17}/></summary>
+          {topic.paragraphs.map((part,index) => <p key={index}>{part}</p>)}<p><strong>Try it</strong> {topic.action}</p>
+          {topic.practice && <fieldset><legend>{topic.practice.prompt}</legend>{topic.practice.options.map((option,index) =>
+            <label key={option}><input type="radio" name={topic.id} checked={answers[topic.id]===index}
+              onChange={() => setAnswers({ ...answers,[topic.id]:index })}/>{option}</label>)}
+            {answers[topic.id]!==undefined && <p role="status"><strong>{answers[topic.id]===topic.practice.answer ? 'Correct' : 'Correct answer: '+topic.practice.options[topic.practice.answer]}</strong> {topic.practice.explanation}</p>}</fieldset>}
+          <CurrentAffairsSource {...topic}/></details>
+        <button className={finished ? 'button outline' : 'button primary'} disabled={finished} onClick={() => void complete(topic)}>{finished ? <><Check size={17}/> Completed</> : 'Mark as completed'}</button>
+      </article>;
+    })}</div>
+  </div>;
+}

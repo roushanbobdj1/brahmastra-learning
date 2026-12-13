@@ -1,0 +1,23 @@
+project_id = "brahmastra-learning"
+
+[auth.email.template.magic_link]
+subject = "Your Brahmastra sign-in code"
+content_path = "./supabase/templates/otp.html"
+
+[functions.push-reminders]
+verify_jwt = false
+
+[functions.editorial-ai]
+verify_jwt = false
+
+[functions.learning-tutor]
+verify_jwt = false
+
+[functions.weekly-review]
+verify_jwt = false
+
+[functions.speaking-coach]
+verify_jwt = false
+
+[functions.learning-planner]
+verify_jwt = false
