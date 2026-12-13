@@ -1,6 +1,8 @@
-# Brahmastra Learning v0.9.0
+# Brahmastra Learning v0.9.1
 
 ## Release
+
+The learner dashboard now has a responsive illustrated study hero, gentle motion, prominent study-day and lesson-minute cards, and a clearer daily plan. On phones, five navigation buttons stay on one row; the remaining sections open from More. The bottom content padding accounts for the bar and safe area. Reduced-motion preferences disable the animations. The study-day completion and assessment rules remain server-controlled.
 
 The signed-in dashboard keeps the existing Welcome section. Study days are counted by the database when all assigned lessons pass. Previously completed lessons and quiz, vocabulary and assessment records remain available. Older lesson completions are retained as lesson history because they did not record full-day plans or the new assessment threshold.
 

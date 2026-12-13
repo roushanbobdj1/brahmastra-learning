@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, Compass,
-  Download, Flame, House, Lightbulb, ListChecks, Settings2,
+  Download, Flame, House, Lightbulb, ListChecks, Menu, Settings2,
   ShieldCheck, Sparkles, Target, Trophy, UserRound, X, Zap,
 } from 'lucide-react';
 import { Leaderboard, Setup } from './Journey';
@@ -113,6 +113,7 @@ function Workspace({ session }: { session: Session | null }) {
   useEffect(() => { void refreshJourney(); }, [userId]);
   const [section, setSection] = useState(activeSection);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [mobileMenu, setMobileMenu] = useState(false);
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
   const [browseTrack, setBrowseTrack] = useState<Track>('en');
   const [focusTrack, setFocusTrack] = useState(false);
@@ -158,7 +159,7 @@ function Workspace({ session }: { session: Session | null }) {
   }, [userId]);
 
   useEffect(() => {
-    const route = () => { setSection(activeSection()); setLesson(null); };
+    const route = () => { setSection(activeSection()); setLesson(null); setMobileMenu(false); };
     const install = (event: Event) => { event.preventDefault(); setInstallEvent(event as InstallEvent); };
     const appInstalled = () => { setInstalled(true); setInstallEvent(null); setModal(null); };
     window.addEventListener('hashchange', route);
@@ -223,6 +224,7 @@ function Workspace({ session }: { session: Session | null }) {
   const quizPeriod = quizMode === 'weekly' ? weekStart(today) : today;
 
   function navigate(next: Section) {
+    setMobileMenu(false);
     if (next === 'quiz') setQuizMode('daily');
     if (next === 'learn') {
       setBrowseTrack(profile.track);
@@ -291,13 +293,30 @@ function Workspace({ session }: { session: Session | null }) {
         <span className="brand-logo"><Zap size={24} fill="currentColor" /></span>
         <span><strong>Brahmastra</strong><small>Learning Studio</small></span>
       </button>
-      <nav aria-label="Main navigation">
+      <nav className="desktop-nav" aria-label="Main navigation">
         {navigation.filter(item => userId || !['words','games','leaderboard','progress'].includes(item.id)).map(({ id, label, icon: Icon }) =>
           <button className={section === id ? 'nav-item active' : 'nav-item'} key={id}
             aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}>
             <Icon size={20} /><span>{label}</span>
           </button>)}
       </nav>
+      <nav className="mobile-nav" aria-label="Mobile navigation">
+        {navigation.filter(item => (userId ? ['home','learn','quiz','games'] : ['home','learn','quiz','knowledge']).includes(item.id)).map(({id,label,icon:Icon}) =>
+          <button className={section===id?'mobile-nav-item active':'mobile-nav-item'} key={id}
+            aria-current={section===id?'page':undefined} onClick={()=>navigate(id)}>
+            <Icon size={21} aria-hidden="true"/><span>{label==='Daily Quiz'?'Quiz':label==='GK & Skills'?'GK':label}</span>
+          </button>)}
+        <button className={mobileMenu || !['home','learn','quiz',userId?'games':'knowledge'].includes(section)?'mobile-nav-item active':'mobile-nav-item'}
+          aria-label="More sections" aria-expanded={mobileMenu} aria-controls="mobile-more-menu" onClick={()=>setMobileMenu(value=>!value)}>
+          <Menu size={21} aria-hidden="true"/><span>More</span>
+        </button>
+      </nav>
+      {mobileMenu&&<><button className="mobile-menu-shade" aria-label="Close more sections" onClick={()=>setMobileMenu(false)}/>
+        <div className="mobile-more" id="mobile-more-menu" role="group" aria-label="More sections">
+          <div className="mobile-more-heading"><strong>Explore more</strong><button onClick={()=>setMobileMenu(false)} aria-label="Close menu"><X size={19}/></button></div>
+          {navigation.filter(item=>!['home','learn','quiz',userId?'games':'knowledge'].includes(item.id) && (userId || !['words','games','leaderboard','progress'].includes(item.id))).map(({id,label,icon:Icon})=>
+            <button key={id} onClick={()=>navigate(id)} aria-current={section===id?'page':undefined}><Icon size={20}/><span>{label}</span><ArrowRight size={16}/></button>)}
+        </div></>}
       <div className="sidebar-bottom">
         <button className="study-reminder" onClick={() => navigate('settings')}>
           <span className="alarm-icon"><Bell size={18} /></span>

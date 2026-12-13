@@ -22,31 +22,36 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
   const target = today?.target_minutes ?? plan.minutes;
   const minutes = studyMinutes(course, course.today);
   const continuing = Boolean(active && (active.assigned_on < course.today || active.tasks.some(task => task.completed_on)));
-  return <div className="journey-page course-home">
-    <div className="journey-intro"><span className="eyebrow"><Sparkles size={16}/> Your learning journey</span>
-      <h1>Welcome back, {plan.display_name}.</h1><p>{plan.language==='both'?'English + हिन्दी':plan.language==='hi'?'हिन्दी':'English'} · {plan.start_level} to {plan.target_level} · {plan.minutes} minutes a day</p></div>
-    <div className="journey-metrics">
-      <div><CalendarDays/><strong>{remaining}</strong><span>Study days remaining</span></div>
-      <div><Clock3/><strong>{minutes}/{target} min</strong><span>Today’s completed lesson minutes</span></div>
-      <div><Flame/><strong>{streakDays(new Set(days), course.today)}</strong><span>Current streak · days</span></div>
-      <div><Target/><strong>{percent}%</strong><span>Study goal progress</span></div>
-    </div>
-    <section className="panel study-focus">
-      <div className="section-heading"><div><h2>Today’s learning plan</h2><p>{today ? `Study day ${today.number} · Week ${Math.ceil(today.number / 7)}` : remaining ? 'Your course is waiting for more lessons at your selected levels.' : 'You’ve reached your study-day goal.'}</p></div>
-        {today?.completed_on && <span className="study-state complete"><Check size={16}/> Complete</span>}</div>
-      {today && <StudyTasks day={today} lessons={lessons} open={open}/>}
-      {next && <button className="button primary" onClick={() => open(next)}>{continuing ? 'Continue Learning' : 'Start Learning'} <ArrowRight size={18}/></button>}
-      <p className="study-note"><Clock3 size={16}/> {Math.floor((course.activity[course.today] ?? 0) / 60)} min active study time today</p>
+  const language=plan.language==='both'?'English + हिन्दी':plan.language==='hi'?'हिन्दी':'English';
+  return <div className="journey-page course-home learner-home">
+    <section className="learner-hero"><div className="learner-hero-copy"><span className="eyebrow"><Sparkles size={16}/> Your learning adventure</span>
+      <h1>Ready to grow, {plan.display_name}?</h1><p>{language} · {plan.start_level} to {plan.target_level}</p>
+      <div className="learner-hero-actions">{next&&<button className="button hero-start" onClick={()=>open(next)}>{continuing?'Continue today’s lesson':'Start today’s lesson'} <ArrowRight size={18}/></button>}
+        <span>{plan.minutes} min daily goal</span></div></div>
+      <div className="book-scene" aria-hidden="true"><span className="book-spark one">✦</span><span className="book-spark two">✧</span><div className="book-mascot"><div className="book-face"><span className="book-eye"/><span className="book-eye"/><span className="book-smile"/></div><div className="book-spine"/></div><span className="book-pencil">✏</span></div>
     </section>
-    <div className="journey-actions">
-      <button onClick={() => go('quiz')}><ListChecks/><strong>Quizzes & tests</strong></button>
-      <button onClick={() => go('words')}><Sparkles/><strong>Daily Words</strong></button>
-      <button onClick={() => go('knowledge')}><Lightbulb/><strong>GK & Skills</strong></button>
-      <button onClick={() => go('games')}><Gamepad2/><strong>Learning games</strong></button>
+    <div className="learner-metrics">
+      <div className="metric-card goal-card"><span className="metric-icon"><CalendarDays size={21}/></span><strong>{remaining}<small> / {plan.target_days}</small></strong><span>study days left</span><div className="meter" role="progressbar" aria-label="Study goal progress" aria-valuenow={days.length} aria-valuemin={0} aria-valuemax={plan.target_days}><i style={{width:percent+'%'}}/></div><small>{days.length} study days complete</small></div>
+      <div className="metric-card"><span className="metric-icon warm"><Flame size={21}/></span><strong>{streakDays(new Set(days),course.today)} <small>days</small></strong><span>lesson streak</span><small>Build your learning habit</small></div>
+      <div className="metric-card"><span className="metric-icon green"><Clock3 size={21}/></span><strong>{minutes}<small> / {target} min</small></strong><span>completed lesson minutes</span><small>{Math.floor((course.activity[course.today]??0)/60)} min active study time</small></div>
+      <div className="metric-card"><span className="metric-icon blue"><Target size={21}/></span><strong>{percent}%</strong><span>study goal progress</span><small>{plan.minutes} min daily target</small></div>
     </div>
-    <button className="feature-card" onClick={() => go('progress')}><span className="feature-icon"><Trophy size={22}/></span>
-      <span><strong>My progress</strong><small>Study calendar, assessments and skill practice</small></span><ArrowRight size={18}/></button>
-    {!progress.length && <button className="text-button" onClick={() => go('placement')}>Find your starting level <ArrowRight size={16}/></button>}
+    <section className="panel study-focus today-plan"><div className="today-plan-head"><div><span className="eyebrow"><Sparkles size={15}/> Made for your goal</span><h2>Today’s learning plan</h2>
+      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'Your course is waiting for more lessons at your selected levels.':'You’ve reached your study-day goal.'}</p></div>
+      {today?.completed_on?<span className="study-state complete"><Check size={16}/> Complete</span>:today&&<span className="today-plan-badge">{target} min plan</span>}</div>
+      {today&&<StudyTasks day={today} lessons={lessons} open={open}/>}
+      {next&&<button className="button primary today-start" onClick={()=>open(next)}>{continuing?'Continue Learning':'Start Learning'} <ArrowRight size={18}/></button>}
+      <p className="study-note"><Clock3 size={16}/> {Math.floor((course.activity[course.today]??0)/60)} min active study time today</p>
+    </section>
+    <div className="journey-actions learner-actions">
+      <button onClick={()=>go('quiz')}><ListChecks/><strong>Quizzes & tests</strong><span>Check your understanding</span></button>
+      <button onClick={()=>go('words')}><Sparkles/><strong>Daily Words</strong><span>Remember new meanings</span></button>
+      <button onClick={()=>go('knowledge')}><Lightbulb/><strong>GK & Skills</strong><span>Learn useful facts</span></button>
+      <button onClick={()=>go('games')}><Gamepad2/><strong>Learning games</strong><span>Practise by playing</span></button>
+    </div>
+    <button className="feature-card learner-progress-link" onClick={()=>go('progress')}><span className="feature-icon"><Trophy size={22}/></span><span><strong>My progress</strong><small>Study calendar, assessments and skill practice</small></span><ArrowRight size={18}/></button>
+    {!progress.length&&<button className="text-button" onClick={()=>go('placement')}>Find your starting level <ArrowRight size={16}/></button>}
+    <p className="journey-hint">A study day counts after its assigned lessons pass assessment. Missed days carry forward. Completed lesson minutes and active study time are shown separately.</p>
   </div>;
 }
 
