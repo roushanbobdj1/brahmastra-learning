@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify and extract the reviewed source archive
         run: |
-          printf '%s  %s\n' '13dcefb8e0b989a10118d54bfbb2643b40ecaf4b2326905f41a6fd1383713454' 'Brahmastra_Learning_Source_v0.6.1.zip' | sha256sum --check
-          unzip -q Brahmastra_Learning_Source_v0.6.1.zip -d source
+          printf '%s  %s\n' '4a622df5cadc1193e1aa3f9de65eedf74a678f19778e986187c3e2dc27630cc8' 'Brahmastra_Learning_Source_v0.7.0.zip' | sha256sum --check
+          unzip -q Brahmastra_Learning_Source_v0.7.0.zip -d source
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -34,18 +34,3 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_WEB_PUSH_PUBLIC_KEY: ${{ vars.VITE_WEB_PUSH_PUBLIC_KEY }}
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: source/brahmastra-learning/dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
-    steps:
-      - id: pages
-        uses: actions/deploy-pages@v4
