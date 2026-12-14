@@ -48,7 +48,7 @@ for (let tier = 0; tier < counts.length; tier++) {
           const isFill = sourceQuestion.prompt.includes('Missing word:') && index % 2 === 0;
           const question = {
             type: isFill ? 'fill' : 'mcq', language, prompt: sourceQuestion.prompt,
-            ...(isFill ? {} : { options }),
+            ...(!isFill || /[ऀ-ॿ]/u.test(sourceQuestion.answer) ? { options } : {}),
             explanation: [day.rule, sourceQuestion.feedback].filter(Boolean).join(' '),
             revision: day.specialCase,
           };
@@ -73,7 +73,9 @@ for (let tier = 0; tier < counts.length; tier++) {
         const sourcePrefix = `${language}-${levels[tier]}-lexicon-${index + 1}`;
         const meaning = language === 'en' ? card.hi : card.en;
         add(sourcePrefix+'-meaning', {
-          type:'meaning',prompt: language === 'en' ? `What is the Hindi meaning of “${card.en}”?`
+          type:'meaning',
+          ...(language === 'en' ? { options: [meaning, ...cards.filter(other => other !== card).map(other => other.hi)] } : {}),
+          prompt: language === 'en' ? `What is the Hindi meaning of “${card.en}”?`
             : `“${card.hi}” का अंग्रेज़ी अर्थ क्या है?`,
           explanation:`${card.en} means ${card.hi}.`,revision:`Remember ${card.en} · ${card.hi}.`,
         },{ type:'meaning',value:meaning,variants:[meaning] });
