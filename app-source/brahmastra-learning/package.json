@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/build-worker.mjs",
     "preview": "vite preview",
-    "seed:sql": "node scripts/seed.mjs"
+    "seed:sql": "node scripts/seed.mjs",
+    "test:sql": "node tests/run-sql.mjs",
+    "test:practice": "node tests/level-practice.mjs",
+    "test": "npm run test:sql && npm run test:practice"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -19,6 +22,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "typescript": "^5.9.3",

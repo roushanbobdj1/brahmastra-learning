@@ -1184,3 +1184,19 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 @media(max-width:620px){.knowledge-hero{grid-template-columns:minmax(0,1fr);min-height:250px;padding:1.5rem}.knowledge-hero-copy{position:relative;z-index:1}.knowledge-hero p{max-width:75%}.knowledge-hero-art{position:absolute;right:-25px;top:30px;transform:scale(.65);transform-origin:top right;opacity:.8}.knowledge-section-heading span{font-size:1.08rem}}
 @media(max-width:380px){.knowledge-hero p{max-width:100%}.knowledge-hero-art{opacity:.32}.knowledge-hero h1{font-size:2rem}.knowledge-topic{padding:1.1rem}}
 @media(prefers-reduced-motion:reduce){.knowledge-planet,.knowledge-art-star,.knowledge-topic-sticker,.knowledge-article-sticker,.knowledge-detail-sticker{animation:none}.knowledge-article:hover{transform:none}.knowledge-progress-track i{transition:none}}
+
+
+.level-progress { margin-block: 1rem; }
+.level-track + .level-track { border-top: 1px solid var(--border, #d6d3e0); margin-top: 1.5rem; padding-top: 1rem; }
+.level-path { display: grid; gap: .7rem; padding-left: 1.5rem; }
+.level-path > li { padding: .7rem; border: 1px solid var(--border, #d6d3e0); border-radius: .8rem; }
+.level-path > li[aria-current="step"] { border-width: 2px; }
+.level-path span, .level-path small, .level-practice-action small { display: block; }
+.level-practice-action { display: flex; gap: 1rem; justify-content: space-between; align-items: center; margin-block: .8rem; }
+.level-practice-action small { margin-top: .25rem; }
+.level-practice-quiz fieldset { margin-block: 1rem; padding: 1rem; border: 1px solid var(--border, #d6d3e0); border-radius: .8rem; }
+.level-practice-quiz label { display: flex; gap: .6rem; align-items: baseline; padding: .5rem; }
+.level-practice-quiz input { width: auto; }
+@media (max-width: 600px) {
+  .level-progress .section-heading, .level-practice-action { flex-direction: column; align-items: stretch; }
+}

@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 
-let meter: ReturnType<typeof createClient> | undefined;
+let meter: ReturnType<typeof createClient<any>> | undefined;
 
 async function record(feature: string, model: string, status: number, usage?: Record<string, unknown>) {
   try {
@@ -40,3 +40,4 @@ export function assessmentThinking(model: string) {
   if (model.startsWith('gemini-2.5-flash')) return { thinkingConfig: { thinkingBudget: 0 } };
   return {};
 }
+

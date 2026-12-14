@@ -10,6 +10,7 @@ export type StudyDay = {
 };
 export type StudyCourse = {
   today: string;
+  accessible_lessons?: string[];
   days: StudyDay[];
   activity: Record<string, number>;
   attempts: { lesson_id: string; status: 'passed' | 'retry'; score: number; created_at: string }[];
@@ -26,3 +27,4 @@ export function studyMinutes(course: StudyCourse, today: string) {
   return course.days.flatMap(day => day.tasks).filter(task => task.completed_on === today)
     .reduce((total, task) => total + task.minutes, 0);
 }
+

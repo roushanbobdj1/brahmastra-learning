@@ -147,7 +147,7 @@ type Plan = {
   coverage: unknown[];
 };
 
-type EditorialClient = ReturnType<typeof createClient>;
+type EditorialClient = ReturnType<typeof createClient<any>>;
 
 const courseThemes: Record<string, string[]> = {
   Beginner: ['sounds and letters','introductions','daily routines','asking simple questions','essential verbs','short messages','numbers and dates','describing people','listening for key words','reading a short notice'],
@@ -164,7 +164,7 @@ async function courseLesson(server: EditorialClient, target: { track: string; le
   const themes = courseThemes[target.level] || courseThemes.Beginner;
   const theme = themes[target.available % themes.length];
   const skill = ['Reading','Writing','Speaking','Listening','Grammar','Vocabulary'][target.available%6];
-  const instruction = `Create one substantial original ${target.track==='hi'?'Hindi in Devanagari':'English'} language lesson for ${target.level} learners in India. Topic: ${theme}. Primary skill: ${skill}. Use that value in the skill field. Do not repeat these existing titles or lessons: ${JSON.stringify(existing)}. Teach one concrete language pattern with at least 220 characters of explanation, two distinct useful example pairs [sentence, why it works], an actionable writing prompt, a model response of at least 90 characters, and a speaking prompt with a realistic seconds range and at least three self-check points. Build a learner's capacity to use the skill in real life. Avoid time-sensitive factual claims, fabricated citations, and rote trivia.`;
+  const instruction = `Create one substantial original ${target.track==='hi'?'Hindi in Devanagari':'English'} language lesson for ${target.level} learners in India. Topic: ${theme}. Primary skill: ${skill}. Follow the course sequence Beginner -> Foundation -> Intermediate -> Advanced -> Master. Assume only skills from earlier levels, explicitly review the prerequisite pattern, and then add one new pattern appropriate to this level. A learner must demonstrate all six skills before advancing; do not claim that days studied confer proficiency. Set the skill field to ${skill}. Do not repeat these existing titles or lessons: ${JSON.stringify(existing)}. Teach one concrete language pattern with at least 220 characters of explanation, two distinct useful example pairs [sentence, why it works], an actionable writing prompt, a model response of at least 90 characters, and a speaking prompt with a realistic seconds range and at least three self-check points. Build a learner's capacity to use the skill in real life. Avoid time-sensitive factual claims, fabricated citations, and rote trivia.`;
   const parsed = JSON.parse(textOf(await generate(instruction,{...lesson,
     properties: {...lesson.properties, track:string, level:string, skill:string},
     required:[...lesson.required,'track','level','skill'],
@@ -378,3 +378,4 @@ Deno.serve(async request => {
     return response({ error: 'Generation failed. The approved question bank is still available.' }, 502);
   }
 });
+
