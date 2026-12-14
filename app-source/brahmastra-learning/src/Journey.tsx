@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, BookOpen, Check, Palette, ShieldCheck } from 'lucide-react';
 import { defaultPlan, saveJourney } from './journey';
 import type { LearningPlan, Reminder } from './types';
 import { levels } from './types';
@@ -8,45 +8,139 @@ import { message } from './ui';
 import { studyRpc } from './study';
 import { Placement } from './Placement';
 
-export function Setup({ userId, email, initial, timezone, reminder, save }: {
-  userId:string; email?:string; initial:LearningPlan|null; timezone:string; reminder:Reminder; save:(plan:LearningPlan)=>Promise<void>;
+const themes = [
+  { value: 'violet', label: 'Violet' },
+  { value: 'ocean', label: 'Ocean' },
+  { value: 'sunset', label: 'Sunset' },
+  { value: 'forest', label: 'Forest' },
+] as const;
+
+export function Setup({ userId, email, initial, timezone, reminder, save, back }: {
+  userId: string; email?: string; initial: LearningPlan | null; timezone: string; reminder: Reminder;
+  save: (plan: LearningPlan) => Promise<void>; back?: () => void;
 }) {
-  const [plan,setPlan]=useState<LearningPlan>(initial??defaultPlan(email?.split('@')[0]));
-  const [time,setTime]=useState(reminder.local_time.slice(0,5));
-  const [notifications,setNotifications]=useState(initial ? reminder.enabled : true);
-  const [levelCheck,setLevelCheck]=useState(false);
-  const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  async function submit(event:FormEvent) {
-    event.preventDefault(); setBusy(true);setError('');
-    try { await saveJourney(userId,plan,{...reminder,enabled:notifications,local_time:time,timezone},timezone); await save(plan); }
-    catch(e){setError(message(e));}finally{setBusy(false);}
+  const [plan, setPlan] = useState<LearningPlan>(initial ?? defaultPlan(email?.split('@')[0]));
+  const [time, setTime] = useState(reminder.local_time.slice(0, 5));
+  const [notifications, setNotifications] = useState(initial ? reminder.enabled : true);
+  const [levelCheck, setLevelCheck] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  function changePlan(changes: Partial<LearningPlan>) {
+    setPlan(current => ({ ...current, ...changes }));
   }
-  if (levelCheck) return <div><button className="text-button" onClick={() => setLevelCheck(false)}>Back to course setup</button>
-    <Placement initialTrack={plan.language==='hi'?'hi':'en'} initialLevel={plan.start_level} signedIn onSignIn={() => undefined}
-      onSave={async (track,level) => {
-        setPlan({...plan,language:plan.language==='both'?'both':track,start_level:level,
-          target_level:levels[Math.max(levels.indexOf(level),levels.indexOf(plan.target_level))]});
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await saveJourney(userId, plan, { ...reminder, enabled: notifications, local_time: time || reminder.local_time.slice(0, 5), timezone }, timezone);
+      await save(plan);
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (levelCheck) return <div className="journey-page">
+    <button className="text-button setup-back" onClick={() => setLevelCheck(false)}>
+      <ArrowLeft size={17} /> {initial ? 'Back to course preferences' : 'Back to course setup'}
+    </button>
+    <Placement initialTrack={plan.language === 'hi' ? 'hi' : 'en'} initialLevel={plan.start_level} signedIn
+      onSignIn={() => undefined}
+      onSave={async (track, level) => {
+        changePlan({
+          language: plan.language === 'both' ? 'both' : track,
+          start_level: level,
+          target_level: levels[Math.max(levels.indexOf(level), levels.indexOf(plan.target_level))],
+        });
         setLevelCheck(false);
-      }}/></div>;
-  return <div className="journey-page"><div className="journey-intro"><span className="eyebrow"><Sparkles size={16}/> Personal learning journey</span>
-    <h1>Build a course around your goals.</h1><p>Set a realistic target. If you miss a day, your unfinished lessons are ready when you return.</p></div>
-    <form className="panel journey-form" onSubmit={submit}>
-      <div className="journey-fields"><label>Your display name<input required minLength={2} maxLength={32} value={plan.display_name} onChange={e=>setPlan({...plan,display_name:e.target.value})}/></label>
-      <label>Languages<select value={plan.language} onChange={e=>setPlan({...plan,language:e.target.value as LearningPlan['language']})}><option value="en">English</option><option value="hi">हिन्दी</option><option value="both">English + हिन्दी</option></select></label>
-      <label>Knowledge topics<select value={plan.knowledge} onChange={e=>setPlan({...plan,knowledge:e.target.value as LearningPlan['knowledge']})}><option value="gk">General knowledge</option><option value="current">Current affairs</option><option value="both">Both</option></select></label>
-      <label>Where are you now?<select value={plan.start_level} onChange={e=>{const next=e.target.value as LearningPlan['start_level'];setPlan({...plan,start_level:next,target_level:levels.indexOf(plan.target_level)<levels.indexOf(next)?next:plan.target_level});}}>{levels.map(l=><option key={l}>{l}</option>)}</select></label>
-      <label>Level to reach<select value={plan.target_level} onChange={e=>setPlan({...plan,target_level:e.target.value as LearningPlan['target_level']})}>{levels.filter(l=>levels.indexOf(l)>=levels.indexOf(plan.start_level)).map(l=><option key={l}>{l}</option>)}</select></label>
-      <label>Target in days<input type="number" min="14" max="365" value={plan.target_days} onChange={e=>setPlan({...plan,target_days:Number(e.target.value)})}/></label>
-      <label>Study each day<select value={plan.minutes} onChange={e=>setPlan({...plan,minutes:Number(e.target.value)})}>{[10,15,20,30,45,60].map(n=><option value={n} key={n}>{n} minutes</option>)}</select></label>
-      <label>Daily reminder<input type="time" required value={time} onChange={e=>setTime(e.target.value)}/></label>
-      <label>Color theme<select value={plan.theme??'violet'} onChange={e=>setPlan({...plan,theme:e.target.value as LearningPlan['theme']})}><option value="violet">Violet</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label></div>
-      <button className="text-button" type="button" onClick={() => setLevelCheck(true)}>Take the placement check</button>
-      <label className="toggle-line"><span>Enable study reminders</span><input type="checkbox" checked={notifications} onChange={e=>setNotifications(e.target.checked)}/></label>
-      <label className="toggle-line"><span>Share my display name and study activity on the leaderboard</span><input type="checkbox" checked={plan.leaderboard} onChange={e=>setPlan({...plan,leaderboard:e.target.checked})}/></label>
-      <p className="journey-hint">Changes to preferences apply to future study days. Your current study day and past results are saved.</p>
-      {error&&<p role="alert" className="inline-error">{error}</p>}
-      <button className="button primary" disabled={busy}>{busy?'Saving your course…':initial?'Save course preferences':'Create my course'} <ArrowRight size={18}/></button>
-    </form></div>;
+      }} />
+  </div>;
+
+  return <div className="journey-page setup-page">
+    {back && <button className="text-button setup-back" onClick={back} disabled={busy}><ArrowLeft size={17} /> Back to profile</button>}
+    <header className="setup-hero">
+      <div>
+        <h1>{initial ? 'Course preferences' : 'Set up your course'}</h1>
+        <p>{initial ? 'Changes to your study plan apply to future study days.' : 'Choose what to study and set a daily goal.'}</p>
+      </div>
+      <span className="dashboard-sticker setup-hero-sticker" aria-hidden="true"><BookOpen size={34} /></span>
+    </header>
+
+    <form className="setup-form" onSubmit={submit} aria-busy={busy}>
+      <fieldset className="panel setup-section setup-course" disabled={busy}>
+        <legend><BookOpen size={18} aria-hidden="true" /> Study plan</legend>
+        <div className="journey-fields">
+          <label>Your display name<input required minLength={2} maxLength={32} value={plan.display_name}
+            onChange={e => changePlan({ display_name: e.target.value })} /></label>
+          <label>Languages<select value={plan.language} onChange={e => changePlan({ language: e.target.value as LearningPlan['language'] })}>
+            <option value="en">English</option><option value="hi">हिन्दी</option><option value="both">English + हिन्दी</option>
+          </select></label>
+          <label>Starting level<select value={plan.start_level} onChange={e => {
+            const start = e.target.value as LearningPlan['start_level'];
+            changePlan({ start_level: start, target_level: levels[Math.max(levels.indexOf(start), levels.indexOf(plan.target_level))] });
+          }}>{levels.map(level => <option key={level}>{level}</option>)}</select></label>
+          <label>Target level<select value={plan.target_level} onChange={e => changePlan({ target_level: e.target.value as LearningPlan['target_level'] })}>
+            {levels.slice(levels.indexOf(plan.start_level)).map(level => <option key={level}>{level}</option>)}
+          </select></label>
+          <label>Target in days<input type="number" required min="14" max="365" value={plan.target_days || ''}
+            onChange={e => changePlan({ target_days: Number(e.target.value) })} /></label>
+          <label>Study each day<select value={plan.minutes} onChange={e => changePlan({ minutes: Number(e.target.value) })}>
+            {[10, 15, 20, 30, 45, 60].map(minutes => <option value={minutes} key={minutes}>{minutes} minutes</option>)}
+          </select></label>
+          <label>Knowledge topics<select value={plan.knowledge} onChange={e => changePlan({ knowledge: e.target.value as LearningPlan['knowledge'] })}>
+            <option value="gk">General knowledge</option><option value="current">Current affairs</option><option value="both">Both</option>
+          </select></label>
+        </div>
+        <button className="text-button setup-placement" type="button" onClick={() => setLevelCheck(true)}>
+          Take the placement check <ArrowRight size={16} />
+        </button>
+      </fieldset>
+
+      <fieldset className="panel setup-section" disabled={busy}>
+        <legend><Palette size={18} aria-hidden="true" /> Color theme</legend>
+        <div className="setup-themes">
+          {themes.map(({ value, label }) => <label className="setup-theme" data-swatch={value} key={value}>
+            <input type="radio" name="theme" value={value} checked={(plan.theme ?? 'violet') === value}
+              onChange={() => changePlan({ theme: value })} />
+            <span className="setup-swatch" aria-hidden="true" /><span>{label}</span>
+          </label>)}
+        </div>
+      </fieldset>
+
+      <fieldset className="panel setup-section" disabled={busy}>
+        <legend><Bell size={18} aria-hidden="true" /> Study reminders</legend>
+        <label className="setup-toggle">
+          <span>Enable study reminders</span>
+          <input type="checkbox" checked={notifications} onChange={e => setNotifications(e.target.checked)} />
+        </label>
+        <div className="journey-fields">
+          <label>Reminder time<input type="time" required={notifications} disabled={!notifications} value={time}
+            onChange={e => setTime(e.target.value)} /></label>
+        </div>
+      </fieldset>
+
+      <fieldset className="panel setup-section" disabled={busy}>
+        <legend><ShieldCheck size={18} aria-hidden="true" /> Privacy</legend>
+        <label className="setup-toggle">
+          <span>Join the study leaderboard
+            <small>Share your display name and study activity on the leaderboard.</small>
+          </span>
+          <input type="checkbox" checked={plan.leaderboard} onChange={e => changePlan({ leaderboard: e.target.checked })} />
+        </label>
+      </fieldset>
+
+      <div className="setup-submit">
+        {error && <p role="alert" className="inline-error">{error}</p>}
+        <button className="button primary" disabled={busy}>
+          <Check size={18} /> {busy ? 'Saving…' : initial ? 'Save course preferences' : 'Create my course'}
+        </button>
+      </div>
+    </form>
+  </div>;
 }
 
 type RankEntry = { position: number; name: string; overall: number; weekly: number; streak: number; mine: boolean };
