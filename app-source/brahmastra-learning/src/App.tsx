@@ -70,10 +70,10 @@ export function App() {
     return () => subscription.unsubscribe();
   }, []);
   if (!authReady) return <div className="loading">Opening Brahmastra…</div>;
-  if (pilotOpen) return <Suspense fallback={<div className="loading">Opening course pilot…</div>}>
+  if (pilotOpen) return <Suspense fallback={<div className="loading">Opening course…</div>}>
     <CoursePilot key={session?.user.id ?? 'guest'} userId={session?.user.id} />
   </Suspense>;
-  if (supabase && !session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26} /></span><h1>Brahmastra</h1><p>Build professional English and Hindi skills through a course made for you.</p><span>Learn · Write · Speak · Practise</span><SpeakButton text="Hello! Welcome to Brahmastra." lang="en" label="Test sound" /></div><div className="panel login-panel"><h2>Welcome to your learning journey</h2><Account session={null} close={() => undefined} /><a className="button outline" href="#course-pilot">Try the course pilot</a></div></div>;
+  if (supabase && !session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26} /></span><h1>Brahmastra</h1><p>Build professional English and Hindi skills through a course made for you.</p><span>Learn · Write · Speak · Practise</span><SpeakButton text="Hello! Welcome to Brahmastra." lang="en" label="Test sound" /></div><div className="panel login-panel"><h2>Welcome to your learning journey</h2><Account session={null} close={() => undefined} /><a className="button outline" href="#course-pilot">Open day-wise course</a></div></div>;
   return session ? <RoleGate key={session.user.id} session={session} /> : <Workspace key="guest" session={null} />;
 }
 
@@ -458,7 +458,7 @@ function Workspace({ session }: { session: Session | null }) {
         {courseError && ['home','learn','progress'].includes(section) && <div className="notice error" role="alert"><span>{courseError}</span><button className="text-button" onClick={refreshCourse}>Retry</button></div>}
         {userId && plan && course && section === 'progress' && <ProgressTracker plan={plan} course={course} lessons={allLessons} progress={progress} results={results} reviews={reviews} timezone={profile.timezone} settings={() => navigate('setup')}/>}
         {section === 'learn' && !lesson && <a className="button outline pilot-lesson-entry" href="#course-pilot">
-          <BookOpen size={17} /> Try the course pilot
+          <BookOpen size={17} /> Open day-wise course
         </a>}
         {(!userId || plan) && section === 'learn' && (lesson
           ? <LessonView key={lesson.id} userId={userId} lesson={lesson} done={completed.has(lesson.id)} back={() => setLesson(null)} onNext={following ? () => openLesson(following) : undefined} complete={async () => {

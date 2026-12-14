@@ -2,6 +2,7 @@ export type Question = {
   prompt: string;
   answer: string;
   distractors: string[];
+  feedback?: string;
 };
 
 export type Day = {
@@ -14,7 +15,7 @@ export type Day = {
   questions: Question[];
 };
 
-export type PilotModule = { id: string; track: 'en' | 'hi'; title: string; days: Day[] };
+export type PilotModule = { id: string; track: 'en' | 'hi'; title: string; topic?: string; days: Day[] };
 
 // Keep each authored question and its alternatives together for editorial review.
 export function day(title: string, rule: string, specialCase: string, examples: string[],
