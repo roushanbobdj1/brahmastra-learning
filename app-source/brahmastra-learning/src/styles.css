@@ -138,7 +138,7 @@ small { color: var(--muted); }
 .back-button { margin-top: 21px; }
 .detail-title { padding-top: 17px; }
 .panel { padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); }
-.lesson-panel, .settings-panel { margin-bottom: 14px; }
+.lesson-panel, .settings-panel, .pilot-lesson-entry { margin-bottom: 14px; }
 .lesson-panel h2 { margin-bottom: 9px; }
 .lesson-panel p + p { margin-top: 8px; }
 .lesson-panel p + h2 { margin-top: 18px; }

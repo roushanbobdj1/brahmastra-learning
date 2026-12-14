@@ -27,6 +27,7 @@ import { stopSpeech } from './speech';
 import { levels, type LearningPlan, type WordReview, type Lesson, type QuizMode, type Section, type Track } from './types';
 
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
+const CoursePilot = lazy(() => import('./pilot/CoursePilot'));
 
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
@@ -53,6 +54,12 @@ type InstallEvent = Event & {
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);
+  const [pilotOpen, setPilotOpen] = useState(() => location.hash === '#course-pilot');
+  useEffect(() => {
+    const update = () => setPilotOpen(location.hash === '#course-pilot');
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
   useEffect(() => () => stopSpeech(), [session?.user.id]);
   useEffect(() => {
     if (!supabase) return;
@@ -63,7 +70,10 @@ export function App() {
     return () => subscription.unsubscribe();
   }, []);
   if (!authReady) return <div className="loading">Opening Brahmastra…</div>;
-  if (supabase && !session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26} /></span><h1>Brahmastra</h1><p>Build professional English and Hindi skills through a course made for you.</p><span>Learn · Write · Speak · Practise</span><SpeakButton text="Hello! Welcome to Brahmastra." lang="en" label="Test sound" /></div><div className="panel login-panel"><h2>Welcome to your learning journey</h2><Account session={null} close={() => undefined} /></div></div>;
+  if (pilotOpen) return <Suspense fallback={<div className="loading">Opening course pilot…</div>}>
+    <CoursePilot key={session?.user.id ?? 'guest'} userId={session?.user.id} />
+  </Suspense>;
+  if (supabase && !session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26} /></span><h1>Brahmastra</h1><p>Build professional English and Hindi skills through a course made for you.</p><span>Learn · Write · Speak · Practise</span><SpeakButton text="Hello! Welcome to Brahmastra." lang="en" label="Test sound" /></div><div className="panel login-panel"><h2>Welcome to your learning journey</h2><Account session={null} close={() => undefined} /><a className="button outline" href="#course-pilot">Try the course pilot</a></div></div>;
   return session ? <RoleGate key={session.user.id} session={session} /> : <Workspace key="guest" session={null} />;
 }
 
@@ -447,6 +457,9 @@ function Workspace({ session }: { session: Session | null }) {
         {userId && plan && ['home','learn','progress'].includes(section) && !course && !courseError && <p className="loading inline" role="status">Preparing your learning plan…</p>}
         {courseError && ['home','learn','progress'].includes(section) && <div className="notice error" role="alert"><span>{courseError}</span><button className="text-button" onClick={refreshCourse}>Retry</button></div>}
         {userId && plan && course && section === 'progress' && <ProgressTracker plan={plan} course={course} lessons={allLessons} progress={progress} results={results} reviews={reviews} timezone={profile.timezone} settings={() => navigate('setup')}/>}
+        {section === 'learn' && !lesson && <a className="button outline pilot-lesson-entry" href="#course-pilot">
+          <BookOpen size={17} /> Try the course pilot
+        </a>}
         {(!userId || plan) && section === 'learn' && (lesson
           ? <LessonView key={lesson.id} userId={userId} lesson={lesson} done={completed.has(lesson.id)} back={() => setLesson(null)} onNext={following ? () => openLesson(following) : undefined} complete={async () => {
             await recordLesson(userId, lesson, today);
