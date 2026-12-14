@@ -4,7 +4,12 @@ import { createServer } from 'vite';
 const server = await createServer({ configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false } });
 try {
   const { modules, requiredScore, masteryLength, answerMatches } = await server.ssrLoadModule('/src/pilot/modules.ts');
-  assert.deepEqual(modules.map(module => module.id), ['en-b1', 'en-f1', 'hi-b1', 'hi-f1']);
+  const expected = ['en','hi'].flatMap(track =>
+    [...'bfiam'].flatMap(band => Array.from({ length: 5 }, (_, index) => track + '-' + band + (index + 1))));
+  assert.deepEqual(modules.map(module => module.id), expected);
+  assert.equal(modules.reduce((sum, module) => sum + module.days.length, 0), 300);
+  const pilotIds = new Set(['en-b1', 'en-f1', 'hi-b1', 'hi-f1']);
+  let generatedDays = 0;
   assert.equal(requiredScore, 9);
   assert.equal(masteryLength, 10);
   for (const module of modules) {
@@ -12,22 +17,30 @@ try {
     assert.match(module.days.at(-1).title, /checkpoint/i);
     for (const day of module.days) {
       assert.ok(day.rule && day.specialCase && day.practice && day.model, day.title);
+      assert.ok(![day.rule, day.specialCase, day.practice, day.model, ...day.examples].some(text => /@[a-z]+/.test(text)), day.title);
+      if (!pilotIds.has(module.id)) {
+        generatedDays++;
+        assert.ok(day.questions.slice(2, 12).some(question => question.distractors.length === 1), day.title);
+        assert.ok(day.questions.slice(12, 22).some(question => question.distractors.length === 1), day.title);
+      }
       assert.equal(day.examples.length, 2, day.title);
       assert.equal(day.questions.length, 2 + 2 * masteryLength, day.title);
       assert.equal(new Set(day.questions.map(question => question.prompt)).size, day.questions.length, day.title);
       for (const { prompt, answer, distractors } of day.questions) {
         assert.ok(prompt && answer, day.title);
-        assert.equal(distractors.length, 2, prompt);
+        assert.ok(distractors.length === 1 || distractors.length === 2, prompt);
         assert.ok(distractors.every(Boolean), prompt);
         assert.ok(!distractors.some(option => answerMatches(option, answer)), prompt);
-        assert.notEqual(distractors[0], distractors[1], prompt);
+        assert.equal(new Set(distractors).size, distractors.length, prompt);
+        assert.ok(![prompt, answer, ...distractors].some(text => /@[a-z]+/.test(text)), prompt);
       }
     }
   }
+  assert.equal(generatedDays, 276);
   assert.ok(answerMatches('  Do  ', 'do'));
   assert.ok(answerMatches('  कहाँ  ', 'कहाँ'));
   assert.ok(!answerMatches('are', 'is'));
-  console.log('PASS: 24 day plans, all question banks, separate retry forms, and answer normalization.');
+  console.log('PASS: 300 day plans, including all 276 additions, with disjoint retry prompts and valid answer options.');
 } finally {
   await server.close();
 }

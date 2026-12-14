@@ -33,7 +33,7 @@
 .pilot-lesson-hero p { margin: 0 0 8px; }
 .pilot-settings, .pilot-schedule, .pilot-step { margin-bottom: 16px; padding: clamp(16px, 4vw, 28px); }
 .pilot-settings h2, .pilot-schedule h2, .pilot-step h2 { margin: 0 0 8px; }
-.pilot-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.pilot-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
 .pilot-controls label { display: grid; gap: 6px; font-weight: 650; }
 .pilot-controls select { width: 100%; min-width: 0; }
 .pilot-muted { color: #554c66; margin-block: 10px; }
@@ -71,7 +71,7 @@
 .pilot-step h3 { margin: 0 0 6px; }
 .pilot-step p + p { margin-top: 8px; }
 .pilot-question { display: grid; gap: 9px; margin: 14px 0; padding: 0; border: 0; min-inline-size: 0; }
-.pilot-question legend { font-weight: 700; margin-bottom: 8px; }
+.pilot-question legend { font-weight: 700; margin-bottom: 8px; white-space: pre-line; }
 .pilot-option { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid #dcd2ec; border-radius: 10px; cursor: pointer; }
 .pilot-option:has(input:checked) { border-color: #6643a4; background: #f3edfc; }
 .pilot-option input { width: 18px; height: 18px; margin: 0; accent-color: #6643a4; flex-shrink: 0; }

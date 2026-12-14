@@ -8,10 +8,15 @@ import './pilot.css';
 
 type Duration = 10 | 30;
 type Progress = Record<string, number>;
-type Preferences = { moduleId: string; duration: Duration };
+type CourseLength = 30 | 60 | 90;
+type Preferences = { moduleId: string; duration: Duration; entry?: number; length?: CourseLength };
 type Phase = 'learn' | 'practice' | 'mastery' | 'result';
 
-const defaults: Preferences = { moduleId: 'en-b1', duration: 10 };
+const defaults: Preferences = { moduleId: 'en-b1', duration: 10, entry: 0, length: 30 };
+const levels = ['Beginner', 'Foundation', 'Intermediate', 'Advanced', 'Master'];
+const modulesPerLevel = 5;
+const daysPerModule = 6;
+const courseLengths: CourseLength[] = [30, 60, 90];
 
 function read<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback; }
@@ -33,10 +38,23 @@ export default function CoursePilot({ userId }: { userId?: string }) {
   const [preferences, setPreferences] = useState(() => read(storage + ':preferences', defaults));
   const [progress, setProgress] = useState(() => read<Progress>(storage + ':progress', {}));
   const [dayIndex, setDayIndex] = useState<number | null>(null);
-  const module = modules.find(candidate => candidate.id === preferences.moduleId) ?? modules[0];
+  const requested = modules.find(candidate => candidate.id === preferences.moduleId) ?? modules[0];
+  const track = requested.track;
+  const trackModules = modules.filter(candidate => candidate.track === track);
+  const previousEntry = Math.floor(trackModules.indexOf(requested) / modulesPerLevel);
+  const savedEntry = preferences.entry ?? previousEntry;
+  const entry = Number.isInteger(savedEntry) && savedEntry >= 0 && savedEntry < levels.length ? savedEntry : previousEntry;
+  const availableLengths = courseLengths.filter(length => length <= (levels.length - entry) * 30);
+  const length = availableLengths.includes(preferences.length ?? 30) ? preferences.length ?? 30 : availableLengths.at(-1)!;
+  const plan = trackModules.slice(entry * modulesPerLevel, entry * modulesPerLevel + length / daysPerModule);
+  const unlockedCount = plan.findIndex(candidate => completedDays(progress, candidate) < daysPerModule);
+  const accessible = unlockedCount === -1 ? plan.length : unlockedCount + 1;
+  const modulePosition = plan.findIndex(candidate => candidate.id === requested.id);
+  const position = modulePosition >= 0 && modulePosition < accessible ? modulePosition : accessible - 1;
+  const module = plan[position];
   const duration = preferences.duration === 30 ? 30 : 10;
   const completed = completedDays(progress, module);
-
+  const planCompleted = plan.reduce((sum, candidate) => sum + completedDays(progress, candidate), 0);
   useEffect(() => {
     write(storage + ':preferences', preferences);
   }, [preferences, storage]);
@@ -65,7 +83,31 @@ export default function CoursePilot({ userId }: { userId?: string }) {
     window.scrollTo(0, 0);
   }
 
-  const langName = module.track === 'en' ? 'English' : 'Hindi';
+  function selectPlan(nextTrack: 'en' | 'hi', nextEntry: number, nextLength: CourseLength) {
+    const available = courseLengths.filter(value => value <= (levels.length - nextEntry) * 30);
+    const newLength = available.includes(nextLength) ? nextLength : available.at(-1)!;
+    const nextPlan = modules.filter(candidate => candidate.track === nextTrack)
+      .slice(nextEntry * modulesPerLevel, nextEntry * modulesPerLevel + newLength / daysPerModule);
+    const next = nextPlan.find(candidate => completedDays(progress, candidate) < daysPerModule) ?? nextPlan.at(-1)!;
+    open(null);
+    setPreferences({ moduleId: next.id, duration, entry: nextEntry, length: newLength });
+  }
+
+  function nextDay() {
+    if (dayIndex === null) return;
+    if (dayIndex + 1 < module.days.length) {
+      open(dayIndex + 1);
+      return;
+    }
+    const next = plan[position + 1];
+    if (next && position + 1 < accessible) {
+      setPreferences({ moduleId: next.id, duration, entry, length });
+      setDayIndex(0);
+      window.scrollTo(0, 0);
+    } else open(null);
+  }
+
+  const langName = track === 'en' ? 'English' : 'Hindi';
 
   return <main className="pilot-shell">
     <div className="pilot-frame">
@@ -73,29 +115,30 @@ export default function CoursePilot({ userId }: { userId?: string }) {
         ? <>
           <a className="text-button pilot-back" href="#learn"><ArrowLeft size={17} /> All Brahmastra lessons</a>
           <header className="pilot-hero">
-            <div><h1>Brahmastra course pilot</h1>
+            <div><h1>Brahmastra day-wise course</h1>
               <p>Rule samjho, practice karo, phir mastery check do.</p></div>
             <span className="pilot-hero-icon" aria-hidden="true"><BookOpen size={34} /></span>
           </header>
           <section className="panel pilot-settings" aria-labelledby="pilot-settings">
-            <h2 id="pilot-settings">Apna lesson plan chuno</h2>
+            <h2 id="pilot-settings">Apna course plan chuno</h2>
             <div className="pilot-controls">
               <label>Language
-                <select value={module.track} onChange={event => {
-                  const next = modules.find(candidate => candidate.track === event.target.value && candidate.title === module.title);
-                  if (next) setPreferences({ moduleId: next.id, duration });
-                }}>
+                <select value={track} onChange={event => selectPlan(event.target.value === 'hi' ? 'hi' : 'en', entry, length)}>
                   <option value="en">English</option><option value="hi">Hindi</option>
                 </select>
               </label>
-              <label>Level
-                <select value={module.id} onChange={event => setPreferences({ moduleId: event.target.value, duration })}>
-                  {modules.filter(candidate => candidate.track === module.track).map(candidate =>
-                    <option value={candidate.id} key={candidate.id}>{candidate.title}</option>)}
+              <label>Starting level
+                <select value={entry} onChange={event => selectPlan(track, Number(event.target.value), length)}>
+                  {levels.map((level, index) => <option value={index} key={level}>{level}</option>)}
+                </select>
+              </label>
+              <label>Course length
+                <select value={length} onChange={event => selectPlan(track, entry, Number(event.target.value) as CourseLength)}>
+                  {availableLengths.map(value => <option value={value} key={value}>{value} study days</option>)}
                 </select>
               </label>
               <label>Study time
-                <select value={duration} onChange={event => setPreferences({ moduleId: module.id, duration: event.target.value === '30' ? 30 : 10 })}>
+                <select value={duration} onChange={event => setPreferences({ moduleId: module.id, entry, length, duration: event.target.value === '30' ? 30 : 10 })}>
                   <option value={10}>10 minutes</option><option value={30}>30 minutes</option>
                 </select>
               </label>
@@ -106,12 +149,19 @@ export default function CoursePilot({ userId }: { userId?: string }) {
           </section>
           <section className="panel pilot-schedule" aria-labelledby="pilot-days">
             <div className="pilot-section-heading"><h2 id="pilot-days">{langName} · {module.title}</h2>
-              <span>{completed}/{module.days.length} days complete</span></div>
-            <p>9/10 par agla day khulega. Pilot progress isi browser mein save hoti hai.</p>
+              <span>{planCompleted}/{length} course days complete</span></div>
+            <label className="input-label">Module
+              <select value={module.id} onChange={event => setPreferences({ ...preferences, moduleId: event.target.value, entry, length })}>
+                {plan.map((candidate, index) => <option value={candidate.id} key={candidate.id} disabled={index >= accessible}>
+                  {candidate.title}{candidate.topic ? ' · ' + candidate.topic : ''}{index >= accessible ? ' (Locked)' : ''}
+                </option>)}
+              </select>
+            </label>
+            <p>9/10 par agla day khulega. Course progress isi browser mein save hoti hai.</p>
             <ol className="pilot-day-list">{module.days.map((day, index) =>
               <li key={day.title}>
                 <button className="pilot-day" type="button" disabled={index > completed} onClick={() => open(index)}>
-                  <span className="pilot-day-number">Day {index + 1}</span>
+                  <span className="pilot-day-number">Day {position * daysPerModule + index + 1}</span>
                   <strong lang={module.track}>{day.title}</strong>
                   <span>{index < completed ? <><CheckCircle2 size={17} /> Complete</>
                     : index > completed ? <><LockKeyhole size={17} /> Locked</> : <><ArrowRight size={17} /> Start</>}</span>
@@ -120,17 +170,18 @@ export default function CoursePilot({ userId }: { userId?: string }) {
           </section>
         </>
         : <>
-          <button className="text-button pilot-back" type="button" onClick={() => open(null)}><ArrowLeft size={17} /> All pilot days</button>
+          <button className="text-button pilot-back" type="button" onClick={() => open(null)}><ArrowLeft size={17} /> All course days</button>
           <Lesson key={module.id + ':' + dayIndex + ':' + duration} day={module.days[dayIndex]} index={dayIndex}
             module={module} duration={duration} audio={Boolean(userId)} alreadyComplete={dayIndex < completed} onPass={() => finish(dayIndex)}
-            onNext={() => open(dayIndex + 1 < module.days.length ? dayIndex + 1 : null)} />
+            planDay={position * daysPerModule + dayIndex + 1} hasNextModule={Boolean(plan[position + 1])}
+            onNext={nextDay} />
         </>}
     </div>
   </main>;
 }
 
-function Lesson({ day, index, module, duration, audio, alreadyComplete, onPass, onNext }: {
-  day: Day; index: number; module: PilotModule; duration: Duration; audio: boolean; alreadyComplete: boolean; onPass: () => void; onNext: () => void;
+function Lesson({ day, index, module, duration, audio, alreadyComplete, planDay, hasNextModule, onPass, onNext }: {
+  day: Day; index: number; module: PilotModule; duration: Duration; audio: boolean; alreadyComplete: boolean; planDay: number; hasNextModule: boolean; onPass: () => void; onNext: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>('learn');
   const [guidedIndex, setGuidedIndex] = useState(0);
@@ -180,7 +231,7 @@ function Lesson({ day, index, module, duration, audio, alreadyComplete, onPass, 
 
   return <>
     <header className="pilot-hero pilot-lesson-hero">
-      <div><p>{module.track === 'en' ? 'English' : 'Hindi'} · {module.title} · Day {index + 1}</p>
+      <div><p>{module.track === 'en' ? 'English' : 'Hindi'} · {module.title} · Day {planDay}</p>
         <h1 lang={module.track}>{day.title}</h1></div>
       <span className="pilot-duration"><Clock3 size={18} /> {duration} min</span>
     </header>
@@ -191,8 +242,8 @@ function Lesson({ day, index, module, duration, audio, alreadyComplete, onPass, 
 
     {phase === 'learn' && <section className="panel pilot-step">
       <h2 tabIndex={-1} ref={heading}>Pehle rule samjho</h2>
-      <div className="pilot-rule"><h3>Grammar rule</h3><p>{day.rule}</p></div>
-      <div className="pilot-exception"><h3>Special case</h3><p>{day.specialCase}</p></div>
+      <div className="pilot-rule"><h3>Grammar rule</h3>{day.rule.split('\n').map(rule => <p key={rule}>{rule}</p>)}</div>
+      <div className="pilot-exception"><h3>Special case</h3>{day.specialCase.split('\n').map(rule => <p key={rule}>{rule}</p>)}</div>
       <div className="pilot-examples"><h3>Worked examples</h3>
         {day.examples.map(example => <p key={example}>{example}</p>)}
         {audio && <SpeakButton text={day.examples.map(example => example.split(' — ')[0]).join(' ')}
@@ -247,10 +298,10 @@ function Lesson({ day, index, module, duration, audio, alreadyComplete, onPass, 
       {score < masteryLength && <details className="pilot-review">
         <summary>Missed answers dekho</summary>
         <ul>{mastery.map((item, position) => answerMatches(responses[position], item.answer) ? null :
-          <li key={item.prompt}><strong>{item.prompt}</strong><br />Sahi jawab: {item.answer}</li>)}</ul>
+          <li key={item.prompt}><strong>{item.prompt}</strong><br />Sahi jawab: {item.answer}{item.feedback && <><br />{item.feedback}</>}</li>)}</ul>
       </details>}
       {passed
-        ? <button className="button primary" type="button" onClick={onNext}>{index + 1 === module.days.length ? 'Finish module' : 'Next day'} <ArrowRight size={18} /></button>
+        ? <button className="button primary" type="button" onClick={onNext}>{index + 1 < module.days.length ? 'Next day' : hasNextModule ? 'Next module' : 'Finish course'} <ArrowRight size={18} /></button>
         : <button className="button primary" type="button" onClick={() => { setAttempt(attempt + 1); setResponses([]); go('mastery'); }}>Retry mastery check</button>}
     </section>}
   </>;
