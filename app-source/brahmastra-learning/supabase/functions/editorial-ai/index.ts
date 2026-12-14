@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.95.3';
 import { fetchNewsEvidence, type NewsEvidence } from '../_shared/news-evidence.ts';
-import { geminiFetch, assessmentThinking } from '../_shared/gemini-usage.ts';
+import { assessmentThinking } from '../_shared/gemini-usage.ts';
+import { routedGeminiFetch, hasGeminiKey } from '../_shared/gemini-router.ts';
 
 type EditorialClient = SupabaseClient<any>;
 
@@ -61,11 +62,11 @@ async function generate(prompt: string, output?: object, background = false, com
     };
     let response: Response;
     try {
-      response = await geminiFetch('editorial-ai',model,
+      response = await routedGeminiFetch('editorial-ai',model,
         'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
-          method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':env('GEMINI_API_KEY')},
+          method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify(payload),signal:AbortSignal.timeout(output ? (compact ? 40000 : 18000) : 24000),
-        });
+        }, 'question');
     } catch (error) { if (index+1<models.length) continue; throw error; }
     if ((response.status===429 || response.status>=500) && index+1<models.length) continue;
     if (response.status===429) throw new GeminiRateLimitError();
@@ -277,7 +278,7 @@ Deno.serve(async request => {
     const { data: isAdmin } = await client.rpc('is_content_admin');
     if (!isAdmin) return response({ error: 'Content admin access required' }, 403);
   }
-  if (!env('GEMINI_API_KEY')) return response({ error: 'Set GEMINI_API_KEY in Supabase Function Secrets' }, 503);
+  if (!hasGeminiKey()) return response({ error: 'Set GEMINI_API_KEY in Supabase Function Secrets' }, 503);
   let params: { type?: ContentType; category?: Category; topic?: string; level?: string; count?: number; refill?: boolean; dailyRetry?: boolean };
   try { params = await request.json(); }
   catch { return response({ error: 'Invalid request' }, 400); }
