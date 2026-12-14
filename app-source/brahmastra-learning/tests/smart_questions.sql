@@ -38,35 +38,53 @@ begin
   if repaired is distinct from assigned then raise exception 'Safe legacy prompt copies changed on resume'; end if;
 end;
 $$;
--- Keep English-target translations playable and replace only unanswered Hindi-target items.
+-- Hindi-target translations have one correct choice, including in saved attempts.
 do $$
-declare hindi_item jsonb; answered_item jsonb; english_item jsonb; assigned jsonb; repaired jsonb; answers jsonb;
+declare hindi_row record; hindi_item jsonb; english_item jsonb; assigned jsonb; repaired jsonb; options jsonb;
+  learner uuid := '00000000-0000-4000-8000-000000000000';
 begin
+  select * into strict hindi_row from learning_private.practice_candidates(30,'en')
+    where question->>'type'='translation' and solution->>'value' ~ '[ऀ-ॿ]' order by id limit 1;
   select learning_private.public_item(question) || jsonb_build_object('id',id)
-  into strict hindi_item from learning_private.practice_bank
-  where id='starter-30-en-f-lexicon-1-translation';
-  select learning_private.public_item(question) || jsonb_build_object('id',id)
-  into strict answered_item from learning_private.practice_bank
-  where id='starter-30-en-f-lexicon-2-translation';
-  select learning_private.public_item(question) || jsonb_build_object('id',id)
-  into strict english_item from learning_private.practice_candidates(30,'hi')
-  where question->>'type'='translation' limit 1;
+    into strict english_item from learning_private.practice_candidates(30,'hi')
+    where question->>'type'='translation' limit 1;
 
+  hindi_item := learning_private.public_item(hindi_row.question-'options') || jsonb_build_object('id',hindi_row.id);
+  assigned := jsonb_build_array(hindi_item,english_item);
+  repaired := learning_private.refresh_practice_items(learner,30,assigned,'{}');
+  if repaired is distinct from assigned then
+    raise exception 'Eligible saved translations were replaced';
+  end if;
+  options := learning_private.public_practice_items(repaired,'saved-attempt')->0->'options';
+  if coalesce(jsonb_array_length(options),0)<3
+    or (select count(*) from jsonb_array_elements_text(options) option
+      where learning_private.grade_item(hindi_row.solution,jsonb_build_object('value',option)))<>1
+    or coalesce(jsonb_array_length(english_item->'options'),0)<>0 then
+    raise exception 'Translation answer format is wrong';
+  end if;
+
+  -- A missing or ambiguous choice set must never fall back to Hindi typing.
+  if not learning_private.practice_translation_requires_hindi_typing(
+    hindi_row.question || jsonb_build_object('options',jsonb_build_array(
+      hindi_row.solution->>'value',regexp_replace(hindi_row.solution->>'value','[.।]$','')
+    )),hindi_row.solution) then
+      raise exception 'A choice set with two accepted spellings was eligible';
+  end if;
+  update learning_private.practice_bank set question=question-'options'
+    where question->>'type'='translation' and question->>'prompt'=hindi_row.question->>'prompt';
   if exists(select 1 from learning_private.practice_candidates(30,'en')
-    where question->>'type'='translation' and solution->>'value' ~ '[ऀ-ॿ]') then
-    raise exception 'Hindi-target translation was assigned';
+    where question->>'prompt'=hindi_row.question->>'prompt') then
+    raise exception 'Hindi-target translation without choices was eligible';
   end if;
-  assigned := jsonb_build_array(hindi_item,english_item,answered_item);
-  answers := jsonb_build_object(answered_item->>'id',jsonb_build_object('correct',true));
-  repaired := learning_private.refresh_practice_items('00000000-0000-4000-8000-000000000000',30,assigned,answers);
-  if jsonb_array_length(repaired)<>3 or repaired->1 is distinct from english_item
-    or repaired->2 is distinct from answered_item or repaired->0->>'language'<>'en'
-    or repaired->0->>'id'=hindi_item->>'id' then
-    raise exception 'Translation repair changed the wrong question or lost progress';
+  repaired := learning_private.refresh_practice_items(learner,30,assigned,'{}');
+  if jsonb_array_length(repaired)<>2 or repaired->1 is distinct from english_item
+    or repaired->0->>'id'=hindi_row.id then
+      raise exception 'A saved Hindi typing question was not replaced safely';
   end if;
-  if repaired is distinct from learning_private.refresh_practice_items(
-    '00000000-0000-4000-8000-000000000000',30,repaired,answers) then
-    raise exception 'Translation repair is not stable on resume';
+  if learning_private.refresh_practice_items(learner,30,assigned,jsonb_build_object(
+    hindi_row.id,jsonb_build_object('correct',true)
+  )) is distinct from assigned then
+    raise exception 'A previously answered translation changed';
   end if;
 end;
 $$;
