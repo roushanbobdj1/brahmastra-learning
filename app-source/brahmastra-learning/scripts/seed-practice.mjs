@@ -89,7 +89,9 @@ for (let tier = 0; tier < counts.length; tier++) {
         },{ type:'fill',value:card.en,variants:[card.en] });
         const translated = language === 'en' ? card.translation : card.sentence;
         add(sourcePrefix+'-translation', {
-          type:'translation',prompt: language === 'en' ? `Translate into Hindi: ${card.sentence}`
+          type:'translation',
+          ...(language === 'en' ? { options: [translated, ...cards.filter(other => other !== card).map(other => other.translation)] } : {}),
+          prompt: language === 'en' ? `Translate into Hindi: ${card.sentence}`
             : `अंग्रेज़ी में अनुवाद करें: ${card.translation}`,
           explanation:`${card.sentence} · ${card.translation}`,revision:`Focus on ${card.en} · ${card.hi}.`,
         },{ type:'translation',value:translated,variants:[translated,translated.replace(/[.।]$/u,'')] });
