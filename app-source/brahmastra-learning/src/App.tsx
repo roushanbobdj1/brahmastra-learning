@@ -102,7 +102,7 @@ function Learner({ session }: { session: Session }) {
   }
   useEffect(() => { void reload(); }, []);
   useEffect(() => {
-    const onRoute = () => setSection(route());
+    const onRoute = () => { const next = route(); setSection(next); if (next === 'progress') void reload(); };
     const onVisible = () => { if (!document.hidden) void reload(); };
     window.addEventListener('hashchange',onRoute); document.addEventListener('visibilitychange',onVisible);
     window.addEventListener('online',onVisible);
@@ -110,6 +110,7 @@ function Learner({ session }: { session: Session }) {
   }, []);
   function navigate(next: Section) {
     setMobileMenu(false); setSection(next); history.pushState(null,'',next === 'home' ? location.pathname : '#' + next);
+    if (next === 'progress') void reload();
     window.scrollTo(0,0);
   }
   if (!ready) return <div className="loading">Loading your learning plan…</div>;
@@ -128,6 +129,9 @@ function Learner({ session }: { session: Session }) {
   const current = Math.min(overview.step,150);
   const inTier = current <= 10 ? current : current <= 30 ? current-10 : current <= 60 ? current-30 : current <= 100 ? current-60 : current-100;
   const tierSize = current <= 10 ? 10 : current <= 30 ? 20 : current <= 60 ? 30 : current <= 100 ? 40 : 50;
+  const assignedStart = ({ Beginner: 1, Foundation: 11, Intermediate: 31, Advanced: 61, Master: 101 } as Record<string,number>)[overview.placement?.result_level ?? 'Beginner'] ?? 1;
+  const stepsPassed = Math.max(0, Math.min(151, overview.step) - assignedStart);
+  const assignedSteps = 151 - assignedStart;
   const canPractice = overview.step <= 150 && overview.last_advanced !== overview.today;
   const period = quizMode === 'weekly' ? weekStart(day) : day;
   return <div className="shell" data-theme={plan.theme ?? 'violet'}>
@@ -154,10 +158,11 @@ function Learner({ session }: { session: Session }) {
         <div className="dashboard-grid"><section className="panel study-focus"><h2>Latest Practice Score</h2><strong>{historyRows.find(row => row.score != null)?.score == null ? '—' : `${historyRows.find(row => row.score != null)?.score}/${historyRows.find(row => row.score != null)?.total}`}</strong></section>
           <section className="panel study-focus"><h2>Daily Quiz</h2><button className="button outline" onClick={() => navigate('quiz')}>Open quiz</button></section></div></>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
-      {section === 'progress' && <div className="journey-page"><header className="intro"><h1>Progress</h1><p>{overview.step > 150 ? '150 of 150 steps completed' : `${overview.level} ${inTier}/${tierSize}`}</p></header>
-        <div className="panel study-focus"><h2>Steps passed</h2><strong>{Math.min(150,overview.step-1)}/150</strong><p>Progress is shared across your devices.</p></div>
+      {section === 'progress' && <div className="journey-page"><header className="intro"><h1>Progress</h1><p>{overview.step > 150 ? 'Assigned practice path complete' : `${overview.level} ${inTier}/${tierSize}`}</p></header>
+        <div className="panel study-focus"><h2>Practice steps passed</h2><strong>{stepsPassed}/{assignedSteps}</strong>
+          <p>{assignedStart > 1 ? `Your level check placed you at ${overview.placement?.result_level}. Earlier steps were not assigned. ` : ''}Progress is shared across your devices.</p></div>
         <div className="studio-coverage">{[['Beginner',1,10],['Foundation',11,30],['Intermediate',31,60],['Advanced',61,100],['Master',101,150]].map(([name,start,end]) =>
-          <div key={name}><span>{name}</span><strong>{Math.min(Number(end)-Number(start)+1,Math.max(0,overview.step-Number(start)))}/{Number(end)-Number(start)+1}</strong></div>)}</div>
+          <div key={name}><span>{name}</span><strong>{Number(end) < assignedStart ? 'Placed ahead' : `${Math.min(Number(end)-Number(start)+1,Math.max(0,overview.step-Number(start)))}/${Number(end)-Number(start)+1}`}</strong></div>)}</div>
         <section className="panel study-focus"><h2>Recent practice</h2>{historyRows.length ? historyRows.slice(0,20).map(row =>
           <div key={`${row.day}-${row.attempt}`}><span>{row.day} · Step {row.step} · Attempt {row.attempt}</span>
             <strong> {row.score == null ? 'In progress' : `${row.score}/${row.total} · ${row.passed ? 'Passed' : 'Retry'}`}</strong></div>) : <p>Start today’s practice to see your history.</p>}</section></div>}
