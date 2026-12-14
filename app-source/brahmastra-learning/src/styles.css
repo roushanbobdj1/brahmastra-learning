@@ -390,9 +390,16 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 .tutor-feedback{margin-top:1rem;padding:1.2rem;border:1px solid #d8c9f4;border-radius:16px;background:#f8f5ff;line-height:1.6}
 .tutor-feedback h3{margin:0 0 .6rem;color:#49347d}.tutor-feedback p{margin:.45rem 0}.tutor-feedback small{color:#675c7c}
 
-.shell[data-theme="ocean"] { --brand:#175884; --theme-bg:#edf6fc; --theme-button:#175884; --theme-soft:#e1f0fb; --theme-dark:#123855; }
-.shell[data-theme="sunset"] { --brand:#a23859; --theme-bg:#fff4f2; --theme-button:#993652; --theme-soft:#ffe7e4; --theme-dark:#59233d; }
-.shell[data-theme="forest"] { --brand:#246350; --theme-bg:#eff8f1; --theme-button:#246350; --theme-soft:#e3f2e6; --theme-dark:#143b31; }
+.dashboard-theme-preview {
+  --brand: #5a3ad6;
+  --theme-bg: initial;
+  --theme-button: initial;
+  --theme-soft: initial;
+  --theme-dark: initial;
+}
+:is(.shell, .dashboard-theme-preview)[data-theme="ocean"] { --brand:#175884; --theme-bg:#edf6fc; --theme-button:#175884; --theme-soft:#e1f0fb; --theme-dark:#123855; }
+:is(.shell, .dashboard-theme-preview)[data-theme="sunset"] { --brand:#a23859; --theme-bg:#fff4f2; --theme-button:#993652; --theme-soft:#ffe7e4; --theme-dark:#59233d; }
+:is(.shell, .dashboard-theme-preview)[data-theme="forest"] { --brand:#246350; --theme-bg:#eff8f1; --theme-button:#246350; --theme-soft:#e3f2e6; --theme-dark:#143b31; }
 .shell[data-theme] { background:var(--theme-bg,#f8f8fd); }
 .shell[data-theme] .button.primary { background:var(--theme-button,#6544e3); }
 .shell[data-theme] .button.primary:hover:not(:disabled) { filter:brightness(.9); }
@@ -751,3 +758,86 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
   .setup-course { grid-row: auto; }
   .setup-submit { justify-items: stretch; }
 }
+
+/* The theme picker uses the same palette and artwork as Home. */
+.dashboard-theme-example { min-width: 0; margin: 0; }
+.dashboard-theme-example figcaption { margin-bottom: .45rem; font-size: .84rem; font-weight: 800; }
+.dashboard-theme-preview {
+  display: grid;
+  gap: .7rem;
+  padding: .65rem;
+  border: 1px solid #e3daec;
+  border-radius: 17px;
+  background: var(--theme-bg, #f8f8fd);
+}
+.theme-preview-home {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  justify-self: start;
+  padding: .25rem .45rem;
+  border-radius: 7px;
+  background: var(--theme-soft, #eee9ff);
+  color: var(--brand);
+  font-size: .72rem;
+  font-weight: 800;
+}
+.dashboard-theme-preview .learner-hero {
+  grid-template-columns: minmax(0, 1fr) 51px;
+  min-height: 88px;
+  gap: .5rem;
+  padding: .65rem;
+  border-radius: 13px;
+  box-shadow: none;
+  animation: none;
+}
+.theme-preview-welcome { display: grid; gap: .3rem; overflow-wrap: anywhere; }
+.theme-preview-welcome strong { font: 800 1rem/1.2 var(--heading); }
+.theme-preview-welcome span { font-size: .7rem; color: #f0ebff; }
+.theme-preview-book { position: relative; height: 57px; }
+.dashboard-theme-preview .book-scene {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: auto;
+  width: 183px;
+  height: 196px;
+  opacity: 1;
+  transform: scale(.31);
+  transform-origin: top left;
+}
+.dashboard-theme-preview :is(.book-mascot, .book-spark, .plan-sticker, .plan-sticker-spark) { animation: none; }
+.theme-preview-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+.dashboard-theme-preview .cartoon-card {
+  display: grid;
+  place-items: center;
+  min-height: 37px;
+  border-radius: 10px 8px 11px 8px;
+  box-shadow: 0 2px 0 var(--card-lift);
+}
+.dashboard-theme-preview .cartoon-card::before { content: none; }
+.dashboard-theme-preview .card-sticker { width: 23px; height: 23px; border-width: 2px; }
+.dashboard-theme-preview .theme-preview-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .55rem;
+  border: 1px solid #d9c9ef;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 #e8def4;
+  animation: none;
+}
+.theme-preview-plan strong { display: block; font-size: .77rem; }
+.dashboard-theme-preview .button.primary {
+  margin-top: .35rem;
+  min-height: 0;
+  padding: .3rem .45rem;
+  gap: .3rem;
+  border-radius: 7px;
+  background: var(--theme-button, #6544e3);
+  font-size: .65rem;
+}
+.dashboard-theme-preview .plan-sticker { width: 48px; flex: 0 0 auto; }
+.dashboard-theme-preview .plan-sticker-book { border-width: 2px; }
+.dashboard-theme-preview .plan-sticker-pencil { border-width: 1px; }

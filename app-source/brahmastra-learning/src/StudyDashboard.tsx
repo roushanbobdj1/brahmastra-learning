@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flame, Gamepad2, Lightbulb, ListChecks, LockKeyhole, Pencil, Sparkles, Star, Target, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flame, Gamepad2, House, Lightbulb, ListChecks, LockKeyhole, Pencil, Sparkles, Star, Target, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { addDays, dayIn, streakDays, supabase } from './api';
 import { studyMinutes, studyRpc } from './study';
@@ -24,6 +24,43 @@ export function PlanSticker() {
   </div>;
 }
 
+function DashboardBook() {
+  return <div className="book-scene" aria-hidden="true">
+    <span className="book-spark one">✦</span><span className="book-spark two">✧</span>
+    <div className="book-mascot">
+      <div className="book-face"><span className="book-eye" /><span className="book-eye" /><span className="book-smile" /></div>
+      <div className="book-spine" />
+    </div>
+    <span className="book-pencil">✏</span>
+  </div>;
+}
+
+export function DashboardThemePreview({ plan }: { plan: LearningPlan }) {
+  return <figure className="dashboard-theme-example">
+    <figcaption>Dashboard preview</figcaption>
+    <div className="dashboard-canvas dashboard-theme-preview" data-theme={plan.theme ?? 'violet'} aria-hidden="true">
+      <span className="theme-preview-home"><House size={13} /> Home</span>
+      <div className="learner-hero">
+        <div className="theme-preview-welcome">
+          <strong>Welcome back, {plan.display_name || 'Learner'}!</strong>
+          <span>{plan.minutes} min daily goal</span>
+        </div>
+        <div className="theme-preview-book"><DashboardBook /></div>
+      </div>
+      <div className="theme-preview-metrics">
+        <span className="cartoon-card"><span className="dashboard-sticker card-sticker"><CalendarDays size={14} /></span></span>
+        <span className="cartoon-card cartoon-peach"><span className="dashboard-sticker card-sticker"><Flame size={14} /></span></span>
+        <span className="cartoon-card cartoon-mint"><span className="dashboard-sticker card-sticker"><Clock3 size={14} /></span></span>
+        <span className="cartoon-card cartoon-blue"><span className="dashboard-sticker card-sticker"><Target size={14} /></span></span>
+      </div>
+      <div className="today-plan theme-preview-plan">
+        <div><strong>Today’s learning plan</strong><span className="button primary">Start Learning <ArrowRight size={13} /></span></div>
+        <PlanSticker />
+      </div>
+    </div>
+  </figure>;
+}
+
 function goal(plan: LearningPlan, course: StudyCourse) {
   const days = course.days.filter(day => day.completed_on).map(day => day.completed_on!);
   return { days, remaining: Math.max(0, plan.target_days - days.length),
@@ -44,7 +81,7 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
       <h1>Welcome back, {plan.display_name}!</h1><p>{language} · {plan.start_level} to {plan.target_level}</p>
       <div className="learner-hero-actions">{next&&<button className="button hero-start" onClick={()=>open(next)}>{continuing?'Continue today’s lesson':'Start today’s lesson'} <ArrowRight size={18}/></button>}
         <span>{plan.minutes} min daily goal</span></div></div>
-      <div className="book-scene" aria-hidden="true"><span className="book-spark one">✦</span><span className="book-spark two">✧</span><div className="book-mascot"><div className="book-face"><span className="book-eye"/><span className="book-eye"/><span className="book-smile"/></div><div className="book-spine"/></div><span className="book-pencil">✏</span></div>
+      <DashboardBook />
     </section>
     <div className="learner-metrics">
       <div className="metric-card cartoon-card"><span className="dashboard-sticker card-sticker" aria-hidden="true"><CalendarDays size={24}/></span><strong>{remaining}<small> / {plan.target_days}</small></strong><span className="metric-label">study days left</span><div className="meter" role="progressbar" aria-label="Study goal progress" aria-valuenow={days.length} aria-valuemin={0} aria-valuemax={plan.target_days}><i style={{width:percent+'%'}}/></div><small>{days.length} study days complete</small></div>
