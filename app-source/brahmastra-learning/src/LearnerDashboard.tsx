@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Flame, Gamepad2, Lightbulb, Mountain, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
 import { addDays, streakDays } from './api';
 import type { PracticeOverview } from './Practice';
 import type { LearningPlan } from './types';
@@ -10,6 +10,7 @@ const shortcuts = [
   { id: 'quiz', label: 'Daily Quiz', detail: 'Test yourself', icon: ClipboardCheck },
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
   { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
+  { id: 'writing', label: 'Letter Writing', detail: 'Practise letters and applications', icon: PenLine },
   { id: 'games', label: 'Games', detail: 'Play and practise', icon: Gamepad2 },
 ] as const;
 

@@ -105,3 +105,77 @@ begin
 end;
 $$;
 rollback;
+
+begin;
+select set_config('request.jwt.claim.role','service_role',true);
+
+do $$
+declare today date:=learning_private.common_today(); run jsonb; q jsonb; draft jsonb; topic jsonb;
+  original text; next_date date;
+begin
+  if (select count(*) from public.vocabulary where curated)<>520 or exists(
+    select 1 from generate_series(ascii('a'),ascii('z')) n
+    where (select count(*) from public.vocabulary where curated and left(lower(en),1)=chr(n))<>20
+  ) then raise exception 'A–Z bank must have 20 words per letter'; end if;
+
+  insert into public.vocabulary(id,en,hi,example,level)
+    select gen_random_uuid()::text,'test-generated-word-'||n,'परीक्षण शब्द','A generated example sentence for this isolated test.','Foundation'
+    from generate_series(1,16) n;
+  perform public.prepare_shared_edition(today);
+  next_date:=today+1;
+  perform public.prepare_shared_edition(next_date);
+  if exists(select 1 from learning_private.shared_words w join public.vocabulary v on w.word_id=v.id
+    where w.day in (today,next_date) group by w.day
+    having count(*)<>10 or count(*) filter(where curated)<>5) or
+    (select count(distinct day) from learning_private.shared_words where day in (today,next_date))<>2 then
+    raise exception 'Daily vocabulary must mix both sources in ten slots'; end if;
+  if exists(select 1 from learning_private.shared_words where day in (today,next_date)
+    group by word_id having count(*)>1) then raise exception 'Recent words repeated with unused words available'; end if;
+  if (select count(*) from public.vocabulary where curated and hi ~ '[ऀ-ॿ]')<>520 then
+    raise exception 'A–Z word without Hindi meaning'; end if;
+
+  -- A generated GK/Skill question may not duplicate an authored or generated Practice prompt.
+  select question->>'prompt' into original from learning_private.practice_bank
+    where char_length(question->>'prompt') between 20 and 120 order by id limit 1;
+  q:=jsonb_build_object('kind','skill','mode','both','level','Beginner','topic','Test scope',
+    'prompt',upper(original)||'!', 'options','["One","Two","Three","Four"]'::jsonb,'answer',0,
+    'explanation','This test explanation describes the answer.');
+  run:=public.reserve_editorial_run('manual');
+  if public.finish_editorial_run((run->>'id')::uuid,jsonb_build_array(jsonb_build_object('type','question','data',q)),true)<>0 then
+    raise exception 'A Practice question was regenerated for Skills'; end if;
+
+  q:=q||jsonb_build_object('prompt','What signal indicates this isolated generation test?');
+  run:=public.reserve_editorial_run('manual');
+  if public.finish_editorial_run((run->>'id')::uuid,jsonb_build_array(jsonb_build_object('type','question','data',q)),true)<>1 then
+    raise exception 'Distinct generated question was rejected'; end if;
+  topic:=jsonb_build_object('title','Unique validation article','kind','GK','category','General Knowledge',
+    'position',3000,'summary','A unique test topic.','paragraphs',jsonb_build_array('An educational test paragraph.'),
+    'action','Read and practise.','practice',jsonb_build_object('prompt',q->>'prompt','options',q->'options',
+      'answer',0,'explanation','This test explanation describes the answer.'));
+  if public.publish_knowledge_topics(jsonb_build_array(topic))<>0 then
+    raise exception 'A question already in editorial drafts was generated for GK topics'; end if;
+  topic:=jsonb_set(topic,'{practice,prompt}',to_jsonb('Which option belongs to this independent article test?'::text));
+  if public.publish_knowledge_topics(jsonb_build_array(topic))<>1 then raise exception 'Distinct GK article was rejected'; end if;
+  insert into learning_private.practice_generation_runs(run_day,step_number,status,attempts)
+    values(today,12,'working',1) on conflict (run_day,step_number) do update set status='working',attempts=1,generated=0;
+  draft:=jsonb_build_object('type','mcq','language','en','policy_version',2,'curriculum_day',1,'skill','test-scope',
+    'prompt',topic#>>'{practice,prompt}','options',q->'options','answer',0,
+    'explanation','A is the correct answer in this isolated pipeline test.','revision','Review the daily content task.');
+  if public.finish_practice_generation(today,12,jsonb_build_array(draft),null)->>'generated'<>'0' then
+    raise exception 'A GK topic question was generated again for Practice'; end if;
+
+  -- Once the whole bank has appeared, reuse older entries before yesterday's words.
+  delete from learning_private.shared_words where day in (today,next_date);
+  insert into learning_private.shared_editions(day) values(today-40),(today-1) on conflict do nothing;
+  insert into learning_private.shared_words(day,position,word_id,snapshot)
+    select today-40,row_number() over(order by id),id,'{}'::jsonb from public.vocabulary where published;
+  insert into learning_private.shared_words(day,position,word_id,snapshot)
+    select today-1,row_number() over(order by id),id,'{}'::jsonb from public.vocabulary where curated limit 10;
+  perform public.prepare_shared_edition(today);
+  if (select count(*) from learning_private.shared_words where day=today)<>10 or exists(
+    select 1 from learning_private.shared_words w join learning_private.shared_words prev using(word_id)
+    where w.day=today and prev.day=today-1
+  ) then raise exception 'Reused words did not respect the recency window'; end if;
+end;
+$$;
+rollback;

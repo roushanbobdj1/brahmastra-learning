@@ -31,14 +31,14 @@ function valid(draft: unknown): draft is Draft {
     typeof q.revision === 'string' && q.revision.length >= 10;
 }
 
-async function generate(job: Job, day: string): Promise<Draft[]> {
+async function generate(job: Job, day: string, earlier: string[]): Promise<Draft[]> {
   const tier = levels.find(level => job.step <= level.end)!;
   const within = job.step - tier.start + 1;
   const dayLimit = Math.max(tier.start === 1 ? 1 : 3, 1 + Math.floor((within - 1) * 29 / (tier.end - tier.start)));
   const model = env('GEMINI_PRACTICE_MODEL') || 'gemini-3.1-flash-lite';
   if (!/^gemini-[\w.-]+$/.test(model)) throw new Error('Invalid Gemini model');
   const en = job.needed === 5 ? ((job.step + Number(day.slice(-2))) % 2 ? 3 : 2) : Math.ceil(job.needed / 2);
-  const request = `Create exactly ${job.needed} original language-learning multiple-choice questions for progression step ${job.step}/150, ${tier.name} ${within}/${tier.end-tier.start+1}. Curriculum day must be between 1 and ${dayLimit}; include policy_version:2, curriculum_day (integer) and a stable skill/topic key in every item. This is a hard prerequisite ceiling, not a request to sample the whole tier. Beginner step 1: letter recognition and simple greetings only; step 2: pronouns and am/is/are, with recognition choices. No translation, sentence arrangement, long passages, abstract vocabulary, idioms, trick contrasts or unfamiliar grammar at the beginner entry. Later beginner questions must remain short and concrete. Foundation: simple everyday sentences; Intermediate: connected everyday language; Advanced: complex grammar and interpretation; Master: nuanced reasoning and register. Within each tier start with recognition and move gradually toward application. Use a gradual difficulty appropriate to this point in the tier. Aim for ${en} English items and ${job.needed-en} Hindi items when making five; for smaller batches balance languages. Every item must have type "mcq", language "en" or "hi", a specific practical prompt, exactly four distinct plausible answer strings, zero-based answer index, accurate teaching explanation of at least 25 characters, and a short useful revision note of at least 10 characters. Hindi items must use natural Devanagari. For English items include Hindi support in the explanation when it helps. Avoid trick questions, recycled beginner grammar at advanced tiers, sensitive facts, and near-duplicate prompts. Return only the JSON array. Date ${day}.`;
+  const request = `Create exactly ${job.needed} original language-learning multiple-choice questions for progression step ${job.step}/150, ${tier.name} ${within}/${tier.end-tier.start+1}. Curriculum day must be between 1 and ${dayLimit}; include policy_version:2, curriculum_day (integer) and a stable skill/topic key in every item. This is a hard prerequisite ceiling, not a request to sample the whole tier. Beginner step 1: letter recognition and simple greetings only; step 2: pronouns and am/is/are, with recognition choices. No translation, sentence arrangement, long passages, abstract vocabulary, idioms, trick contrasts or unfamiliar grammar at the beginner entry. Later beginner questions must remain short and concrete. Foundation: simple everyday sentences; Intermediate: connected everyday language; Advanced: complex grammar and interpretation; Master: nuanced reasoning and register. Within each tier start with recognition and move gradually toward application. Use a gradual difficulty appropriate to this point in the tier. Aim for ${en} English items and ${job.needed-en} Hindi items when making five; for smaller batches balance languages. Every item must have type "mcq", language "en" or "hi", a specific practical prompt, exactly four distinct plausible answer strings, zero-based answer index, accurate teaching explanation of at least 25 characters, and a short useful revision note of at least 10 characters. Hindi items must use natural Devanagari. For English items include Hindi support in the explanation when it helps. Avoid trick questions, recycled beginner grammar at advanced tiers, sensitive facts, and near-duplicate prompts. Do not repeat or rephrase these existing questions: ${JSON.stringify(earlier)}. Return only the JSON array. Date ${day}.`;
   const response = await geminiFetch('practice-generator',model,
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
@@ -72,7 +72,11 @@ Deno.serve(async request => {
   const { day, jobs } = reserved.data as { day: string; jobs: Job[] };
   const results = await Promise.all(jobs.map(async job => {
     let drafts: Draft[] = []; let failure: string | null = null;
-    try { drafts = await generate(job,day); }
+    try {
+      const { data } = await server.rpc('generation_question_examples', { step_key: job.step });
+      const earlier = Array.isArray(data) ? data.filter((item): item is string => typeof item === 'string') : [];
+      drafts = await generate(job, day, earlier);
+    }
     catch (error) { failure = error instanceof Error ? error.message : 'Generation failed'; }
     const saved = await server.rpc('finish_practice_generation',
       { day_key: day, step_key: job.step, drafts, failure });
