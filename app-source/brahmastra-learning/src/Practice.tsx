@@ -47,6 +47,10 @@ export function Practice({ overview, reload, placement = false }: {
     catch (failure) { setError(message(failure)); }
     finally { setBusy(false); }
   }
+  if (!active && !placement && overview.step > 150) return <section className="panel study-focus">
+    <h1>Practice path complete</h1>
+    <p>You’ve passed all your assigned steps.</p>
+  </section>;
   if (!active) return <section className="panel study-focus">
     <h1>{placement ? 'Level check' : 'Today Goal'}</h1>
     <p>{placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
