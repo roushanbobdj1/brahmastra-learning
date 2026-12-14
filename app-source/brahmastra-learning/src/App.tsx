@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
@@ -78,10 +78,14 @@ function Learner({ session }: { session: Session }) {
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
-  const [account, setAccount] = useState(false);
+  const accountDialog = useRef<HTMLDialogElement>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
   const [day, setDay] = useState(() => dayIn(initialProfile.timezone));
+
+  function openAccount() {
+    accountDialog.current?.showModal();
+  }
   async function reload() {
     setError('');
     try {
@@ -151,7 +155,7 @@ function Learner({ session }: { session: Session }) {
     </aside>
     <main className="workspace"><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{navigation.find(item => item.id === section)?.label ?? 'Preferences'}</span></div>
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
-      <button className="account-avatar" onClick={() => setAccount(true)} aria-label="Your account">{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
+      <button className="account-avatar" onClick={openAccount} aria-haspopup="dialog" aria-label="Your account">{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
@@ -172,10 +176,21 @@ function Learner({ session }: { session: Session }) {
       {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}
         back={() => navigate('settings')} saved={async () => { await reload(); navigate('settings'); setNotice('Preferences saved for future assignments.'); }}/>}
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
-        notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')}/>}
+        notify={setNotice} install={() => undefined} installed account={openAccount} placement={() => navigate('setup')}/>}
       <footer className="footer">Brahmastra Learning Studio</footer></div></main>
       {notice && <div className="toast" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>Close</button></div>}
-      {account && <div className="modal" role="dialog" aria-modal="true" aria-label="Account"><div className="modal-heading"><h2>Account</h2><button onClick={() => setAccount(false)}>Close</button></div><Account session={session}/></div>}
+      <dialog ref={accountDialog} className="modal account-dialog" aria-labelledby="account-dialog-title" onClick={event => {
+        const dialog = event.currentTarget;
+        if (event.target !== dialog) return;
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+      }}>
+        <div className="modal-heading">
+          <h2 id="account-dialog-title">Account</h2>
+          <button type="button" className="button outline" onClick={() => accountDialog.current?.close()}>Close</button>
+        </div>
+        <Account session={session}/>
+      </dialog>
   </div>;
 }
 
