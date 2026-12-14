@@ -32,7 +32,17 @@ export async function loadJourney(userId: string): Promise<{plan: LearningPlan|n
   if(a.error) throw new Error(a.error.message);
   if(b.error) throw new Error(b.error.message);
   if(c.error) throw new Error(c.error.message);
-  return {plan:a.data as LearningPlan|null,reviews:(b.data??[]) as WordReview[],vocabulary:(c.data??[]) as Word[]};
+  const reviews = (b.data ?? []) as WordReview[];
+  const vocabulary = (c.data ?? []) as Word[];
+  const loaded = new Set(vocabulary.map(word => word.id));
+  const missing = [...new Set(reviews.map(review => review.word_id).filter(id => !loaded.has(id)))];
+  for (let offset = 0; offset < missing.length; offset += 100) {
+    const result = await supabase.from('vocabulary').select('id,en,hi,example,level')
+      .in('id', missing.slice(offset, offset + 100)).eq('published', true);
+    if (result.error) throw new Error(result.error.message);
+    vocabulary.push(...result.data as Word[]);
+  }
+  return { plan: a.data as LearningPlan | null, reviews, vocabulary };
 }
 export async function saveJourney(userId:string, plan:LearningPlan, reminder:Reminder, timezone:string) {
   if(!supabase) throw new Error('Cloud connection is unavailable.');

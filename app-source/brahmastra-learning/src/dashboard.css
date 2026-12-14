@@ -270,7 +270,7 @@
 .learning-metric progress::-webkit-progress-value { background: var(--dash-accent); border-radius: 8px; }
 .learning-metric progress::-moz-progress-bar { background: var(--dash-accent); border-radius: 8px; }
 
-.learning-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.learning-shortcuts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .learning-shortcut {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

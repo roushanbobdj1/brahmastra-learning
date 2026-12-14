@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
@@ -9,6 +9,7 @@ import { QuizView } from './QuizView';
 import { DailyKnowledge, DailyWords } from './DailyContent';
 import { Games } from './Games';
 import { Settings } from './Settings';
+import { WritingPractice } from './WritingPractice';
 import { Leaderboard } from './Leaderboard';
 import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
 import { checkAdmin } from './adminApi';
@@ -23,6 +24,7 @@ const navigation = [
   { id: 'quiz', label: 'Daily Quiz', icon: ListChecks },
   { id: 'knowledge', label: 'GK & Skills', icon: Lightbulb },
   { id: 'words', label: 'Daily Words', icon: Sparkles },
+  { id: 'writing', label: 'Letter Writing', icon: PenLine },
   { id: 'games', label: 'Games', icon: Gamepad2 },
   { id: 'progress', label: 'Progress', icon: Target },
   { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
@@ -164,6 +166,7 @@ function Learner({ session }: { session: Session }) {
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <DailyWords userId={userId} timezone={profile.timezone} reviews={reviews} vocabulary={vocabulary} refresh={reload}/>}
+      {section === 'writing' && <WritingPractice userId={userId}/>}
       {section === 'games' && <Games plan={{...plan,start_level:overview.level === 'Complete' ? 'Master' : overview.level as Level}} words={vocabulary}/>}
       {section === 'leaderboard' && <Leaderboard opted={plan.leaderboard} settings={() => navigate('setup')}/>}
       {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}

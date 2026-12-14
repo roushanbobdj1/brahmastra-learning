@@ -183,7 +183,7 @@ async function fillDailyContent(server: EditorialClient, run: Pick<Run,'day'|'au
     })(),
     (async () => {
       if (refill || !articleCount) return 0;
-      const prompt = `Create ${articleCount} short and distinct evergreen learning articles with two concise paragraphs each.` + ' Cover general knowledge, science and technology, computer knowledge, communication skills, financial literacy, professional skills or logical reasoning. Include a practical example and one original four-option practice question with a zero-based answer and explanation in each article. Use factual and non-sensitive topics. Avoid these published titles: ' + JSON.stringify(inventory.article_titles);
+      const prompt = `Create ${articleCount} short and distinct evergreen learning articles with two concise paragraphs each.` + ' Cover general knowledge, science and technology, computer knowledge, communication skills, financial literacy, professional skills or logical reasoning. Include a practical example and one original four-option practice question with a zero-based answer and explanation in each article. Use factual and non-sensitive topics. Do not rephrase questions that already exist. Avoid these published titles: ' + JSON.stringify(inventory.article_titles) + '. Earlier questions to avoid: ' + JSON.stringify(inventory.recent_prompts ?? []);
       const raw = JSON.parse(textOf(await generate(prompt,articleSchema,true)));
       const allowed = knowledgeCategories;
       const candidates = raw.slice(0,articleCount).flatMap((item: Record<string,unknown>) => {
