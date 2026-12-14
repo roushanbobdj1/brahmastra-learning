@@ -19,7 +19,7 @@ import { Placement } from './Placement';
 import { checkAdmin } from './adminApi';
 import { Settings } from './Settings';
 import { message, SpeakButton } from './ui';
-import { CourseHome, ProgressTracker, StudyLessons } from './StudyDashboard';
+import { CourseHome, DashboardStickers, PlanSticker, ProgressTracker, StudyLessons } from './StudyDashboard';
 import { studyRpc, type StudyCourse } from './study';
 import { DailyKnowledge, DailyWords } from './DailyContent';
 import { Games } from './Games';
@@ -327,7 +327,8 @@ function Workspace({ session }: { session: Session | null }) {
     </aside>
 
     <main className="workspace" id="learning-content" tabIndex={-1}>
-      <div className="container">
+      <div className={`container${section === 'home' ? ' dashboard-canvas' : ''}`}>
+        {section === 'home' && <DashboardStickers />}
         <header className="topbar">
           <div className="top-location"><BookOpen size={17} /><span>{section === 'admin' ? 'Content Studio' : section === 'placement' ? 'Level check' : navigation.find((entry) => entry.id === section)?.label}</span></div>
           <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19} fill="currentColor" /></span>Brahmastra</button>
@@ -342,10 +343,13 @@ function Workspace({ session }: { session: Session | null }) {
 
         {userId && plan && section === 'setup' && <Setup userId={userId} email={session?.user.email} initial={plan} timezone={profile.timezone} reminder={reminder} save={async next => { setPlan(next); await refresh(); navigate('home'); }} />}
         {(!userId || plan) && section === 'home' && (plan ? (course && <CourseHome plan={plan} course={course} lessons={allLessons} progress={progress} open={openLesson} go={navigate} />) : <>
-          <div className="intro">
-            <p className="date-label"><CalendarDays size={15} /> {friendlyDate}</p>
-            <h1>Today’s learning plan</h1>
-            <p>Build confidence in English and Hindi, one lesson at a time.</p>
+          <div className="intro guest-plan">
+            <div>
+              <p className="date-label"><CalendarDays size={15} /> {friendlyDate}</p>
+              <h1>Today’s learning plan</h1>
+              <p>Build confidence in English and Hindi, one lesson at a time.</p>
+            </div>
+            <PlanSticker />
           </div>
           <section className="hero" aria-label="Continue learning">
             <div className="hero-copy">
@@ -382,8 +386,8 @@ function Workspace({ session }: { session: Session | null }) {
             </section>
             <section>
               <div className="section-heading"><div><h2>Daily practice</h2><p>A short check-in for today.</p></div></div>
-              <button className="quiz-card" onClick={() => navigate('quiz')}>
-                <span className="quiz-icon"><ListChecks size={25} /></span>
+              <button className="quiz-card cartoon-card cartoon-peach" onClick={() => navigate('quiz')}>
+                <span className="quiz-icon dashboard-sticker card-sticker" aria-hidden="true"><ListChecks size={25} /></span>
                 <strong>Daily Quiz</strong>
                 <span>{dailyResult ? `Score ${dailyResult.score}/${dailyResult.total} · Review your answers` : 'Daily review questions'}</span>
                 <span className="card-link">{dailyResult ? 'See results' : 'Start quiz'} <ArrowRight size={17} /></span>
@@ -410,8 +414,8 @@ function Workspace({ session }: { session: Session | null }) {
             </section>
             <section>
               <div className="section-heading"><div><h2>Everyday skills</h2><p>Practise something useful.</p></div></div>
-              <button className="feature-card" onClick={() => navigate('knowledge')}>
-                <span className="feature-icon"><Lightbulb size={21} /></span><span><strong>GK & Skills</strong><small>Explore short reads and activities</small></span><ArrowRight size={19} />
+              <button className="feature-card cartoon-card cartoon-blue" onClick={() => navigate('knowledge')}>
+                <span className="feature-icon dashboard-sticker card-sticker" aria-hidden="true"><Lightbulb size={21} /></span><span><strong>GK & Skills</strong><small>Explore short reads and activities</small></span><ArrowRight size={19} />
               </button>
             </section>
           </div>
@@ -468,8 +472,8 @@ function Workspace({ session }: { session: Session | null }) {
 }
 
 function TrackCard({ track, total, done, open }: { track: Track; total: number; done: number; open: () => void }) {
-  return <button className={track === 'en' ? 'track-card english' : 'track-card hindi'} onClick={open}>
-    <span className="track-symbol">{track === 'en' ? 'Aa' : 'अ'}</span>
+  return <button className={`track-card cartoon-card ${track === 'en' ? 'english' : 'hindi cartoon-mint'}`} onClick={open}>
+    <span className="track-symbol dashboard-sticker card-sticker" aria-hidden="true">{track === 'en' ? 'Aa' : 'अ'}</span>
     <strong>{track === 'en' ? 'English' : 'हिन्दी'}</strong>
     <span>{track === 'en' ? 'English writing & speaking' : 'हिंदी लिखना और बोलना'}</span>
     <span className="track-progress"><span className="progress-bar"><i style={{ width: `${total ? done / total * 100 : 0}%` }} /></span><small>{done}/{total}</small></span>
