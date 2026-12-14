@@ -7,7 +7,7 @@ import { supabase } from './api';
 import { studyRpc } from './study';
 import { useStudyTimer } from './useStudyTimer';
 import { wavBase64 } from './audio';
-import { stopSpeech } from './speech';
+import { prefetchSpeech, stopSpeech } from './speech';
 
 type TutorFeedback = { score: number; passed: boolean; strengths: string[]; improvements: string[];
   corrected_example: string; next_prompt: string };
@@ -77,6 +77,8 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
   const [issue, setIssue] = useState('');
   const [feedback, setFeedback] = useState<TutorFeedback | null>(null);
   const [practicePrompt, setPracticePrompt] = useState('');
+  const spokenPrompt = practicePrompt || lesson.prompt;
+  useEffect(() => prefetchSpeech(spokenPrompt, lesson.track), [spokenPrompt, lesson.track]);
   useEffect(() => {
     if (!supabase || !userId) return;
     let active = true;
@@ -132,8 +134,8 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
     <section className="panel lesson-panel lesson-practice">
       <h2>Try it yourself</h2>
       <p lang={lesson.track}>{practicePrompt || lesson.prompt}</p>
-      <div className="listening-controls"><SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track} label="Listen to question"/>
-        <SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track} label="Listen slowly" rate={.68}/></div>
+      <div className="listening-controls"><SpeakButton text={spokenPrompt} lang={lesson.track} label="Listen to question"/>
+        <SpeakButton text={spokenPrompt} lang={lesson.track} label="Listen slowly" rate={.68}/></div>
       <label className="input-label">Your answer<textarea ref={answerRef} value={answer} onChange={(event) => edit(event.target.value)} rows={4} maxLength={2000}
         lang={lesson.track} inputMode="text" autoComplete="off" placeholder={lesson.track === 'hi' ? 'यहाँ लिखिए…' : 'Write your answer here…'} /></label>
       {saved && <small role="status">{saved}</small>}

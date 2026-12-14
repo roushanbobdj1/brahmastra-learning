@@ -14,11 +14,19 @@ Optional practice skip controls are available on the current Daily Quiz, Weekly 
 
 - The Pages workflow builds the checked-in app directory with the GitHub repository's existing public Supabase variables. Pull requests build without deploying. Pushing to `main` builds and deploys Pages.
 - Apply migrations `202612140014` onward in filename order after the v0.8.3 schema. A project previously deployed with the Supabase connector can have different migration-history timestamps. Compare recorded names and database objects before applying migrations to a linked environment.
-- Deploy `learning-tutor`, `editorial-ai`, `weekly-review`, `speaking-coach` and `learning-planner` with the function configuration in `supabase/config.toml`. User endpoints validate the Supabase access token. The editorial job uses the existing scheduled secret. Gemini and service credentials stay in Supabase Function Secrets.
+- Deploy `learning-tutor`, `editorial-ai`, `weekly-review`, `speaking-coach`, `learning-planner` and `lesson-voice` with the function configuration in `supabase/config.toml`. User endpoints validate the Supabase access token. The editorial job uses the existing scheduled secret. Gemini and service credentials stay in Supabase Function Secrets.
 - Reapply `supabase/schedule-editorial.sql` to add the limited daily-edition retry. Keep the existing Vault entries and enable scheduled AI content in Content Studio.
-- Placement falls back to the bundled level check. Weekly tests can fall back to recall questions derived from the learner's completed lessons. Speaking and writing AI feedback require a functioning Gemini connection. Listening uses browser speech synthesis.
+- Placement falls back to the bundled level check. Weekly tests can fall back to recall questions derived from the learner's completed lessons. Speaking and writing AI feedback require a functioning Gemini connection. Listening uses Gemini audio through the `lesson-voice` function.
 
 Run `tests/study_flow.sql` with `ON_ERROR_STOP` on a disposable, migrated and seeded database. The fixture rolls back its changes.
+
+## Gemini lesson voice
+
+Apply `202612140026_lesson_voice.sql` and deploy `lesson-voice` before releasing the web build. The function uses the existing `APP_ORIGIN` and `GEMINI_API_KEY` secrets. Enable access to `gemini-3.8-flash-lite-tts` on the Gemini project. The browser uses the existing public Supabase configuration.
+
+The app prepares the current and next quiz prompts and the lesson practice prompt in the background. The function generates a clip on the first request and reuses it from a private Supabase Storage bucket. Edits to the text or a change of voice generate a separate clip. Normal and slow playback share the same audio. Already downloaded clips replay from memory while the page is open.
+
+Sign-in is required for lesson audio. The sign-in page's fixed welcome sample is public. Daily limits apply to new clips (100 per learner and 250 across the project), while stored clips remain available. Run `node tests/speech.mjs` to check playback with a simulated function response.
 
 ## v0.8.3 study goal dashboard
 
@@ -49,7 +57,7 @@ npm ci
 npm run dev
 ```
 
-The app starts in guest mode without a backend. Guest progress and reminder settings stay in the browser. Guest reminders run while the app is open. Model audio uses available device voices and recordings stay in the lesson tab. The new speaking activities use recording length and lesson-specific self-checks for feedback.
+The app starts in guest mode without a backend. Guest progress and reminder settings stay in the browser. Guest reminders run while the app is open. Gemini lesson voice requires a configured Supabase project and an internet connection to fetch audio. Recordings stay in the lesson tab. The new speaking activities use recording length and lesson-specific self-checks for feedback.
 
 For installation, offline startup and device-notification testing, use the production build over localhost or HTTPS.
 
