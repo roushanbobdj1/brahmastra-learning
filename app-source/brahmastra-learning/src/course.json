@@ -225,6 +225,7 @@
       "title": "Handle a strong counterargument",
       "description": "Represent an opposing view fairly and answer its strongest point.",
       "minutes": 12,
+      "core_minutes": 10,
       "explanation": "State the other side in terms its supporters would accept. Concede what their evidence shows, then explain where your recommendation differs and why.",
       "examples": [
         [
@@ -258,6 +259,7 @@
       "title": "Negotiate a trade-off",
       "description": "Use shared priorities and a conditional proposal.",
       "minutes": 12,
+      "core_minutes": 10,
       "explanation": "Ask why each position matters. Identify a common priority before offering options. A useful conditional proposal states what each side does and how agreement will be checked.",
       "examples": [
         [
@@ -295,6 +297,7 @@
       "title": "Adapt your message for two audiences",
       "description": "Keep the facts consistent while changing tone and detail.",
       "minutes": 12,
+      "core_minutes": 10,
       "explanation": "Identify what each audience already knows and what they need to do. Choose a suitable level of detail and explain technical terms where needed. Keep dates, decisions and uncertainty consistent.",
       "examples": [
         [
@@ -546,6 +549,7 @@
       "title": "मज़बूत आपत्ति का उत्तर दीजिए",
       "description": "Represent the other side fairly before responding.",
       "minutes": 12,
+      "core_minutes": 10,
       "explanation": "दूसरे पक्ष की सबसे मजबूत आपत्ति को निष्पक्ष ढंग से रखिए। उसका सही हिस्सा स्वीकार कीजिए। फिर बताइए कि आपकी सिफारिश किन कारणों से अलग है।",
       "examples": [
         [
@@ -579,6 +583,7 @@
       "title": "साझा प्राथमिकता से समझौता कीजिए",
       "description": "Find an agreement by making conditions explicit.",
       "minutes": 12,
+      "core_minutes": 10,
       "explanation": "हर पक्ष की माँग के पीछे का कारण पूछिए। साझा प्राथमिकता तय कीजिए, फिर दोनों के लिए स्पष्ट शर्तों वाला प्रस्ताव रखिए। सहमति के बाद ज़िम्मेदारी और समय दोहराइए।",
       "examples": [
         [
@@ -612,6 +617,7 @@
       "title": "श्रोता के अनुसार संदेश बदलिए",
       "description": "Keep the facts while changing the wording and detail.",
       "minutes": 12,
+      "core_minutes": 10,
       "explanation": "पहचानिए कि हर श्रोता पहले से क्या जानता है और उसे अब क्या करना है। उसी अनुसार शब्द और विवरण चुनिए। तथ्य, तारीख और अनिश्चितता दोनों संदेशों में एक जैसे रखिए।",
       "examples": [
         [

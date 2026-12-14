@@ -19,12 +19,12 @@ export const words: Word[] = [
 ];
 
 export const writingLessons: Lesson[] = [
-  { id:'en-professional-letter', track:'en', level:'Intermediate', title:'Write a formal letter', description:'Purpose, evidence, request and respectful closing.', minutes:15,
+  { id:'en-professional-letter', track:'en', level:'Intermediate', title:'Write a formal letter', description:'Purpose, evidence, request and respectful closing.', minutes:15, core_minutes:10,
     explanation:'Start with the recipient and subject. In the first paragraph state why you are writing. Explain the relevant facts, make one specific request, then close politely. Revise for dates, clarity and tone.',
     examples:[['Subject: Request for a course certificate','State the purpose clearly.'],['I completed the course on 12 December. Could you please send my certificate by Friday?','Give a fact and a specific request.']],
     prompt:'Write a formal letter requesting a course completion certificate. Include a subject, date, reason, deadline and polite closing.',
     model:'Subject: Request for course certificate\nDear Coordinator,\nI completed the course on 12 December. I need the completion certificate for my application. Could you please email it by Friday? Please let me know if you need further details.\nYours sincerely,\nA learner' },
-  { id:'hi-formal-application', track:'hi', level:'Intermediate', title:'औपचारिक आवेदन लिखें', description:'विषय, कारण, अनुरोध और विनम्र समापन।', minutes:15,
+  { id:'hi-formal-application', track:'hi', level:'Intermediate', title:'औपचारिक आवेदन लिखें', description:'विषय, कारण, अनुरोध और विनम्र समापन।', minutes:15, core_minutes:10,
     explanation:'प्राप्तकर्ता और विषय से शुरू करें। पहले अनुच्छेद में उद्देश्य, फिर आवश्यक तथ्य और स्पष्ट अनुरोध लिखें। अंत में विनम्र समापन करें। मात्रा, तिथि और नाम की जाँच करें।',
     examples:[['विषय: अवकाश के लिए आवेदन','विषय छोटा और स्पष्ट रखें।'],['कृपया मुझे 15 दिसंबर को एक दिन का अवकाश प्रदान करें।','तिथि और अनुरोध स्पष्ट हैं।']],
     prompt:'एक दिन के अवकाश के लिए आवेदन लिखें। संबोधन, विषय, कारण, तिथि और समापन शामिल करें।',

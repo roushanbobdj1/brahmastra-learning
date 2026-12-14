@@ -74,6 +74,7 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
   const next = lessons.find(lesson => lesson.id === active?.tasks.find(task => !task.completed_on)?.lesson_id);
   const target = today?.target_minutes ?? plan.minutes;
   const minutes = studyMinutes(course, course.today);
+  const scheduled = today?.tasks.reduce((sum, task) => sum + task.minutes, 0) ?? 0;
   const continuing = Boolean(active && (active.assigned_on < course.today || active.tasks.some(task => task.completed_on)));
   const language=plan.language==='both'?'English + हिन्दी':plan.language==='hi'?'हिन्दी':'English';
   return <div className="journey-page course-home learner-home">
@@ -90,8 +91,8 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
       <div className="metric-card cartoon-card cartoon-blue"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Target size={24}/></span><strong>{percent}%</strong><span className="metric-label">study goal progress</span><small>{plan.minutes} min daily target</small></div>
     </div>
     <section className="panel study-focus today-plan"><div className="today-plan-head"><div><span className="eyebrow"><Sparkles size={15}/> Made for your goal</span><h2>Today’s learning plan</h2>
-      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'Your course is waiting for more lessons at your selected levels.':'You’ve reached your study-day goal.'}</p>
-      {today?.completed_on?<span className="study-state complete"><Check size={16}/> Complete</span>:today&&<span className="today-plan-badge">{target} min plan</span>}</div>
+      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'No new lesson fits your selected levels and time. You can review past lessons or edit your study plan.':'You’ve reached your study-day goal.'}</p>
+      {today?.completed_on?<span className="study-state complete"><Check size={16}/> Complete</span>:today&&<span className="today-plan-badge">{scheduled} / {target} min scheduled</span>}</div>
       <PlanSticker />
     </div>
       {today&&<StudyTasks day={today} lessons={lessons} open={open}/>}
@@ -161,7 +162,7 @@ export function StudyLessons({ plan, course, lessons, progress, open }: CoursePr
       <strong>Week {week} of {weeks}</strong><button className="button outline" onClick={() => setWeek(week + 1)} disabled={week >= weeks}>Next week</button></div>
     {Array.from({ length: Math.max(0,last - from + 1) }, (_, offset) => from + offset).map(number => {
       const day = course.days.find(item => item.number === number);
-      return day ? <section className="panel study-focus lesson-day-card" key={number}><h2>Study day {number}</h2><StudyTasks day={day} lessons={lessons} open={open}/></section>
+      return day ? <section className="panel study-focus lesson-day-card" key={number}><h2>Study day {number}</h2><p>{day.tasks.reduce((sum, task) => sum + task.minutes, 0)} of {day.target_minutes} min scheduled</p><StudyTasks day={day} lessons={lessons} open={open}/></section>
         : <div key={number} className="locked-day"><LockKeyhole size={18}/><strong>Study day {number}</strong><span>Locked</span></div>;
     })}
     {revision.length > 0 && <section className="panel study-focus"><h2>Earlier lessons</h2><div className="lesson-list">

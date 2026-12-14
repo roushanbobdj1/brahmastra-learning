@@ -1,13 +1,33 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 
-let meter: ReturnType<typeof createClient> | undefined;
+type UsageDatabase = {
+  public: {
+    Tables: Record<never, never>;
+    Views: Record<never, never>;
+    Functions: {
+      record_gemini_call: {
+        Args: {
+          feature_key: string;
+          model_key: string;
+          status_code: number;
+          prompt_tokens: number;
+          response_tokens: number;
+          billed_tokens: number;
+        };
+        Returns: null;
+      };
+    };
+  };
+};
+
+let meter: ReturnType<typeof createClient<UsageDatabase>> | undefined;
 
 async function record(feature: string, model: string, status: number, usage?: Record<string, unknown>) {
   try {
     const url = Deno.env.get('SUPABASE_URL');
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!url || !key) return;
-    meter ??= createClient(url,key,{auth:{persistSession:false}});
+    meter ??= createClient<UsageDatabase>(url,key,{auth:{persistSession:false}});
     const count = (name: string) => {
       const value = usage?.[name];
       return typeof value==='number' && Number.isSafeInteger(value) && value>=0 ? value : 0;

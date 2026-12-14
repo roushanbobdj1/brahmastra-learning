@@ -12,6 +12,7 @@ export type Lesson = {
   title: string;
   description: string;
   minutes: number;
+  core_minutes?: number;
   explanation: string;
   examples: [string, string][];
   prompt: string;

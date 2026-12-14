@@ -26,6 +26,9 @@ declare
 begin
   select count(*) into task_count from learning_private.study_tasks where user_id=learner;
   if task_count<2 then raise exception 'Expected at least one task per selected language'; end if;
+  if (select sum(minutes) from learning_private.study_tasks where user_id=learner)>30 then
+    raise exception 'Assigned lessons exceed the learner time budget';
+  end if;
   select lesson_id into first_task from learning_private.study_tasks where user_id=learner and position=1;
   select lesson_id into second_task from learning_private.study_tasks where user_id=learner and position=2;
   if (select count(distinct l.data->>'track') from learning_private.study_tasks t join public.lessons l on l.id=t.lesson_id where t.user_id=learner)<>2 then
@@ -39,7 +42,7 @@ begin
   end;
   perform public.study_draft(first_task,'My answer in progress');
   if public.study_draft(first_task)<>'My answer in progress' then raise exception 'Draft was lost'; end if;
-  wrong:=public.reserve_tutor_attempt(learner,first_task,repeat('Answer ',10));
+  wrong:=public.reserve_tutor_attempt(learner,first_task,'A short answer.');
   update public.lesson_attempts set status='retry',score=79 where id=wrong;
   begin
     perform public.complete_lesson(first_task,'Asia/Kolkata');
