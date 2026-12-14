@@ -77,19 +77,33 @@ export function playSpeech(text: string, language = 'en', events: {
     (part.text.match(/.{1,160}(?:\s|$)|\S{1,160}/g) ?? []).map(chunk => ({text:chunk,lang:part.lang})));
   if (!parts.length) { stop(false); events.error?.('There are no words to read in this quiz item.'); return stop; }
   let index = 0;
+  let fallbackTried = false;
   function next() {
     if (!alive) return;
     const part = parts[index++];
     if (!part) { stop(false); events.end?.(); return; }
     const utterance = new SpeechSynthesisUtterance(part.text);
+    let began = false;
     current = utterance; // Retain the utterance until the engine finishes it.
     const voices = engine.getVoices();
     utterance.lang = part.lang;
-    utterance.voice = preferredVoice(voices, part.lang.startsWith('hi') ? 'hi' : 'en');
+    utterance.voice = fallbackTried && mode === 'quiz' ? null : preferredVoice(voices, part.lang.startsWith('hi') ? 'hi' : 'en');
     utterance.rate = Math.max(.6, Math.min(1.1, rate));
-    utterance.onstart = () => { if (alive && current === utterance) { clearTimeout(startTimer); events.start?.(); } };
+    utterance.onstart = () => { if (alive && current === utterance) { began = true; clearTimeout(startTimer); events.start?.(); } };
     utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); clearTimeout(startTimer); next(); } };
-    utterance.onerror = event => { if (alive && event.error !== 'interrupted' && event.error !== 'canceled') fail(); else if (alive) stop(); };
+    utterance.onerror = event => {
+      if (!alive || current !== utterance) return; // Expected after our own cancel.
+      if (mode === 'quiz' && utterance.voice && !began && !fallbackTried) {
+        fallbackTried = true;
+        clearTimeout(timer); clearTimeout(startTimer);
+        index -= 1;
+        next(); // Try the phone's default speech voice once.
+        return;
+      }
+      fail(event.error === 'canceled' || event.error === 'interrupted'
+        ? 'Audio was interrupted by the browser. Tap Listen again; if it continues, check your device speech voice.'
+        : 'Voice could not play. Check your device speech voices, then try again.');
+    };
     timer = setTimeout(fail,45000);
     startTimer = setTimeout(() => {
       if (alive && current === utterance && !engine.speaking) fail('Audio did not start. Turn up media volume and check your device speech voices, then try again.');

@@ -16,6 +16,10 @@ assert.equal(quizSpeechText('किस शब्द में ‘ा’ की �
 let quizEnded=0;playSpeech('What is 18:30?','en',{end:()=>quizEnded++},.86,'quiz');
 assert.equal(spoken.length,1);assert.equal(spoken[0].text,'What is 18 30');spoken[0].onend();assert.equal(quizEnded,1);
 spoken=[];playSpeech('कौन-सा शब्द सही है?','hi',{},.86,'quiz');assert.equal(spoken.length,1);assert.equal(spoken[0].lang,'hi-IN');assert.equal(spoken[0].text,'कौन सा शब्द सही है');spoken[0].onend();spoken=[];
+let quizError='';playSpeech('Quiz question?','en',{error:value=>quizError=value},.86,'quiz');
+spoken[0].onerror({error:'canceled'});assert.equal(spoken.length,2);assert.equal(spoken[1].voice,null);
+spoken[1].onerror({error:'canceled'});assert.match(quizError,/interrupted/);
+spoken=[];
 let end=0,started=0;const cancel=playSpeech('English for नमस्ते','en',{start:()=>started++,end:()=>end++});
 const beforeFinishCancels=cancels;
 assert.equal(spoken[0].voice.lang,'en-IN');assert.equal(spoken[0].rate,.86);spoken[0].onstart();spoken[0].onend();assert.equal(spoken[1].voice.lang,'hi-IN');spoken[1].onend();assert.equal(end,1);assert.equal(started,1);cancel();
