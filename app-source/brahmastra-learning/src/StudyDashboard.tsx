@@ -5,8 +5,9 @@ import { studyMinutes, studyRpc } from './study';
 import type { StudyCourse, StudyDay } from './study';
 import { levels, type LearningPlan, type Lesson, type Progress, type Result, type Section, type WordReview } from './types';
 import { coursePath } from './journey';
+import { LevelProgress } from './LevelProgress';
 
-type CourseProps = { plan: LearningPlan; course: StudyCourse; lessons: Lesson[]; progress: Progress[]; open: (lesson: Lesson) => void };
+type CourseProps = { plan: LearningPlan; course: StudyCourse; lessons: Lesson[]; progress: Progress[]; open: (lesson: Lesson) => void; refreshCourse?: () => Promise<void> };
 
 export function DashboardStickers() {
   return <div className="dashboard-stickers" aria-hidden="true">
@@ -67,7 +68,7 @@ function goal(plan: LearningPlan, course: StudyCourse) {
     percent: Math.min(100, Math.round(days.length * 100 / plan.target_days)) };
 }
 
-export function CourseHome({ plan, course, lessons, progress, open, go }: CourseProps & { go: (section: Section) => void }) {
+export function CourseHome({ plan, course, lessons, progress, open, go, refreshCourse }: CourseProps & { go: (section: Section) => void }) {
   const { remaining, percent, days } = goal(plan, course);
   const active = course.days.find(day => !day.completed_on);
   const today = active ?? course.days.find(day => day.completed_on === course.today);
@@ -84,20 +85,21 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
       <DashboardBook />
     </section>
     <div className="learner-metrics">
-      <div className="metric-card cartoon-card"><span className="dashboard-sticker card-sticker" aria-hidden="true"><CalendarDays size={24}/></span><strong>{remaining}<small> / {plan.target_days}</small></strong><span className="metric-label">study days left</span><div className="meter" role="progressbar" aria-label="Study goal progress" aria-valuenow={days.length} aria-valuemin={0} aria-valuemax={plan.target_days}><i style={{width:percent+'%'}}/></div><small>{days.length} study days complete</small></div>
+      <div className="metric-card cartoon-card"><span className="dashboard-sticker card-sticker" aria-hidden="true"><CalendarDays size={24}/></span><strong>{remaining}<small> / {plan.target_days}</small></strong><span className="metric-label">study days left</span><div className="meter" role="progressbar" aria-label="Study goal progress" aria-valuenow={Math.min(plan.target_days,days.length)} aria-valuemin={0} aria-valuemax={plan.target_days}><i style={{width:percent+'%'}}/></div><small>{days.length} study days complete</small></div>
       <div className="metric-card cartoon-card cartoon-peach"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Flame size={24}/></span><strong>{streakDays(new Set(days),course.today)} <small>days</small></strong><span className="metric-label">lesson streak</span><small>Build your learning habit</small></div>
       <div className="metric-card cartoon-card cartoon-mint"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Clock3 size={24}/></span><strong>{minutes}<small> / {target} min</small></strong><span className="metric-label">completed lesson minutes</span><small>{Math.floor((course.activity[course.today]??0)/60)} min active study time</small></div>
       <div className="metric-card cartoon-card cartoon-blue"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Target size={24}/></span><strong>{percent}%</strong><span className="metric-label">study goal progress</span><small>{plan.minutes} min daily target</small></div>
     </div>
     <section className="panel study-focus today-plan"><div className="today-plan-head"><div><span className="eyebrow"><Sparkles size={15}/> Made for your goal</span><h2>Today’s learning plan</h2>
-      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'Your course is waiting for more lessons at your selected levels.':'You’ve reached your study-day goal.'}</p>
+      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'Complete current-level skill practice below while more lessons are prepared.':'You’ve reached your study-day goal. Keep practising any remaining skills below.'}</p>
       {today?.completed_on?<span className="study-state complete"><Check size={16}/> Complete</span>:today&&<span className="today-plan-badge">{target} min plan</span>}</div>
       <PlanSticker />
     </div>
-      {today&&<StudyTasks day={today} lessons={lessons} open={open}/>}
+      {today&&<StudyTasks day={today} lessons={lessons} open={open} accessible={course.accessible_lessons}/>}
       {next&&<button className="button primary today-start" onClick={()=>open(next)}>{continuing?'Continue Learning':'Start Learning'} <ArrowRight size={18}/></button>}
       <p className="study-note"><Clock3 size={16}/> {Math.floor((course.activity[course.today]??0)/60)} min active study time today</p>
     </section>
+    <LevelProgress plan={plan} lessons={lessons} open={open} refreshCourse={refreshCourse}/>
     <div className="journey-actions learner-actions">
       <button className="cartoon-card" onClick={()=>go('quiz')}><span className="dashboard-sticker card-sticker" aria-hidden="true"><ListChecks/></span><strong>Quizzes & tests</strong><span>Check your understanding</span></button>
       <button className="cartoon-card cartoon-peach" onClick={()=>go('words')}><span className="dashboard-sticker card-sticker" aria-hidden="true"><Sparkles/></span><strong>Daily Words</strong><span>Remember new meanings</span></button>
@@ -110,21 +112,21 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
   </div>;
 }
 
-function StudyTasks({ day, lessons, open }: { day: StudyDay; lessons: Lesson[]; open: CourseProps['open'] }) {
+function StudyTasks({ day, lessons, open, accessible }: { day: StudyDay; lessons: Lesson[]; open: CourseProps['open']; accessible?: string[] }) {
   const current = day.tasks.findIndex(task => !task.completed_on);
   return <div className="lesson-list">{day.tasks.map((task, index) => {
     const lesson = lessons.find(item => item.id === task.lesson_id);
-    const locked = !task.completed_on && current !== index;
+    const locked = (accessible && !accessible.includes(task.lesson_id)) || (!task.completed_on && current !== index);
     return <button className="lesson-row" key={task.lesson_id} disabled={!lesson || locked} onClick={() => lesson && open(lesson)}>
       <span className={`row-icon ${task.completed_on ? 'mint' : 'violet'}`}>{task.completed_on ? <Check/> : locked ? <LockKeyhole/> : <BookOpen/>}</span>
       <span className="row-text"><strong lang={lesson?.track}>{lesson?.title ?? 'Lesson unavailable'}</strong>
-        <small>{task.completed_on ? 'Completed · Revision' : locked ? 'Locked' : 'Current lesson'}{lesson ? ` · ${lesson.track === 'hi' ? 'हिन्दी' : 'English'} · ${lesson.level}` : ''}</small></span>
+        <small>{locked ? 'Locked' : task.completed_on ? 'Completed · Revision' : 'Current lesson'}{lesson ? ` · ${lesson.track === 'hi' ? 'हिन्दी' : 'English'} · ${lesson.level}` : ''}</small></span>
       <span className="row-time">{task.minutes} min</span>
     </button>;
   })}</div>;
 }
 
-export function StudyLessons({ plan, course, lessons, progress, open }: CourseProps) {
+export function StudyLessons({ plan, course, lessons, progress, open, refreshCourse }: CourseProps) {
   const [guidance,setGuidance] = useState<{milestones:{title:string;description:string}[]}|null>(null);
   useEffect(() => {
     let active = true;
@@ -144,24 +146,25 @@ export function StudyLessons({ plan, course, lessons, progress, open }: CoursePr
   const weeks = Math.ceil(Math.max(plan.target_days, course.days.length) / 7);
   const path = coursePath(lessons, plan, progress);
   const scheduled = new Set(course.days.flatMap(day => day.tasks.map(task => task.lesson_id)));
-  const revision = path.ordered.filter(lesson => !scheduled.has(lesson.id) && progress.some(item => item.lesson_id === lesson.id));
+  const revision = path.ordered.filter(lesson => (!course.accessible_lessons || course.accessible_lessons.includes(lesson.id)) && !scheduled.has(lesson.id) && progress.some(item => item.lesson_id === lesson.id));
   const from = (week - 1) * 7 + 1;
   const last = Math.min(week * 7, Math.max(plan.target_days, course.days.length));
   return <div className="journey-page study-lessons-page">
     <header className="lesson-hero">
       <div><span className="eyebrow"><Sparkles size={16} /> Your learning adventure</span><h1>Your lessons</h1>
-        <p>Pass each assessment with 80% or higher to unlock the next lesson.</p></div>
+        <p>Pass each assessment with 80% or higher to unlock the next lesson. Pass all six skills to unlock the next level.</p></div>
       <div className="lesson-mascot" aria-hidden="true"><Star className="lesson-mascot-star" size={22} fill="currentColor" />
         <div className="lesson-mascot-book"><span className="lesson-mascot-eyes" /><span className="lesson-mascot-smile" /></div>
         <Pencil className="lesson-mascot-pencil" size={35} /></div>
     </header>
+    <LevelProgress plan={plan} lessons={lessons} open={open} refreshCourse={refreshCourse}/>
     {guidance && <details className="panel study-focus"><summary>Your course milestones</summary><ol>{guidance.milestones.map((phase,index) =>
       <li key={index}><strong>{phase.title}</strong><p>{phase.description}</p></li>)}</ol></details>}
     <div className="quiz-actions"><button className="button outline" onClick={() => setWeek(week - 1)} disabled={week <= 1}>Previous week</button>
       <strong>Week {week} of {weeks}</strong><button className="button outline" onClick={() => setWeek(week + 1)} disabled={week >= weeks}>Next week</button></div>
     {Array.from({ length: Math.max(0,last - from + 1) }, (_, offset) => from + offset).map(number => {
       const day = course.days.find(item => item.number === number);
-      return day ? <section className="panel study-focus lesson-day-card" key={number}><h2>Study day {number}</h2><StudyTasks day={day} lessons={lessons} open={open}/></section>
+      return day ? <section className="panel study-focus lesson-day-card" key={number}><h2>Study day {number}</h2><StudyTasks day={day} lessons={lessons} open={open} accessible={course.accessible_lessons}/></section>
         : <div key={number} className="locked-day"><LockKeyhole size={18}/><strong>Study day {number}</strong><span>Locked</span></div>;
     })}
     {revision.length > 0 && <section className="panel study-focus"><h2>Earlier lessons</h2><div className="lesson-list">
@@ -293,16 +296,19 @@ function Proficiency({plan,settings}: {plan: LearningPlan; settings: () => void}
     {data && (['en','hi'] as const).map(track => {
       const band = data.find(item => item.track===track && item.level===plan.target_level);
       if (!band) return null;
-      const highest = data.filter(item => item.track===track && item.met).at(-1);
+      const ordered = data.filter(item => item.track===track && item.rank>=levels.indexOf(plan.start_level)+1 && item.rank<=levels.indexOf(plan.target_level)+1);
+      const firstMissing = ordered.findIndex(item => !item.met);
+      const highest = (firstMissing < 0 ? ordered : ordered.slice(0,firstMissing)).at(-1);
       return <div key={track}>
         <h3>{track==='en'?'English':'हिन्दी'} · Target {band.level}</h3>
         <p>{highest ? 'Highest level demonstrated: '+highest.level : 'Keep building evidence across all six skills.'}</p>
         <div className="proficiency-bands">{(['reading','writing','speaking','listening','grammar','vocabulary'] as const).map(skill => <div key={skill}>
           <strong>{skill==='listening' ? Math.min(2,band.listening)+'/2' : band[skill]===null ? '—' : band[skill]+'%'}</strong><span>{skill[0].toUpperCase()+skill.slice(1)}</span>
         </div>)}</div>
-        {band.met && plan.target_level!==levels.at(-1) && <button className="text-button" onClick={settings}>Choose a higher target level</button>}
+        {highest?.level===plan.target_level && plan.target_level!==levels.at(-1) && <button className="text-button" onClick={settings}>Choose a higher target level</button>}
       </div>;
     })}
     {data && <small>For each level, demonstrate 80% in writing, speaking, reading, grammar and vocabulary, plus two listening checks. Reading, grammar and vocabulary need at least five graded questions each.</small>}
   </section>;
 }
+

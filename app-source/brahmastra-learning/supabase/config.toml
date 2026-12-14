@@ -24,3 +24,7 @@ verify_jwt = false
 
 [functions.lesson-voice]
 verify_jwt = false
+
+
+[functions.level-practice]
+verify_jwt = false

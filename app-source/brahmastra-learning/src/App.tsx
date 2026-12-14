@@ -240,6 +240,7 @@ function Workspace({ session }: { session: Session | null }) {
   }
 
   function openLesson(item: Lesson) {
+    if (userId && course?.accessible_lessons && !course.accessible_lessons.includes(item.id)) return;
     const current = course?.days.find(day => !day.completed_on)?.tasks.find(task => !task.completed_on);
     if (userId && !completed.has(item.id) && current?.lesson_id !== item.id) return;
     if (section !== 'learn') navigate('learn');
@@ -351,7 +352,7 @@ function Workspace({ session }: { session: Session | null }) {
             navigate('settings');
             setStatus('Course preferences saved.');
           }} />}
-        {(!userId || plan) && section === 'home' && (plan ? (course && <CourseHome plan={plan} course={course} lessons={allLessons} progress={progress} open={openLesson} go={navigate} />) : <>
+        {(!userId || plan) && section === 'home' && (plan ? (course && <CourseHome plan={plan} course={course} lessons={allLessons} progress={progress} open={openLesson} go={navigate} refreshCourse={refreshCourse} />) : <>
           <div className="intro guest-plan">
             <div>
               <p className="date-label"><CalendarDays size={15} /> {friendlyDate}</p>
@@ -448,12 +449,12 @@ function Workspace({ session }: { session: Session | null }) {
         {courseError && ['home','learn','progress'].includes(section) && <div className="notice error" role="alert"><span>{courseError}</span><button className="text-button" onClick={refreshCourse}>Retry</button></div>}
         {userId && plan && course && section === 'progress' && <ProgressTracker plan={plan} course={course} lessons={allLessons} progress={progress} results={results} reviews={reviews} timezone={profile.timezone} settings={() => navigate('setup')}/>}
         {(!userId || plan) && section === 'learn' && (lesson
-          ? <LessonView key={lesson.id} userId={userId} lesson={lesson} done={completed.has(lesson.id)} back={() => setLesson(null)} onNext={following ? () => openLesson(following) : undefined} complete={async () => {
+          ? <LessonView key={lesson.id} userId={userId} lesson={lesson} done={completed.has(lesson.id)} back={() => { setLesson(null); void refreshCourse(); }} onNext={following ? () => openLesson(following) : undefined} complete={async () => {
             await recordLesson(userId, lesson, today);
             await Promise.all([refresh(), refreshCourse()]);
             setStatus('Lesson assessment passed.');
           }} />
-          : userId && plan ? (course && <StudyLessons plan={plan} course={course} lessons={allLessons} progress={progress} open={openLesson}/>)
+          : userId && plan ? (course && <StudyLessons plan={plan} course={course} lessons={allLessons} progress={progress} open={openLesson} refreshCourse={refreshCourse}/>)
           : <Lessons lessons={allLessons} completed={completed} track={focusTrack ? browseTrack : profile.track} setTrack={(value) => { setBrowseTrack(value); setFocusTrack(true); }} open={openLesson} />)}
         {(!userId || plan) && section === 'quiz' && <QuizView key={quizMode + quizPeriod} period={quizPeriod} mode={quizMode} changeMode={setQuizMode}
           profile={profile} existing={quizMode === 'daily' ? dailyResult : undefined} userId={userId} ready={!loading}
@@ -551,3 +552,4 @@ function Account({ session, close }: { session: Session | null; close: () => voi
     {sent && <button type="button" className="text-button" onClick={() => { setSent(false); setToken(''); setError(''); }}>Use a different email or resend</button>}
   </form>;
 }
+
