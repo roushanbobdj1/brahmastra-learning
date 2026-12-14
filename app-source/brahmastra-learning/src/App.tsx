@@ -330,7 +330,7 @@ function Workspace({ session }: { session: Session | null }) {
       <div className={`container${section === 'home' ? ' dashboard-canvas' : ''}`}>
         {section === 'home' && <DashboardStickers />}
         <header className="topbar">
-          <div className="top-location"><BookOpen size={17} /><span>{section === 'admin' ? 'Content Studio' : section === 'placement' ? 'Level check' : navigation.find((entry) => entry.id === section)?.label}</span></div>
+          <div className="top-location"><BookOpen size={17} /><span>{section === 'admin' ? 'Content Studio' : section === 'placement' ? 'Level check' : section === 'setup' ? 'Course preferences' : navigation.find((entry) => entry.id === section)?.label}</span></div>
           <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19} fill="currentColor" /></span>Brahmastra</button>
           <div className="header-actions">
             {!installed && <button className="button outline install-button" onClick={install}><Download size={17} /> <span>Install app</span></button>}
@@ -341,7 +341,13 @@ function Workspace({ session }: { session: Session | null }) {
         </header>
         {error && <div className="notice error" role="alert"><span>{error}</span><button className="text-button" onClick={refresh}>Retry</button></div>}
 
-        {userId && plan && section === 'setup' && <Setup userId={userId} email={session?.user.email} initial={plan} timezone={profile.timezone} reminder={reminder} save={async next => { setPlan(next); await refresh(); navigate('home'); }} />}
+        {userId && plan && section === 'setup' && <Setup userId={userId} email={session?.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}
+          back={() => navigate('settings')} save={async next => {
+            setPlan(next);
+            await refresh();
+            navigate('settings');
+            setStatus('Course preferences saved.');
+          }} />}
         {(!userId || plan) && section === 'home' && (plan ? (course && <CourseHome plan={plan} course={course} lessons={allLessons} progress={progress} open={openLesson} go={navigate} />) : <>
           <div className="intro guest-plan">
             <div>

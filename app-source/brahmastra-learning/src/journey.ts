@@ -55,7 +55,18 @@ export async function saveJourney(userId:string, plan:LearningPlan, reminder:Rem
   const update=await supabase.auth.updateUser({data:{[key]:plan.start_level}});
   if(update.error) throw new Error(update.error.message);
   // The plan is the completion marker: save it only after all setup preferences succeed.
-  const { created_at: _createdAt, ...preferences } = plan;
+  // A plan loaded from the database can also contain protected columns such as user_id.
+  const preferences = {
+    display_name: plan.display_name,
+    language: plan.language,
+    knowledge: plan.knowledge,
+    start_level: plan.start_level,
+    target_level: plan.target_level,
+    target_days: plan.target_days,
+    minutes: plan.minutes,
+    leaderboard: plan.leaderboard,
+    theme: plan.theme ?? 'violet',
+  };
   const { data, error: updateError } = await supabase.from('learning_plans')
     .update({ ...preferences, updated_at: new Date().toISOString() }).eq('user_id',userId).select('user_id').maybeSingle();
   if (updateError) throw new Error(updateError.message);
