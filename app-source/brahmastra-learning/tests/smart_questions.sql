@@ -38,6 +38,38 @@ begin
   if repaired is distinct from assigned then raise exception 'Safe legacy prompt copies changed on resume'; end if;
 end;
 $$;
+-- Keep English-target translations playable and replace only unanswered Hindi-target items.
+do $$
+declare hindi_item jsonb; answered_item jsonb; english_item jsonb; assigned jsonb; repaired jsonb; answers jsonb;
+begin
+  select learning_private.public_item(question) || jsonb_build_object('id',id)
+  into strict hindi_item from learning_private.practice_bank
+  where id='starter-30-en-f-lexicon-1-translation';
+  select learning_private.public_item(question) || jsonb_build_object('id',id)
+  into strict answered_item from learning_private.practice_bank
+  where id='starter-30-en-f-lexicon-2-translation';
+  select learning_private.public_item(question) || jsonb_build_object('id',id)
+  into strict english_item from learning_private.practice_candidates(30,'hi')
+  where question->>'type'='translation' limit 1;
+
+  if exists(select 1 from learning_private.practice_candidates(30,'en')
+    where question->>'type'='translation' and solution->>'value' ~ '[ऀ-ॿ]') then
+    raise exception 'Hindi-target translation was assigned';
+  end if;
+  assigned := jsonb_build_array(hindi_item,english_item,answered_item);
+  answers := jsonb_build_object(answered_item->>'id',jsonb_build_object('correct',true));
+  repaired := learning_private.refresh_practice_items('00000000-0000-4000-8000-000000000000',30,assigned,answers);
+  if jsonb_array_length(repaired)<>3 or repaired->1 is distinct from english_item
+    or repaired->2 is distinct from answered_item or repaired->0->>'language'<>'en'
+    or repaired->0->>'id'=hindi_item->>'id' then
+    raise exception 'Translation repair changed the wrong question or lost progress';
+  end if;
+  if repaired is distinct from learning_private.refresh_practice_items(
+    '00000000-0000-4000-8000-000000000000',30,repaired,answers) then
+    raise exception 'Translation repair is not stable on resume';
+  end if;
+end;
+$$;
 -- A model's self-declared beginner label cannot bypass the review requirement.
 insert into learning_private.practice_bank(id,step_number,language,question,solution,source)
 values ('test-hard-ai',1,'en','{"type":"mcq","prompt":"Explain the counterfactual implication.","options":["A","B"],"explanation":"x","revision":"x","policy_version":2,"curriculum_day":1,"skill":"advanced-logic"}',
