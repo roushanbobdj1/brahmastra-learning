@@ -313,21 +313,25 @@ function RecordAnswer({ lesson, userId }: { lesson: Lesson; userId: string | nul
 export function Knowledge({ articles, preference }: { articles: Article[]; preference?: 'gk' | 'current' | 'both' }) {
   const [filter, setFilter] = useState<'All' | 'GK' | 'Skill'>('All');
   const [current, setCurrent] = useState<Article | null>(null);
-  if (current) return <div className="detail">
+  if (current) return <div className="detail knowledge-page">
     <BackButton label="All articles" onClick={() => setCurrent(null)} />
-    <div className="intro detail-title"><p className="date-label"><Lightbulb size={16} />{current.category}</p><h1>{current.title}</h1><p>{current.summary}</p></div>
-    <section className="panel lesson-panel">{current.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+    <div className="knowledge-detail-hero"><p className="date-label"><Lightbulb size={16} />{current.category}</p><h1>{current.title}</h1><p>{current.summary}</p><span className="knowledge-detail-sticker" aria-hidden="true">✦</span></div>
+    <section className="panel lesson-panel knowledge-reading">{current.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <h2>Put it into practice</h2><p>{current.action}</p><CurrentAffairsSource {...current} /></section>
   </div>;
-  return <>
-    <div className="intro"><h1>GK & Skills</h1><p>Explore useful everyday knowledge and put it into practice.</p></div>
-    <div className="segments" role="group" aria-label="Topic filter">{(['All', 'GK', 'Skill'] as const).map((kind) =>
+  const visible = articles.filter((article) => filter === 'All' || filter === article.kind);
+  return <div className="knowledge-page">
+    <header className="knowledge-hero"><div className="knowledge-hero-copy"><span className="eyebrow"><Sparkles size={16}/> A world to explore</span><h1>GK &amp; Skills</h1><p>Find surprising facts and useful skills. Pick a topic and give it a try!</p></div>
+      <div className="knowledge-hero-art" aria-hidden="true"><Star className="knowledge-art-star star-one" fill="currentColor"/><Star className="knowledge-art-star star-two" fill="currentColor"/>
+        <span className="knowledge-orbit orbit-one"/><span className="knowledge-orbit orbit-two"/><span className="knowledge-planet"><span className="knowledge-face"/></span><span className="knowledge-art-book"><BookOpen size={36}/></span></div></header>
+    <div className="segments knowledge-tabs" role="group" aria-label="Topic filter">{(['All', 'GK', 'Skill'] as const).map((kind) =>
       <button key={kind} aria-pressed={filter === kind} onClick={() => setFilter(kind)}>{kind === 'All' ? 'All topics' : kind === 'GK' ? 'General knowledge' : 'Practical skills'}</button>)}</div>
-    <div className="article-grid">
-      {articles.filter((article) => filter === 'All' || filter === article.kind).map((article) => <button className="article-card" key={article.id} onClick={() => { setCurrent(article); window.scrollTo(0, 0); }}>
+    <div className="knowledge-section-heading"><span><Globe size={20}/> Choose a discovery</span><small>{visible.length} topics</small></div>
+    <div className="article-grid knowledge-article-grid">
+      {visible.map((article,index) => <button className={`article-card knowledge-article knowledge-color-${index%4}`} key={article.id} onClick={() => { setCurrent(article); window.scrollTo(0, 0); }}>
         <span className={'row-icon ' + (article.kind === 'GK' ? 'mint' : 'peach')}>{article.kind === 'GK' ? <Globe size={22} /> : <Lightbulb size={22} />}</span>
-        <small>{article.category}</small><strong>{article.title}</strong><span>{article.summary}</span><span className="card-link">Read & practise <ArrowRight size={17} /></span>
+        <span className="knowledge-article-sticker" aria-hidden="true">{['✦','✿','★','✧'][index%4]}</span><small>{article.category}</small><strong>{article.title}</strong><span>{article.summary}</span><span className="card-link">Read & practise <ArrowRight size={17} /></span>
       </button>)}
     </div>
-  </>;
+  </div>;
 }

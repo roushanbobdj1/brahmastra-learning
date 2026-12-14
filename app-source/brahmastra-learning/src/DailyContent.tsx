@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Brain, Check, ChevronDown, Lightbulb, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Brain, Check, ChevronDown, Compass, Globe2, Lightbulb, Search, Sparkles, Star, Trophy } from 'lucide-react';
 import type { Article, WordReview } from './types';
 import type { Word } from './journey';
 import { reviewWord } from './journey';
@@ -151,18 +151,27 @@ export function DailyKnowledge() {
     catch (failure) { setIssue(message(failure)); }
   }
   const topics = edition?.knowledge.filter(topic => !category || topic.category===category) ?? [];
-  return <div className="journey-page"><div className="intro"><h1>GK &amp; Skills</h1><p>Explore a shared edition of general knowledge and practical skills.</p></div>
-    {edition && <div className="edition-filters"><EditionPicker edition={edition} selected={selected} change={setSelected} kind="knowledge"/>
+  const doneCount = edition?.knowledge.filter(topic => topic.completed || completed.includes(topic.id)).length ?? 0;
+  return <div className="journey-page knowledge-page"><header className="knowledge-hero">
+      <div className="knowledge-hero-copy"><span className="eyebrow"><Sparkles size={16}/> Discover something new</span><h1>GK &amp; Skills</h1>
+        <p>Explore curious facts, try real-life skills, and collect a little win with every topic.</p>
+        {edition && <div className="knowledge-hero-progress"><Trophy size={17}/><strong>{doneCount} of {edition.knowledge.length} explored</strong><span className="knowledge-progress-track"><i style={{width:edition.knowledge.length ? `${doneCount/edition.knowledge.length*100}%` : '0%'}}/></span></div>}
+      </div><div className="knowledge-hero-art" aria-hidden="true"><Star className="knowledge-art-star star-one" fill="currentColor"/><Star className="knowledge-art-star star-two" fill="currentColor"/>
+        <span className="knowledge-orbit orbit-one"/><span className="knowledge-orbit orbit-two"/><span className="knowledge-planet"><span className="knowledge-face"/></span><span className="knowledge-art-book"><BookOpen size={36}/></span></div>
+    </header>
+    {edition && <div className="edition-filters knowledge-filters"><EditionPicker edition={edition} selected={selected} change={setSelected} kind="knowledge"/>
       <label>Category<select value={category} onChange={event => setCategory(event.target.value)}><option value="">All topics</option>
         {[...new Set(edition.knowledge.map(topic => topic.category))].map(value => <option key={value}>{value}</option>)}</select></label></div>}
     {(error || issue) && <div className="notice error" role="alert">{error || issue}<button className="text-button" onClick={reload}>Retry</button></div>}
     {!edition && !error && <p role="status">Loading topics…</p>}
-    {edition && !topics.length && <div className="panel study-focus"><h2>More topics are on the way</h2><p>Choose an earlier date to revise.</p></div>}
+    {edition && !topics.length && <div className="knowledge-empty"><Compass size={42}/><h2>More discoveries are on the way</h2><p>Choose an earlier date to keep exploring.</p></div>}
     {edition?.knowledge.some(topic => !topic.completed && !completed.includes(topic.id)) &&
       <SkipOptionalActivity key={edition.day} activity="daily_knowledge" edition={edition.day}/>}
-    <div className="daily-cards">{topics.map(topic => {
+    {topics.length>0 && <div className="knowledge-section-heading"><span><Globe2 size={20}/> Explore the topics</span><small>{topics.length} to discover</small></div>}
+    <div className="daily-cards knowledge-topic-grid">{topics.map((topic,index) => {
       const finished = topic.completed || completed.includes(topic.id);
-      return <article className="panel vocabulary-card" key={topic.id}><span className="topic-category"><Lightbulb size={16}/>{topic.category}</span>
+      return <article className={`knowledge-topic knowledge-color-${index%4}`} key={topic.id}><div className="knowledge-topic-top"><span className="topic-category"><Lightbulb size={16}/>{topic.category}</span>{finished && <span className="knowledge-done"><Check size={15}/> Explored</span>}</div>
+        <div className="knowledge-topic-sticker" aria-hidden="true"><span>{['✦','✿','★','✧'][index%4]}</span></div>
         <h2>{topic.title}</h2><div className="device-actions"><p>{topic.summary}</p><SpeakButton text={`${topic.title}. ${topic.summary}`} lang="en"/></div><details><summary>Read and practise <ChevronDown size={17}/></summary>
           {topic.paragraphs.map((part,index) => <p key={index}>{part}</p>)}<p><strong>Try it</strong> {topic.action}</p>
           {topic.practice && <fieldset><legend>{topic.practice.prompt}</legend><SpeakButton text={`${topic.practice.prompt}. ${topic.practice.options.join('. ')}`} lang="en"/>{topic.practice.options.map((option,index) =>
@@ -170,7 +179,7 @@ export function DailyKnowledge() {
               onChange={() => setAnswers({ ...answers,[topic.id]:index })}/>{option}</label>)}
             {answers[topic.id]!==undefined && <p role="status"><strong>{answers[topic.id]===topic.practice.answer ? 'Correct' : 'Correct answer: '+topic.practice.options[topic.practice.answer]}</strong> {topic.practice.explanation}</p>}</fieldset>}
           <CurrentAffairsSource {...topic}/></details>
-        <button className={finished ? 'button outline' : 'button primary'} disabled={finished} onClick={() => void complete(topic)}>{finished ? <><Check size={17}/> Completed</> : 'Mark as completed'}</button>
+        <button className={finished ? 'button outline' : 'button primary'} disabled={finished} onClick={() => void complete(topic)}>{finished ? <><Check size={17}/> Completed</> : <>Mark as completed <ArrowRight size={16}/></>}</button>
       </article>;
     })}</div>
   </div>;
