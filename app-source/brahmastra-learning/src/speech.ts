@@ -2,6 +2,30 @@
 let stopCurrent: (() => void) | undefined;
 export function stopSpeech() { stopCurrent?.(); }
 
+const voiceKey = 'brahmastra-lesson-voices';
+type VoiceLanguage = 'en' | 'hi';
+export function savedVoice(language: VoiceLanguage): string {
+  try { return JSON.parse(localStorage.getItem(voiceKey) || '{}')[language] || ''; }
+  catch { return ''; }
+}
+export function chooseVoice(language: VoiceLanguage, voiceURI: string) {
+  const choices = { en: savedVoice('en'), hi: savedVoice('hi'), [language]: voiceURI };
+  localStorage.setItem(voiceKey, JSON.stringify(choices));
+  stopSpeech();
+}
+export function preferredVoice(voices: SpeechSynthesisVoice[], language: VoiceLanguage): SpeechSynthesisVoice | null {
+  const selected = savedVoice(language);
+  const code = language === 'hi' ? 'hi' : 'en';
+  const candidates = voices.filter(voice => voice.lang.toLowerCase().replace('_', '-').startsWith(code));
+  if (selected) {
+    const match = candidates.find(voice => voice.voiceURI === selected);
+    if (match) return match;
+  }
+  return candidates.find(voice => voice.lang.toLowerCase().replace('_', '-') === `${code}-in`)
+    ?? candidates.find(voice => /india|indian/i.test(voice.name))
+    ?? candidates[0] ?? null;
+}
+
 export function speechParts(text: string, language = 'en') {
   // Switch voices for Hindi embedded in English instructions or meanings.
   let lang = language.startsWith('hi') ? 'hi-IN' : 'en-IN';
@@ -27,11 +51,11 @@ export function playSpeech(text: string, language = 'en', events: {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let startTimer: ReturnType<typeof setTimeout> | undefined;
   let current: SpeechSynthesisUtterance | undefined;
-  const stop = () => {
+  const stop = (cancelEngine = true) => {
     if (!alive) return;
     alive = false; clearTimeout(timer); clearTimeout(startTimer);
     document.removeEventListener('visibilitychange', hidden);
-    if (stopCurrent === stop) { stopCurrent = undefined; engine.cancel(); }
+    if (stopCurrent === stop) { stopCurrent = undefined; if (cancelEngine) engine.cancel(); }
     current = undefined; events.stop?.();
   };
   function hidden() { if (document.hidden) stop(); }
@@ -47,13 +71,12 @@ export function playSpeech(text: string, language = 'en', events: {
   function next() {
     if (!alive) return;
     const part = parts[index++];
-    if (!part) { stop(); events.end?.(); return; }
+    if (!part) { stop(false); events.end?.(); return; }
     const utterance = new SpeechSynthesisUtterance(part.text);
     current = utterance; // Retain the utterance until the engine finishes it.
     const voices = engine.getVoices();
     utterance.lang = part.lang;
-    utterance.voice = voices.find(v => v.lang.toLowerCase().replace('_','-') === part.lang.toLowerCase())
-      ?? voices.find(v => v.lang.toLowerCase().startsWith(part.lang.slice(0,2))) ?? null;
+    utterance.voice = preferredVoice(voices, part.lang.startsWith('hi') ? 'hi' : 'en');
     utterance.rate = Math.max(.6, Math.min(1.1, rate));
     utterance.onstart = () => { if (alive && current === utterance) { clearTimeout(startTimer); events.start?.(); } };
     utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); clearTimeout(startTimer); next(); } };
