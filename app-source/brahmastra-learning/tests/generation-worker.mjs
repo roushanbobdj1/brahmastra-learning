@@ -4,7 +4,7 @@ import ts from 'typescript';
 
 const root=new URL('../supabase/functions/',import.meta.url);
 // Exercise the actual handlers with a fake provider and RPC boundary. No live calls or secrets.
-async function handler(path,{jobs=[],plan=[],provider,editorial=false,model}={}) {
+async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news=[]}={}) {
   let serve; const calls=[]; const requests=[];
   const env={SUPABASE_URL:'https://unit.test',SUPABASE_SERVICE_ROLE_KEY:'test',EDITORIAL_CRON_SECRET:'test-secret',GEMINI_API_KEY:'test'};
   if(model) env.GEMINI_EDITORIAL_MODEL=model;
@@ -26,7 +26,7 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model}={})
   let source=await readFile(new URL(path,root),'utf8');
   source=source.replace(/^import .*;\n/gm,'');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  new Function('Deno','createClient','geminiFetch','assessmentThinking',code)(Deno,createClient,async (_feature,_model,url,init)=>fetch(url,init),thinking);
+  new Function('Deno','createClient','geminiFetch','assessmentThinking','fetchNewsEvidence',code)(Deno,createClient,async (_feature,_model,url,init)=>fetch(url,init),thinking,async()=>news);
   const response=await serve(new Request('https://unit.test',{method:'POST',headers:{'x-editorial-cron':'test-secret'},body:'{}'}));
   return {response:await response.json(),status:response.status,calls,requests};
 }
@@ -55,3 +55,12 @@ assert.equal(current.calls.find(c=>c.name==='finish_adaptive_editorial_run').arg
 assert.equal(current.response.incomplete,true);
 assert.ok(current.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.report.reasons.some(r=>r.code==='insufficient_cited_questions'));
 console.log('PASS provider handlers: parallel practice release, model fallback, and rejection of unsourced news.');
+
+const sourced=await handler('editorial-ai/index.ts',{plan:[{category:'current',count:1,levels:[]}],
+ news:[{fact:'BBC News published this report on 2026-12-14: A university launched a new telescope.',url:'https://www.bbc.com/news/articles/test',title:'BBC News: Telescope',dateBasis:'publication',publishedOn:'2026-12-14'}],
+ provider:(_url,body)=>body.tools ? Response.json({}, {status:429}) : candidate([{prompt:'According to the published report, what did the university launch?',options:['Telescope','Road','Bridge','Port'],answer:0,explanation:'The cited report describes a new telescope.',topic:'Science and technology',level:'Beginner',eventDate:'2026-12-14',evidence:0}])});
+const sourceItem=sourced.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.candidates[0].data;
+assert.equal(sourceItem.dateBasis,'publication');
+assert.match(sourceItem.source,/bbc.com/);
+assert.equal(sourceItem.sourcePublishedAt,'2026-12-14');
+console.log('PASS sourced-feed fallback on Search quota, with publication-date provenance.');

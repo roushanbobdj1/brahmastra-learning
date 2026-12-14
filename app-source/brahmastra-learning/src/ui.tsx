@@ -32,8 +32,8 @@ export function BackButton({ onClick, label }: { onClick: () => void; label: str
   return <button className="text-button back-button" onClick={onClick}><ArrowLeft size={17} /> {label}</button>;
 }
 
-export function CurrentAffairsSource({ source, eventDate, verifiedAt }: { source?: string; eventDate?: string; verifiedAt?: string }) {
+export function CurrentAffairsSource({ source, sourceTitle, eventDate, verifiedAt, dateBasis }: { source?: string; sourceTitle?: string; eventDate?: string; verifiedAt?: string; dateBasis?: string }) {
   if (!source?.startsWith('https://')) return null;
-  return <p className="current-source"><a href={source} target="_blank" rel="noreferrer">Read the source</a>
-    {eventDate && <> · Event {eventDate}</>}{verifiedAt && <> · Verified {verifiedAt}</>}</p>;
+  return <p className="current-source"><a href={source} target="_blank" rel="noreferrer">{sourceTitle || 'Read the source'}</a>
+    {eventDate && <> · {dateBasis==='publication' ? 'Published' : 'Event'} {eventDate}</>}{verifiedAt && <> · Verified {verifiedAt}</>}</p>;
 }

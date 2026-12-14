@@ -72,7 +72,7 @@ begin
     jsonb_build_object('kind','gk','mode','both','level','Beginner','category','Current affairs','topic','Test event',
       'prompt','Which event is supported by this cited test source?', 'options','["A","B","C","D"]'::jsonb,
       'answer',0,'explanation','A is the explicitly supported test answer.',
-      'source','https://example.test/news','eventDate',learning_private.common_today()))),'{"requested":1,"reasons":[]}');
+      'source','https://example.test/news','dateBasis','publication','sourceTitle','Test publisher','sourcePublishedAt',learning_private.common_today(),'eventDate',learning_private.common_today()))),'{"requested":1,"reasons":[]}');
   if not exists(select 1 from learning_private.questions where data->>'category'='Current affairs' and data ? 'verifiedAt') then
     raise exception 'Cited current affairs cannot reach the edition'; end if;
   -- Existing topic snapshots and quizzes remain stable while a partial edition fills.
@@ -92,6 +92,8 @@ begin
   select knowledge into topics from learning_private.shared_editions where day=learning_private.common_today();
   if jsonb_array_length(topics)<>6 or topics->0->>'id'<>'preserved-topic' then raise exception 'New articles did not fill the saved edition'; end if;
   perform public.prepare_shared_edition(learning_private.common_today());
+  if not exists(select 1 from jsonb_array_elements(topics) t where t->>'category'='Current affairs' and t->>'dateBasis'='publication') then
+    raise exception 'Publication-date provenance was lost'; end if;
   if topics is distinct from (select knowledge from learning_private.shared_editions where day=learning_private.common_today()) then
     raise exception 'A complete edition changed on retry'; end if;
   if has_function_privilege('anon','public.reserve_practice_generation(integer)','execute') or

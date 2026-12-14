@@ -13,6 +13,9 @@ export type Article = {
   paragraphs: string[];
   action: string;
   source?: string;
+  sourceTitle?: string;
+  dateBasis?: string;
+  sourcePublishedAt?: string;
   eventDate?: string;
   verifiedAt?: string;
 };
@@ -25,6 +28,9 @@ export type Question = {
   prompt: string;
   options: string[];
   source?: string;
+  sourceTitle?: string;
+  dateBasis?: string;
+  sourcePublishedAt?: string;
   eventDate?: string;
   verifiedAt?: string;
 };
