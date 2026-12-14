@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Bell, BookOpen, Check, Palette, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, BookOpen, Check, Crown, Flame, Medal, Palette, ShieldCheck, Sparkles, Star, Trophy } from 'lucide-react';
 import { defaultPlan, saveJourney } from './journey';
 import type { LearningPlan, Reminder } from './types';
 import { levels } from './types';
@@ -182,18 +182,41 @@ export function Leaderboard({ opted, settings }: { opted: boolean; settings: () 
     return () => { live = false; };
   }, [category]);
   const hours = (seconds: number) => (seconds / 3600).toFixed(2) + ' h';
-  return <div className="journey-page"><div className="intro"><h1>Study leaderboard</h1><p>See how the community studies each week.</p></div>
+  const top = data?.entries.slice(0, 3) ?? [];
+  const rest = data?.entries.slice(3) ?? [];
+  const score = (entry: RankEntry) => category === 'streak' ? entry.streak + ' days' : hours(entry[category]);
+  return <div className="journey-page leaderboard-page">
+    <header className="leaderboard-hero">
+      <div><span className="eyebrow"><Sparkles size={16} /> Learn together</span><h1>Study leaderboard</h1>
+        <p>See how the community studies each week.</p></div>
+      <div className="leaderboard-hero-art" aria-hidden="true"><Star className="leaderboard-star" size={28} fill="currentColor" />
+        <span className="leaderboard-trophy"><Trophy size={70} /><span className="leaderboard-smile" /></span><Sparkles size={30} /></div>
+    </header>
     <div className="segments" role="group" aria-label="Leaderboard category">
       <button aria-pressed={category === 'weekly'} onClick={() => setCategory('weekly')}>This week</button>
       <button aria-pressed={category === 'overall'} onClick={() => setCategory('overall')}>All time</button>
       <button aria-pressed={category === 'streak'} onClick={() => setCategory('streak')}>Streaks</button>
     </div>
-    {opted ? <p>Your rank · {data?.my_rank ? '#' + data.my_rank : 'Unranked'}</p> : <button className="text-button" onClick={settings}>Join from Profile</button>}
+    {opted ? <div className="leaderboard-my-rank"><Medal size={23} /><span>Your rank</span><strong>{data?.my_rank ? '#' + data.my_rank : 'Unranked'}</strong></div>
+      : <button className="button outline leaderboard-join" onClick={settings}>Join from Profile</button>}
     {error && <p className="inline-error" role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading ranks…</p>}
-    {data && <div className="panel leaderboard-list">{data.entries.length ? data.entries.map((entry,index) => <div key={index} className={entry.mine ? 'mine' : ''}>
-      <strong>#{entry.position}</strong><span>{entry.name}{entry.mine && ' · You'}<small>{hours(entry.weekly)} this week · {hours(entry.overall)} overall</small></span>
-      <b>{category === 'streak' ? entry.streak + ' days' : hours(entry[category])}</b>
-    </div>) : <p>No learners have qualified for this board yet.</p>}</div>}
+    {data && (data.entries.length ? <>
+      <section className="leaderboard-podium" aria-label="Top learners">
+        {top.map((entry, index) => <article className={`leaderboard-winner rank-${entry.position}`} key={`${entry.position}-${index}`}>
+          <span className="winner-place">{entry.position === 1 ? <Crown size={23} /> : entry.position === 2 ? <Star size={22} /> : <Flame size={22} />} #{entry.position}</span>
+          <span className="winner-avatar" aria-hidden="true">{entry.name.trim().charAt(0).toLocaleUpperCase() || '★'}</span>
+          <strong>{entry.name}{entry.mine && <small> · You</small>}</strong><b>{score(entry)}</b>
+          <small>{hours(entry.weekly)} this week · {hours(entry.overall)} overall</small>
+        </article>)}
+      </section>
+      {rest.length > 0 && <section className="leaderboard-trail" aria-label="More learners">
+        {rest.map((entry, index) => <div className={entry.mine ? 'mine' : ''} key={`${entry.position}-${index}`}>
+          <span className="trail-place">#{entry.position}</span><span className="trail-avatar" aria-hidden="true">{entry.name.trim().charAt(0).toLocaleUpperCase() || '★'}</span>
+          <span className="trail-name"><strong>{entry.name}{entry.mine && ' · You'}</strong><small>{hours(entry.weekly)} this week · {hours(entry.overall)} overall</small></span>
+          <b>{score(entry)}</b>
+        </div>)}
+      </section>}
+    </> : <div className="leaderboard-empty"><Trophy size={44} /><p>No learners have qualified for this board yet.</p></div>)}
   </div>;
 }

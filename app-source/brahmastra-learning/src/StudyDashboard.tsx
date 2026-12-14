@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flame, Gamepad2, House, Lightbulb, ListChecks, LockKeyhole, Pencil, Sparkles, Star, Target, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flame, Gamepad2, House, Lightbulb, ListChecks, LockKeyhole, Medal, Pencil, Sparkles, Star, Target, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { addDays, dayIn, streakDays, supabase } from './api';
 import { studyMinutes, studyRpc } from './study';
@@ -232,18 +232,31 @@ export function ProgressTracker({ plan, course, lessons, progress, results, revi
     ['Daily quizzes taken',summary?.daily.count ?? results.length],['Daily Quiz average',summary?.daily.average != null ? summary.daily.average+'%' : '—'],
     ['Weekly tests taken',summary?.weekly.count ?? '—'],['Weekly Test average',summary?.weekly.average != null ? summary.weekly.average+'%' : '—'],
   ];
-  return <div className="journey-page">
-    <section className="progress-hero"><div><h1>My progress</h1><p>{days.length} of {plan.target_days} study days complete</p>
-      <div className="progress-bar" role="progressbar" aria-label="Course goal" aria-valuenow={percent}><i style={{ width: percent + '%' }}/></div></div>
-      <div className="progress-mascot" aria-hidden="true">📚<Sparkles/></div></section>
-    <div className="journey-metrics tracker-metrics">{stats.map(([label,value]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
-    <section className="panel study-focus"><h2>Assessment performance</h2><p>{scoreValues.length ? `Best lesson scores average ${Math.round(scoreValues.reduce((a,b) => a+b,0)/scoreValues.length)}% across ${scoreValues.length} assessed lessons.` : 'Complete an assessment to see your scores.'}</p>
+  return <div className="journey-page progress-page">
+    <header className="progress-journey-hero">
+      <div><span className="eyebrow"><Sparkles size={16} /> Your learning journey</span><h1>My progress</h1>
+        <p>{days.length} of {plan.target_days} study days complete</p>
+        <div className="progress-track" role="progressbar" aria-label="Course goal" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+          <span className="progress-track-fill" style={{ width: percent + '%' }} /></div>
+        <strong className="progress-percent">{percent}% of your goal</strong></div>
+      <div className="progress-journey-art" aria-hidden="true"><Star size={29} fill="currentColor" /><div className="progress-book-face"><span /></div><Medal size={34} /></div>
+    </header>
+    <div className="progress-highlights" aria-label="Learning highlights">
+      <div><span><CalendarDays size={24} /></span><strong>{days.length}</strong><small>Study days complete</small></div>
+      <div><span><Flame size={24} /></span><strong>{streakDays(finishedDates,course.today)}</strong><small>Current streak</small></div>
+      <div><span><BookOpen size={24} /></span><strong>{progress.length}</strong><small>Lessons completed</small></div>
+      <div><span><Clock3 size={24} /></span><strong>{activeMinutes}</strong><small>Active study minutes</small></div>
+    </div>
+    <details className="progress-details"><summary>All learning numbers <ArrowRight size={17} /></summary>
+      <dl>{stats.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    </details>
+    <section className="panel study-focus progress-assessment"><h2><Trophy size={23} /> Assessment performance</h2><p>{scoreValues.length ? `Best lesson scores average ${Math.round(scoreValues.reduce((a,b) => a+b,0)/scoreValues.length)}% across ${scoreValues.length} assessed lessons.` : 'Complete an assessment to see your scores.'}</p>
       <p>Course days measure completion. Proficiency is assessed separately.</p></section>
     <Proficiency plan={plan} settings={settings}/>
-    <section className="panel study-focus"><h2>Skills practised</h2><p>Correct reading and grammar answers, written assessments passed, speaking and listening checks, and mastered words.</p>
-      <div className="journey-metrics">{['reading','writing','speaking','listening','grammar','vocabulary'].map(skill => <div key={skill}><strong>{skills?.[skill] ?? '—'}</strong><span>{skill[0].toUpperCase()+skill.slice(1)}</span></div>)}</div>
+    <section className="panel study-focus progress-skills"><h2><Sparkles size={23} /> Skills practised</h2><p>Correct reading and grammar answers, written assessments passed, speaking and listening checks, and mastered words.</p>
+      <div className="skill-garden">{['reading','writing','speaking','listening','grammar','vocabulary'].map((skill,index) => <div key={skill} className="skill-plant"><span className="skill-bloom" aria-hidden="true">{index % 2 ? '✦' : '✿'}</span><span>{skill[0].toUpperCase()+skill.slice(1)}</span><strong>{skills?.[skill] ?? '—'}</strong></div>)}</div>
     </section>
-    <section className="panel study-focus"><div className="section-heading"><div><h2>Activity calendar</h2>
+    <section className="panel study-focus progress-calendar"><div className="section-heading"><div><h2><CalendarDays size={23} /> Activity calendar</h2>
       <p>{new Intl.DateTimeFormat('en', {month:'long', year:'numeric', timeZone:'UTC'}).format(start)}</p></div>
       <div className="device-actions"><button className="button outline compact" aria-label="Previous month" onClick={() => changeMonth(-1)}>‹</button><button className="button outline compact" aria-label="Next month" onClick={() => changeMonth(1)}>›</button></div></div>
       <div className="study-calendar">
@@ -273,7 +286,7 @@ function Proficiency({plan,settings}: {plan: LearningPlan; settings: () => void}
     catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not check assessed skills.'); }
     finally { setBusy(false); }
   }
-  return <section className="panel study-focus"><h2>Language proficiency</h2>
+  return <section className="panel study-focus progress-proficiency"><h2><Target size={23} /> Language proficiency</h2>
     <p>Check the skills you’ve demonstrated through writing, speaking, listening and personalized weekly assessments.</p>
     <button className="button outline" disabled={busy} onClick={() => void assess()}>{busy?'Checking skills…':'Evaluate my proficiency'}</button>
     {error && <p className="inline-error" role="alert">{error}</p>}
@@ -284,7 +297,7 @@ function Proficiency({plan,settings}: {plan: LearningPlan; settings: () => void}
       return <div key={track}>
         <h3>{track==='en'?'English':'हिन्दी'} · Target {band.level}</h3>
         <p>{highest ? 'Highest level demonstrated: '+highest.level : 'Keep building evidence across all six skills.'}</p>
-        <div className="journey-metrics">{(['reading','writing','speaking','listening','grammar','vocabulary'] as const).map(skill => <div key={skill}>
+        <div className="proficiency-bands">{(['reading','writing','speaking','listening','grammar','vocabulary'] as const).map(skill => <div key={skill}>
           <strong>{skill==='listening' ? Math.min(2,band.listening)+'/2' : band[skill]===null ? '—' : band[skill]+'%'}</strong><span>{skill[0].toUpperCase()+skill.slice(1)}</span>
         </div>)}</div>
         {band.met && plan.target_level!==levels.at(-1) && <button className="text-button" onClick={settings}>Choose a higher target level</button>}
