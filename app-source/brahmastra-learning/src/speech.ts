@@ -1,33 +1,26 @@
-// One playback owner prevents overlapping clips and stale completion callbacks.
-let stopCurrent: (() => void) | undefined;
-export function stopSpeech() { stopCurrent?.(); }
-
-const voiceKey = 'brahmastra-lesson-voices';
-type VoiceLanguage = 'en' | 'hi';
-export function savedVoice(language: VoiceLanguage): string {
-  try { return JSON.parse(localStorage.getItem(voiceKey) || '{}')[language] || ''; }
-  catch { return ''; }
+type Language = 'en' | 'hi';
+export const voiceOptions = {
+  en: { female: 'charvi', male: 'satvik' },
+  hi: { female: 'charvi', male: 'satvik' },
+} as const;
+const voiceKey = 'brahmastra-local-voices';
+export function savedVoice(language: Language): string {
+  try {
+    return JSON.parse(localStorage.getItem(voiceKey) || '{}')[language] === 'satvik' ? 'satvik' : 'charvi';
+  } catch { return 'charvi'; }
 }
-export function chooseVoice(language: VoiceLanguage, voiceURI: string) {
-  const choices = { en: savedVoice('en'), hi: savedVoice('hi'), [language]: voiceURI };
-  localStorage.setItem(voiceKey, JSON.stringify(choices));
+export function chooseVoice(language: Language, voice: string) {
+  if (voice !== 'satvik' && voice !== 'charvi') return;
+  localStorage.setItem(voiceKey, JSON.stringify({
+    en: language === 'en' ? voice : savedVoice('en'),
+    hi: language === 'hi' ? voice : savedVoice('hi'),
+  }));
   stopSpeech();
 }
-export function preferredVoice(voices: SpeechSynthesisVoice[], language: VoiceLanguage): SpeechSynthesisVoice | null {
-  const selected = savedVoice(language);
-  const code = language === 'hi' ? 'hi' : 'en';
-  const candidates = voices.filter(voice => voice.lang.toLowerCase().replace('_', '-').startsWith(code));
-  if (selected) {
-    const match = candidates.find(voice => voice.voiceURI === selected);
-    if (match) return match;
-  }
-  return candidates.find(voice => voice.lang.toLowerCase().replace('_', '-') === `${code}-in`)
-    ?? candidates.find(voice => /india|indian/i.test(voice.name))
-    ?? candidates[0] ?? null;
+export function quizSpeechText(text: string) {
+  return text.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
-
 export function speechParts(text: string, language = 'en') {
-  // Switch voices for Hindi embedded in English instructions or meanings.
   let lang = language.startsWith('hi') ? 'hi-IN' : 'en-IN';
   return (text.match(/[\u0900-\u097f]+|[A-Za-z]+|[^A-Za-z\u0900-\u097f]+/g) ?? []).reduce<{text:string;lang:string}[]>((parts, token) => {
     const next = /[\u0900-\u097f]/.test(token) ? 'hi-IN' : /[A-Za-z]/.test(token) ? 'en-IN' : lang;
@@ -38,84 +31,138 @@ export function speechParts(text: string, language = 'en') {
   }, []).filter(part => part.text.trim());
 }
 
-// Keep spoken quiz text free of punctuation and symbols (including option markers).
-// Preserve Unicode letters, combining marks and numbers so Hindi matras still work.
-export function quizSpeechText(text: string) {
-  return text.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+type WorkerMessage =
+  | {type:'ready'}
+  | {type:'error'; id?:number; message:string}
+  | {type:'chunk'; id:number; audio:Float32Array}
+  | {type:'done'; id:number};
+let worker: Worker | undefined;
+let workerReady: Promise<void> | undefined;
+let resolveReady: (() => void) | undefined;
+let rejectReady: ((error: Error) => void) | undefined;
+let sequence = 0;
+const pending = new Map<number,{chunks:Float32Array[];resolve:(audio:Float32Array)=>void;reject:(error:Error)=>void}>();
+let current: (() => void) | undefined;
+let audioContext: AudioContext | undefined;
+const cache = new Map<string,AudioBuffer>();
+export function stopSpeech() { current?.(); }
+function localWorker() {
+  if (worker && workerReady) return workerReady;
+  worker = new Worker(new URL('mithi/worker.mjs',document.baseURI),{type:'module'});
+  // The worker loads the bundled voice files; no Azure account or device voice is needed.
+  workerReady = new Promise<void>((resolve,reject) => { resolveReady=resolve; rejectReady=reject; });
+  worker.onmessage = (event:MessageEvent<WorkerMessage>) => {
+    const message = event.data;
+    if (message.type === 'ready') { resolveReady?.(); return; }
+    if (message.type === 'error') {
+      const error = new Error(message.message);
+      if (message.id && pending.has(message.id)) { pending.get(message.id)!.reject(error); pending.delete(message.id); }
+      else {
+        rejectReady?.(error);
+        worker?.terminate(); worker=undefined; workerReady=undefined;
+      }
+      return;
+    }
+    if (message.type === 'chunk') pending.get(message.id)?.chunks.push(message.audio);
+    if (message.type === 'done') {
+      const request=pending.get(message.id);
+      if (!request) return;
+      pending.delete(message.id);
+      const size=request.chunks.reduce((sum,chunk)=>sum+chunk.length,0);
+      const audio=new Float32Array(size);
+      let offset=0;
+      for (const chunk of request.chunks) { audio.set(chunk,offset);offset+=chunk.length; }
+      request.resolve(audio);
+    }
+  };
+  worker.onerror = () => {
+    const error=new Error('Voice model could not load. Check your connection and try again.');
+    rejectReady?.(error);
+    for (const request of pending.values()) request.reject(error);
+    pending.clear();
+    worker?.terminate();worker=undefined;workerReady=undefined;
+  };
+  worker.postMessage({type:'init',base:new URL('mithi/models/',document.baseURI).href,threads:2});
+  return workerReady;
 }
-
-export function playSpeech(text: string, language = 'en', events: {
-  start?: () => void; end?: () => void; stop?: () => void; error?: (message:string) => void;
-} = {}, rate = .86, mode: 'mixed' | 'quiz' = 'mixed') {
+async function synthesize(text:string, lang:Language, voice:string, speed:number, signal:AbortSignal) {
+  await localWorker();
+  if (signal.aborted) throw new DOMException('Stopped','AbortError');
+  const id=++sequence;
+  return new Promise<Float32Array>((resolve,reject)=>{
+    const abort=()=>{
+      worker?.postMessage({type:'stop'});
+      pending.delete(id);
+      reject(new DOMException('Stopped','AbortError'));
+    };
+    signal.addEventListener('abort',abort,{once:true});
+    pending.set(id,{chunks:[],resolve:audio=>{signal.removeEventListener('abort',abort);resolve(audio);},
+      reject:error=>{signal.removeEventListener('abort',abort);reject(error);}});
+    worker!.postMessage({type:'synth',id,text,lang,voice,opts:{speed,writer_temp:.7,pitch_shift:.6,seed:0}});
+  });
+}
+export function playSpeech(text:string, language='en',events:{
+  start?:()=>void;end?:()=>void;stop?:()=>void;error?:(message:string)=>void;
+}={},rate=.86,mode:'mixed'|'quiz'='mixed') {
   stopSpeech();
-  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-    events.error?.('Voice playback is unavailable in this browser. Try Chrome or Safari with speech voices enabled.');
+  if (!('AudioContext' in window) || !('Worker' in window)) {
+    events.error?.('This browser cannot run the local voice model. Update Chrome and try again.');
     return () => {};
   }
-  const engine = window.speechSynthesis;
-  let alive = true;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let startTimer: ReturnType<typeof setTimeout> | undefined;
-  let current: SpeechSynthesisUtterance | undefined;
-  const stop = (cancelEngine = true) => {
-    if (!alive) return;
-    alive = false; clearTimeout(timer); clearTimeout(startTimer);
-    document.removeEventListener('visibilitychange', hidden);
-    if (stopCurrent === stop) { stopCurrent = undefined; if (cancelEngine) engine.cancel(); }
-    current = undefined; events.stop?.();
+  const context=audioContext ??= new AudioContext();
+  const unlocked=context.resume(); // Resume while the phone still has the tap gesture.
+  const clean=mode==='quiz'?quizSpeechText(text):text.replace(/\s+/g,' ').trim();
+  const parts=(mode==='quiz'?[{text:clean,lang:language.startsWith('hi')?'hi-IN':'en-IN'}]:speechParts(clean,language))
+    .flatMap(part=>part.text.match(/.{1,180}(?:\s|$)|\S{1,180}/gu)?.map(text=>({text:text.trim(),lang:part.lang}))??[])
+    .filter(part=>part.text);
+  if (!parts.length) { events.error?.('There are no words to read.');return () => {}; }
+  let live=true,started=false;
+  let source:AudioBufferSourceNode|undefined;
+  const controller=new AbortController();
+  const stop=()=>{
+    if (!live) return;
+    live=false;controller.abort();
+    if (source) {try {source.stop();} catch { /* Already stopped. */ }}
+    document.removeEventListener('visibilitychange',hidden);
+    if (current===stop) current=undefined;
+    events.stop?.();
   };
-  function hidden() { if (document.hidden) stop(); }
+  function hidden() {if (document.hidden) stop();}
   document.addEventListener('visibilitychange',hidden);
-  stopCurrent = stop;
-  const fail = (reason = 'Voice could not play. Check your device speech voices, then try again.') => {
-    stop(); events.error?.(reason);
-  };
-  // Short chunks avoid browser speech engines stopping in the middle of long text.
-  const cleanText = mode === 'quiz' ? quizSpeechText(text) : text.replace(/\s+/g,' ');
-  const languageCode = language.startsWith('hi') ? 'hi-IN' : 'en-IN';
-  const missingHindiVoice = 'Hindi voice is unavailable on this phone. In Settings → Lesson voice, test Hindi (India) and enable a Hindi speech voice on your device.';
-  const parts = (mode === 'quiz' ? [{text:cleanText,lang:languageCode}] : speechParts(cleanText,language)).flatMap(part =>
-    (part.text.match(/.{1,160}(?:\s|$)|\S{1,160}/g) ?? []).map(chunk => ({text:chunk,lang:part.lang})));
-  if (!parts.length) { stop(false); events.error?.('There are no words to read in this quiz item.'); return stop; }
-  let index = 0;
-  let fallbackTried = false;
-  function next() {
-    if (!alive) return;
-    const part = parts[index++];
-    if (!part) { stop(false); events.end?.(); return; }
-    const utterance = new SpeechSynthesisUtterance(part.text);
-    let began = false;
-    current = utterance; // Retain the utterance until the engine finishes it.
-    const voices = engine.getVoices();
-    utterance.lang = part.lang;
-    utterance.voice = fallbackTried && mode === 'quiz' ? null : preferredVoice(voices, part.lang.startsWith('hi') ? 'hi' : 'en');
-    utterance.rate = Math.max(.6, Math.min(1.1, rate));
-    utterance.onstart = () => { if (alive && current === utterance) { began = true; clearTimeout(startTimer); events.start?.(); } };
-    utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); clearTimeout(startTimer); next(); } };
-    utterance.onerror = event => {
-      if (!alive || current !== utterance) return; // Expected after our own cancel.
-      if (mode === 'quiz' && part.lang !== 'hi-IN' && utterance.voice && !began && !fallbackTried) {
-        fallbackTried = true;
-        clearTimeout(timer); clearTimeout(startTimer);
-        index -= 1;
-        next(); // Try the phone's default speech voice once.
-        return;
-      }
-      fail(part.lang === 'hi-IN' && !utterance.voice ? missingHindiVoice : event.error === 'canceled' || event.error === 'interrupted'
-        ? 'Audio was interrupted by the browser. Tap Listen again; if it continues, check your device speech voice.'
-        : 'Voice could not play. Check your device speech voices, then try again.');
-    };
-    timer = setTimeout(fail,45000);
-    startTimer = setTimeout(() => {
-      if (alive && current === utterance && !engine.speaking) fail(part.lang === 'hi-IN' && !utterance.voice
-        ? missingHindiVoice : 'Audio did not start. Turn up media volume and check your device speech voices, then try again.');
-    },8000);
+  current=stop;
+  void (async()=>{
     try {
-      if (engine.paused) engine.resume();
-      engine.speak(utterance);
-    } catch { fail(); }
-  }
-  // Calling speak during the user's tap preserves the gesture required by mobile browsers.
-  next();
+      await unlocked;
+      for (const part of parts) {
+        if (!live) return;
+        const lang=part.lang.startsWith('hi')?'hi':'en';
+        const voice=savedVoice(lang);
+        const speed=Math.max(.6,Math.min(1.1,rate));
+        const key=JSON.stringify([part.text,lang,voice,speed]);
+        let buffer=cache.get(key);
+        if (!buffer) {
+          const samples=await synthesize(part.text,lang,voice,speed,controller.signal);
+          if (!samples.length) throw new Error('Voice produced no audio. Please try again.');
+          buffer=context.createBuffer(1,samples.length,24000);
+          buffer.getChannelData(0).set(samples);
+          if (cache.size>=80) cache.delete(cache.keys().next().value!);
+          cache.set(key,buffer);
+        }
+        if (!live) return;
+        source=context.createBufferSource();
+        source.buffer=buffer;source.connect(context.destination);
+        if (!started) {started=true;events.start?.();}
+        await new Promise<void>((resolve,reject)=>{
+          source!.onended=()=>resolve();
+          try {source!.start();} catch(error) {reject(error);}
+        });
+        source=undefined;
+      }
+      if (live) {stop();events.end?.();}
+    } catch(error) {
+      if (!live) return;
+      stop();events.error?.(error instanceof Error ? error.message:'Voice could not play. Please try again.');
+    }
+  })();
   return stop;
 }

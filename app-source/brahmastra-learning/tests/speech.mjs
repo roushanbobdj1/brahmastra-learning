@@ -3,45 +3,56 @@ import fs from 'node:fs';
 import ts from 'typescript';
 const source=fs.readFileSync(new URL('../src/speech.ts',import.meta.url),'utf8');
 const js=ts.transpile(source,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022});
-const {playSpeech,speechParts,quizSpeechText,chooseVoice,preferredVoice}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const storage=new Map();
 globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
-globalThis.document={addEventListener:()=>{},removeEventListener:()=>{},hidden:false};
-let voices=[{lang:'en-IN'},{lang:'hi-IN'},{lang:'en-US'}],spoken=[],cancels=0,resumes=0;
-const engine={getVoices:()=>voices,cancel:()=>cancels++,speak:u=>spoken.push(u),resume:()=>resumes++,paused:false,speaking:false};
-globalThis.window={speechSynthesis:engine,SpeechSynthesisUtterance:class {constructor(text){this.text=text}}};globalThis.SpeechSynthesisUtterance=window.SpeechSynthesisUtterance;
-assert.deepEqual(speechParts('English for नमस्ते'),[{text:'English for ',lang:'en-IN'},{text:'नमस्ते',lang:'hi-IN'}]);
+globalThis.document={baseURI:'https://example.com/app/',addEventListener(){},removeEventListener(){},hidden:false};
+const requests=[];
+class MockWorker {
+  constructor(url) { assert.equal(url.href,'https://example.com/app/mithi/worker.mjs'); }
+  postMessage(message) {
+    if (message.type==='init') {
+      assert.equal(message.base,'https://example.com/app/mithi/models/');
+      queueMicrotask(()=>this.onmessage({data:{type:'ready'}}));
+    }
+    if (message.type==='synth') {
+      requests.push(message);
+      queueMicrotask(()=>{
+        this.onmessage({data:{type:'chunk',id:message.id,audio:new Float32Array(100)}});
+        this.onmessage({data:{type:'done',id:message.id}});
+      });
+    }
+  }
+  terminate(){}
+}
+class MockAudioContext {
+  destination={};
+  resume(){return Promise.resolve();}
+  createBuffer(_channels,length){return {length,getChannelData:()=>new Float32Array(length)};}
+  createBufferSource(){return {connect(){},start(){queueMicrotask(()=>this.onended?.());},stop(){this.onended?.();}};}
+}
+globalThis.window={Worker:MockWorker,AudioContext:MockAudioContext};
+globalThis.Worker=MockWorker;globalThis.AudioContext=MockAudioContext;
+const {voiceOptions,savedVoice,chooseVoice,quizSpeechText,speechParts,playSpeech}=
+  await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+assert.deepEqual(voiceOptions,{en:{female:'charvi',male:'satvik'},hi:{female:'charvi',male:'satvik'}});
+assert.equal(savedVoice('hi'),'charvi');
+chooseVoice('hi','satvik');
+chooseVoice('hi','invalid');
+assert.equal(savedVoice('hi'),'satvik');
+assert.equal(quizSpeechText('कौन-सा शब्द सही है?'),'कौन सा शब्द सही है');
 assert.equal(quizSpeechText('What is 18:30? (A) 6:30 p.m.'),'What is 18 30 A 6 30 p m');
-assert.equal(quizSpeechText('किस शब्द में ‘ा’ की मात्रा है?'),'किस शब्द में ा की मात्रा है');
-let quizEnded=0;playSpeech('What is 18:30?','en',{end:()=>quizEnded++},.86,'quiz');
-assert.equal(spoken.length,1);assert.equal(spoken[0].text,'What is 18 30');spoken[0].onend();assert.equal(quizEnded,1);
-spoken=[];playSpeech('कौन-सा शब्द सही है?','hi',{},.86,'quiz');assert.equal(spoken.length,1);assert.equal(spoken[0].lang,'hi-IN');assert.equal(spoken[0].text,'कौन सा शब्द सही है');spoken[0].onend();spoken=[];
-let quizError='';playSpeech('Quiz question?','en',{error:value=>quizError=value},.86,'quiz');
-spoken[0].onerror({error:'canceled'});assert.equal(spoken.length,2);assert.equal(spoken[1].voice,null);
-spoken[1].onerror({error:'canceled'});assert.match(quizError,/interrupted/);
-spoken=[];
-voices=[{lang:'en-IN',name:'English India',voiceURI:'en'}];quizError='';
-playSpeech('नमस्ते','hi',{error:value=>quizError=value},.86,'quiz');
-assert.equal(spoken.length,1);assert.equal(spoken[0].voice,null);
-spoken[0].onerror({error:'language-unavailable'});
-assert.match(quizError,/Hindi voice is unavailable/);assert.equal(spoken.length,1);
-voices=[{lang:'en-IN'},{lang:'hi-IN'},{lang:'en-US'}];spoken=[];
-let end=0,started=0;const cancel=playSpeech('English for नमस्ते','en',{start:()=>started++,end:()=>end++});
-const beforeFinishCancels=cancels;
-assert.equal(spoken[0].voice.lang,'en-IN');assert.equal(spoken[0].rate,.86);spoken[0].onstart();spoken[0].onend();assert.equal(spoken[1].voice.lang,'hi-IN');spoken[1].onend();assert.equal(end,1);assert.equal(started,1);cancel();
-assert.equal(cancels,beforeFinishCancels,'Finishing a quiz question must not cancel the next speech request.');
-voices=[{lang:'en-US',name:'US voice',voiceURI:'us'}, {lang:'en-IN',name:'India voice',voiceURI:'in'}, {lang:'en-IN',name:'Better India voice',voiceURI:'in2'}, {lang:'hi-IN',name:'Hindi',voiceURI:'hi'}];
-assert.equal(preferredVoice(voices,'en').voiceURI,'in');
-chooseVoice('en','in2');spoken=[];playSpeech('test');assert.equal(spoken[0].voice.voiceURI,'in2');
-chooseVoice('en','');assert.equal(preferredVoice(voices,'en').voiceURI,'in');
-voices=[{lang:'en-US',name:'US voice',voiceURI:'us'}, {lang:'en-GB',name:'Indian English',voiceURI:'named'}];
-assert.equal(preferredVoice(voices,'en').voiceURI,'named');
-voices=[{lang:'en-IN'},{lang:'hi-IN'},{lang:'en-US'}];
-spoken=[];playSpeech('slow question','en',{},.68);assert.equal(spoken[0].rate,.68);spoken=[];let stale=0;playSpeech('old','en',{end:()=>stale++});const old=spoken[0];playSpeech('new');old.onend();assert.equal(stale,0);
-spoken=[];voices=[];playSpeech('no loaded voices');assert.equal(spoken.length,1);assert.equal(spoken[0].lang,'en-IN');assert.equal(spoken[0].voice,null);voices=[{lang:'en-IN'}];
-engine.paused=true;playSpeech('resume');assert.equal(resumes,1);engine.paused=false;
-let error='';playSpeech('fail','en',{error:e=>error=e});spoken.at(-1).onerror({error:'synthesis-failed'});assert.match(error,/could not play/);
-playSpeech('cancelled');const last=spoken.at(-1);const cleanup=playSpeech('next');cleanup();last.onend();
-spoken=[];playSpeech('word '.repeat(200));while(spoken.at(-1)?.onend && spoken.length<30){const u=spoken.at(-1);u.onend();if(u===spoken.at(-1))break;}assert.equal(spoken.map(u=>u.text).join(''),'word '.repeat(200));assert.ok(spoken.every(u=>u.text.length<=161));
-delete window.speechSynthesis;error='';playSpeech('unsupported','en',{error:e=>error=e});assert.match(error,/unavailable/);
-console.log('PASS: immediate speech without loaded voices, playback start, Indian voice choice, mixed scripts, completion, stale events, errors, cancellation, long text and unsupported browser.');
+assert.deepEqual(speechParts('English for नमस्ते'),[
+  {text:'English for ',lang:'en-IN'},{text:'नमस्ते',lang:'hi-IN'},
+]);
+let ended=0;
+playSpeech('कौन-सा शब्द सही है?','hi',{end:()=>ended++},.68,'quiz');
+await new Promise(resolve=>setTimeout(resolve,10));
+assert.equal(ended,1);
+assert.deepEqual(requests.map(({text,lang,voice,opts})=>({text,lang,voice,speed:opts.speed})),[
+  {text:'कौन सा शब्द सही है',lang:'hi',voice:'satvik',speed:.68},
+]);
+playSpeech('कौन-सा शब्द सही है?','hi',{end:()=>ended++},.68,'quiz');
+await new Promise(resolve=>setTimeout(resolve,10));
+assert.equal(ended,2);
+assert.equal(requests.length,1,'Repeated playback should reuse generated audio.');
+console.log('PASS: local Hindi/English voices, quiz symbols, local synthesis and playback cache.');
