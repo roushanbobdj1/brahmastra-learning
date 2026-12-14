@@ -4,7 +4,7 @@ import type { PracticeOverview } from './Practice';
 import type { LearningPlan } from './types';
 import './dashboard.css';
 
-export type PracticeHistory = { day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
+export type PracticeHistory = { id?: string; day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
 
 const shortcuts = [
   { id: 'quiz', label: 'Daily Quiz', detail: 'Test yourself', icon: ClipboardCheck },
@@ -58,7 +58,9 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
           <h2 id="learning-goal">{complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}</h2>
           <p>{complete ? 'You’ve completed your assigned practice path.'
             : finishedToday ? 'You passed today’s step. Your next one opens on your next study day.'
-            : <>{questions} questions at your own pace.{answered > 0 && <> {answered} answered so far.</>}</>}</p>
+            : attempt?.started_on && attempt.started_on < today && !attempt.finished
+              ? <>Resume your saved practice. Your learning day stays here until you pass.{answered > 0 && <> {answered} answered so far.</>}</>
+              : <>{questions} questions at your own pace.{answered > 0 && <> {answered} answered so far.</>}</>}</p>
           <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
             {complete ? 'View progress' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
           </button>
@@ -106,7 +108,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
           <span className="learning-metric-icon learning-lilac"><Mountain size={22} aria-hidden="true"/></span>
           <h3>Current level</h3>
           <strong>{complete ? 'Master' : level}</strong>
-          <p>{complete ? 'All assigned steps complete' : `Step ${inTier} of ${tierSize}`}</p>
+          <p>{complete ? 'All assigned steps complete' : `Learning day ${overview.learning_day ?? stepsPassed + 1} · Step ${inTier} of ${tierSize}`}</p>
         </article>
         <article className="learning-metric">
           <span className="learning-metric-icon learning-mint"><TrendingUp size={22} aria-hidden="true"/></span>

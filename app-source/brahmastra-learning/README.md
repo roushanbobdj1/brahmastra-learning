@@ -12,6 +12,7 @@ From `app-source/brahmastra-learning`:
 npm ci
 npm run seed:practice
 node tests/practice-bank.mjs
+npm run test:practice
 npm run build
 node tests/speech.mjs
 ```
@@ -29,8 +30,20 @@ node tests/speech.mjs
 5. After setting `brahmastra_project_url` and `brahmastra_editorial_cron_secret` in Supabase Vault, apply `supabase/schedule-practice.sql`. It calls the generator in bounded batches every five minutes. Check Content Studio → Practice bank for per-step coverage and the daily generation count. The target is five shared new questions per step per day, or 750 total, subject to Gemini quota and validation.
 6. Build and deploy the frontend with the existing public Supabase URL and publishable key. Verify setup and practice with a new learner and an existing learner before releasing to everyone.
 
-This branch does not apply migrations to a live database, delete legacy learner records, deploy production, or merge. The old schema and historical records stay intact pending separate approval. Existing weekly editions can remain available for their saved week.
+Roll out the matching migration and generator together. Keep historical learner records and completed weekly editions intact. The question-selection migration is compatible with the previous admin payload during frontend rollout.
 
 ## Review status
 
 The local build and disposable database integration flow pass. A connected Supabase project, live Gemini quota, authenticated browser sessions, cross-device resume, and mobile interaction still need staging verification before release. Review the authored Hindi prompts and translations before public rollout.
+
+## Level-safe question selection
+
+Apply `20261214194000_smart_question_selection.sql` and `20261214194100_preserve_safe_resumed_questions.sql` after the practice migrations and redeploy `practice-generator`. The selector now enforces a curriculum-day ceiling inside each tier, removes duplicate prompts, reserves a fifth of each batch for recent weak skills, and prefers unseen questions. It draws only from the current and preceding three steps in the same tier, with elementary recognition tasks available throughout Beginner. Questions are presented from simpler to later topics. The existing 80% pass threshold and daily advancement limit are retained.
+
+Beginner Step 1 uses letter recognition and greetings; sentence translation, arrangement and the old abstract beginner lexicon are excluded. Beginner AI drafts require an editor review. Content Studio shows eligible coverage and lets editors review a generated MCQ with its curriculum position and skill. The generator supplies the same curriculum metadata for future drafts; legacy generated items without that metadata remain ineligible. Older admin clients can still save trusted manual questions during rollout.
+
+Placement and weekly review share the same eligibility policy. Resuming a daily attempt replaces only unanswered questions that fail the new policy; answered questions and completed results remain intact. Unsubmitted weekly editions with unsafe questions are rebuilt. `npm run test:practice` creates an isolated Postgres runtime, applies all migrations and the practice seed, checks all 300 step/language pools, and tests assignment, resume repair, grading, placement, retries, progression and weekly review without using live learner data.
+
+## Missed learning days
+
+Apply `20261214194200_completion_based_practice_days.sql` after the selection migrations. An unfinished practice attempt resumes with the same saved questions, option order and answers even after midnight or several missed days. The learning-day counter and level change only after every assigned question is answered and the learner passes at 80%. A resumed pass is credited to the learner’s local completion date, and another step cannot be earned on that same date. History and streaks use completion dates; original assignment dates remain stored. Date changes and missed days never grant completion credit.

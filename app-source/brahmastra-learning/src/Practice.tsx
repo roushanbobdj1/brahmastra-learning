@@ -13,8 +13,9 @@ export type PracticeItem = {
 export type Feedback = { correct: boolean; solution?: unknown; explanation: string; revision: string };
 export type PracticeOverview = {
   placed: boolean; step: number; level: string; today: string; last_advanced: string | null;
+  learning_day?: number; completed_days?: number;
   placement: null | { items: PracticeItem[]; answers: Record<string,Feedback>; score: number | null; result_level: string | null };
-  attempt: null | { id: string; step: number; items: PracticeItem[]; answers: Record<string,Feedback>;
+  attempt: null | { id: string; step: number; started_on?: string; items: PracticeItem[]; answers: Record<string,Feedback>;
     score: number | null; passed: boolean | null; finished: boolean };
 };
 
@@ -50,7 +51,7 @@ export function Practice({ overview, reload, placement = false }: {
     title="Practice path complete" description="You’ve passed all your assigned steps."/>;
   if (!active) return <PracticeStage title={placement ? 'Level check' : 'Today’s practice'}
     description={placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
-      : `Step ${overview.step} · ${overview.level}. Take each question at your own pace.`} error={error}>
+      : `Step ${overview.step} · ${overview.level}. Take each question at your own pace. Your step stays open until you pass it.`} error={error}>
     <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'))}>
       {busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions'} <ArrowRight size={19} aria-hidden="true"/>
     </button>
