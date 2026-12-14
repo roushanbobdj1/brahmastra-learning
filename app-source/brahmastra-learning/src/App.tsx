@@ -342,7 +342,7 @@ function Workspace({ session }: { session: Session | null }) {
         {error && <div className="notice error" role="alert"><span>{error}</span><button className="text-button" onClick={refresh}>Retry</button></div>}
 
         {userId && plan && section === 'setup' && <Setup userId={userId} email={session?.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}
-          back={() => navigate('settings')} save={async next => {
+          course={course} lessons={allLessons} progress={progress} back={() => navigate('settings')} save={async next => {
             setPlan(next);
             await refresh();
             navigate('settings');

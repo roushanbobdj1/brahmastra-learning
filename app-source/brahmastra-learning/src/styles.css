@@ -760,8 +760,9 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 }
 
 /* The theme picker uses the same palette and artwork as Home. */
-.dashboard-theme-example { min-width: 0; margin: 0; }
-.dashboard-theme-example figcaption { margin-bottom: .45rem; font-size: .84rem; font-weight: 800; }
+.dashboard-theme-example { display: block; min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.theme-preview-caption { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .45rem; font-size: .84rem; font-weight: 800; }
+.theme-preview-caption span { display: inline-flex; align-items: center; gap: .2rem; color: var(--brand); font-size: .72rem; }
 .dashboard-theme-preview {
   display: grid;
   gap: .7rem;
@@ -841,3 +842,30 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 .dashboard-theme-preview .plan-sticker { width: 48px; flex: 0 0 auto; }
 .dashboard-theme-preview .plan-sticker-book { border-width: 2px; }
 .dashboard-theme-preview .plan-sticker-pencil { border-width: 1px; }
+
+.full-dashboard-preview.shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  color: var(--ink);
+}
+.full-dashboard-preview::backdrop { background: #211b39a8; }
+.full-preview-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: .65rem clamp(1rem, 4vw, 2.7rem);
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.full-dashboard-preview .container { padding-bottom: 2rem; }
+@media (max-width: 600px) {
+  .full-dashboard-preview .container { padding-inline: 14px; }
+}

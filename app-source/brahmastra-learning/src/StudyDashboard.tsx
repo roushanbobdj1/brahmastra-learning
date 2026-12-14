@@ -35,9 +35,9 @@ function DashboardBook() {
   </div>;
 }
 
-export function DashboardThemePreview({ plan }: { plan: LearningPlan }) {
-  return <figure className="dashboard-theme-example">
-    <figcaption>Dashboard preview</figcaption>
+export function DashboardThemePreview({ plan, open }: { plan: LearningPlan; open: () => void }) {
+  return <button type="button" className="dashboard-theme-example" onClick={open} aria-label="Open full dashboard preview">
+    <span className="theme-preview-caption">Dashboard preview <span>View full screen <ArrowRight size={14} /></span></span>
     <div className="dashboard-canvas dashboard-theme-preview" data-theme={plan.theme ?? 'violet'} aria-hidden="true">
       <span className="theme-preview-home"><House size={13} /> Home</span>
       <div className="learner-hero">
@@ -58,7 +58,7 @@ export function DashboardThemePreview({ plan }: { plan: LearningPlan }) {
         <PlanSticker />
       </div>
     </div>
-  </figure>;
+  </button>;
 }
 
 function goal(plan: LearningPlan, course: StudyCourse) {

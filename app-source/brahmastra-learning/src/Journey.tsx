@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Bell, BookOpen, Check, Palette, ShieldCheck } from 'lucide-react';
 import { defaultPlan, saveJourney } from './journey';
@@ -7,7 +7,9 @@ import { levels } from './types';
 import { message } from './ui';
 import { studyRpc } from './study';
 import { Placement } from './Placement';
-import { DashboardThemePreview } from './StudyDashboard';
+import { CourseHome, DashboardStickers, DashboardThemePreview } from './StudyDashboard';
+import type { StudyCourse } from './study';
+import type { Lesson, Progress } from './types';
 
 const themes = [
   { value: 'violet', label: 'Violet' },
@@ -16,14 +18,22 @@ const themes = [
   { value: 'forest', label: 'Forest' },
 ] as const;
 
-export function Setup({ userId, email, initial, timezone, reminder, save, back }: {
+export function Setup({ userId, email, initial, timezone, reminder, save, back, course, lessons = [], progress = [] }: {
   userId: string; email?: string; initial: LearningPlan | null; timezone: string; reminder: Reminder;
   save: (plan: LearningPlan) => Promise<void>; back?: () => void;
+  course?: StudyCourse | null; lessons?: Lesson[]; progress?: Progress[];
 }) {
   const [plan, setPlan] = useState<LearningPlan>(initial ?? defaultPlan(email?.split('@')[0]));
   const [time, setTime] = useState(reminder.local_time.slice(0, 5));
   const [notifications, setNotifications] = useState(initial ? reminder.enabled : true);
   const [levelCheck, setLevelCheck] = useState(false);
+  const [fullPreview, setFullPreview] = useState(false);
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = previewDialog.current;
+    if (fullPreview) dialog?.showModal();
+    else if (dialog?.open) dialog.close();
+  }, [fullPreview]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -110,7 +120,7 @@ export function Setup({ userId, email, initial, timezone, reminder, save, back }
             <span className="setup-swatch" aria-hidden="true" /><span>{label}</span>
           </label>)}
         </div>
-        <DashboardThemePreview plan={plan} />
+        <DashboardThemePreview plan={plan} open={() => setFullPreview(true)} />
       </fieldset>
 
       <fieldset className="panel setup-section" disabled={busy}>
@@ -142,6 +152,19 @@ export function Setup({ userId, email, initial, timezone, reminder, save, back }
         </button>
       </div>
     </form>
+    <dialog ref={previewDialog} className="full-dashboard-preview shell" data-theme={plan.theme ?? 'violet'}
+      aria-label="Full dashboard preview" onClose={() => setFullPreview(false)}>
+      <div className="full-preview-toolbar">
+        <button className="button outline" type="button" onClick={() => setFullPreview(false)}>
+          <ArrowLeft size={18} /> Back to course preferences
+        </button>
+      </div>
+      <div className="container dashboard-canvas" inert>
+        <DashboardStickers />
+        <CourseHome plan={plan} course={course ?? { today: new Date().toISOString().slice(0, 10), days: [], activity: {}, attempts: [] }}
+          lessons={lessons} progress={progress} open={() => undefined} go={() => undefined} />
+      </div>
+    </dialog>
   </div>;
 }
 
