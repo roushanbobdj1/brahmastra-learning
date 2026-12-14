@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+const source=await readFile(new URL('../supabase/functions/_shared/news-evidence.ts',import.meta.url),'utf8');
+const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {parseNewsFeed,fetchNewsEvidence}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const xml=(url='https://www.bbc.com/news/articles/example?at_campaign=rss',date='Mon, 14 Dec 2026 12:00:00 GMT')=>`<rss><channel><item><title><![CDATA[New telescope begins scientific mission]]></title><description><![CDATA[University researchers launched a telescope for climate observations.]]></description><link>${url}</link><pubDate>${date}</pubDate></item></channel></rss>`;
+const [item]=parseNewsFeed(xml(),'2026-12-15','BBC News');
+assert.equal(item.dateBasis,'publication');
+assert.equal(item.publishedOn,'2026-12-14');
+assert.equal(item.url,'https://www.bbc.com/news/articles/example');
+assert.match(item.fact,/do not infer the event occurred/);
+assert.equal(parseNewsFeed(xml('https://evil.test/news'),'2026-12-15','BBC News').length,0);
+assert.equal(parseNewsFeed(xml(undefined,'Sun, 06 Dec 2026 12:00:00 GMT'),'2026-12-15','BBC News').length,0);
+assert.equal(parseNewsFeed(xml(undefined,'Wed, 16 Dec 2026 12:00:00 GMT'),'2026-12-15','BBC News').length,0);
+assert.equal(parseNewsFeed('<!DOCTYPE rss>'+xml(),'2026-12-15','BBC News').length,0);
+assert.match(parseNewsFeed(xml('https://www.pib.gov.in/PressReleasePage.aspx?PRID=7'),'2026-12-15','PIB')[0].url,/PRID=7/);
+const result=await fetchNewsEvidence('2026-12-15',async url=>{
+ if(String(url).includes('pib.gov')) throw new Error('Publisher timeout');
+ return new Response(xml(),{status:200});
+});
+assert.equal(result.length,1,'Deduplicate source URLs and survive one failed feed');
+console.log('PASS news sources: freshness, domain checks, provenance, XML rejection and feed failure.');
