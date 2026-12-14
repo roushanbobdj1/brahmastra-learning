@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AudioLines, BookOpen, Brain, Check, Gamepad2, Keyboard, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { AudioLines, BookOpen, Brain, Check, Gamepad2, Keyboard, Sparkles, Star, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { supabase } from './api';
 import { coursePath } from './journey';
 import type { Word } from './journey';
@@ -62,21 +62,23 @@ export function Games({ plan, words, lessons }: { plan: LearningPlan; words: Wor
     setVersion(current => current+1);
   }
   const active = games.find(entry => entry.id===game);
-  return <div className="journey-page">
-    <section className="progress-hero"><div><h1>Learning games</h1><p>Practise words and sentences from your course.</p></div><div className="progress-mascot" aria-hidden="true"><Gamepad2 size={64}/></div></section>
+  return <div className="journey-page games-page">
+    <section className="games-hero"><div><span className="eyebrow"><Sparkles size={16} /> Learn through play</span><h1>Learning games</h1><p>Practise words and sentences from your course.</p></div>
+      <div className="games-hero-art" aria-hidden="true"><Star className="games-hero-star" size={27} fill="currentColor" />
+        <span className="games-controller"><Gamepad2 size={75} /><span className="games-controller-face" /></span><Sparkles className="games-hero-spark" size={28} /></div></section>
     <div className="edition-filters"><label>Difficulty<select value={difficulty} onChange={event => setDifficulty(event.target.value as Difficulty)}>
       <option value="steady">Steady</option><option value="challenge">Challenge</option></select></label>
       {plan.language==='both' && <label>Practice language<select value={language} onChange={event => setLanguage(event.target.value as 'en'|'hi')}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>}
       <button className="button outline" aria-pressed={sound} onClick={toggleSound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>} {sound?'Sound on':'Sound off'}</button></div>
     {active ? <><button className="text-button" onClick={() => setGame(null)}>All games</button>
-      <section className="panel study-focus arcade-play"><h2>{active.name}</h2><p>{active.description}</p>
+      <section className="panel study-focus arcade-play illustrated-arcade-play"><h2>{active.name}</h2><p>{active.description}</p>
         <GameSession key={`${game}-${difficulty}-${language}`} game={active.id} difficulty={difficulty} language={language} sound={sound} words={selected} sentences={sentences} save={save}/>
       </section></>
-      : <div className="game-grid">{games.map(({ id,name,icon:Icon,description }) => <button className="panel arcade-card" key={id} onClick={() => setGame(id)}>
-        <span className="arcade-icon"><Icon size={26}/></span><strong>{name}</strong><span>{description}</span>
+      : <div className="game-grid">{games.map(({ id,name,icon:Icon,description }) => <button className="panel arcade-card illustrated-arcade-card" key={id} onClick={() => setGame(id)}>
+        <span className="arcade-icon arcade-sticker"><Icon size={26}/></span><strong>{name}</strong><span>{description}</span>
         {Boolean(best[id]) && <small><Trophy size={15}/> Best · {best[id]} pts</small>}
       </button>)}</div>}
-    <section className="panel study-focus"><h2>Recent games</h2>
+    <section className="panel study-focus illustrated-game-history"><h2>Recent games</h2>
       {historyError && <p className="inline-error" role="alert">{historyError}</p>}
       {!history.length && !historyError && <p>Finish a game to start your history.</p>}
       <div className="game-history">{history.map((item,index) => <div key={index}><span>{games.find(game => game.id===item.game)?.name} <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span>

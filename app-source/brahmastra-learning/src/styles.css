@@ -949,3 +949,94 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
   .lesson-mascot-book, .lesson-mascot-star { animation: none; }
   .illustrated-lesson-row:hover, .study-lessons-page .lesson-row:hover:not(:disabled) { transform: none; }
 }
+
+/* Illustrated quiz and arcade */
+.quiz-hero, .games-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  align-items: center;
+  gap: 1rem;
+  min-height: 205px;
+  padding: clamp(1.2rem, 4vw, 2.3rem);
+  border-radius: 30px 23px 32px 24px;
+  background: radial-gradient(circle at 86% 21%, #ffffff3b, transparent 32%),
+    linear-gradient(120deg, var(--theme-dark, #30226b), var(--theme-button, #6544c5));
+  color: white;
+  box-shadow: 0 6px 0 var(--theme-soft, #e8def4);
+}
+.quiz-hero::before, .games-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -65px;
+  bottom: -155px;
+  width: 260px;
+  aspect-ratio: 1;
+  border: 2px solid #ffffff30;
+  border-radius: 50%;
+}
+.quiz-hero h1, .games-hero h1 { margin: .5rem 0; }
+.quiz-hero p, .games-hero p { color: #f2ebff; }
+.quiz-hero .date-label, .games-hero .eyebrow { color: #f4eaff; }
+.quiz-hero-art, .games-hero-art { position: relative; width: 125px; height: 116px; justify-self: end; }
+.quiz-art-card, .games-controller {
+  position: absolute;
+  inset: 15px 15px 10px 11px;
+  display: grid;
+  place-items: center;
+  rotate: -10deg;
+  border: 5px solid white;
+  border-radius: 21px 17px 24px 18px;
+  background: #d8f7ea;
+  color: #326d63;
+  box-shadow: 9px 10px 0 #241a6252;
+  animation: playful-float 4s ease-in-out infinite;
+}
+.quiz-art-face, .games-controller-face { position: absolute; bottom: 12px; width: 16px; height: 9px; border-bottom: 3px solid #326d63; border-radius: 50%; }
+.quiz-art-star, .games-hero-star { position: absolute; top: -2px; left: 0; color: #ffdd79; animation: playful-twinkle 3s ease-in-out infinite; }
+.quiz-art-spark, .games-hero-spark { position: absolute; top: 0; right: 0; color: #ffdd79; }
+.games-hero { grid-template-columns: minmax(0, 1fr) 155px; }
+.games-controller { inset: 20px 8px 14px 0; rotate: 8deg; border-radius: 38% 42% 35% 40%; background: #ffe2b4; color: #91602b; }
+.games-controller-face { border-color: #91602b; }
+@keyframes playful-float { 50% { transform: translateY(-6px); } }
+@keyframes playful-twinkle { 50% { opacity: .5; transform: scale(.8); } }
+.quiz-page .segments { margin-top: 1.2rem; }
+.illustrated-quiz-panel, .illustrated-quiz-result, .illustrated-arcade-play, .illustrated-game-history {
+  border-radius: 25px;
+  box-shadow: 0 4px 0 var(--theme-soft, #e8def4);
+}
+.illustrated-quiz-panel { margin-top: 1rem; background: linear-gradient(145deg, #fff, var(--theme-soft, #f7f2ff)); }
+.illustrated-quiz-panel .quiz-option { border-radius: 16px 11px 17px 12px; transition: transform .18s, border-color .18s; }
+.illustrated-quiz-panel .quiz-option:hover { transform: translateX(3px); border-color: var(--theme-button, #6544c5); }
+.illustrated-quiz-panel .quiz-option.selected { background: var(--theme-soft, #f4eeff); border-color: var(--theme-button, #6544c5); }
+.illustrated-quiz-result { background: linear-gradient(135deg, #fff8df, #fff); }
+.games-page .game-grid { gap: 1rem; }
+.illustrated-arcade-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  border: 1px solid #dcccf1;
+  border-radius: 26px 18px 27px 19px;
+  background: radial-gradient(circle at 90% 10%, #ffffffba, transparent 45%), #f3ecff;
+  box-shadow: 0 5px 0 #e4d6f5;
+  transition: transform .2s, box-shadow .2s;
+}
+.illustrated-arcade-card:nth-child(3n+2) { border-color: #efd2aa; background-color: #fff2df; box-shadow: 0 5px 0 #f3e0c3; }
+.illustrated-arcade-card:nth-child(3n+3) { border-color: #b9dfd1; background-color: #e7f7ee; box-shadow: 0 5px 0 #ccebdc; }
+.illustrated-arcade-card::after { content: '✦'; position: absolute; top: 13px; right: 17px; color: var(--theme-button, #7654c6); opacity: .35; font-size: 1.5rem; }
+.illustrated-arcade-card:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--theme-soft, #e4d6f5); }
+.arcade-sticker { width: 56px; height: 56px; justify-content: center; border: 3px solid white; border-radius: 19px 16px 21px 15px; rotate: -7deg; box-shadow: 0 3px 0 #d6c5ec; }
+.illustrated-arcade-card:nth-child(even) .arcade-sticker { rotate: 7deg; }
+.illustrated-arcade-play { background: linear-gradient(145deg, #fff, var(--theme-soft, #f7f2ff)); }
+@media (max-width: 600px) {
+  .quiz-hero, .games-hero { grid-template-columns: minmax(0, 1fr) 82px; min-height: 170px; padding: 1.15rem; }
+  .quiz-hero h1, .games-hero h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+  .quiz-hero-art, .games-hero-art { transform: scale(.67); transform-origin: center left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-art-card, .games-controller, .quiz-art-star, .games-hero-star { animation: none; }
+  .illustrated-quiz-panel .quiz-option:hover, .illustrated-arcade-card:hover { transform: none; }
+}
