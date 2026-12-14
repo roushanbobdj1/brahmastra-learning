@@ -46,11 +46,13 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   const feedbackPanel = useRef<HTMLDivElement>(null);
   const tiles = item.tiles ?? [];
   const hasFeedback = Boolean(feedback);
-  const hindiChoices = (item.type === 'fill' || item.type === 'meaning') && (item.options?.length ?? 0) > 1;
+  const isTextAnswer = item.type === 'fill' || item.type === 'translation' || item.type === 'meaning';
+  const hindiChoices = isTextAnswer && (item.options?.length ?? 0) > 1;
   const multipleChoice = item.type === 'mcq' || hindiChoices;
-  const typed = !hindiChoices && (item.type === 'fill' || item.type === 'translation' || item.type === 'meaning');
+  const typed = isTextAnswer && !hindiChoices;
   const answerLabel = hindiChoices
-    ? (item.type === 'meaning' ? 'Choose the Hindi meaning' : 'Choose the missing word')
+    ? (item.type === 'translation' ? 'Choose the Hindi translation'
+      : item.type === 'meaning' ? 'Choose the Hindi meaning' : 'Choose the missing word')
     : answerLabels[item.type];
   const ready = item.type === 'matching' ? Object.keys(matches).length === item.left?.length
     : item.type === 'arrangement' ? chosen.length > 0 && chosen.length === tiles.length
