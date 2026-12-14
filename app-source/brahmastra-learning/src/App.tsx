@@ -159,7 +159,7 @@ function Learner({ session }: { session: Session }) {
         <div className="studio-coverage">{[['Beginner',1,10],['Foundation',11,30],['Intermediate',31,60],['Advanced',61,100],['Master',101,150]].map(([name,start,end]) =>
           <div key={name}><span>{name}</span><strong>{Number(end) < assignedStart ? 'Placed ahead' : `${Math.min(Number(end)-Number(start)+1,Math.max(0,overview.step-Number(start)))}/${Number(end)-Number(start)+1}`}</strong></div>)}</div>
         <section className="panel study-focus"><h2>Recent practice</h2>{historyRows.length ? historyRows.slice(0,20).map(row =>
-          <div key={`${row.day}-${row.attempt}`}><span>{row.day} · Step {row.step} · Attempt {row.attempt}</span>
+          <div key={row.id ?? `${row.day}-${row.attempt}`}><span>{row.day} · Step {row.step} · Attempt {row.attempt}</span>
             <strong> {row.score == null ? 'In progress' : `${row.score}/${row.total} · ${row.passed ? 'Passed' : 'Retry'}`}</strong></div>) : <p>Start today’s practice to see your history.</p>}</section></div>}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
       {section === 'knowledge' && <DailyKnowledge/>}

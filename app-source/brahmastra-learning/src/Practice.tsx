@@ -11,8 +11,9 @@ export type PracticeItem = {
 export type Feedback = { correct: boolean; solution?: unknown; explanation: string; revision: string };
 export type PracticeOverview = {
   placed: boolean; step: number; level: string; today: string; last_advanced: string | null;
+  learning_day?: number; completed_days?: number;
   placement: null | { items: PracticeItem[]; answers: Record<string,Feedback>; score: number | null; result_level: string | null };
-  attempt: null | { id: string; step: number; items: PracticeItem[]; answers: Record<string,Feedback>;
+  attempt: null | { id: string; step: number; started_on?: string; items: PracticeItem[]; answers: Record<string,Feedback>;
     score: number | null; passed: boolean | null; finished: boolean };
 };
 
@@ -54,7 +55,7 @@ export function Practice({ overview, reload, placement = false }: {
   if (!active) return <section className="panel study-focus">
     <h1>{placement ? 'Level check' : 'Today Goal'}</h1>
     <p>{placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
-      : `Step ${overview.step} · ${overview.level}. One question per study minute, with no timer.`}</p>
+      : `Step ${overview.step} · ${overview.level}. One question per study minute, with no timer. Missed days never skip this step.`}</p>
     <button className="button primary" disabled={busy} onClick={() => void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'))}>
       {busy ? 'Preparing…' : placement ? 'Start level check' : 'Continue'} <ArrowRight size={17}/></button>
     {error && <p className="inline-error" role="alert">{error}</p>}
