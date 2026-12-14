@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Clock3, Globe, Lightbulb, Mic, Pencil, Sparkles, Square, Star, Volume2 } from 'lucide-react';
 import { levels } from './types';
+import lessonGuides from './lessonGuides.json';
 import type { Article, Lesson, Track } from './types';
 import { CurrentAffairsSource, BackButton, message, SpeakButton } from './ui';
 import { supabase } from './api';
@@ -44,7 +45,7 @@ export function Lessons({ lessons, completed, track, setTrack, open }: {
         <div className="lesson-list">{group.map((lesson) => <button className="lesson-row illustrated-lesson-row" key={lesson.id} onClick={() => open(lesson)}>
           <span className={completed.has(lesson.id) ? 'row-icon mint' : 'row-icon violet'}>{completed.has(lesson.id) ? <Check size={21} /> : <BookOpen size={21} />}</span>
           <span className="row-text"><strong lang={track}>{lesson.title}</strong><small>{lesson.description}</small></span>
-          <span className="row-time"><Clock3 size={15} /> {lesson.minutes} min</span><ArrowRight className="row-arrow" size={19} />
+          <span className="row-time"><Clock3 size={15} /> {lesson.core_minutes ?? lesson.minutes} min</span><ArrowRight className="row-arrow" size={19} />
         </button>)}</div>
       </section>;
     })}
@@ -78,6 +79,10 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
   const [feedback, setFeedback] = useState<TutorFeedback | null>(null);
   const [practicePrompt, setPracticePrompt] = useState('');
   const spokenPrompt = practicePrompt || lesson.prompt;
+  const entry: { prompt: string; alternatePrompt?: string; outcome: string; method: string;
+    example: string; check: string; hindiHint?: string } | undefined = lessonGuides[lesson.id as keyof typeof lessonGuides];
+  const guide = entry?.prompt === lesson.prompt || entry?.alternatePrompt === lesson.prompt ? entry : undefined;
+  const hindi = lesson.track === 'hi';
   useEffect(() => prefetchSpeech(spokenPrompt, lesson.track), [spokenPrompt, lesson.track]);
   useEffect(() => {
     if (!supabase || !userId) return;
@@ -102,7 +107,7 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
     setSaving(true);
     try {
       if (!supabase || !userId) throw new Error('Sign in for tutor feedback');
-      if (answer.trim().length < 30) throw new Error('Write at least 30 characters before checking your work');
+      if (!answer.trim()) throw new Error('Write an answer before checking your work');
       const { data, error } = await supabase.functions.invoke('learning-tutor', { body: { lessonId:lesson.id, answer:answer.trim() } });
       if (error || !data?.feedback) {
         let detail = data?.error;
@@ -122,25 +127,45 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
   return <div className="detail lesson-detail">
     <BackButton label="All lessons" onClick={back} />
     <header className="intro detail-title lesson-detail-hero">
-      <div><p className="date-label"><BookOpen size={16} /> {lesson.track === 'en' ? 'English' : 'हिन्दी'} · {lesson.level} · {lesson.minutes} min</p>
-      <h1 lang={lesson.track}>{lesson.title}</h1><p>{lesson.description}</p></div>
+      <div><p className="date-label"><BookOpen size={16} /> {lesson.track === 'en' ? 'English' : 'हिन्दी'} · {lesson.level} · {lesson.core_minutes ?? lesson.minutes} min</p>
+      <h1 lang={lesson.track}>{lesson.title}</h1><p lang={guide ? lesson.track : undefined}>{guide?.outcome ?? lesson.description}</p></div>
       <LessonMascot />
     </header>
     <section className="panel lesson-panel lesson-pattern">
-      <div className="panel-title"><h2>Learn the pattern</h2><SpeakButton text={lesson.examples.map(([line]) => line).join(". ")} lang={lesson.track} label="Listen to examples"/></div>
-      <div className="device-actions"><p lang={lesson.track}>{lesson.explanation}</p><SpeakButton text={lesson.explanation} lang={lesson.track}/></div>
+      <div className="panel-title"><h2>{hindi ? 'तरीका समझिए' : 'Learn the pattern'}</h2><SpeakButton text={lesson.examples.map(([line]) => line).join(". ")} lang={lesson.track} label="Listen to examples"/></div>
+      <div className="device-actions"><p lang={lesson.track}>{guide?.method ?? lesson.explanation}</p><SpeakButton text={guide?.method ?? lesson.explanation} lang={lesson.track}/></div>
+      {guide && <div className="lesson-worked-example" lang={lesson.track}>
+        <h3>{hindi ? 'समझाया हुआ उदाहरण' : 'Worked example'}</h3>
+        <p>{guide.example}</p>
+      </div>}
+      {guide?.hindiHint && <details className="lesson-hindi-hint" lang="hi">
+        <summary>हिंदी में समझें</summary><p>{guide.hindiHint}</p>
+      </details>}
       <div className="examples">{lesson.examples.map(([first, second]) => <div key={first}><strong lang={lesson.track}>{first}</strong><small>{second}</small></div>)}</div>
     </section>
     <section className="panel lesson-panel lesson-practice">
-      <h2>Try it yourself</h2>
-      <p lang={lesson.track}>{practicePrompt || lesson.prompt}</p>
+      <h2>{hindi ? 'खुद लिखकर देखिए' : 'Try it yourself'}</h2>
+      <p lang={lesson.track}>{spokenPrompt}</p>
       <div className="listening-controls"><SpeakButton text={spokenPrompt} lang={lesson.track} label="Listen to question"/>
         <SpeakButton text={spokenPrompt} lang={lesson.track} label="Listen slowly" rate={.68}/></div>
-      <label className="input-label">Your answer<textarea ref={answerRef} value={answer} onChange={(event) => edit(event.target.value)} rows={4} maxLength={2000}
+      {guide && !practicePrompt && <p className="lesson-self-check" lang={lesson.track}>
+        <strong>{hindi ? 'भेजने से पहले' : 'Before you submit'}</strong> {guide.check}
+      </p>}
+      <label className="input-label">{hindi ? 'आपका जवाब' : 'Your answer'}<textarea ref={answerRef} value={answer} onChange={(event) => edit(event.target.value)} rows={4} maxLength={2000}
         lang={lesson.track} inputMode="text" autoComplete="off" placeholder={lesson.track === 'hi' ? 'यहाँ लिखिए…' : 'Write your answer here…'} /></label>
       {saved && <small role="status">{saved}</small>}
       {lesson.track === 'hi' && <div className="hindi-keyboard" aria-label="Hindi writing keyboard"><small>हिन्दी अक्षर · फ़ोन पर अपने हिन्दी कीबोर्ड का भी उपयोग करें</small><div>{'अ आ इ ई उ ऊ ए ऐ ओ औ क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व स ह ा ि ी ु ू े ै ो ौ ं ः ् ।'.split(' ').map(char =>
         <button type="button" key={char} onClick={() => { const box=answerRef.current; const start=box?.selectionStart??answer.length; const end=box?.selectionEnd??start; edit(answer.slice(0,start)+char+answer.slice(end)); requestAnimationFrame(() => { box?.focus(); box?.setSelectionRange(start+char.length,start+char.length); }); }}>{char}</button>)}</div></div>}
+      <p className="lesson-assessment-note" lang={lesson.track}>
+        {hindi ? 'लिखित आकलन में 80% मिलने पर अगला पाठ खुलेगा।' : 'Score 80% on this writing assessment to unlock the next lesson.'}
+      </p>
+      <div className="device-actions">
+        <button className="button primary" disabled={saving || !answer.trim()} onClick={save}>
+          <Check size={19} />{saving ? 'Checking your answer…' : done ? 'Get more feedback' : 'Submit assessment'}
+        </button>
+        {done && onNext && <button className="button outline" onClick={onNext}>Next lesson <ArrowRight size={17} /></button>}
+      </div>
+      {issue && <p className="inline-error" role="alert">{issue}</p>}
       <button className="text-button" onClick={() => setModel(!model)} aria-expanded={model}>{model ? 'Hide sample answer' : 'Show sample answer'}</button>
       {model && <div className="sample-answer" lang={lesson.track}>{lesson.model}<SpeakButton text={lesson.model} lang={lesson.track}/></div>}
       {feedback && <div className="tutor-feedback" role="status"><h3>{feedback.passed ? 'Practice passed' : 'Keep practising'} · {feedback.score}/100</h3>
@@ -152,9 +177,6 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
     </section>
     <ListeningPractice lesson={lesson} userId={userId}/>
     <RecordAnswer lesson={lesson} userId={userId}/>
-    {issue && <p className="inline-error" role="alert">{issue}</p>}
-    <div className="device-actions"><button className="button primary" disabled={saving || answer.trim().length < 30} onClick={save}><Check size={19} />{saving ? 'Checking your answer…' : done ? 'Get more feedback' : 'Submit assessment'}</button>
-      {done && onNext && <button className="button outline" onClick={onNext}>Next lesson <ArrowRight size={17} /></button>}</div>
   </div>;
 }
 
@@ -287,7 +309,7 @@ function RecordAnswer({ lesson, userId }: { lesson: Lesson; userId: string | nul
     } finally { if (mounted.current) setStarting(false); }
   }
   return <section className="panel lesson-panel">
-    <h2>Say it aloud</h2>
+    <h2>Say it aloud</h2><small lang={lesson.track}>{lesson.track === 'hi' ? 'बोलने का वैकल्पिक अभ्यास' : 'Optional speaking practice'}</small>
     {speaking && <p lang={lesson.track}>{speaking.prompt}</p>}
     <p>{speaking ? `Aim for ${speaking.seconds[0]}–${speaking.seconds[1]} seconds. ` : `Record up to ${cap} seconds. `}
       {userId ? 'Listen back on this device. If you request AI feedback, the recording is sent to Gemini for analysis and your feedback is saved.' : 'Listen back on this device.'}</p>

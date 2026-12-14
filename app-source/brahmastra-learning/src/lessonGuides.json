@@ -1,0 +1,263 @@
+{
+  "en-introduce": {
+    "prompt": "Introduce yourself in three short sentences.",
+    "outcome": "Say who you are in three short sentences.",
+    "method": "Use I am for your name, I live in for your place, and I like for an interest.",
+    "example": "I am Meera. I live in Surat. I like cycling. Each sentence adds one new fact.",
+    "check": "Check that you included a name, a place and one interest.",
+    "hindiHint": "पहले अपना नाम बताइए, फिर रहने की जगह और एक पसंद। तीन छोटे वाक्य बनाइए।"
+  },
+  "en-greetings": {
+    "prompt": "Greet a new classmate and end the conversation politely.",
+    "outcome": "Open and close a short conversation politely.",
+    "method": "Use a greeting first, add one friendly line, then choose a goodbye that fits.",
+    "example": "Good morning! Nice to meet you. See you in class. The last line tells the listener when you may meet again.",
+    "check": "Check that your greeting and goodbye fit a first meeting.",
+    "hindiHint": "नई मुलाक़ात में पहले अभिवादन कीजिए, फिर एक मित्रतापूर्ण वाक्य कहिए और अंत में विदा लीजिए।"
+  },
+  "en-routine": {
+    "prompt": "Write three things you do before lunch.",
+    "outcome": "Describe habits in the order they happen.",
+    "method": "Start each sentence with I plus a present-tense action. Use a time word to show the order.",
+    "example": "I get up at six. Then I make tea. I read before breakfast. The time words show which action comes first.",
+    "check": "Check that all three actions happen before lunch and use the present tense.",
+    "hindiHint": "रोज़ की आदत बताने के लिए I के बाद क्रिया का मूल रूप रखिए। समय बताकर कामों का क्रम स्पष्ट कीजिए।"
+  },
+  "en-request": {
+    "prompt": "Ask someone to repeat the last sentence.",
+    "outcome": "Ask for one action politely.",
+    "method": "Use Could you + the base form of a verb. Add please and end with a question mark.",
+    "example": "Could you speak more slowly, please? Speak stays in its base form after could.",
+    "check": "Check that you ask for the exact action and use a question mark.",
+    "hindiHint": "Could you के बाद क्रिया का मूल रूप रखिए। विनम्रता के लिए please जोड़िए।"
+  },
+  "en-ask": {
+    "prompt": "Ask a friend where the library is and when it opens.",
+    "outcome": "Ask separate questions about place and time.",
+    "method": "Use Where is …? for a place and When does … + base verb? for opening hours.",
+    "example": "Where is the café? When does it open? Use open after does, even for a single café.",
+    "check": "Check that your friend can answer both where the library is and when it opens.",
+    "hindiHint": "जगह के लिए Where is और समय के लिए When does लगाइए। Does के बाद open लिखिए।"
+  },
+  "en-past": {
+    "prompt": "Write two sentences about yesterday.",
+    "outcome": "Describe finished actions using the simple past.",
+    "method": "Pick a time in the past. Use -ed for regular verbs and learn irregular pairs such as go → went.",
+    "example": "Yesterday I visited my aunt. Later I bought a notebook. Visited follows the regular pattern, and bought is irregular.",
+    "check": "Check that both actions are finished and that you used their past-tense forms.",
+    "hindiHint": "बीते समय का संकेत दीजिए। नियमित क्रिया में -ed लगता है, लेकिन go का रूप went होता है।"
+  },
+  "en-directions": {
+    "prompt": "Give directions from the school gate to the office.",
+    "outcome": "Give directions someone can follow one step at a time.",
+    "method": "Start from the named place. Use action verbs, a landmark and a final cue that confirms the destination.",
+    "example": "From the bus stop, walk past the bakery. Turn left at the bank. The clinic is on your right. Each line gives a new step.",
+    "check": "Check that the starting point, turns and destination are clear.",
+    "hindiHint": "पहले शुरुआती जगह बताइए। फिर एक-एक करके दिशा दीजिए और रास्ते की पहचान बताइए।"
+  },
+  "en-email": {
+    "prompt": "Write a short email asking your teacher for an extra day.",
+    "outcome": "Write a short email with a clear request.",
+    "method": "Add a subject, greet the reader, name the request and give a clear new deadline.",
+    "example": "Subject: Request to move our meeting. Dear Priya, could we meet on Friday instead of Thursday? I have a class on Thursday. Thanks, Kavya.",
+    "check": "Check for a subject, a polite request for one extra day and a closing.",
+    "hindiHint": "विषय और अभिवादन से शुरू कीजिए। अनुरोध, कारण और नई तारीख साफ़ लिखिए।"
+  },
+  "en-clarify": {
+    "prompt": "Write a reply confirming that you will prepare slides for a study group. Ask when the group wants the first draft.",
+    "outcome": "Confirm a responsibility and resolve one missing detail.",
+    "method": "Name what you will do. Ask one exact question. Say what you can do next.",
+    "example": "I’ll draft the agenda. Should I send it before Wednesday’s meeting? I can share a rough version on Tuesday. The question identifies the deadline.",
+    "check": "Check that the reply confirms who prepares the slides and asks for the first-draft deadline."
+  },
+  "en-interview": {
+    "prompt": "Answer ‘Tell me about a problem you helped solve’ in four sentences.",
+    "outcome": "Tell a short interview story that shows your own contribution.",
+    "method": "Use four moves: situation, task, action and result. Give the most space to the action you took.",
+    "example": "Our club needed a new sign-up form. I was responsible for organising it. I removed repeated questions and tested the form with two members. New members could sign up in under a minute.",
+    "check": "Check that your answer says what you did and what changed because of it."
+  },
+  "en-summarise": {
+    "prompt": "Summarise a discussion that chose a day for a workshop but left the time open.",
+    "outcome": "Separate an agreed decision from an open question.",
+    "method": "Start with the decision. Add an owner or deadline only where it affects the next step. Mark unresolved details clearly.",
+    "example": "The club chose Tuesday for its visit. Noor will book transport. The pickup time is still open. The last line avoids inventing an agreement.",
+    "check": "Check that your summary keeps the chosen day and leaves the starting time open."
+  },
+  "en-professional-letter": {
+    "prompt": "Write a formal letter requesting a course certificate. Include subject, reason and deadline.",
+    "outcome": "Write a formal request a course coordinator can act on.",
+    "method": "Use a specific subject and greeting. State the reason, a deadline and the action you need.",
+    "example": "Subject: Request for a participation letter. Dear Coordinator, I attended the workshop in May. Please send my participation letter by 20 June for my application. Yours sincerely, Priya.",
+    "check": "Check that the certificate request includes the subject, reason, deadline and a formal close.",
+    "alternatePrompt": "Write a formal letter requesting a course completion certificate. Include a subject, date, reason, deadline and polite closing."
+  },
+  "en-arguments": {
+    "prompt": "Propose one improvement for a study group. Include a reason, a specific example and one limitation.",
+    "outcome": "Support a proposal with evidence and acknowledge its limits.",
+    "method": "State the change, show one concrete observation, explain the connection and say what remains uncertain.",
+    "example": "We should share notes before meetings. Last week three members missed a decision because they had no agenda. An early agenda may help, but one meeting is too little evidence to claim it always works.",
+    "check": "Check that your example supports the reason and that you name a real limitation."
+  },
+  "en-feedback": {
+    "prompt": "Give feedback on notes that are accurate but hard to find, and request one improvement.",
+    "outcome": "Make feedback specific enough to act on.",
+    "method": "Describe something you observed, explain its effect and ask for one practical change.",
+    "example": "The instructions name every step, but the links are scattered across three pages. Could we put them in one checklist so new members can find them?",
+    "check": "Check that you recognise what works and request one specific improvement."
+  },
+  "en-briefing": {
+    "prompt": "Write a briefing for a team that has finished its event plan but has not confirmed the room.",
+    "outcome": "Give a brief that helps a team decide what to do next.",
+    "method": "Lead with current status, name the blocker and make a request with an owner or deadline.",
+    "example": "The handouts are ready. Printing is blocked because the printer is unavailable. Can the event lead confirm a backup printer by noon?",
+    "check": "Check that your briefing gives the team a clear next action and a deadline."
+  },
+  "en-counter": {
+    "prompt": "Defend a short pilot against the argument that only a longer trial will provide enough information.",
+    "outcome": "Answer a strong objection without overstating your evidence.",
+    "method": "State the objection fairly. Concede what it gets right. Explain what your narrower proposal can still achieve.",
+    "example": "A full survey would give a better estimate of demand. A short interview cannot replace it, but it can expose unclear questions before we send the survey widely.",
+    "check": "Check that you explain what the pilot can reveal and what requires a longer trial."
+  },
+  "en-negotiate": {
+    "prompt": "Write a proposal for two teammates who need the same study room at the same time.",
+    "outcome": "Propose a trade-off based on both groups’ needs.",
+    "method": "Name a shared priority, ask what each side needs most, and offer a conditional plan each side can confirm.",
+    "example": "Both groups need presentation practice. If your group needs the projector first, mine can rehearse in pairs while we wait. Let’s confirm a switch after 30 minutes.",
+    "check": "Check that both groups get something useful and that the changeover is explicit."
+  },
+  "en-audience": {
+    "prompt": "Explain a changed workshop time in one message to the organisers and in a second message to attendees.",
+    "outcome": "Explain the same change to two audiences with different needs.",
+    "method": "Keep the facts fixed. Give organisers a task and give attendees a clear instruction.",
+    "example": "Organisers: Move the check-in desk to Room 3 and update signs. Attendees: Please check in at Room 3. Both messages give the same location.",
+    "check": "Check that both audiences see the same new time and each knows what to do."
+  },
+  "hi-swar": {
+    "prompt": "तीन शब्द लिखिए जिनमें आ, इ और ई की मात्राएँ हों।",
+    "outcome": "आ, इ और ई की मात्राएँ पहचानकर सही शब्द लिखिए।",
+    "method": "‘का, कि, की’ पढ़िए। छोटी इ की मात्रा बाईं ओर दिखती है, लेकिन टाइप करते समय क के बाद लगती है।",
+    "example": "त + ा = ता, त + ि = ति, त + ी = ती। देखिए कि मात्रा बदलने पर ध्वनि कैसे बदलती है।",
+    "check": "जाँचिए कि आपके तीन शब्दों में ा, ि और ी का एक-एक उदाहरण है।"
+  },
+  "hi-parichay": {
+    "prompt": "तीन छोटे वाक्यों में अपना परिचय लिखिए।",
+    "outcome": "तीन छोटे वाक्यों में नाम, जगह और रुचि बताइए।",
+    "method": "नाम से शुरू कीजिए। दूसरे वाक्य में जगह बताइए। तीसरे में कोई पसंद जोड़िए।",
+    "example": "मेरा नाम मीरा है। मैं भोपाल में रहती हूँ। मुझे चित्र बनाना पसंद है। हर वाक्य एक बात बताता है।",
+    "check": "जाँचिए कि तीनों बातें अलग और पूरी हैं।"
+  },
+  "hi-vakya": {
+    "prompt": "‘मैं’, ‘पत्र’ और ‘लिखता हूँ’ का प्रयोग करके एक वाक्य बनाइए।",
+    "outcome": "कर्ता, कर्म और क्रिया से एक पूरा वाक्य बनाइए।",
+    "method": "पहले बताइए कि काम कौन करता है, फिर किस चीज़ पर काम होता है, और अंत में काम बताइए।",
+    "example": "मैं कविता पढ़ती हूँ। ‘मैं’ कर्ता है, ‘कविता’ कर्म है और ‘पढ़ती हूँ’ क्रिया है।",
+    "check": "तीनों दिए गए अंश जोड़कर पढ़िए। वाक्य में कौन क्या करता है, यह साफ़ होना चाहिए।"
+  },
+  "hi-samvad": {
+    "prompt": "अपने शिक्षक से मिलते समय दो विनम्र वाक्य बोलिए।",
+    "outcome": "मिलते समय विनम्र और स्वाभाविक ढंग से बात शुरू कीजिए।",
+    "method": "नमस्ते से शुरू कीजिए। शिक्षक से बात करते समय ‘आप’ का प्रयोग कीजिए।",
+    "example": "नमस्ते, मैडम। क्या मैं अंदर आ सकती हूँ? दोनों वाक्य पहली मुलाक़ात में भी उपयुक्त हैं।",
+    "check": "जाँचिए कि आपने दो विनम्र वाक्य रखे हैं और संबोधन ठीक है।"
+  },
+  "hi-prashn": {
+    "prompt": "बस का समय पूछने के लिए एक वाक्य लिखिए।",
+    "outcome": "कहाँ, कब और कौन से अलग तरह के सवाल पूछिए।",
+    "method": "पहचानिए कि आपको जगह, समय या व्यक्ति जानना है। उसी के अनुसार सवाल का शब्द चुनिए।",
+    "example": "दुकान कहाँ है? कक्षा कब शुरू होगी? यह पत्र कौन लाया? इन सवालों के जवाब अलग तरह की जानकारी देते हैं।",
+    "check": "बस का समय पूछते समय ‘कब’ का सही प्रयोग कीजिए और प्रश्नचिह्न लगाइए।"
+  },
+  "hi-vachan": {
+    "prompt": "‘किताब’ और ‘कहानी’ के बहुवचन लिखिए।",
+    "outcome": "संज्ञा का बहुवचन बनाइए और ज़रूरत हो तो क्रिया बदलिए।",
+    "method": "एक चीज़ वाले वाक्य को कई चीज़ों वाला बनाइए। शब्द का अंत और क्रिया दोनों सुनकर जाँचिए।",
+    "example": "‘खिड़की खुली है’ से ‘खिड़कियाँ खुली हैं’ बनता है। यहाँ संज्ञा और क्रिया दोनों बदली हैं।",
+    "check": "जाँचिए कि आपने दोनों दिए गए शब्दों के बहुवचन अलग-अलग लिखे हैं।"
+  },
+  "hi-anuched": {
+    "prompt": "‘मेरा विद्यालय’ पर तीन से चार वाक्य लिखिए।",
+    "outcome": "तीन या चार जुड़े हुए वाक्यों में एक विषय समझाइए।",
+    "method": "पहले मुख्य विषय बताइए। फिर दो संबंधित बातें जोड़िए। अंत में अपना अनुभव या पसंद लिखिए।",
+    "example": "मेरे मोहल्ले में एक पार्क है। वहाँ शाम को बच्चे खेलते हैं। मुझे वहाँ टहलना अच्छा लगता है। तीनों वाक्य पार्क पर हैं।",
+    "check": "जाँचिए कि हर वाक्य विद्यालय के बारे में है और कोई बात दोहराई नहीं गई।"
+  },
+  "hi-avedan": {
+    "prompt": "स्कूल के लिए एक दिन की छुट्टी का छोटा आवेदन लिखिए।",
+    "outcome": "एक दिन का अवकाश विनम्रता से माँगिए।",
+    "method": "संबोधन और विषय लिखिए। किस दिन, किस कारण और कितने दिन का अवकाश चाहिए, यह स्पष्ट कीजिए।",
+    "example": "विषय: शुक्रवार के अवकाश का अनुरोध। आदरणीय कक्षा अध्यापिका, शुक्रवार को मेरी चिकित्सकीय जाँच है। कृपया मुझे उस दिन अवकाश दें। धन्यवाद, नील।",
+    "check": "तारीख या दिन, कारण, एक दिन का अनुरोध और अपना नाम जाँचिए।"
+  },
+  "hi-yojana": {
+    "prompt": "एक संदेश लिखिए जिसमें आप नोट्स भेजने की पुष्टि करें और समय पूछें।",
+    "outcome": "तय काम की पुष्टि करके बाकी समय पूछिए।",
+    "method": "अपनी ज़िम्मेदारी बताइए। समय से जुड़ा एक स्पष्ट सवाल पूछिए। फिर अगला कदम बताइए।",
+    "example": "मैं बैठक की सूची तैयार करूँगी। क्या इसे मंगलवार दोपहर तक चाहिए? समय मिलते ही मैं इसे समूह में भेज दूँगी।",
+    "check": "जाँचिए कि आपने नोट्स भेजने की पुष्टि की है और स्पष्ट समय पूछा है।"
+  },
+  "hi-sakshatkar": {
+    "prompt": "उस समय के बारे में चार वाक्य लिखिए जब आपने कोई समस्या हल करने में मदद की।",
+    "outcome": "अपने योगदान की कहानी चार वाक्यों में सुनाइए।",
+    "method": "क्रम रखिए: स्थिति, आपकी ज़िम्मेदारी, आपका काम और नतीजा। आपने क्या किया, उस पर ज़ोर दीजिए।",
+    "example": "कक्षा के रिकॉर्ड बिखरे हुए थे। उन्हें व्यवस्थित करना मेरी ज़िम्मेदारी थी। मैंने नाम से फ़ाइलें बनाई और सूची जाँची। अब शिक्षक रिकॉर्ड जल्दी ढूँढ़ लेते हैं।",
+    "check": "जाँचिए कि आपके काम और उसके नतीजे में सीधा संबंध दिखता है।"
+  },
+  "hi-saar": {
+    "prompt": "कार्यशाला का दिन तय है, पर समय तय नहीं है। बातचीत का सार लिखिए।",
+    "outcome": "तय बात और बाकी सवाल को अलग करके छोटा सार बनाइए।",
+    "method": "पहले मुख्य निर्णय लिखिए। आगे की कार्रवाई का ज़रूरी विवरण जोड़िए। जो तय नहीं है, उसे खुला रखिए।",
+    "example": "चित्र प्रदर्शनी मंगलवार को होगी। देव सोमवार को चित्र लाएगा। प्रदर्शनी शुरू होने का समय अभी तय नहीं है।",
+    "check": "जाँचिए कि आपने कार्यशाला का दिन बताया है और शुरू होने का समय अपनी ओर से नहीं जोड़ा।"
+  },
+  "hi-formal-application": {
+    "prompt": "एक दिन के अवकाश के लिए आवेदन लिखें। संबोधन, विषय, कारण, तिथि और समापन शामिल करें।",
+    "outcome": "ज़रूरी तथ्यों के साथ पूरा औपचारिक आवेदन लिखिए।",
+    "method": "प्राप्तकर्ता और विषय से शुरू कीजिए। दिन, कारण और अनुरोध अलग पहचानने योग्य रखिए। अंत में अपना नाम लिखिए।",
+    "example": "विषय: 20 जनवरी के अवकाश का अनुरोध। आदरणीय प्रधानाचार्य, पारिवारिक कार्य के कारण मैं 20 जनवरी को उपस्थित नहीं हो सकूँगी। कृपया एक दिन का अवकाश दें। सादर, आर्या।",
+    "check": "जाँचिए कि संबोधन, विषय, कारण, तारीख और समापन सभी शामिल हैं।"
+  },
+  "hi-tark": {
+    "prompt": "अपने अध्ययन समूह के लिए एक सुधार सुझाइए। कारण, उदाहरण और सीमा बताइए।",
+    "outcome": "उदाहरण के आधार पर प्रस्ताव रखिए और प्रमाण की सीमा बताइए।",
+    "method": "दावा, कारण और उदाहरण जोड़िए। फिर कहिए कि उदाहरण से क्या साफ़ होता है और क्या अभी पता नहीं है।",
+    "example": "हमें बैठक से पहले विषय भेजना चाहिए। पिछली बैठक में तीन साथी तैयारी नहीं कर पाए थे। पहले विषय भेजना मदद कर सकता है, लेकिन एक बैठक से असर तय नहीं होगा।",
+    "check": "जाँचिए कि उदाहरण आपके कारण को समझाता है और आपने उसकी सीमा बताई है।"
+  },
+  "hi-pratikriya": {
+    "prompt": "नोट्स सही हैं, लेकिन उन्हें ढूँढ़ना कठिन है। एक विनम्र प्रतिक्रिया लिखिए।",
+    "outcome": "निरीक्षण, असर और एक व्यावहारिक सुझाव से प्रतिक्रिया दीजिए।",
+    "method": "जो काम ठीक है उसे स्वीकार कीजिए। जो कठिनाई दिखी उसका असर बताइए। एक ठोस बदलाव माँगिए।",
+    "example": "निर्देश पूरे हैं, लेकिन लिंक अलग-अलग पन्नों पर हैं। क्या हम उन्हें एक सूची में रख सकते हैं ताकि नए साथी उन्हें जल्दी ढूँढ़ सकें?",
+    "check": "जाँचिए कि आपकी प्रतिक्रिया विनम्र है और बदलाव स्पष्ट है।"
+  },
+  "hi-suchna": {
+    "prompt": "कार्यक्रम तैयार है, लेकिन कमरा तय नहीं है। समूह के लिए संक्षिप्त सूचना लिखिए।",
+    "outcome": "समूह को संक्षेप में स्थिति, बाधा और अगला कदम बताइए।",
+    "method": "पहले बताइए क्या तैयार है। फिर वह बाधा बताइए जो काम रोक रही है। समय के साथ एक कार्रवाई माँगिए।",
+    "example": "प्रपत्र तैयार है, लेकिन छपाई की जगह तय नहीं है। कृपया समूह प्रभारी दोपहर तक पास की दुकान से समय की पुष्टि करें।",
+    "check": "जाँचिए कि कमरा तय न होने का असर और अगला काम दोनों स्पष्ट हैं।"
+  },
+  "hi-prativad": {
+    "prompt": "लंबे परीक्षण की माँग करने वाले व्यक्ति को छोटे परीक्षण का उद्देश्य समझाइए।",
+    "outcome": "आपत्ति का सही हिस्सा स्वीकार करके अपनी सीमित सिफारिश समझाइए।",
+    "method": "दूसरे पक्ष का कारण निष्पक्ष रूप से बताइए। फिर समझाइए कि छोटा परीक्षण किस सवाल का जवाब दे सकता है।",
+    "example": "लंबे सर्वे से माँग का बेहतर अनुमान मिलेगा। छोटा साक्षात्कार उसकी जगह नहीं लेगा, लेकिन सर्वे भेजने से पहले उलझाने वाले प्रश्न दिखा सकता है।",
+    "check": "जाँचिए कि आपने छोटे और लंबे परीक्षण से मिलने वाली जानकारी का अंतर साफ़ किया है।"
+  },
+  "hi-samjhauta": {
+    "prompt": "दो समूह एक ही समय पर अध्ययन कक्ष चाहते हैं। समाधान का प्रस्ताव लिखिए।",
+    "outcome": "दोनों पक्षों की ज़रूरत के आधार पर समझौता सुझाइए।",
+    "method": "साझा उद्देश्य बताइए। हर समूह को किस समय कौन-सा साधन चाहिए, यह सोचकर बदलने की शर्त तय कीजिए।",
+    "example": "दोनों को अभ्यास चाहिए। यदि आपके दल को प्रोजेक्टर पहले चाहिए, तो हमारा दल बाहर संवाद का अभ्यास कर सकता है। आधे घंटे बाद जगह बदल लें।",
+    "check": "जाँचिए कि दोनों समूहों को लाभ है और बदलने का समय स्पष्ट है।"
+  },
+  "hi-shrota": {
+    "prompt": "कार्यशाला का समय बदल गया है। आयोजकों और प्रतिभागियों के लिए अलग संदेश लिखिए।",
+    "outcome": "एक ही सूचना दो श्रोताओं को उनकी ज़रूरत के अनुसार दीजिए।",
+    "method": "तथ्य एक जैसे रखिए। आयोजक को अगला काम बताइए और प्रतिभागी को बता दीजिए कि कब या कहाँ पहुँचना है।",
+    "example": "आयोजक: पंजीकरण कक्ष 3 में करें और संकेत बदलें। प्रतिभागी: कृपया पंजीकरण के लिए कक्ष 3 में जाएँ। जगह दोनों संदेशों में एक है।",
+    "check": "जाँचिए कि दोनों संदेशों में नया समय समान है और हर श्रोता को अपना अगला कदम पता है।"
+  }
+}

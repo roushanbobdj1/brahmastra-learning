@@ -101,7 +101,7 @@ export function Setup({ userId, email, initial, timezone, reminder, save, back, 
             onChange={e => changePlan({ target_days: Number(e.target.value) })} /></label>
           <label>Study each day<select value={plan.minutes} onChange={e => changePlan({ minutes: Number(e.target.value) })}>
             {[10, 15, 20, 30, 45, 60].map(minutes => <option value={minutes} key={minutes}>{minutes} minutes</option>)}
-          </select></label>
+          </select><small>Required lessons fit this time on future study days. Listening and speaking are extra practice.</small></label>
           <label>Knowledge topics<select value={plan.knowledge} onChange={e => changePlan({ knowledge: e.target.value as LearningPlan['knowledge'] })}>
             <option value="gk">General knowledge</option><option value="current">Current affairs</option><option value="both">Both</option>
           </select></label>
