@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Clock3, Globe, Lightbulb, Mic, Square, Volume2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Clock3, Globe, Lightbulb, Mic, Pencil, Sparkles, Square, Star, Volume2 } from 'lucide-react';
 import { levels } from './types';
 import type { Article, Lesson, Track } from './types';
 import { CurrentAffairsSource, BackButton, message, SpeakButton } from './ui';
@@ -12,13 +12,25 @@ import { stopSpeech } from './speech';
 type TutorFeedback = { score: number; passed: boolean; strengths: string[]; improvements: string[];
   corrected_example: string; next_prompt: string };
 
+function LessonMascot() {
+  return <div className="lesson-mascot" aria-hidden="true">
+    <Star className="lesson-mascot-star" size={22} fill="currentColor" />
+    <div className="lesson-mascot-book"><span className="lesson-mascot-eyes" /><span className="lesson-mascot-smile" /></div>
+    <Pencil className="lesson-mascot-pencil" size={35} />
+  </div>;
+}
+
 export function Lessons({ lessons, completed, track, setTrack, open }: {
   lessons: Lesson[]; completed: Set<string>; track: Track; setTrack: (track: Track) => void; open: (lesson: Lesson) => void;
 }) {
   const [levelFilter, setLevelFilter] = useState<string>('all');
   const list = lessons.filter((lesson) => lesson.track === track && (levelFilter === 'all' || lesson.level === levelFilter));
   return <>
-    <div className="intro"><h1>Language lessons</h1><p>Practise one skill at a time with short, practical lessons.</p></div>
+    <header className="lesson-hero">
+      <div><span className="eyebrow"><Sparkles size={16} /> Your learning adventure</span>
+        <h1>Language lessons</h1><p>Practise one skill at a time with short, practical lessons.</p></div>
+      <LessonMascot />
+    </header>
     <div className="lesson-filters"><div className="segments" role="group" aria-label="Language track">
       <button aria-pressed={track === 'en'} onClick={() => setTrack('en')}>English</button>
       <button aria-pressed={track === 'hi'} onClick={() => setTrack('hi')}>हिन्दी</button>
@@ -27,9 +39,9 @@ export function Lessons({ lessons, completed, track, setTrack, open }: {
     {levels.map((level) => {
       const group = list.filter((lesson) => lesson.level === level);
       if (!group.length) return null;
-      return <section className="list-section" key={level}>
+      return <section className="list-section lesson-chapter" key={level}>
         <div className="section-heading"><div><h2>{level}</h2><p>{group.filter((item) => completed.has(item.id)).length} of {group.length} completed</p></div></div>
-        <div className="lesson-list">{group.map((lesson) => <button className="lesson-row" key={lesson.id} onClick={() => open(lesson)}>
+        <div className="lesson-list">{group.map((lesson) => <button className="lesson-row illustrated-lesson-row" key={lesson.id} onClick={() => open(lesson)}>
           <span className={completed.has(lesson.id) ? 'row-icon mint' : 'row-icon violet'}>{completed.has(lesson.id) ? <Check size={21} /> : <BookOpen size={21} />}</span>
           <span className="row-text"><strong lang={track}>{lesson.title}</strong><small>{lesson.description}</small></span>
           <span className="row-time"><Clock3 size={15} /> {lesson.minutes} min</span><ArrowRight className="row-arrow" size={19} />
@@ -105,18 +117,19 @@ export function LessonView({ lesson, done, back, complete, onNext, userId }: { l
     catch (failure) { setIssue(message(failure)); }
     finally { setSaving(false); }
   }
-  return <div className="detail">
+  return <div className="detail lesson-detail">
     <BackButton label="All lessons" onClick={back} />
-    <div className="intro detail-title">
-      <p className="date-label"><BookOpen size={16} /> {lesson.track === 'en' ? 'English' : 'हिन्दी'} · {lesson.level} · {lesson.minutes} min</p>
-      <h1 lang={lesson.track}>{lesson.title}</h1><p>{lesson.description}</p>
-    </div>
-    <section className="panel lesson-panel">
+    <header className="intro detail-title lesson-detail-hero">
+      <div><p className="date-label"><BookOpen size={16} /> {lesson.track === 'en' ? 'English' : 'हिन्दी'} · {lesson.level} · {lesson.minutes} min</p>
+      <h1 lang={lesson.track}>{lesson.title}</h1><p>{lesson.description}</p></div>
+      <LessonMascot />
+    </header>
+    <section className="panel lesson-panel lesson-pattern">
       <div className="panel-title"><h2>Learn the pattern</h2><SpeakButton text={lesson.examples.map(([line]) => line).join(". ")} lang={lesson.track} label="Listen to examples"/></div>
       <div className="device-actions"><p lang={lesson.track}>{lesson.explanation}</p><SpeakButton text={lesson.explanation} lang={lesson.track}/></div>
       <div className="examples">{lesson.examples.map(([first, second]) => <div key={first}><strong lang={lesson.track}>{first}</strong><small>{second}</small></div>)}</div>
     </section>
-    <section className="panel lesson-panel">
+    <section className="panel lesson-panel lesson-practice">
       <h2>Try it yourself</h2>
       <p lang={lesson.track}>{practicePrompt || lesson.prompt}</p>
       <div className="listening-controls"><SpeakButton text={practicePrompt || lesson.prompt} lang={lesson.track} label="Listen to question"/>
