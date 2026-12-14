@@ -38,9 +38,15 @@ export function speechParts(text: string, language = 'en') {
   }, []).filter(part => part.text.trim());
 }
 
+// Keep spoken quiz text free of punctuation and symbols (including option markers).
+// Preserve Unicode letters, combining marks and numbers so Hindi matras still work.
+export function quizSpeechText(text: string) {
+  return text.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+
 export function playSpeech(text: string, language = 'en', events: {
   start?: () => void; end?: () => void; stop?: () => void; error?: (message:string) => void;
-} = {}, rate = .86) {
+} = {}, rate = .86, mode: 'mixed' | 'quiz' = 'mixed') {
   stopSpeech();
   if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
     events.error?.('Voice playback is unavailable in this browser. Try Chrome or Safari with speech voices enabled.');
@@ -65,8 +71,11 @@ export function playSpeech(text: string, language = 'en', events: {
     stop(); events.error?.(reason);
   };
   // Short chunks avoid browser speech engines stopping in the middle of long text.
-  const parts = speechParts(text.replace(/\s+/g,' '),language).flatMap(part =>
+  const cleanText = mode === 'quiz' ? quizSpeechText(text) : text.replace(/\s+/g,' ');
+  const languageCode = language.startsWith('hi') ? 'hi-IN' : 'en-IN';
+  const parts = (mode === 'quiz' ? [{text:cleanText,lang:languageCode}] : speechParts(cleanText,language)).flatMap(part =>
     (part.text.match(/.{1,160}(?:\s|$)|\S{1,160}/g) ?? []).map(chunk => ({text:chunk,lang:part.lang})));
+  if (!parts.length) { stop(false); events.error?.('There are no words to read in this quiz item.'); return stop; }
   let index = 0;
   function next() {
     if (!alive) return;

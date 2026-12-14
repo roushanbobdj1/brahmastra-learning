@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { playSpeech } from './speech';
 import { ArrowLeft, Volume2 } from 'lucide-react';
 
-export function SpeakButton({ text, lang = 'en', label = 'Listen', onComplete, rate }: {
-  text:string; lang?:string; label?:string; onComplete?:() => void; rate?:number;
+export function SpeakButton({ text, lang = 'en', label = 'Listen', onComplete, rate, mode = 'mixed' }: {
+  text:string; lang?:string; label?:string; onComplete?:() => void; rate?:number; mode?: 'mixed' | 'quiz';
 }) {
   const [state,setState] = useState<'idle' | 'starting' | 'playing'>('idle');
   const [error,setError] = useState('');
@@ -16,7 +16,7 @@ export function SpeakButton({ text, lang = 'en', label = 'Listen', onComplete, r
       start: () => setState('playing'),
       stop: () => setState('idle'), end: onComplete,
       error: value => { setState('idle'); setError(value); },
-    },rate);
+    },rate,mode);
   }
   return <span className="speech-control"><button className="button outline compact speak-button" type="button"
     disabled={!text.trim()} aria-pressed={state !== 'idle'} aria-label={state !== 'idle' ? `Stop ${label}` : label} onClick={speak}>
