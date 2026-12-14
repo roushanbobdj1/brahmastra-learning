@@ -28,6 +28,8 @@ jobs:
           cache-dependency-path: app-source/brahmastra-learning/package-lock.json
       - run: npm ci
         working-directory: ${{ env.APP_DIR }}
+      - run: npm run test:practice
+        working-directory: ${{ env.APP_DIR }}
       - run: npm run build
         working-directory: ${{ env.APP_DIR }}
         env:
