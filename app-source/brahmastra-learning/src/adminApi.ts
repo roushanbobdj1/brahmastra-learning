@@ -1,13 +1,12 @@
 import { supabase } from './api';
 
-export type EntryType = 'lesson' | 'question' | 'article';
+export type EntryType = 'question' | 'article';
 export type Stage = 'draft' | 'published' | 'archived';
 export type EntryData = {
-  title?: string; description?: string; track?: string; kind?: string; mode?: string;
+  title?: string; description?: string; kind?: string; mode?: string;
   prompt?: string; level?: string; explanation?: string; options?: string[]; answer?: number;
   topic?: string; source?: string; sourceTitle?: string; eventDate?: string; verified?: boolean; verifiedAt?: string;
-  category?: string; minutes?: number; position?: number; examples?: string[][]; model?: string;
-  speaking?: { prompt: string; seconds: number[]; checklist: string[] };
+  category?: string; position?: number;
   summary?: string; paragraphs?: string[]; action?: string; scheduledFor?: string;
 };
 export type Entry = {
@@ -17,13 +16,11 @@ export type Entry = {
 export type Version = Pick<Entry, 'id' | 'stage' | 'revision' | 'data' | 'changed_at'>;
 export type Category = 'en' | 'hi' | 'gk' | 'current';
 export type GenerationSettings = { enabled: boolean; run_time: string; counts: Record<Category, number>; auto_language: boolean };
-export type Learner = { id: string; email: string; created_at: string; last_sign_in_at: string | null; administrator: boolean; track: string | null; goal: number | null; timezone: string | null; lessons: number; quizzes: number };
+export type Learner = { id: string; email: string; created_at: string; last_sign_in_at: string | null; administrator: boolean; track: string | null; goal: number | null; timezone: string | null; quizzes: number };
 export type UserList = { total: number; admins: number; users: Learner[] };
 export const getUsers = (page: number, search: string) => rpc<UserList>('admin_users', { page_no: page, query_text: search });
 export type AdaptiveResult = {
   requested: number; generated: number; saved: number; published?: number;
-  course?: { requested: number; generated: number; published: number; reasons: string[];
-    vocabulary?: {requested:number;generated:number;published:number;error?:string} };
   coverage: { category: Category; level: string | null; daily: number; weekly: number;
     daily_target: number; weekly_target: number; gap: number }[];
   jobs: { category: Category; count: number }[];

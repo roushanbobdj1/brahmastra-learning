@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AudioLines, BookOpen, Brain, Check, Gamepad2, Keyboard, Sparkles, Star, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { supabase } from './api';
-import { coursePath } from './journey';
 import type { Word } from './journey';
-import { levels, type LearningPlan, type Lesson } from './types';
+import { levels, type LearningPlan } from './types';
 import { message, SpeakButton } from './ui';
 import { playSpeech, stopSpeech } from './speech';
 
@@ -13,7 +12,7 @@ const games = [
   { id:'speed', name:'Speed Quiz', icon:Timer, description:'Find the right meaning before time runs out.' },
   { id:'memory', name:'Memory Challenge', icon:Gamepad2, description:'Flip cards to find pairs.' },
   { id:'spell', name:'Spelling Challenge', icon:Keyboard, description:'Listen and type the word you hear.' },
-  { id:'grammar', name:'Grammar Detective', icon:AudioLines, description:'Spot the original course sentence.' },
+  { id:'grammar', name:'Grammar Detective', icon:AudioLines, description:'Spot the original practice sentence.' },
 ] as const;
 
 type Game = typeof games[number]['id'];
@@ -31,7 +30,7 @@ function shuffle<T>(items: T[], seed: number) {
   return copy;
 }
 
-export function Games({ plan, words, lessons }: { plan: LearningPlan; words: Word[]; lessons: Lesson[] }) {
+export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   const [game, setGame] = useState<Game | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('steady');
   const [language, setLanguage] = useState<'en'|'hi'>(plan.language==='hi'?'hi':'en');
@@ -50,10 +49,9 @@ export function Games({ plan, words, lessons }: { plan: LearningPlan; words: Wor
     })).then(entries => { if (active) setBest(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [version]);
-  const range = levels.slice(levels.indexOf(plan.start_level),levels.indexOf(plan.target_level)+1);
+  const range = levels.slice(levels.indexOf(plan.start_level));
   const selected = words.filter(word => range.includes(word.level));
-  const sentences = coursePath(lessons,plan,[]).ordered.filter(lesson => lesson.track===language)
-    .flatMap(lesson => lesson.examples.map(([line]) => line.trim()).filter(line => line.split(/\s+/).length>=4 && line.length<=140));
+  const sentences = words.map(word => word.example.trim()).filter(line => line.split(/\s+/).length>=4 && line.length<=140);
   function toggleSound() { setSound(!sound); localStorage.setItem('brahmastra-arcade-sound',sound?'off':'on'); }
   async function save(score: number) {
     if (!supabase || !game) return;
@@ -63,7 +61,7 @@ export function Games({ plan, words, lessons }: { plan: LearningPlan; words: Wor
   }
   const active = games.find(entry => entry.id===game);
   return <div className="journey-page games-page">
-    <section className="games-hero"><div><span className="eyebrow"><Sparkles size={16} /> Learn through play</span><h1>Learning games</h1><p>Practise words and sentences from your course.</p></div>
+    <section className="games-hero"><div><span className="eyebrow"><Sparkles size={16} /> Learn through play</span><h1>Learning games</h1><p>Practise words and sentences.</p></div>
       <div className="games-hero-art" aria-hidden="true"><Star className="games-hero-star" size={27} fill="currentColor" />
         <span className="games-controller"><Gamepad2 size={75} /><span className="games-controller-face" /></span><Sparkles className="games-hero-spark" size={28} /></div></section>
     <div className="edition-filters"><label>Difficulty<select value={difficulty} onChange={event => setDifficulty(event.target.value as Difficulty)}>
@@ -168,7 +166,7 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
     {error && <p role="alert">{error} <button className="text-button" onClick={() => void persist()}>Save again</button></p>}
   </div>;
   if (game==='memory') {
-    if (cards.length<4) return <p>More vocabulary is needed at your current course levels.</p>;
+    if (cards.length<4) return <p>More vocabulary is needed at your current levels.</p>;
     return <><p>{matches.length}/{matchWords.length} pairs · {turns} turns</p><div className="memory-grid">
       {cards.map((card,index) => {
         const shown = flips.includes(index)||matches.includes(card.id);
@@ -178,7 +176,7 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
       })}
     </div></>;
   }
-  if (!total || ((game==='match'||game==='speed') && options.length<2)) return <p>More course examples are needed for this game at your selected levels.</p>;
+  if (!total || ((game==='match'||game==='speed') && options.length<2)) return <p>More examples are needed for this game at your selected levels.</p>;
   const scrambled = shuffle(tokens.map((_,index) => index),seed+round);
   const wrongSentence = [...tokens.slice(1),tokens[0]].join(' ');
   return <>

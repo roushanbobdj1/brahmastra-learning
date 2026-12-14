@@ -2,23 +2,7 @@ export type Track = 'en' | 'hi';
 export type Section = 'home' | 'learn' | 'quiz' | 'knowledge' | 'settings' | 'placement' | 'admin' | 'setup' | 'words' | 'games' | 'leaderboard' | 'progress';
 export const levels = ['Beginner', 'Foundation', 'Intermediate', 'Advanced', 'Master'] as const;
 export type Level = typeof levels[number];
-export type StartingLevels = Partial<Record<Track, Level>>;
 export type QuizMode = 'daily' | 'weekly';
-
-export type Lesson = {
-  id: string;
-  track: Track;
-  level: Level;
-  title: string;
-  description: string;
-  minutes: number;
-  core_minutes?: number;
-  explanation: string;
-  examples: [string, string][];
-  prompt: string;
-  model: string;
-  speaking?: { prompt: string; seconds: [number, number]; checklist: string[] };
-};
 
 export type Article = {
   id: string;
@@ -54,7 +38,6 @@ export type Result = {
   total: number;
   answers: Record<string, { selected: number; correct: number; explanation: string }>;
 };
-export type Progress = { lesson_id: string; completed_day: string };
 export type Profile = { track: Track; goal: number; timezone: string };
 export type Reminder = { enabled: boolean; local_time: string; weekdays: number[]; timezone: string };
 export type LearningPlan = {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 
 const server = await createServer({ configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false } });
@@ -40,7 +41,16 @@ try {
   assert.ok(answerMatches('  Do  ', 'do'));
   assert.ok(answerMatches('  कहाँ  ', 'कहाँ'));
   assert.ok(!answerMatches('are', 'is'));
-  console.log('PASS: 300 day plans, including all 276 additions, with disjoint retry prompts and valid answer options.');
+  const coverage = JSON.parse(await readFile(new URL('../practice-coverage.json', import.meta.url)));
+  assert.equal(coverage.length, 300);
+  assert.equal(new Set(coverage.map(cell => `${cell.step}:${cell.language}`)).size, 300);
+  for (let step = 1; step <= 150; step++) {
+    for (const language of ['en','hi']) {
+      const cell = coverage.find(row => row.step === step && row.language === language);
+      assert.ok(cell?.questions >= 90, `Insufficient ${language} practice at step ${step}`);
+    }
+  }
+  console.log('PASS: 150 steps with at least 90 authored question instances in each language; source answers and distractors validated.');
 } finally {
   await server.close();
 }
