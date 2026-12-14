@@ -5,6 +5,7 @@ import type { Profile, Quiz, QuizMode, Result } from './types';
 import { CurrentAffairsSource, message, SpeakButton } from './ui';
 import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
+import { prefetchSpeech, stopSpeech } from './speech';
 
 export function QuizView({ period, mode, changeMode, profile, existing, userId, ready, onFinish }: {
   period: string; mode: QuizMode; changeMode: (mode: QuizMode) => void; profile: Profile;
@@ -55,6 +56,18 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   }
 
   const question = quiz?.questions[position];
+  useEffect(() => {
+    if (!quiz || finalScore || review) return;
+    const currentQuestion=quiz.questions[position];
+    if (!currentQuestion) return;
+    const language=currentQuestion.kind==='hi'?'hi':'en';
+    const cancelCurrent=prefetchSpeech(currentQuestion.prompt,language,.86,'quiz');
+    // One next question only; the speech queue serializes model requests.
+    const nextQuestion=quiz.questions[position+1];
+    const cancelNext=nextQuestion ? prefetchSpeech(nextQuestion.prompt,nextQuestion.kind==='hi'?'hi':'en',.86,'quiz') : undefined;
+    return () => {cancelCurrent();cancelNext?.();};
+  }, [quiz,position,finalScore,review]);
+  useEffect(() => () => stopSpeech(), []);
   const shownQuiz = review ?? quiz;
   const shownScore = review ? review.result : finalScore;
   const weak = [...new Set(shownQuiz?.questions.filter(item => shownScore?.answers[item.id] && shownScore.answers[item.id].selected !== shownScore.answers[item.id].correct).map(item => item.topic).filter(Boolean))];

@@ -5,9 +5,8 @@ export const voiceOptions = {
 } as const;
 const voiceKey = 'brahmastra-local-voices';
 export function savedVoice(language: Language): string {
-  try {
-    return JSON.parse(localStorage.getItem(voiceKey) || '{}')[language] === 'satvik' ? 'satvik' : 'charvi';
-  } catch { return 'charvi'; }
+  try { return JSON.parse(localStorage.getItem(voiceKey) || '{}')[language] === 'satvik' ? 'satvik' : 'charvi'; }
+  catch { return 'charvi'; }
 }
 export function chooseVoice(language: Language, voice: string) {
   if (voice !== 'satvik' && voice !== 'charvi') return;
@@ -32,97 +31,206 @@ export function speechParts(text: string, language = 'en') {
 }
 
 type WorkerMessage =
-  | {type:'ready'}
-  | {type:'error'; id?:number; message:string}
-  | {type:'chunk'; id:number; audio:Float32Array}
-  | {type:'done'; id:number};
+  | {type:'ready'} | {type:'error';id?:number;message:string}
+  | {type:'chunk';id:number;audio:Float32Array} | {type:'done';id:number}
+  | {type:'warmed';id?:number;lang?:Language} | {type:'progress'};
+type AudioTask = {
+  id:number;key:string;text:string;lang:Language;voice:string;speed:number;
+  chunks:Float32Array[];listeners:Set<(chunk:Float32Array)=>void>;
+  resolve:(chunks:Float32Array[])=>void;reject:(error:Error)=>void;
+  promise:Promise<Float32Array[]>;started:boolean;
+};
 let worker: Worker | undefined;
 let workerReady: Promise<void> | undefined;
-let resolveReady: (() => void) | undefined;
-let rejectReady: ((error: Error) => void) | undefined;
+let resolveReady: (()=>void) | undefined;
+let rejectReady: ((error:Error)=>void) | undefined;
+let ready = false;
 let sequence = 0;
-const pending = new Map<number,{chunks:Float32Array[];resolve:(audio:Float32Array)=>void;reject:(error:Error)=>void}>();
-let current: (() => void) | undefined;
+let active: AudioTask | undefined;
+const tasks = new Map<string,AudioTask>();
+const queue: AudioTask[] = [];
+const cache = new Map<string,Float32Array[]>();
+let cacheSamples = 0;
+const MAX_CACHE_SAMPLES = 24_000 * 120;
+let current: (()=>void) | undefined;
 let audioContext: AudioContext | undefined;
-const cache = new Map<string,AudioBuffer>();
+
 export function stopSpeech() { current?.(); }
+export function voiceIsReady() { return ready; }
+function stopped() { return new DOMException('Stopped','AbortError'); }
+function cancelAllTasks() {
+  if (!tasks.size) return;
+  if (active) worker?.postMessage({type:'stop',id:active.id});
+  for (const task of tasks.values()) task.reject(stopped());
+  tasks.clear();queue.length=0;active=undefined;
+}
+function failWorker(error: Error) {
+  rejectReady?.(error);
+  worker?.terminate(); worker=undefined;workerReady=undefined;ready=false;
+  for (const task of tasks.values()) task.reject(error);
+  tasks.clear();queue.length=0;active=undefined;
+}
+function pump() {
+  if (!ready || active || !worker) return;
+  const task=queue.shift();
+  if (!task) return;
+  active=task;task.started=true;
+  worker.postMessage({type:'synth',id:task.id,text:task.text,lang:task.lang,voice:task.voice,
+    opts:{speed:task.speed,writer_temp:.7,pitch_shift:.6,seed:0}});
+}
+function remember(key:string,chunks:Float32Array[]) {
+  const samples=chunks.reduce((total,chunk)=>total+chunk.length,0);
+  if (!samples || samples>MAX_CACHE_SAMPLES) return;
+  while (cache.size>=80 || cacheSamples+samples>MAX_CACHE_SAMPLES) {
+    const oldest=cache.keys().next().value;
+    if (!oldest) break;
+    cacheSamples-=cache.get(oldest)!.reduce((total,chunk)=>total+chunk.length,0);
+    cache.delete(oldest);
+  }
+  cache.set(key,chunks);cacheSamples+=samples;
+}
 function localWorker() {
   if (worker && workerReady) return workerReady;
   worker = new Worker(new URL('mithi/worker.mjs',document.baseURI),{type:'module'});
-  // The worker loads the bundled voice files; no Azure account or device voice is needed.
-  workerReady = new Promise<void>((resolve,reject) => { resolveReady=resolve; rejectReady=reject; });
+  workerReady = new Promise<void>((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
   worker.onmessage = (event:MessageEvent<WorkerMessage>) => {
-    const message = event.data;
-    if (message.type === 'ready') { resolveReady?.(); return; }
-    if (message.type === 'error') {
-      const error = new Error(message.message);
-      if (message.id && pending.has(message.id)) { pending.get(message.id)!.reject(error); pending.delete(message.id); }
-      else {
-        rejectReady?.(error);
-        worker?.terminate(); worker=undefined; workerReady=undefined;
-      }
+    const message=event.data;
+    if (message.type==='ready') {
+      ready=true;resolveReady?.();pump();
+      // Both languages use the same bundled model. Warm-up runs silently after init.
+      worker?.postMessage({type:'warmup',id:++sequence,lang:'hi',voice:savedVoice('hi'),text:'नमस्ते'});
+      worker?.postMessage({type:'warmup',id:++sequence,lang:'en',voice:savedVoice('en'),text:'Hello'});
       return;
     }
-    if (message.type === 'chunk') pending.get(message.id)?.chunks.push(message.audio);
-    if (message.type === 'done') {
-      const request=pending.get(message.id);
-      if (!request) return;
-      pending.delete(message.id);
-      const size=request.chunks.reduce((sum,chunk)=>sum+chunk.length,0);
-      const audio=new Float32Array(size);
-      let offset=0;
-      for (const chunk of request.chunks) { audio.set(chunk,offset);offset+=chunk.length; }
-      request.resolve(audio);
+    if (message.type==='error') {
+      if (message.id && active?.id===message.id) {
+        const task=active;active=undefined;tasks.delete(task.key);
+        task.reject(new Error(message.message));pump();
+      } else if (!message.id) failWorker(new Error(message.message));
+      return;
+    }
+    if (message.type==='chunk' && active?.id===message.id) {
+      active.chunks.push(message.audio);
+      for (const listener of active.listeners) listener(message.audio);
+    }
+    if (message.type==='done' && active?.id===message.id) {
+      const task=active;active=undefined;tasks.delete(task.key);
+      remember(task.key,task.chunks);task.resolve(task.chunks);pump();
     }
   };
-  worker.onerror = () => {
-    const error=new Error('Voice model could not load. Check your connection and try again.');
-    rejectReady?.(error);
-    for (const request of pending.values()) request.reject(error);
-    pending.clear();
-    worker?.terminate();worker=undefined;workerReady=undefined;
-  };
+  worker.onerror=()=>failWorker(new Error('Voice model could not load. Check your connection and try again.'));
   worker.postMessage({type:'init',base:new URL('mithi/models/',document.baseURI).href,threads:2});
   return workerReady;
 }
-async function synthesize(text:string, lang:Language, voice:string, speed:number, signal:AbortSignal) {
-  await localWorker();
-  if (signal.aborted) throw new DOMException('Stopped','AbortError');
-  const id=++sequence;
-  return new Promise<Float32Array>((resolve,reject)=>{
+export function preloadSpeech() {
+  if (!('Worker' in window)) return;
+  try { void localWorker().catch(()=>undefined); }
+  catch { /* Voice remains optional while the app opens. */ }
+}
+export function scheduleVoicePreload() {
+  if (!('Worker' in window)) return;
+  const idle=window as Window & {requestIdleCallback?: (callback:()=>void,options?:{timeout:number})=>number};
+  if (idle.requestIdleCallback) idle.requestIdleCallback(preloadSpeech,{timeout:3000});
+  else window.setTimeout(preloadSpeech,1000);
+}
+function split(text:string,language:string,mode:'mixed'|'quiz') {
+  const clean=mode==='quiz'?quizSpeechText(text):text.replace(/\s+/g,' ').trim();
+  return (mode==='quiz'?[{text:clean,lang:language.startsWith('hi')?'hi-IN':'en-IN'}]:speechParts(clean,language))
+    .flatMap(part=>part.text.match(/.{1,180}(?:\s|$)|\S{1,180}/gu)?.map(text=>({text:text.trim(),lang:part.lang}))??[])
+    .filter(part=>part.text);
+}
+function requestAudio(text:string,lang:Language,voice:string,speed:number,signal:AbortSignal,onChunk:(chunk:Float32Array)=>void,priority=false) {
+  const key=JSON.stringify([text,lang,voice,speed]);
+  const cached=cache.get(key);
+  if (cached) {
+    cache.delete(key);cache.set(key,cached);
+    for (const chunk of cached) onChunk(chunk);
+    return Promise.resolve(cached);
+  }
+  if (signal.aborted) return Promise.reject(stopped());
+  let task=tasks.get(key);
+  if (!task) {
+    let resolve!:(chunks:Float32Array[])=>void,reject!:(error:Error)=>void;
+    const promise=new Promise<Float32Array[]>((ok,fail)=>{resolve=ok;reject=fail;});
+    task={id:++sequence,key,text,lang,voice,speed,chunks:[],listeners:new Set(),resolve,reject,promise,started:false};
+    tasks.set(key,task);
+    if (priority) queue.unshift(task); else queue.push(task);
+    pump();
+  }
+  for (const chunk of task.chunks) onChunk(chunk);
+  task.listeners.add(onChunk);
+  const request=task;
+  return new Promise<Float32Array[]>((resolve,reject)=>{
     const abort=()=>{
-      worker?.postMessage({type:'stop'});
-      pending.delete(id);
-      reject(new DOMException('Stopped','AbortError'));
+      request.listeners.delete(onChunk);
+      if (!request.listeners.size && tasks.get(key)===request) {
+        tasks.delete(key);
+        if (active===request) {active=undefined;worker?.postMessage({type:'stop',id:request.id});pump();}
+        else {const index=queue.indexOf(request);if(index>=0) queue.splice(index,1);}
+        request.reject(stopped());
+      }
+      reject(stopped());
     };
     signal.addEventListener('abort',abort,{once:true});
-    pending.set(id,{chunks:[],resolve:audio=>{signal.removeEventListener('abort',abort);resolve(audio);},
-      reject:error=>{signal.removeEventListener('abort',abort);reject(error);}});
-    worker!.postMessage({type:'synth',id,text,lang,voice,opts:{speed,writer_temp:.7,pitch_shift:.6,seed:0}});
+    request.promise.then(value=>{signal.removeEventListener('abort',abort);request.listeners.delete(onChunk);resolve(value);},
+      error=>{signal.removeEventListener('abort',abort);request.listeners.delete(onChunk);reject(error);});
   });
 }
-export function playSpeech(text:string, language='en',events:{
-  start?:()=>void;end?:()=>void;stop?:()=>void;error?:(message:string)=>void;
+export function prefetchSpeech(text:string,language='en',rate=.86,mode:'mixed'|'quiz'='mixed') {
+  const controller=new AbortController();
+  if (!('Worker' in window)) return () => {};
+  const parts=split(text,language,mode);
+  void (async()=>{
+    try {
+      await localWorker();
+      for (const part of parts) {
+        if (controller.signal.aborted) return;
+        const lang:Language=part.lang.startsWith('hi')?'hi':'en';
+        await requestAudio(part.text,lang,savedVoice(lang),Math.max(.6,Math.min(1.1,rate)),controller.signal,()=>{});
+      }
+    } catch { /* Prefetch must never interrupt the page. */ }
+  })();
+  return () => controller.abort();
+}
+export function playSpeech(text:string,language='en',events:{
+  loading?:()=>void;starting?:()=>void;start?:()=>void;end?:()=>void;stop?:()=>void;error?:(message:string)=>void;
 }={},rate=.86,mode:'mixed'|'quiz'='mixed') {
   stopSpeech();
   if (!('AudioContext' in window) || !('Worker' in window)) {
     events.error?.('This browser cannot run the local voice model. Update Chrome and try again.');
     return () => {};
   }
-  const context=audioContext ??= new AudioContext();
-  const unlocked=context.resume(); // Resume while the phone still has the tap gesture.
-  const clean=mode==='quiz'?quizSpeechText(text):text.replace(/\s+/g,' ').trim();
-  const parts=(mode==='quiz'?[{text:clean,lang:language.startsWith('hi')?'hi-IN':'en-IN'}]:speechParts(clean,language))
-    .flatMap(part=>part.text.match(/.{1,180}(?:\s|$)|\S{1,180}/gu)?.map(text=>({text:text.trim(),lang:part.lang}))??[])
-    .filter(part=>part.text);
-  if (!parts.length) { events.error?.('There are no words to read.');return () => {}; }
-  let live=true,started=false;
-  let source:AudioBufferSourceNode|undefined;
+  const context=audioContext??=new AudioContext();
+  const unlocked=context.resume(); // Must run in the mobile tap gesture.
+  const parts=split(text,language,mode);
+  if (!parts.length) {events.error?.('There are no words to read.');return () => {};}
+  if (ready) events.starting?.(); else events.loading?.();
+  let live=true,started=false,complete=false,nextTime=0;
+  const sources=new Set<AudioBufferSourceNode>();
   const controller=new AbortController();
+  const finish=()=>{
+    if (!live || !complete || sources.size) return;
+    live=false;document.removeEventListener('visibilitychange',hidden);
+    if (current===stop) current=undefined;
+    events.stop?.();events.end?.();
+  };
+  const enqueue=(samples:Float32Array)=>{
+    if (!live || !samples.length) return;
+    const buffer=context.createBuffer(1,samples.length,24000);
+    buffer.getChannelData(0).set(samples);
+    const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
+    sources.add(source);
+    source.onended=()=>{sources.delete(source);finish();};
+    const when=Math.max(context.currentTime,nextTime);
+    source.start(when);
+    nextTime=when+buffer.duration;
+    if (!started) {started=true;events.start?.();}
+  };
   const stop=()=>{
     if (!live) return;
-    live=false;controller.abort();
-    if (source) {try {source.stop();} catch { /* Already stopped. */ }}
+    live=false;cancelAllTasks();controller.abort();
+    for (const source of sources) {try {source.stop();} catch { /* Already stopped. */ }}
+    sources.clear();nextTime=0;
     document.removeEventListener('visibilitychange',hidden);
     if (current===stop) current=undefined;
     events.stop?.();
@@ -133,32 +241,16 @@ export function playSpeech(text:string, language='en',events:{
   void (async()=>{
     try {
       await unlocked;
+      await localWorker();
+      if (!live) return;
+      if (!started) events.starting?.();
       for (const part of parts) {
         if (!live) return;
-        const lang=part.lang.startsWith('hi')?'hi':'en';
-        const voice=savedVoice(lang);
-        const speed=Math.max(.6,Math.min(1.1,rate));
-        const key=JSON.stringify([part.text,lang,voice,speed]);
-        let buffer=cache.get(key);
-        if (!buffer) {
-          const samples=await synthesize(part.text,lang,voice,speed,controller.signal);
-          if (!samples.length) throw new Error('Voice produced no audio. Please try again.');
-          buffer=context.createBuffer(1,samples.length,24000);
-          buffer.getChannelData(0).set(samples);
-          if (cache.size>=80) cache.delete(cache.keys().next().value!);
-          cache.set(key,buffer);
-        }
-        if (!live) return;
-        source=context.createBufferSource();
-        source.buffer=buffer;source.connect(context.destination);
-        if (!started) {started=true;events.start?.();}
-        await new Promise<void>((resolve,reject)=>{
-          source!.onended=()=>resolve();
-          try {source!.start();} catch(error) {reject(error);}
-        });
-        source=undefined;
+        const lang:Language=part.lang.startsWith('hi')?'hi':'en';
+        const chunks=await requestAudio(part.text,lang,savedVoice(lang),Math.max(.6,Math.min(1.1,rate)),controller.signal,enqueue,true);
+        if (!chunks.length) throw new Error('Voice produced no audio. Please try again.');
       }
-      if (live) {stop();events.end?.();}
+      complete=true;finish();
     } catch(error) {
       if (!live) return;
       stop();events.error?.(error instanceof Error ? error.message:'Voice could not play. Please try again.');

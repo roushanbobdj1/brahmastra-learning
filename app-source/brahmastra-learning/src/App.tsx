@@ -23,6 +23,7 @@ import { CourseHome, DashboardStickers, PlanSticker, ProgressTracker, StudyLesso
 import { studyRpc, type StudyCourse } from './study';
 import { DailyKnowledge, DailyWords } from './DailyContent';
 import { Games } from './Games';
+import { stopSpeech } from './speech';
 import { levels, type LearningPlan, type WordReview, type Lesson, type QuizMode, type Section, type Track } from './types';
 
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
@@ -52,6 +53,7 @@ type InstallEvent = Event & {
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);
+  useEffect(() => () => stopSpeech(), [session?.user.id]);
   useEffect(() => {
     if (!supabase) return;
     const subscription = supabase.auth.onAuthStateChange((_event, current) => {
@@ -112,6 +114,7 @@ function Workspace({ session }: { session: Session | null }) {
   }
   useEffect(() => { void refreshJourney(); }, [userId]);
   const [section, setSection] = useState(activeSection);
+  useEffect(() => () => stopSpeech(), [section]);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
