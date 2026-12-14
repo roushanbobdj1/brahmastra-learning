@@ -18,8 +18,24 @@ begin
   if exists(select 1 from learning_private.practice_candidates(1,'en') c
     where c.question->>'prompt' ~* 'observe|confirm|translation|arrange|origin|live in') then
     raise exception 'Beginner entry includes later vocabulary or grammar'; end if;
+  if exists(select 1 from learning_private.practice_candidates(1,'hi') c
+    where c.source<>'fundamentals' or c.curriculum_day<>0) then
+    raise exception 'Hindi entry includes premature matra or halant theory'; end if;
   if has_function_privilege('anon','learning_private.select_practice_items(uuid,integer,text,integer,boolean)','execute') then
     raise exception 'Internal selector exposed'; end if;
+end;
+$$;
+-- Reseeded copies of the same authored prompt must preserve a saved session.
+do $$
+declare assigned jsonb; repaired jsonb;
+begin
+  select jsonb_agg(learning_private.public_item(question) || jsonb_build_object('id',id)) into assigned
+  from (select b.* from learning_private.practice_bank b where b.step_number=12 and b.language='en'
+    and exists(select 1 from learning_private.practice_candidates(12,'en') c
+      where lower(c.question->>'prompt')=lower(b.question->>'prompt') and c.id<>b.id) limit 60) legacy;
+  if jsonb_array_length(coalesce(assigned,'[]'))<10 then raise exception 'Missing duplicate-ID resume fixture'; end if;
+  repaired := learning_private.refresh_practice_items('00000000-0000-4000-8000-000000000000',12,assigned,'{}');
+  if repaired is distinct from assigned then raise exception 'Safe legacy prompt copies changed on resume'; end if;
 end;
 $$;
 -- A model's self-declared beginner label cannot bypass the review requirement.
