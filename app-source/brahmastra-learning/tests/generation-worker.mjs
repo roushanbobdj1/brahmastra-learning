@@ -63,4 +63,5 @@ const sourceItem=sourced.calls.find(c=>c.name==='finish_adaptive_editorial_run')
 assert.equal(sourceItem.dateBasis,'publication');
 assert.match(sourceItem.source,/bbc.com/);
 assert.equal(sourceItem.sourcePublishedAt,'2026-12-14');
-console.log('PASS sourced-feed fallback on Search quota, with publication-date provenance.');
+assert.equal(sourced.requests.filter(r=>r.body.tools).length,0,'Scheduled news must not depend on Search quota when publisher evidence is ready');
+console.log('PASS publisher-first news generation with publication-date provenance.');
