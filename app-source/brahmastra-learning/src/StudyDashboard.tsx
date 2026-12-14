@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flame, Gamepad2, Lightbulb, ListChecks, LockKeyhole, Sparkles, Target, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Flame, Gamepad2, Lightbulb, ListChecks, LockKeyhole, Pencil, Sparkles, Star, Target, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { addDays, dayIn, streakDays, supabase } from './api';
 import { studyMinutes, studyRpc } from './study';
@@ -7,6 +7,22 @@ import { levels, type LearningPlan, type Lesson, type Progress, type Result, typ
 import { coursePath } from './journey';
 
 type CourseProps = { plan: LearningPlan; course: StudyCourse; lessons: Lesson[]; progress: Progress[]; open: (lesson: Lesson) => void };
+
+export function DashboardStickers() {
+  return <div className="dashboard-stickers" aria-hidden="true">
+    <span className="dashboard-sticker sticker-star"><Star size={31} fill="currentColor" /></span>
+    <span className="dashboard-sticker sticker-pencil"><Pencil size={29} /></span>
+    <span className="dashboard-sticker sticker-book"><BookOpen size={34} /></span>
+  </div>;
+}
+
+export function PlanSticker() {
+  return <div className="plan-sticker" aria-hidden="true">
+    <Sparkles className="plan-sticker-spark" size={24} />
+    <span className="dashboard-sticker plan-sticker-book"><span className="plan-sticker-face" /></span>
+    <span className="dashboard-sticker plan-sticker-pencil"><Pencil size={21} /></span>
+  </div>;
+}
 
 function goal(plan: LearningPlan, course: StudyCourse) {
   const days = course.days.filter(day => day.completed_on).map(day => day.completed_on!);
@@ -31,23 +47,25 @@ export function CourseHome({ plan, course, lessons, progress, open, go }: Course
       <div className="book-scene" aria-hidden="true"><span className="book-spark one">✦</span><span className="book-spark two">✧</span><div className="book-mascot"><div className="book-face"><span className="book-eye"/><span className="book-eye"/><span className="book-smile"/></div><div className="book-spine"/></div><span className="book-pencil">✏</span></div>
     </section>
     <div className="learner-metrics">
-      <div className="metric-card goal-card"><span className="metric-icon"><CalendarDays size={21}/></span><strong>{remaining}<small> / {plan.target_days}</small></strong><span>study days left</span><div className="meter" role="progressbar" aria-label="Study goal progress" aria-valuenow={days.length} aria-valuemin={0} aria-valuemax={plan.target_days}><i style={{width:percent+'%'}}/></div><small>{days.length} study days complete</small></div>
-      <div className="metric-card"><span className="metric-icon warm"><Flame size={21}/></span><strong>{streakDays(new Set(days),course.today)} <small>days</small></strong><span>lesson streak</span><small>Build your learning habit</small></div>
-      <div className="metric-card"><span className="metric-icon green"><Clock3 size={21}/></span><strong>{minutes}<small> / {target} min</small></strong><span>completed lesson minutes</span><small>{Math.floor((course.activity[course.today]??0)/60)} min active study time</small></div>
-      <div className="metric-card"><span className="metric-icon blue"><Target size={21}/></span><strong>{percent}%</strong><span>study goal progress</span><small>{plan.minutes} min daily target</small></div>
+      <div className="metric-card cartoon-card"><span className="dashboard-sticker card-sticker" aria-hidden="true"><CalendarDays size={24}/></span><strong>{remaining}<small> / {plan.target_days}</small></strong><span className="metric-label">study days left</span><div className="meter" role="progressbar" aria-label="Study goal progress" aria-valuenow={days.length} aria-valuemin={0} aria-valuemax={plan.target_days}><i style={{width:percent+'%'}}/></div><small>{days.length} study days complete</small></div>
+      <div className="metric-card cartoon-card cartoon-peach"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Flame size={24}/></span><strong>{streakDays(new Set(days),course.today)} <small>days</small></strong><span className="metric-label">lesson streak</span><small>Build your learning habit</small></div>
+      <div className="metric-card cartoon-card cartoon-mint"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Clock3 size={24}/></span><strong>{minutes}<small> / {target} min</small></strong><span className="metric-label">completed lesson minutes</span><small>{Math.floor((course.activity[course.today]??0)/60)} min active study time</small></div>
+      <div className="metric-card cartoon-card cartoon-blue"><span className="dashboard-sticker card-sticker" aria-hidden="true"><Target size={24}/></span><strong>{percent}%</strong><span className="metric-label">study goal progress</span><small>{plan.minutes} min daily target</small></div>
     </div>
     <section className="panel study-focus today-plan"><div className="today-plan-head"><div><span className="eyebrow"><Sparkles size={15}/> Made for your goal</span><h2>Today’s learning plan</h2>
-      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'Your course is waiting for more lessons at your selected levels.':'You’ve reached your study-day goal.'}</p></div>
+      <p>{today?`Study day ${today.number} · Week ${Math.ceil(today.number/7)}`:remaining?'Your course is waiting for more lessons at your selected levels.':'You’ve reached your study-day goal.'}</p>
       {today?.completed_on?<span className="study-state complete"><Check size={16}/> Complete</span>:today&&<span className="today-plan-badge">{target} min plan</span>}</div>
+      <PlanSticker />
+    </div>
       {today&&<StudyTasks day={today} lessons={lessons} open={open}/>}
       {next&&<button className="button primary today-start" onClick={()=>open(next)}>{continuing?'Continue Learning':'Start Learning'} <ArrowRight size={18}/></button>}
       <p className="study-note"><Clock3 size={16}/> {Math.floor((course.activity[course.today]??0)/60)} min active study time today</p>
     </section>
     <div className="journey-actions learner-actions">
-      <button onClick={()=>go('quiz')}><ListChecks/><strong>Quizzes & tests</strong><span>Check your understanding</span></button>
-      <button onClick={()=>go('words')}><Sparkles/><strong>Daily Words</strong><span>Remember new meanings</span></button>
-      <button onClick={()=>go('knowledge')}><Lightbulb/><strong>GK & Skills</strong><span>Learn useful facts</span></button>
-      <button onClick={()=>go('games')}><Gamepad2/><strong>Learning games</strong><span>Practise by playing</span></button>
+      <button className="cartoon-card" onClick={()=>go('quiz')}><span className="dashboard-sticker card-sticker" aria-hidden="true"><ListChecks/></span><strong>Quizzes & tests</strong><span>Check your understanding</span></button>
+      <button className="cartoon-card cartoon-peach" onClick={()=>go('words')}><span className="dashboard-sticker card-sticker" aria-hidden="true"><Sparkles/></span><strong>Daily Words</strong><span>Remember new meanings</span></button>
+      <button className="cartoon-card cartoon-mint" onClick={()=>go('knowledge')}><span className="dashboard-sticker card-sticker" aria-hidden="true"><Lightbulb/></span><strong>GK & Skills</strong><span>Learn useful facts</span></button>
+      <button className="cartoon-card cartoon-blue" onClick={()=>go('games')}><span className="dashboard-sticker card-sticker" aria-hidden="true"><Gamepad2/></span><strong>Learning games</strong><span>Practise by playing</span></button>
     </div>
     <button className="feature-card learner-progress-link" onClick={()=>go('progress')}><span className="feature-icon"><Trophy size={22}/></span><span><strong>My progress</strong><small>Study calendar, assessments and skill practice</small></span><ArrowRight size={18}/></button>
     {!progress.length&&<button className="text-button" onClick={()=>go('placement')}>Find your starting level <ArrowRight size={16}/></button>}
