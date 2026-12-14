@@ -73,6 +73,7 @@ export function playSpeech(text: string, language = 'en', events: {
   // Short chunks avoid browser speech engines stopping in the middle of long text.
   const cleanText = mode === 'quiz' ? quizSpeechText(text) : text.replace(/\s+/g,' ');
   const languageCode = language.startsWith('hi') ? 'hi-IN' : 'en-IN';
+  const missingHindiVoice = 'Hindi voice is unavailable on this phone. In Settings → Lesson voice, test Hindi (India) and enable a Hindi speech voice on your device.';
   const parts = (mode === 'quiz' ? [{text:cleanText,lang:languageCode}] : speechParts(cleanText,language)).flatMap(part =>
     (part.text.match(/.{1,160}(?:\s|$)|\S{1,160}/g) ?? []).map(chunk => ({text:chunk,lang:part.lang})));
   if (!parts.length) { stop(false); events.error?.('There are no words to read in this quiz item.'); return stop; }
@@ -93,20 +94,21 @@ export function playSpeech(text: string, language = 'en', events: {
     utterance.onend = () => { if (alive && current === utterance) { clearTimeout(timer); clearTimeout(startTimer); next(); } };
     utterance.onerror = event => {
       if (!alive || current !== utterance) return; // Expected after our own cancel.
-      if (mode === 'quiz' && utterance.voice && !began && !fallbackTried) {
+      if (mode === 'quiz' && part.lang !== 'hi-IN' && utterance.voice && !began && !fallbackTried) {
         fallbackTried = true;
         clearTimeout(timer); clearTimeout(startTimer);
         index -= 1;
         next(); // Try the phone's default speech voice once.
         return;
       }
-      fail(event.error === 'canceled' || event.error === 'interrupted'
+      fail(part.lang === 'hi-IN' && !utterance.voice ? missingHindiVoice : event.error === 'canceled' || event.error === 'interrupted'
         ? 'Audio was interrupted by the browser. Tap Listen again; if it continues, check your device speech voice.'
         : 'Voice could not play. Check your device speech voices, then try again.');
     };
     timer = setTimeout(fail,45000);
     startTimer = setTimeout(() => {
-      if (alive && current === utterance && !engine.speaking) fail('Audio did not start. Turn up media volume and check your device speech voices, then try again.');
+      if (alive && current === utterance && !engine.speaking) fail(part.lang === 'hi-IN' && !utterance.voice
+        ? missingHindiVoice : 'Audio did not start. Turn up media volume and check your device speech voices, then try again.');
     },8000);
     try {
       if (engine.paused) engine.resume();

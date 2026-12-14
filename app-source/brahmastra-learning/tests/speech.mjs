@@ -20,6 +20,12 @@ let quizError='';playSpeech('Quiz question?','en',{error:value=>quizError=value}
 spoken[0].onerror({error:'canceled'});assert.equal(spoken.length,2);assert.equal(spoken[1].voice,null);
 spoken[1].onerror({error:'canceled'});assert.match(quizError,/interrupted/);
 spoken=[];
+voices=[{lang:'en-IN',name:'English India',voiceURI:'en'}];quizError='';
+playSpeech('नमस्ते','hi',{error:value=>quizError=value},.86,'quiz');
+assert.equal(spoken.length,1);assert.equal(spoken[0].voice,null);
+spoken[0].onerror({error:'language-unavailable'});
+assert.match(quizError,/Hindi voice is unavailable/);assert.equal(spoken.length,1);
+voices=[{lang:'en-IN'},{lang:'hi-IN'},{lang:'en-US'}];spoken=[];
 let end=0,started=0;const cancel=playSpeech('English for नमस्ते','en',{start:()=>started++,end:()=>end++});
 const beforeFinishCancels=cancels;
 assert.equal(spoken[0].voice.lang,'en-IN');assert.equal(spoken[0].rate,.86);spoken[0].onstart();spoken[0].onend();assert.equal(spoken[1].voice.lang,'hi-IN');spoken[1].onend();assert.equal(end,1);assert.equal(started,1);cancel();
