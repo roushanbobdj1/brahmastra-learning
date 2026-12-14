@@ -111,7 +111,13 @@ export default function CoursePilot({ userId }: { userId?: string }) {
           planInitialized = true;
           const saved = planResult?.data;
           if (saved && modules.some(item => item.id === saved.module_id)) {
-            setPreferences({ moduleId: saved.module_id, duration: saved.duration === 30 ? 30 : 10,
+            const savedModule = modules.find(item => item.id === saved.module_id)!;
+            const available = modules.filter(item => item.track === savedModule.track)
+              .slice(saved.entry_level * modulesPerLevel,
+                saved.entry_level * modulesPerLevel + saved.course_length / daysPerModule);
+            const next = available.find(item => completedDays(merged, item) < daysPerModule);
+            setPreferences({ moduleId: completedDays(merged, savedModule) === daysPerModule && next
+              ? next.id : saved.module_id, duration: saved.duration === 30 ? 30 : 10,
               entry: saved.entry_level, length: saved.course_length });
           }
         }
