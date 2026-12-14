@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
+import { routedGeminiFetch, hasGeminiKey } from '../_shared/gemini-router.ts';
 
 const env = (name: string) => Deno.env.get(name) ?? '';
 const bucket = 'lesson-voice';
@@ -66,14 +67,14 @@ Deno.serve(async request => {
     }
     if (state === 'pending') return problem('Audio is being prepared.', 409);
     if (state === 'limited') return problem('The new audio limit has been reached for today. Saved audio is still available.', 429);
-    if (state !== 'generate' || !env('GEMINI_API_KEY')) return unavailable();
+    if (state !== 'generate' || !hasGeminiKey()) return unavailable();
 
     const style = language === 'hi'
       ? 'Clear, patient speech for a Hindi lesson. Pronounce Hindi naturally and preserve any English words as written.'
       : 'Clear, patient Indian English for a language lesson. Pronounce any Hindi words naturally.';
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    const response = await routedGeminiFetch('lesson-voice', model, 'https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
         store: false,
@@ -85,7 +86,7 @@ Deno.serve(async request => {
         generation_config: { speech_config: [{ voice }] },
       }),
       signal: AbortSignal.timeout(24000),
-    });
+    }, 'voice');
     if (!response.ok) {
       console.warn('Gemini lesson voice HTTP', response.status);
       return unavailable();

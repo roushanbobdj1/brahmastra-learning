@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "en-b1-1",
+    "language": "en",
+    "text": "Good morning, Ms Rao. See you tomorrow."
+  },
+  {
+    "id": "en-b1-2",
+    "language": "en",
+    "text": "Asha is here. She is here. Ravi and I are ready. We are ready."
+  },
+  {
+    "id": "en-b1-3",
+    "language": "en",
+    "text": "I am ready. You are ready. She is not late."
+  },
+  {
+    "id": "en-b1-4",
+    "language": "en",
+    "text": "I am from Patna, but I live in Delhi. We live in Jaipur."
+  },
+  {
+    "id": "en-b1-5",
+    "language": "en",
+    "text": "My name is Noor. I live in Pune. I like reading. I’m Aman. I like cricket."
+  },
+  {
+    "id": "en-b1-6",
+    "language": "en",
+    "text": "Good morning! I’m Anu. I live in Surat. Riya and I are students. We like music."
+  },
+  {
+    "id": "en-b2-1",
+    "language": "en",
+    "text": "I live in Pune. I live in Jaipur."
+  },
+  {
+    "id": "en-b2-2",
+    "language": "en",
+    "text": "Dev bought a pen. Ira bought a bag."
+  },
+  {
+    "id": "en-b2-3",
+    "language": "en",
+    "text": "Noor found an actor. Jay found an island."
+  },
+  {
+    "id": "en-b2-4",
+    "language": "en",
+    "text": "12 children came to Goa. 13 children came to Mysuru."
+  },
+  {
+    "id": "en-b2-5",
+    "language": "en",
+    "text": "These are Zoya’s books. These are Aman’s books."
+  },
+  {
+    "id": "en-b2-6",
+    "language": "en",
+    "text": "I live in Patna. These are Diya’s books."
+  },
+  {
+    "id": "en-b3-1",
+    "language": "en",
+    "text": "Asha and Jay walk to school every day. Kabir and Tara walk to school every day."
+  },
+  {
+    "id": "en-b3-2",
+    "language": "en",
+    "text": "Dev reads after lunch. Ira reads after lunch."
+  },
+  {
+    "id": "en-b3-3",
+    "language": "en",
+    "text": "Noor usually checks the timetable. Jay usually checks the timetable."
+  },
+  {
+    "id": "en-b3-4",
+    "language": "en",
+    "text": "Amir doesn’t walk to class. Ria doesn’t walk to class."
+  },
+  {
+    "id": "en-b3-5",
+    "language": "en",
+    "text": "Zoya eats before studying. Aman eats before studying."
+  },
+  {
+    "id": "en-b3-6",
+    "language": "en",
+    "text": "Meera and Amir walk to school every day. Diya eats before studying."
+  },
+  {
+    "id": "en-b4-1",
+    "language": "en",
+    "text": "Asha arrives at 9:00. Kabir arrives at 10:07."
+  },
+  {
+    "id": "en-b4-2",
+    "language": "en",
+    "text": "The class starts on 4 May. The class starts on 5 May."
+  },
+  {
+    "id": "en-b4-3",
+    "language": "en",
+    "text": "Noor lives in Ranchi. Jay lives in Indore."
+  },
+  {
+    "id": "en-b4-4",
+    "language": "en",
+    "text": "The map is under the table. The lamp is under the table."
+  },
+  {
+    "id": "en-b4-5",
+    "language": "en",
+    "text": "When is the school play? When is the music recital?"
+  },
+  {
+    "id": "en-b4-6",
+    "language": "en",
+    "text": "Meera arrives at 11:14. When is the debate round?"
+  },
+  {
+    "id": "en-b5-1",
+    "language": "en",
+    "text": "Could you pass the book, Asha? Could you pass the cup, Kabir?"
+  },
+  {
+    "id": "en-b5-2",
+    "language": "en",
+    "text": "May I use the pen, Dev? May I use the bag, Ira?"
+  },
+  {
+    "id": "en-b5-3",
+    "language": "en",
+    "text": "Of course. Here is the desk. Of course. Here is the ticket."
+  },
+  {
+    "id": "en-b5-4",
+    "language": "en",
+    "text": "Sorry, did you say 9:03? Sorry, did you say 10:10?"
+  },
+  {
+    "id": "en-b5-5",
+    "language": "en",
+    "text": "Thanks for your help, Zoya. Goodbye! Thanks for your help, Aman. Goodbye!"
+  },
+  {
+    "id": "en-b5-6",
+    "language": "en",
+    "text": "Could you pass the notebook, Meera? Thanks for your help, Diya. Goodbye!"
+  },
+  {
+    "id": "en-f1-1",
+    "language": "en",
+    "text": "What is in the bag? Who opened the gate?"
+  },
+  {
+    "id": "en-f1-2",
+    "language": "en",
+    "text": "Where is the clinic? It is beside the bank. When is the match? It is on Sunday."
+  },
+  {
+    "id": "en-f1-3",
+    "language": "en",
+    "text": "Do they play cricket? Does Ria play cricket?"
+  },
+  {
+    "id": "en-f1-4",
+    "language": "en",
+    "text": "When does he arrive? Could you tell me when he arrives?"
+  },
+  {
+    "id": "en-f1-5",
+    "language": "en",
+    "text": "How much does a ticket cost? How many tickets do we need?"
+  },
+  {
+    "id": "en-f1-6",
+    "language": "en",
+    "text": "Who called you? Where does Tara work?"
+  },
+  {
+    "id": "en-f2-1",
+    "language": "en",
+    "text": "Yesterday Asha walked home. Yesterday Kabir walked home."
+  },
+  {
+    "id": "en-f2-2",
+    "language": "en",
+    "text": "Dev went to Kochi last week. Ira went to Surat last week."
+  },
+  {
+    "id": "en-f2-3",
+    "language": "en",
+    "text": "Did Noor visit Ranchi yesterday? Did Jay visit Indore yesterday?"
+  },
+  {
+    "id": "en-f2-4",
+    "language": "en",
+    "text": "Amir didn’t call Anu yesterday. Ria didn’t call Manav yesterday."
+  },
+  {
+    "id": "en-f2-5",
+    "language": "en",
+    "text": "Zoya bought a ticket, then caught the bus. Aman bought a ticket, then caught the bus."
+  },
+  {
+    "id": "en-f2-6",
+    "language": "en",
+    "text": "Yesterday Meera walked home. Diya bought a ticket, then caught the bus."
+  },
+  {
+    "id": "en-f3-1",
+    "language": "en",
+    "text": "Turn left at the corner, Asha. Turn left at the corner, Kabir."
+  },
+  {
+    "id": "en-f3-2",
+    "language": "en",
+    "text": "In Kochi, the office is between the bank and the clinic. In Surat, the office is between the bank and the clinic."
+  },
+  {
+    "id": "en-f3-3",
+    "language": "en",
+    "text": "After the bridge, do I turn right, Noor? After the bridge, do I turn right, Jay?"
+  },
+  {
+    "id": "en-f3-4",
+    "language": "en",
+    "text": "How much does this map cost? How much does this lamp cost?"
+  },
+  {
+    "id": "en-f3-5",
+    "language": "en",
+    "text": "That’s 15 notebooks, Zoya. That’s 16 notebooks, Aman."
+  },
+  {
+    "id": "en-f3-6",
+    "language": "en",
+    "text": "Turn left at the corner, Meera. That’s 17 notebooks, Diya."
+  },
+  {
+    "id": "en-f4-1",
+    "language": "en",
+    "text": "Asha is going to visit Pune. Kabir is going to visit Jaipur."
+  },
+  {
+    "id": "en-f4-2",
+    "language": "en",
+    "text": "Dev will call Ria now. Ira will call Neel now."
+  },
+  {
+    "id": "en-f4-3",
+    "language": "en",
+    "text": "This plan is better for Noor. This plan is better for Jay."
+  },
+  {
+    "id": "en-f4-4",
+    "language": "en",
+    "text": "Amir was late because the bus left. Ria was late because the bus left."
+  },
+  {
+    "id": "en-f4-5",
+    "language": "en",
+    "text": "I’ll meet you at 9:24, Zoya, because my class ends late. I’ll meet you at 10:31, Aman, because my class ends late."
+  },
+  {
+    "id": "en-f4-6",
+    "language": "en",
+    "text": "Meera is going to visit Patna. I’ll meet you at 11:38, Diya, because my class ends late."
+  },
+  {
+    "id": "en-f5-1",
+    "language": "en",
+    "text": "The book swap is designed for beginners. The class exhibition is designed for beginners."
+  },
+  {
+    "id": "en-f5-2",
+    "language": "en",
+    "text": "The room has a step-free entrance. The room has a step-free entrance."
+  },
+  {
+    "id": "en-f5-3",
+    "language": "en",
+    "text": "Schedule change for the quiz night Schedule change for the art workshop"
+  },
+  {
+    "id": "en-f5-4",
+    "language": "en",
+    "text": "Could I submit it by 10 May, please? Could I submit it by 11 May, please?"
+  },
+  {
+    "id": "en-f5-5",
+    "language": "en",
+    "text": "Could you send the ball, Zoya? Could you send the kite, Aman?"
+  },
+  {
+    "id": "en-f5-6",
+    "language": "en",
+    "text": "The poetry meetup is designed for beginners. Could you send the plate, Diya?"
+  },
+  {
+    "id": "en-i1-1",
+    "language": "en",
+    "text": "Last Friday in Pune, Asha helped organise the book swap. Last Friday in Jaipur, Kabir helped organise the class exhibition."
+  },
+  {
+    "id": "en-i1-2",
+    "language": "en",
+    "text": "Dev was preparing for the science fair when the lights went out. Ira was preparing for the open library when the lights went out."
+  },
+  {
+    "id": "en-i1-3",
+    "language": "en",
+    "text": "Noor had sent the papers before Aman arrived. Jay had sent the papers before Diya arrived."
+  },
+  {
+    "id": "en-i1-4",
+    "language": "en",
+    "text": "It rained, so Amir moved the reading club indoors. It rained, so Ria moved the repair café indoors."
+  },
+  {
+    "id": "en-i1-5",
+    "language": "en",
+    "text": "After the trial in Nagpur, 15 learners completed the task. After the trial in Chennai, 16 learners completed the task."
+  },
+  {
+    "id": "en-i1-6",
+    "language": "en",
+    "text": "Last Friday in Patna, Meera helped organise the poetry meetup. After the trial in Panaji, 17 learners completed the task."
+  },
+  {
+    "id": "en-i2-1",
+    "language": "en",
+    "text": "To confirm, the book swap starts at 9:00. To confirm, the class exhibition starts at 10:07."
+  },
+  {
+    "id": "en-i2-2",
+    "language": "en",
+    "text": "What date is the first draft for the science fair due? What date is the first draft for the open library due?"
+  },
+  {
+    "id": "en-i2-3",
+    "language": "en",
+    "text": "Could you tell me when the quiz night starts? Could you tell me when the art workshop starts?"
+  },
+  {
+    "id": "en-i2-4",
+    "language": "en",
+    "text": "Amir, please send the first draft by 9:03. Ria, please send the first draft by 10:10."
+  },
+  {
+    "id": "en-i2-5",
+    "language": "en",
+    "text": "If the venue closes early, we’ll move the school play to the library. If the venue closes early, we’ll move the music recital to the library."
+  },
+  {
+    "id": "en-i2-6",
+    "language": "en",
+    "text": "To confirm, the poetry meetup starts at 11:14. If the venue closes early, we’ll move the debate round to the library."
+  },
+  {
+    "id": "en-i3-1",
+    "language": "en",
+    "text": "The group chose Pune for the book swap. The group chose Jaipur for the class exhibition."
+  },
+  {
+    "id": "en-i3-2",
+    "language": "en",
+    "text": "Dev will book the room. Start time is still open. Ira will book the room. Start time is still open."
+  },
+  {
+    "id": "en-i3-3",
+    "language": "en",
+    "text": "Noor might arrive late. Jay might arrive late."
+  },
+  {
+    "id": "en-i3-4",
+    "language": "en",
+    "text": "12 places remain; sign-up closes at 9:03. 13 places remain; sign-up closes at 10:10."
+  },
+  {
+    "id": "en-i3-5",
+    "language": "en",
+    "text": "For the school play, Zoya will share the room details after lunch. For the music recital, Aman will share the room details after lunch."
+  },
+  {
+    "id": "en-i3-6",
+    "language": "en",
+    "text": "The group chose Patna for the poetry meetup. For the debate round, Diya will share the room details after lunch."
+  },
+  {
+    "id": "en-i4-1",
+    "language": "en",
+    "text": "Dear Asha, I am writing to request a copy of the certificate. Dear Kabir, I am writing to request a copy of the certificate."
+  },
+  {
+    "id": "en-i4-2",
+    "language": "en",
+    "text": "I completed the course in Kochi on 4 May. I completed the course in Surat on 5 May."
+  },
+  {
+    "id": "en-i4-3",
+    "language": "en",
+    "text": "Could you please send the certificate by 7 June? Could you please send the certificate by 8 June?"
+  },
+  {
+    "id": "en-i4-4",
+    "language": "en",
+    "text": "I’m following up on my request of 10 May. Could you share an update? I’m following up on my request of 11 May. Could you share an update?"
+  },
+  {
+    "id": "en-i4-5",
+    "language": "en",
+    "text": "Thank you for your help, Zoya. I look forward to your confirmation. Thank you for your help, Aman. I look forward to your confirmation."
+  },
+  {
+    "id": "en-i4-6",
+    "language": "en",
+    "text": "Dear Meera, I am writing to request a copy of the certificate. Thank you for your help, Diya. I look forward to your confirmation."
+  },
+  {
+    "id": "en-i5-1",
+    "language": "en",
+    "text": "In Pune our group lost its booking, and I had to find another venue. In Jaipur our group lost its booking, and I had to find another venue."
+  },
+  {
+    "id": "en-i5-2",
+    "language": "en",
+    "text": "I compared three venues and booked a room for the science fair. I compared three venues and booked a room for the open library."
+  },
+  {
+    "id": "en-i5-3",
+    "language": "en",
+    "text": "9 classmates took part in the practice. 10 classmates took part in the practice."
+  },
+  {
+    "id": "en-i5-4",
+    "language": "en",
+    "text": "I chose Goa because the room was available and close to campus. I chose Mysuru because the room was available and close to campus."
+  },
+  {
+    "id": "en-i5-5",
+    "language": "en",
+    "text": "Next time I’d confirm the room in writing before announcing the school play. Next time I’d confirm the room in writing before announcing the music recital."
+  },
+  {
+    "id": "en-i5-6",
+    "language": "en",
+    "text": "In Patna our group lost its booking, and I had to find another venue. Next time I’d confirm the room in writing before announcing the debate round."
+  },
+  {
+    "id": "en-a1-1",
+    "language": "en",
+    "text": "Because the hall was closed, Asha moved the book swap online. Because the hall was closed, Kabir moved the class exhibition online."
+  },
+  {
+    "id": "en-a1-2",
+    "language": "en",
+    "text": "Although it rained, the science fair continued. Although it rained, the open library continued."
+  },
+  {
+    "id": "en-a1-3",
+    "language": "en",
+    "text": "Learners who have a form may enter the quiz night. Learners who have a form may enter the art workshop."
+  },
+  {
+    "id": "en-a1-4",
+    "language": "en",
+    "text": "Checking the door, Amir saw a notice for the reading club. Checking the door, Ria saw a notice for the repair café."
+  },
+  {
+    "id": "en-a1-5",
+    "language": "en",
+    "text": "The school play depends on planning, rehearsing and reviewing. The music recital depends on planning, rehearsing and reviewing."
+  },
+  {
+    "id": "en-a1-6",
+    "language": "en",
+    "text": "Because the hall was closed, Meera moved the poetry meetup online. The debate round depends on planning, rehearsing and reviewing."
+  },
+  {
+    "id": "en-a2-1",
+    "language": "en",
+    "text": "A clear agenda could help new participants prepare for the book swap. A clear agenda could help new participants prepare for the class exhibition."
+  },
+  {
+    "id": "en-a2-2",
+    "language": "en",
+    "text": "After signs were added, 6 fewer visitors asked for the entrance. After signs were added, 7 fewer visitors asked for the entrance."
+  },
+  {
+    "id": "en-a2-3",
+    "language": "en",
+    "text": "The quieter room may have helped Noor hear each speaker. The quieter room may have helped Jay hear each speaker."
+  },
+  {
+    "id": "en-a2-4",
+    "language": "en",
+    "text": "The one-day trial with 12 people may not reflect longer-term use. The one-day trial with 13 people may not reflect longer-term use."
+  },
+  {
+    "id": "en-a2-5",
+    "language": "en",
+    "text": "Try the change twice and compare attendance with the prior sessions. Try the change twice and compare attendance with the prior sessions."
+  },
+  {
+    "id": "en-a2-6",
+    "language": "en",
+    "text": "A clear agenda could help new participants prepare for the poetry meetup. Try the change twice and compare attendance with the prior sessions."
+  },
+  {
+    "id": "en-a3-1",
+    "language": "en",
+    "text": "Three files for the book swap had the same name. Three files for the class exhibition had the same name."
+  },
+  {
+    "id": "en-a3-2",
+    "language": "en",
+    "text": "Dev spent ten minutes locating the right notes. Ira spent ten minutes locating the right notes."
+  },
+  {
+    "id": "en-a3-3",
+    "language": "en",
+    "text": "Could you add the date to each file for the quiz night? Could you add the date to each file for the art workshop?"
+  },
+  {
+    "id": "en-a3-4",
+    "language": "en",
+    "text": "The notes are useful, Amir. Could you also add the topic to each filename? The notes are useful, Ria. Could you also add the topic to each filename?"
+  },
+  {
+    "id": "en-a3-5",
+    "language": "en",
+    "text": "Were the dates added? Let’s check whether we can now find the right notes. Were the dates added? Let’s check whether we can now find the right notes."
+  },
+  {
+    "id": "en-a3-6",
+    "language": "en",
+    "text": "Three files for the poetry meetup had the same name. Were the dates added? Let’s check whether we can now find the right notes."
+  },
+  {
+    "id": "en-a4-1",
+    "language": "en",
+    "text": "Materials for the book swap are ready, but the room is unconfirmed. Materials for the class exhibition are ready, but the room is unconfirmed."
+  },
+  {
+    "id": "en-a4-2",
+    "language": "en",
+    "text": "We can’t send invitations for the science fair until the room is confirmed. We can’t send invitations for the open library until the room is confirmed."
+  },
+  {
+    "id": "en-a4-3",
+    "language": "en",
+    "text": "Noor, please choose a room by 9:42 so we can send invitations. Jay, please choose a room by 10:49 so we can send invitations."
+  },
+  {
+    "id": "en-a4-4",
+    "language": "en",
+    "text": "We need at least 12 seats for the reading club. We need at least 13 seats for the repair café."
+  },
+  {
+    "id": "en-a4-5",
+    "language": "en",
+    "text": "If the room is unavailable, Zoya will book the library. If the room is unavailable, Aman will book the library."
+  },
+  {
+    "id": "en-a4-6",
+    "language": "en",
+    "text": "Materials for the poetry meetup are ready, but the room is unconfirmed. If the room is unavailable, Diya will book the library."
+  },
+  {
+    "id": "en-a5-1",
+    "language": "en",
+    "text": "Please confirm your attendance for the book swap by 9:00. Please confirm your attendance for the class exhibition by 10:07."
+  },
+  {
+    "id": "en-a5-2",
+    "language": "en",
+    "text": "In this trial, registration for the science fair appeared faster. In this trial, registration for the open library appeared faster."
+  },
+  {
+    "id": "en-a5-3",
+    "language": "en",
+    "text": "Noor sends the PDF, and Aman uploads the PDF. Jay sends the PDF, and Diya uploads the PDF."
+  },
+  {
+    "id": "en-a5-4",
+    "language": "en",
+    "text": "The hall for the reading club is unavailable. Please contact the library by 9:03. The hall for the repair café is unavailable. Please contact the library by 10:10."
+  },
+  {
+    "id": "en-a5-5",
+    "language": "en",
+    "text": "I added 9:24 so Zoya knows exactly when to reply. I added 10:31 so Aman knows exactly when to reply."
+  },
+  {
+    "id": "en-a5-6",
+    "language": "en",
+    "text": "Please confirm your attendance for the poetry meetup by 11:14. I added 11:38 so Diya knows exactly when to reply."
+  },
+  {
+    "id": "en-m1-1",
+    "language": "en",
+    "text": "Dear Asha, registration for the book swap will begin at 9:00. Dear Kabir, registration for the class exhibition will begin at 10:07."
+  },
+  {
+    "id": "en-m1-2",
+    "language": "en",
+    "text": "I can’t attend earlier, but I’m available at 9:21, Dev. I can’t attend earlier, but I’m available at 10:28, Ira."
+  },
+  {
+    "id": "en-m1-3",
+    "language": "en",
+    "text": "The room is confirmed for the quiz night. Attendance may be higher than last week. The room is confirmed for the art workshop. Attendance may be higher than last week."
+  },
+  {
+    "id": "en-m1-4",
+    "language": "en",
+    "text": "Amir raised a concern about the start time. Ria raised a concern about the start time."
+  },
+  {
+    "id": "en-m1-5",
+    "language": "en",
+    "text": "Zoya, please confirm the room by 9:24 so we can keep the booking. Aman, please confirm the room by 10:31 so we can keep the booking."
+  },
+  {
+    "id": "en-m1-6",
+    "language": "en",
+    "text": "Dear Meera, registration for the poetry meetup will begin at 11:14. Diya, please confirm the room by 11:38 so we can keep the booking."
+  },
+  {
+    "id": "en-m2-1",
+    "language": "en",
+    "text": "A one-week trial can miss whether people keep using the book swap over time. A one-week trial can miss whether people keep using the class exhibition over time."
+  },
+  {
+    "id": "en-m2-2",
+    "language": "en",
+    "text": "I agree that a longer trial gives stronger evidence of repeat use. I agree that a longer trial gives stronger evidence of repeat use."
+  },
+  {
+    "id": "en-m2-3",
+    "language": "en",
+    "text": "The short trial of the quiz night is intended to reveal access problems. The short trial of the art workshop is intended to reveal access problems."
+  },
+  {
+    "id": "en-m2-4",
+    "language": "en",
+    "text": "If access issues are resolved, we’ll review repeat use after four weeks. If access issues are resolved, we’ll review repeat use after four weeks."
+  },
+  {
+    "id": "en-m2-5",
+    "language": "en",
+    "text": "Let’s use this trial to fix access, then measure repeat use in a longer one. Let’s use this trial to fix access, then measure repeat use in a longer one."
+  },
+  {
+    "id": "en-m2-6",
+    "language": "en",
+    "text": "A one-week trial can miss whether people keep using the poetry meetup over time. Let’s use this trial to fix access, then measure repeat use in a longer one."
+  },
+  {
+    "id": "en-m3-1",
+    "language": "en",
+    "text": "What do you need the room for, Asha? What do you need the room for, Kabir?"
+  },
+  {
+    "id": "en-m3-2",
+    "language": "en",
+    "text": "Both groups need focused practice time for the science fair. Both groups need focused practice time for the open library."
+  },
+  {
+    "id": "en-m3-3",
+    "language": "en",
+    "text": "If Noor needs the projector first, we can use the library and switch after an hour. If Jay needs the projector first, we can use the library and switch after an hour."
+  },
+  {
+    "id": "en-m3-4",
+    "language": "en",
+    "text": "If the room is unavailable, we can rehearse in two smaller rooms for the reading club. If the room is unavailable, we can rehearse in two smaller rooms for the repair café."
+  },
+  {
+    "id": "en-m3-5",
+    "language": "en",
+    "text": "Zoya uses the room until 9:24; Rehan takes over then. Both groups will confirm today. Aman uses the room until 10:31; Ritu takes over then. Both groups will confirm today."
+  },
+  {
+    "id": "en-m3-6",
+    "language": "en",
+    "text": "What do you need the room for, Meera? Diya uses the room until 11:38; Kavya takes over then. Both groups will confirm today."
+  },
+  {
+    "id": "en-m4-1",
+    "language": "en",
+    "text": "Check in at the main desk in Pune when you arrive. Check in at the main desk in Jaipur when you arrive."
+  },
+  {
+    "id": "en-m4-2",
+    "language": "en",
+    "text": "Please arrive after 9:21 for the science fair. Please arrive after 10:28 for the open library."
+  },
+  {
+    "id": "en-m4-3",
+    "language": "en",
+    "text": "No more places are available for the quiz night. No more places are available for the art workshop."
+  },
+  {
+    "id": "en-m4-4",
+    "language": "en",
+    "text": "The reading club is on 10 June; we’ll confirm the room later. The repair café is on 11 June; we’ll confirm the room later."
+  },
+  {
+    "id": "en-m4-5",
+    "language": "en",
+    "text": "Zoya, please update the registration page by 9:24 with the confirmed start time. Aman, please update the registration page by 10:31 with the confirmed start time."
+  },
+  {
+    "id": "en-m4-6",
+    "language": "en",
+    "text": "Check in at the main desk in Patna when you arrive. Diya, please update the registration page by 11:38 with the confirmed start time."
+  },
+  {
+    "id": "en-m5-1",
+    "language": "en",
+    "text": "Help Asha decide the venue for the book swap by 9:00. Help Kabir decide the venue for the class exhibition by 10:07."
+  },
+  {
+    "id": "en-m5-2",
+    "language": "en",
+    "text": "Compare both venues for the science fair on access, cost and capacity. Compare both venues for the open library on access, cost and capacity."
+  },
+  {
+    "id": "en-m5-3",
+    "language": "en",
+    "text": "I recommend the accessible venue for the quiz night, subject to booking confirmation. I recommend the accessible venue for the art workshop, subject to booking confirmation."
+  },
+  {
+    "id": "en-m5-4",
+    "language": "en",
+    "text": "The reading club starts at 9:03. Please check in at the front desk. The repair café starts at 10:10. Please check in at the front desk."
+  },
+  {
+    "id": "en-m5-5",
+    "language": "en",
+    "text": "Compare late arrivals with the baseline and revise the check-in directions. Compare late arrivals with the baseline and revise the check-in directions."
+  },
+  {
+    "id": "en-m5-6",
+    "language": "en",
+    "text": "Help Meera decide the venue for the poetry meetup by 11:14. Compare late arrivals with the baseline and revise the check-in directions."
+  },
+  {
+    "id": "hi-b1-1",
+    "language": "hi",
+    "text": "अ + ब = अब. क aur क्."
+  },
+  {
+    "id": "hi-b1-2",
+    "language": "hi",
+    "text": "क + ा + म = काम. आ + म = आम."
+  },
+  {
+    "id": "hi-b1-3",
+    "language": "hi",
+    "text": "द + ि + न = दिन. इधर."
+  },
+  {
+    "id": "hi-b1-4",
+    "language": "hi",
+    "text": "च + ा + ब + ी = चाबी. ईख."
+  },
+  {
+    "id": "hi-b1-5",
+    "language": "hi",
+    "text": "मेरा नाम मीरा है। मैं पटना में रहती हूँ। मुझे चित्र बनाना पसंद है।"
+  },
+  {
+    "id": "hi-b1-6",
+    "language": "hi",
+    "text": "क + ि = कि, क + ी = की. मेरा नाम रीना है। मैं दिल्ली में रहती हूँ।"
+  },
+  {
+    "id": "hi-b2-1",
+    "language": "hi",
+    "text": "पुणे जयपुर"
+  },
+  {
+    "id": "hi-b2-2",
+    "language": "hi",
+    "text": "कोच्चि में एक अच्छी लड़की है। सूरत में एक अच्छी लड़की है।"
+  },
+  {
+    "id": "hi-b2-3",
+    "language": "hi",
+    "text": "राँची में 9 लड़के हैं। इंदौर में 10 लड़के हैं।"
+  },
+  {
+    "id": "hi-b2-4",
+    "language": "hi",
+    "text": "12 किताबें रखी हैं। 13 किताबें रखी हैं।"
+  },
+  {
+    "id": "hi-b2-5",
+    "language": "hi",
+    "text": "ये ज़ोया की किताबें हैं। ये अमन की किताबें हैं।"
+  },
+  {
+    "id": "hi-b2-6",
+    "language": "hi",
+    "text": "पटना ये दिया की किताबें हैं।"
+  },
+  {
+    "id": "hi-b3-1",
+    "language": "hi",
+    "text": "रीमा पुणे में किताब पढ़ती है। रीमा जयपुर में किताब पढ़ती है।"
+  },
+  {
+    "id": "hi-b3-2",
+    "language": "hi",
+    "text": "रीमा रोज़ कोच्चि जाती है। रीमा रोज़ सूरत जाती है।"
+  },
+  {
+    "id": "hi-b3-3",
+    "language": "hi",
+    "text": "मैं राँची में हूँ। मैं इंदौर में हूँ।"
+  },
+  {
+    "id": "hi-b3-4",
+    "language": "hi",
+    "text": "मैं आज गोवा में नहीं हूँ। मैं आज मैसूर में नहीं हूँ।"
+  },
+  {
+    "id": "hi-b3-5",
+    "language": "hi",
+    "text": "पहले मैं पढ़ता हूँ, फिर नागपुर जाता हूँ। पहले मैं पढ़ता हूँ, फिर चेन्नई जाता हूँ।"
+  },
+  {
+    "id": "hi-b3-6",
+    "language": "hi",
+    "text": "रीमा पटना में किताब पढ़ती है। पहले मैं पढ़ता हूँ, फिर पणजी जाता हूँ।"
+  },
+  {
+    "id": "hi-b4-1",
+    "language": "hi",
+    "text": "आशा की किताब बस्ते में है। कबीर की किताब बस्ते में है।"
+  },
+  {
+    "id": "hi-b4-2",
+    "language": "hi",
+    "text": "देव की किताब मेज़ पर है। इरा की किताब मेज़ पर है।"
+  },
+  {
+    "id": "hi-b4-3",
+    "language": "hi",
+    "text": "बस राँची से चलती है। बस इंदौर से चलती है।"
+  },
+  {
+    "id": "hi-b4-4",
+    "language": "hi",
+    "text": "आमिर, आप अभी कहाँ हैं? रिया, आप अभी कहाँ हैं?"
+  },
+  {
+    "id": "hi-b4-5",
+    "language": "hi",
+    "text": "ज़ोया, कक्षा कितने बजे है? अमन, कक्षा कितने बजे है?"
+  },
+  {
+    "id": "hi-b4-6",
+    "language": "hi",
+    "text": "मीरा की किताब बस्ते में है। दिया, कक्षा कितने बजे है?"
+  },
+  {
+    "id": "hi-b5-1",
+    "language": "hi",
+    "text": "नमस्ते आशा, आप कैसे हैं? नमस्ते कबीर, आप कैसे हैं?"
+  },
+  {
+    "id": "hi-b5-2",
+    "language": "hi",
+    "text": "देव, कृपया बताइए कि दफ़्तर कहाँ है। इरा, कृपया बताइए कि दफ़्तर कहाँ है।"
+  },
+  {
+    "id": "hi-b5-3",
+    "language": "hi",
+    "text": "नूर, क्या मैं अंदर आ सकती हूँ? जय, क्या मैं अंदर आ सकती हूँ?"
+  },
+  {
+    "id": "hi-b5-4",
+    "language": "hi",
+    "text": "माफ़ कीजिए आमिर, आपने कौन-सी तारीख़ बताई? माफ़ कीजिए रिया, आपने कौन-सी तारीख़ बताई?"
+  },
+  {
+    "id": "hi-b5-5",
+    "language": "hi",
+    "text": "मदद के लिए धन्यवाद, ज़ोया। फिर मिलेंगे। मदद के लिए धन्यवाद, अमन। फिर मिलेंगे।"
+  },
+  {
+    "id": "hi-b5-6",
+    "language": "hi",
+    "text": "नमस्ते मीरा, आप कैसे हैं? मदद के लिए धन्यवाद, दिया। फिर मिलेंगे।"
+  },
+  {
+    "id": "hi-f1-1",
+    "language": "hi",
+    "text": "बस्ते में क्या है? दरवाज़े पर कौन है?"
+  },
+  {
+    "id": "hi-f1-2",
+    "language": "hi",
+    "text": "डाकघर कहाँ है? वह बैंक के पास है। आप कहाँ से आए? मैं पटना से आया।"
+  },
+  {
+    "id": "hi-f1-3",
+    "language": "hi",
+    "text": "कक्षा कब शुरू होगी? सोमवार को। दुकान कब तक खुली है? शाम आठ बजे तक।"
+  },
+  {
+    "id": "hi-f1-4",
+    "language": "hi",
+    "text": "तुम देर से क्यों आए? बस छूट गई। आप यहाँ कैसे आए? बस से।"
+  },
+  {
+    "id": "hi-f1-5",
+    "language": "hi",
+    "text": "कृपया बताइए, बस कब आएगी? स्टेशन कहाँ है?"
+  },
+  {
+    "id": "hi-f1-6",
+    "language": "hi",
+    "text": "क्या आप कल आएँगे? आप कहाँ से आए?"
+  },
+  {
+    "id": "hi-f2-1",
+    "language": "hi",
+    "text": "रीमा कल पुणे में थी। रीमा कल जयपुर में थी।"
+  },
+  {
+    "id": "hi-f2-2",
+    "language": "hi",
+    "text": "रीमा कल कोच्चि गई। रीमा कल सूरत गई।"
+  },
+  {
+    "id": "hi-f2-3",
+    "language": "hi",
+    "text": "नूर ने पत्र लिखा। जय ने पत्र लिखा।"
+  },
+  {
+    "id": "hi-f2-4",
+    "language": "hi",
+    "text": "आमिर ने किताब पढ़ी। रिया ने किताब पढ़ी।"
+  },
+  {
+    "id": "hi-f2-5",
+    "language": "hi",
+    "text": "रीमा पहले कक्षा गई, फिर नागपुर में अपने घर लौटी। रीमा पहले कक्षा गई, फिर चेन्नई में अपने घर लौटी।"
+  },
+  {
+    "id": "hi-f2-6",
+    "language": "hi",
+    "text": "रीमा कल पटना में थी। रीमा पहले कक्षा गई, फिर पणजी में अपने घर लौटी।"
+  },
+  {
+    "id": "hi-f3-1",
+    "language": "hi",
+    "text": "आशा, बाएँ मुड़िए। कबीर, बाएँ मुड़िए।"
+  },
+  {
+    "id": "hi-f3-2",
+    "language": "hi",
+    "text": "कोच्चि में क्लिनिक बैंक और दुकान के बीच में है। सूरत में क्लिनिक बैंक और दुकान के बीच में है।"
+  },
+  {
+    "id": "hi-f3-3",
+    "language": "hi",
+    "text": "नूर, 9 मीटर सीधे जाइए। जय, 10 मीटर सीधे जाइए।"
+  },
+  {
+    "id": "hi-f3-4",
+    "language": "hi",
+    "text": "आमिर, यह किताब कितने की है? रिया, यह किताब कितने की है?"
+  },
+  {
+    "id": "hi-f3-5",
+    "language": "hi",
+    "text": "ज़ोया, आपने 15 केले माँगे हैं। अमन, आपने 16 केले माँगे हैं।"
+  },
+  {
+    "id": "hi-f3-6",
+    "language": "hi",
+    "text": "मीरा, बाएँ मुड़िए। दिया, आपने 17 केले माँगे हैं।"
+  },
+  {
+    "id": "hi-f4-1",
+    "language": "hi",
+    "text": "रीमा कल पुणे जाएगी। रीमा कल जयपुर जाएगी।"
+  },
+  {
+    "id": "hi-f4-2",
+    "language": "hi",
+    "text": "मैं ‘विज्ञान मेला’ कार्यक्रम की तैयारी करने वाली हूँ। मैं ‘खुला पुस्तकालय’ कार्यक्रम की तैयारी करने वाली हूँ।"
+  },
+  {
+    "id": "hi-f4-3",
+    "language": "hi",
+    "text": "राँची इस कस्बे से बड़ा है। इंदौर इस कस्बे से बड़ा है।"
+  },
+  {
+    "id": "hi-f4-4",
+    "language": "hi",
+    "text": "‘पठन समूह’ कार्यक्रम की तैयारी पूरी है, लेकिन कमरा तैयार नहीं है। ‘मरम्मत शिविर’ कार्यक्रम की तैयारी पूरी है, लेकिन कमरा तैयार नहीं है।"
+  },
+  {
+    "id": "hi-f4-5",
+    "language": "hi",
+    "text": "‘विद्यालय नाटक’ कार्यक्रम अब 9:24 बजे होगा क्योंकि कमरा देर से खुलेगा। ‘संगीत प्रस्तुति’ कार्यक्रम अब 10:31 बजे होगा क्योंकि कमरा देर से खुलेगा।"
+  },
+  {
+    "id": "hi-f4-6",
+    "language": "hi",
+    "text": "रीमा कल पटना जाएगी। ‘वाद-विवाद’ कार्यक्रम अब 11:38 बजे होगा क्योंकि कमरा देर से खुलेगा।"
+  },
+  {
+    "id": "hi-f5-1",
+    "language": "hi",
+    "text": "‘पुस्तक अदला-बदली’ कार्यक्रम नए विद्यार्थियों के लिए है। ‘कक्षा प्रदर्शनी’ कार्यक्रम नए विद्यार्थियों के लिए है।"
+  },
+  {
+    "id": "hi-f5-2",
+    "language": "hi",
+    "text": "प्रवेश द्वार पर रैंप है। प्रवेश द्वार पर रैंप है।"
+  },
+  {
+    "id": "hi-f5-3",
+    "language": "hi",
+    "text": "विषय: ‘प्रश्नोत्तरी’ कार्यक्रम के समय में बदलाव विषय: ‘कला कार्यशाला’ कार्यक्रम के समय में बदलाव"
+  },
+  {
+    "id": "hi-f5-4",
+    "language": "hi",
+    "text": "कृपया 10 मई को एक दिन का अवकाश दें। कृपया 11 मई को एक दिन का अवकाश दें।"
+  },
+  {
+    "id": "hi-f5-5",
+    "language": "hi",
+    "text": "ज़ोया, क्या आप 13 मई को आएँगे? अमन, क्या आप 14 मई को आएँगे?"
+  },
+  {
+    "id": "hi-f5-6",
+    "language": "hi",
+    "text": "‘कविता गोष्ठी’ कार्यक्रम नए विद्यार्थियों के लिए है। दिया, क्या आप 15 मई को आएँगे?"
+  },
+  {
+    "id": "hi-i1-1",
+    "language": "hi",
+    "text": "पिछले शुक्रवार पुणे में आशा ने ‘पुस्तक अदला-बदली’ कार्यक्रम की तैयारी की। पिछले शुक्रवार जयपुर में कबीर ने ‘कक्षा प्रदर्शनी’ कार्यक्रम की तैयारी की।"
+  },
+  {
+    "id": "hi-i1-2",
+    "language": "hi",
+    "text": "रीमा ‘विज्ञान मेला’ कार्यक्रम की तैयारी कर रही थी, तभी बिजली चली गई। रीमा ‘खुला पुस्तकालय’ कार्यक्रम की तैयारी कर रही थी, तभी बिजली चली गई।"
+  },
+  {
+    "id": "hi-i1-3",
+    "language": "hi",
+    "text": "रीमा आने से पहले मोहन ‘प्रश्नोत्तरी’ कार्यक्रम की फ़ाइलें भेज चुका था। रीमा आने से पहले मोहन ‘कला कार्यशाला’ कार्यक्रम की फ़ाइलें भेज चुका था।"
+  },
+  {
+    "id": "hi-i1-4",
+    "language": "hi",
+    "text": "बारिश हुई, इसलिए ‘पठन समूह’ कार्यक्रम को अंदर ले गए। बारिश हुई, इसलिए ‘मरम्मत शिविर’ कार्यक्रम को अंदर ले गए।"
+  },
+  {
+    "id": "hi-i1-5",
+    "language": "hi",
+    "text": "नागपुर में परीक्षण के दौरान 15 प्रतिभागी आए। चेन्नई में परीक्षण के दौरान 16 प्रतिभागी आए।"
+  },
+  {
+    "id": "hi-i1-6",
+    "language": "hi",
+    "text": "पिछले शुक्रवार पटना में मीरा ने ‘कविता गोष्ठी’ कार्यक्रम की तैयारी की। पणजी में परीक्षण के दौरान 17 प्रतिभागी आए।"
+  },
+  {
+    "id": "hi-i2-1",
+    "language": "hi",
+    "text": "तय हुआ है कि ‘पुस्तक अदला-बदली’ कार्यक्रम 9:00 बजे शुरू होगा। तय हुआ है कि ‘कक्षा प्रदर्शनी’ कार्यक्रम 10:07 बजे शुरू होगा।"
+  },
+  {
+    "id": "hi-i2-2",
+    "language": "hi",
+    "text": "‘विज्ञान मेला’ कार्यक्रम का पहला मसौदा कब तक चाहिए? ‘खुला पुस्तकालय’ कार्यक्रम का पहला मसौदा कब तक चाहिए?"
+  },
+  {
+    "id": "hi-i2-3",
+    "language": "hi",
+    "text": "क्या आप बता सकते हैं कि ‘प्रश्नोत्तरी’ कार्यक्रम कब शुरू होगा? क्या आप बता सकते हैं कि ‘कला कार्यशाला’ कार्यक्रम कब शुरू होगा?"
+  },
+  {
+    "id": "hi-i2-4",
+    "language": "hi",
+    "text": "आमिर, कृपया 9:03 बजे तक नोट्स भेजें। रिया, कृपया 10:10 बजे तक नोट्स भेजें।"
+  },
+  {
+    "id": "hi-i2-5",
+    "language": "hi",
+    "text": "अगर कमरा न मिले, तो ‘विद्यालय नाटक’ कार्यक्रम पुस्तकालय में होगा। अगर कमरा न मिले, तो ‘संगीत प्रस्तुति’ कार्यक्रम पुस्तकालय में होगा।"
+  },
+  {
+    "id": "hi-i2-6",
+    "language": "hi",
+    "text": "तय हुआ है कि ‘कविता गोष्ठी’ कार्यक्रम 11:14 बजे शुरू होगा। अगर कमरा न मिले, तो ‘वाद-विवाद’ कार्यक्रम पुस्तकालय में होगा।"
+  },
+  {
+    "id": "hi-i3-1",
+    "language": "hi",
+    "text": "समूह ने ‘पुस्तक अदला-बदली’ कार्यक्रम के लिए पुणे चुना। समूह ने ‘कक्षा प्रदर्शनी’ कार्यक्रम के लिए जयपुर चुना।"
+  },
+  {
+    "id": "hi-i3-2",
+    "language": "hi",
+    "text": "देव कमरा बुक करेंगे। शुरू होने का समय अभी तय नहीं है। इरा कमरा बुक करेंगे। शुरू होने का समय अभी तय नहीं है।"
+  },
+  {
+    "id": "hi-i3-3",
+    "language": "hi",
+    "text": "संभव है कि नूर देर से आएँ। संभव है कि जय देर से आएँ।"
+  },
+  {
+    "id": "hi-i3-4",
+    "language": "hi",
+    "text": "12 जगहें बची हैं। पंजीकरण 9:03 बजे तक है। 13 जगहें बची हैं। पंजीकरण 10:10 बजे तक है।"
+  },
+  {
+    "id": "hi-i3-5",
+    "language": "hi",
+    "text": "‘विद्यालय नाटक’ कार्यक्रम के लिए ज़ोया दोपहर के बाद कमरे की सूचना देंगे। ‘संगीत प्रस्तुति’ कार्यक्रम के लिए अमन दोपहर के बाद कमरे की सूचना देंगे।"
+  },
+  {
+    "id": "hi-i3-6",
+    "language": "hi",
+    "text": "समूह ने ‘कविता गोष्ठी’ कार्यक्रम के लिए पटना चुना। ‘वाद-विवाद’ कार्यक्रम के लिए दिया दोपहर के बाद कमरे की सूचना देंगे।"
+  },
+  {
+    "id": "hi-i4-1",
+    "language": "hi",
+    "text": "आदरणीय आशा, मैं प्रमाणपत्र के लिए आवेदन कर रहा हूँ। आदरणीय कबीर, मैं प्रमाणपत्र के लिए आवेदन कर रहा हूँ।"
+  },
+  {
+    "id": "hi-i4-2",
+    "language": "hi",
+    "text": "मैंने कोच्चि में पाठ्यक्रम 4 मई को पूरा किया। मैंने सूरत में पाठ्यक्रम 5 मई को पूरा किया।"
+  },
+  {
+    "id": "hi-i4-3",
+    "language": "hi",
+    "text": "कृपया 7 जून तक प्रमाणपत्र भेज दें। कृपया 8 जून तक प्रमाणपत्र भेज दें।"
+  },
+  {
+    "id": "hi-i4-4",
+    "language": "hi",
+    "text": "10 मई के मेरे आवेदन पर कृपया स्थिति बताइए। 11 मई के मेरे आवेदन पर कृपया स्थिति बताइए।"
+  },
+  {
+    "id": "hi-i4-5",
+    "language": "hi",
+    "text": "सहयोग के लिए धन्यवाद, ज़ोया। कृपया प्राप्ति की पुष्टि करें। सहयोग के लिए धन्यवाद, अमन। कृपया प्राप्ति की पुष्टि करें।"
+  },
+  {
+    "id": "hi-i4-6",
+    "language": "hi",
+    "text": "आदरणीय मीरा, मैं प्रमाणपत्र के लिए आवेदन कर रहा हूँ। सहयोग के लिए धन्यवाद, दिया। कृपया प्राप्ति की पुष्टि करें।"
+  },
+  {
+    "id": "hi-i5-1",
+    "language": "hi",
+    "text": "पुणे में हमारी बुकिंग रद्द हुई। नया कमरा ढूँढ़ना मेरी ज़िम्मेदारी थी। जयपुर में हमारी बुकिंग रद्द हुई। नया कमरा ढूँढ़ना मेरी ज़िम्मेदारी थी।"
+  },
+  {
+    "id": "hi-i5-2",
+    "language": "hi",
+    "text": "मैंने तीन कमरे जाँचे और ‘विज्ञान मेला’ कार्यक्रम के लिए एक कमरा बुक किया। मैंने तीन कमरे जाँचे और ‘खुला पुस्तकालय’ कार्यक्रम के लिए एक कमरा बुक किया।"
+  },
+  {
+    "id": "hi-i5-3",
+    "language": "hi",
+    "text": "कमरा बदलने के बाद 9 विद्यार्थी अभ्यास में शामिल हुए। कमरा बदलने के बाद 10 विद्यार्थी अभ्यास में शामिल हुए।"
+  },
+  {
+    "id": "hi-i5-4",
+    "language": "hi",
+    "text": "मैंने गोवा चुना क्योंकि कमरा उपलब्ध था और परिसर के पास था। मैंने मैसूर चुना क्योंकि कमरा उपलब्ध था और परिसर के पास था।"
+  },
+  {
+    "id": "hi-i5-5",
+    "language": "hi",
+    "text": "अगली बार ‘विद्यालय नाटक’ कार्यक्रम घोषित करने से पहले लिखित पुष्टि लूँगा। अगली बार ‘संगीत प्रस्तुति’ कार्यक्रम घोषित करने से पहले लिखित पुष्टि लूँगा।"
+  },
+  {
+    "id": "hi-i5-6",
+    "language": "hi",
+    "text": "पटना में हमारी बुकिंग रद्द हुई। नया कमरा ढूँढ़ना मेरी ज़िम्मेदारी थी। अगली बार ‘वाद-विवाद’ कार्यक्रम घोषित करने से पहले लिखित पुष्टि लूँगा।"
+  },
+  {
+    "id": "hi-a1-1",
+    "language": "hi",
+    "text": "‘पुस्तक अदला-बदली’ कार्यक्रम की तैयारी पूरी है, लेकिन कमरा उपलब्ध नहीं है। ‘कक्षा प्रदर्शनी’ कार्यक्रम की तैयारी पूरी है, लेकिन कमरा उपलब्ध नहीं है।"
+  },
+  {
+    "id": "hi-a1-2",
+    "language": "hi",
+    "text": "‘विज्ञान मेला’ कार्यक्रम अंदर होगा क्योंकि बारिश हो रही है। ‘खुला पुस्तकालय’ कार्यक्रम अंदर होगा क्योंकि बारिश हो रही है।"
+  },
+  {
+    "id": "hi-a1-3",
+    "language": "hi",
+    "text": "हालाँकि मौसम ख़राब था, फिर भी ‘प्रश्नोत्तरी’ कार्यक्रम जारी रहा। हालाँकि मौसम ख़राब था, फिर भी ‘कला कार्यशाला’ कार्यक्रम जारी रहा।"
+  },
+  {
+    "id": "hi-a1-4",
+    "language": "hi",
+    "text": "जो विद्यार्थी पंजीकृत हैं, वे ‘पठन समूह’ कार्यक्रम में भाग ले सकते हैं। जो विद्यार्थी पंजीकृत हैं, वे ‘मरम्मत शिविर’ कार्यक्रम में भाग ले सकते हैं।"
+  },
+  {
+    "id": "hi-a1-5",
+    "language": "hi",
+    "text": "सूचना पढ़ें, विकल्प चुनें और नाम लिखें। सूचना पढ़ें, विकल्प चुनें और नाम लिखें।"
+  },
+  {
+    "id": "hi-a1-6",
+    "language": "hi",
+    "text": "‘कविता गोष्ठी’ कार्यक्रम की तैयारी पूरी है, लेकिन कमरा उपलब्ध नहीं है। सूचना पढ़ें, विकल्प चुनें और नाम लिखें।"
+  },
+  {
+    "id": "hi-a2-1",
+    "language": "hi",
+    "text": "पहले से सूची मिलने पर ‘पुस्तक अदला-बदली’ कार्यक्रम के नए प्रतिभागी तैयारी कर सकते हैं। पहले से सूची मिलने पर ‘कक्षा प्रदर्शनी’ कार्यक्रम के नए प्रतिभागी तैयारी कर सकते हैं।"
+  },
+  {
+    "id": "hi-a2-2",
+    "language": "hi",
+    "text": "संकेत लगाने के बाद 6 कम लोगों ने प्रवेश द्वार पूछा। संकेत लगाने के बाद 7 कम लोगों ने प्रवेश द्वार पूछा।"
+  },
+  {
+    "id": "hi-a2-3",
+    "language": "hi",
+    "text": "शांत कमरे में लोग एक-दूसरे को बेहतर सुन पाए होंगे। शांत कमरे में लोग एक-दूसरे को बेहतर सुन पाए होंगे।"
+  },
+  {
+    "id": "hi-a2-4",
+    "language": "hi",
+    "text": "12 प्रतिभागियों का एक दिन का परीक्षण लंबे उपयोग को नहीं बताता। 13 प्रतिभागियों का एक दिन का परीक्षण लंबे उपयोग को नहीं बताता।"
+  },
+  {
+    "id": "hi-a2-5",
+    "language": "hi",
+    "text": "‘विद्यालय नाटक’ कार्यक्रम को दो बार आज़माकर उपस्थिति पुराने सत्रों से तुलना करें। ‘संगीत प्रस्तुति’ कार्यक्रम को दो बार आज़माकर उपस्थिति पुराने सत्रों से तुलना करें।"
+  },
+  {
+    "id": "hi-a2-6",
+    "language": "hi",
+    "text": "पहले से सूची मिलने पर ‘कविता गोष्ठी’ कार्यक्रम के नए प्रतिभागी तैयारी कर सकते हैं। ‘वाद-विवाद’ कार्यक्रम को दो बार आज़माकर उपस्थिति पुराने सत्रों से तुलना करें।"
+  },
+  {
+    "id": "hi-a3-1",
+    "language": "hi",
+    "text": "‘पुस्तक अदला-बदली’ कार्यक्रम की तीन फ़ाइलों के नाम एक जैसे थे। ‘कक्षा प्रदर्शनी’ कार्यक्रम की तीन फ़ाइलों के नाम एक जैसे थे।"
+  },
+  {
+    "id": "hi-a3-2",
+    "language": "hi",
+    "text": "देव को सही नोट ढूँढ़ने में दस मिनट लगे। इरा को सही नोट ढूँढ़ने में दस मिनट लगे।"
+  },
+  {
+    "id": "hi-a3-3",
+    "language": "hi",
+    "text": "क्या आप ‘प्रश्नोत्तरी’ कार्यक्रम की हर फ़ाइल के नाम में तारीख़ जोड़ सकते हैं? क्या आप ‘कला कार्यशाला’ कार्यक्रम की हर फ़ाइल के नाम में तारीख़ जोड़ सकते हैं?"
+  },
+  {
+    "id": "hi-a3-4",
+    "language": "hi",
+    "text": "नोट उपयोगी हैं, आमिर। क्या नाम में विषय भी जोड़ सकते हैं? नोट उपयोगी हैं, रिया। क्या नाम में विषय भी जोड़ सकते हैं?"
+  },
+  {
+    "id": "hi-a3-5",
+    "language": "hi",
+    "text": "क्या तारीख़ें जुड़ गईं? चलिए देखें कि अब ‘विद्यालय नाटक’ कार्यक्रम के नोट जल्दी मिलते हैं या नहीं। क्या तारीख़ें जुड़ गईं? चलिए देखें कि अब ‘संगीत प्रस्तुति’ कार्यक्रम के नोट जल्दी मिलते हैं या नहीं।"
+  },
+  {
+    "id": "hi-a3-6",
+    "language": "hi",
+    "text": "‘कविता गोष्ठी’ कार्यक्रम की तीन फ़ाइलों के नाम एक जैसे थे। क्या तारीख़ें जुड़ गईं? चलिए देखें कि अब ‘वाद-विवाद’ कार्यक्रम के नोट जल्दी मिलते हैं या नहीं।"
+  },
+  {
+    "id": "hi-a4-1",
+    "language": "hi",
+    "text": "‘पुस्तक अदला-बदली’ कार्यक्रम की सामग्री तैयार है, लेकिन कमरा अभी तय नहीं है। ‘कक्षा प्रदर्शनी’ कार्यक्रम की सामग्री तैयार है, लेकिन कमरा अभी तय नहीं है।"
+  },
+  {
+    "id": "hi-a4-2",
+    "language": "hi",
+    "text": "कमरा तय होने तक ‘विज्ञान मेला’ कार्यक्रम के निमंत्रण नहीं भेज सकते। कमरा तय होने तक ‘खुला पुस्तकालय’ कार्यक्रम के निमंत्रण नहीं भेज सकते।"
+  },
+  {
+    "id": "hi-a4-3",
+    "language": "hi",
+    "text": "नूर, कृपया 9:42 बजे तक कमरा चुनें ताकि निमंत्रण भेज सकें। जय, कृपया 10:49 बजे तक कमरा चुनें ताकि निमंत्रण भेज सकें।"
+  },
+  {
+    "id": "hi-a4-4",
+    "language": "hi",
+    "text": "‘पठन समूह’ कार्यक्रम के लिए कम से कम 12 सीटें चाहिए। ‘मरम्मत शिविर’ कार्यक्रम के लिए कम से कम 13 सीटें चाहिए।"
+  },
+  {
+    "id": "hi-a4-5",
+    "language": "hi",
+    "text": "अगर कमरा न मिले, तो ज़ोया पुस्तकालय बुक करेंगे। अगर कमरा न मिले, तो अमन पुस्तकालय बुक करेंगे।"
+  },
+  {
+    "id": "hi-a4-6",
+    "language": "hi",
+    "text": "‘कविता गोष्ठी’ कार्यक्रम की सामग्री तैयार है, लेकिन कमरा अभी तय नहीं है। अगर कमरा न मिले, तो दिया पुस्तकालय बुक करेंगे।"
+  },
+  {
+    "id": "hi-a5-1",
+    "language": "hi",
+    "text": "कृपया ‘पुस्तक अदला-बदली’ कार्यक्रम में अपनी उपस्थिति की पुष्टि 9:00 बजे तक करें। कृपया ‘कक्षा प्रदर्शनी’ कार्यक्रम में अपनी उपस्थिति की पुष्टि 10:07 बजे तक करें।"
+  },
+  {
+    "id": "hi-a5-2",
+    "language": "hi",
+    "text": "इस परीक्षण में ‘विज्ञान मेला’ कार्यक्रम का प्रवेश पहले से तेज़ लगा। इस परीक्षण में ‘खुला पुस्तकालय’ कार्यक्रम का प्रवेश पहले से तेज़ लगा।"
+  },
+  {
+    "id": "hi-a5-3",
+    "language": "hi",
+    "text": "नूर पीडीएफ भेजेंगे और अमन पीडीएफ अपलोड करेंगे। जय पीडीएफ भेजेंगे और दिया पीडीएफ अपलोड करेंगे।"
+  },
+  {
+    "id": "hi-a5-4",
+    "language": "hi",
+    "text": "‘पठन समूह’ कार्यक्रम का सभागार उपलब्ध नहीं है। कृपया 9:03 बजे तक पुस्तकालय से बात करें। ‘मरम्मत शिविर’ कार्यक्रम का सभागार उपलब्ध नहीं है। कृपया 10:10 बजे तक पुस्तकालय से बात करें।"
+  },
+  {
+    "id": "hi-a5-5",
+    "language": "hi",
+    "text": "9:24 जोड़ने से ज़ोया को जवाब देने की सही समय-सीमा पता चलती है। 10:31 जोड़ने से अमन को जवाब देने की सही समय-सीमा पता चलती है।"
+  },
+  {
+    "id": "hi-a5-6",
+    "language": "hi",
+    "text": "कृपया ‘कविता गोष्ठी’ कार्यक्रम में अपनी उपस्थिति की पुष्टि 11:14 बजे तक करें। 11:38 जोड़ने से दिया को जवाब देने की सही समय-सीमा पता चलती है।"
+  },
+  {
+    "id": "hi-m1-1",
+    "language": "hi",
+    "text": "आदरणीय आशा, ‘पुस्तक अदला-बदली’ कार्यक्रम का पंजीकरण 9:00 बजे शुरू होगा। आदरणीय कबीर, ‘कक्षा प्रदर्शनी’ कार्यक्रम का पंजीकरण 10:07 बजे शुरू होगा।"
+  },
+  {
+    "id": "hi-m1-2",
+    "language": "hi",
+    "text": "देव, मैं पहले नहीं आ पाऊँगा, लेकिन 9:21 बजे उपलब्ध हूँ। इरा, मैं पहले नहीं आ पाऊँगा, लेकिन 10:28 बजे उपलब्ध हूँ।"
+  },
+  {
+    "id": "hi-m1-3",
+    "language": "hi",
+    "text": "‘प्रश्नोत्तरी’ कार्यक्रम के लिए कमरा तय है। उपस्थिति पहले से अधिक हो सकती है। ‘कला कार्यशाला’ कार्यक्रम के लिए कमरा तय है। उपस्थिति पहले से अधिक हो सकती है।"
+  },
+  {
+    "id": "hi-m1-4",
+    "language": "hi",
+    "text": "आमिर ने शुरू होने के समय पर चिंता जताई। रिया ने शुरू होने के समय पर चिंता जताई।"
+  },
+  {
+    "id": "hi-m1-5",
+    "language": "hi",
+    "text": "ज़ोया, कृपया 9:24 बजे तक कमरा तय करें ताकि बुकिंग बनी रहे। अमन, कृपया 10:31 बजे तक कमरा तय करें ताकि बुकिंग बनी रहे।"
+  },
+  {
+    "id": "hi-m1-6",
+    "language": "hi",
+    "text": "आदरणीय मीरा, ‘कविता गोष्ठी’ कार्यक्रम का पंजीकरण 11:14 बजे शुरू होगा। दिया, कृपया 11:38 बजे तक कमरा तय करें ताकि बुकिंग बनी रहे।"
+  },
+  {
+    "id": "hi-m2-1",
+    "language": "hi",
+    "text": "एक हफ़्ते का ‘पुस्तक अदला-बदली’ कार्यक्रम यह नहीं दिखा सकता कि लोग लंबे समय तक लौटेंगे या नहीं। एक हफ़्ते का ‘कक्षा प्रदर्शनी’ कार्यक्रम यह नहीं दिखा सकता कि लोग लंबे समय तक लौटेंगे या नहीं।"
+  },
+  {
+    "id": "hi-m2-2",
+    "language": "hi",
+    "text": "मैं मानता हूँ कि लंबा परीक्षण बार-बार उपयोग का बेहतर अनुमान देगा। मैं मानता हूँ कि लंबा परीक्षण बार-बार उपयोग का बेहतर अनुमान देगा।"
+  },
+  {
+    "id": "hi-m2-3",
+    "language": "hi",
+    "text": "‘प्रश्नोत्तरी’ कार्यक्रम के छोटे परीक्षण का लक्ष्य पहुँच की दिक्कतें ढूँढ़ना है। ‘कला कार्यशाला’ कार्यक्रम के छोटे परीक्षण का लक्ष्य पहुँच की दिक्कतें ढूँढ़ना है।"
+  },
+  {
+    "id": "hi-m2-4",
+    "language": "hi",
+    "text": "पहुँच की दिक्कतें सुलझने पर चार हफ़्ते बाद फिर से उपयोग मापेंगे। पहुँच की दिक्कतें सुलझने पर चार हफ़्ते बाद फिर से उपयोग मापेंगे।"
+  },
+  {
+    "id": "hi-m2-5",
+    "language": "hi",
+    "text": "पहले पहुँच की दिक्कतें सुधारें, फिर लंबे परीक्षण में दोबारा उपयोग मापें। पहले पहुँच की दिक्कतें सुधारें, फिर लंबे परीक्षण में दोबारा उपयोग मापें।"
+  },
+  {
+    "id": "hi-m2-6",
+    "language": "hi",
+    "text": "एक हफ़्ते का ‘कविता गोष्ठी’ कार्यक्रम यह नहीं दिखा सकता कि लोग लंबे समय तक लौटेंगे या नहीं। पहले पहुँच की दिक्कतें सुधारें, फिर लंबे परीक्षण में दोबारा उपयोग मापें।"
+  },
+  {
+    "id": "hi-m3-1",
+    "language": "hi",
+    "text": "आशा, आपको कमरे में किस काम के लिए जगह चाहिए? कबीर, आपको कमरे में किस काम के लिए जगह चाहिए?"
+  },
+  {
+    "id": "hi-m3-2",
+    "language": "hi",
+    "text": "दोनों समूहों को ‘विज्ञान मेला’ कार्यक्रम के लिए शांत अभ्यास का समय चाहिए। दोनों समूहों को ‘खुला पुस्तकालय’ कार्यक्रम के लिए शांत अभ्यास का समय चाहिए।"
+  },
+  {
+    "id": "hi-m3-3",
+    "language": "hi",
+    "text": "अगर नूर को पहला घंटा प्रोजेक्टर चाहिए, तो हम पुस्तकालय में अभ्यास करके बाद में जगह बदलें। अगर जय को पहला घंटा प्रोजेक्टर चाहिए, तो हम पुस्तकालय में अभ्यास करके बाद में जगह बदलें।"
+  },
+  {
+    "id": "hi-m3-4",
+    "language": "hi",
+    "text": "कमरा न मिले तो ‘पठन समूह’ कार्यक्रम का अभ्यास दो छोटे कक्षों में कर सकते हैं। कमरा न मिले तो ‘मरम्मत शिविर’ कार्यक्रम का अभ्यास दो छोटे कक्षों में कर सकते हैं।"
+  },
+  {
+    "id": "hi-m3-5",
+    "language": "hi",
+    "text": "ज़ोया 9:24 बजे तक कमरे में रहेंगे, फिर रेहान संभालेंगे। दोनों समूह आज पुष्टि करेंगे। अमन 10:31 बजे तक कमरे में रहेंगे, फिर ऋतु संभालेंगे। दोनों समूह आज पुष्टि करेंगे।"
+  },
+  {
+    "id": "hi-m3-6",
+    "language": "hi",
+    "text": "मीरा, आपको कमरे में किस काम के लिए जगह चाहिए? दिया 11:38 बजे तक कमरे में रहेंगे, फिर काव्या संभालेंगे। दोनों समूह आज पुष्टि करेंगे।"
+  },
+  {
+    "id": "hi-m4-1",
+    "language": "hi",
+    "text": "पहुँचने पर पुणे के मुख्य डेस्क पर पंजीकरण करें। पहुँचने पर जयपुर के मुख्य डेस्क पर पंजीकरण करें।"
+  },
+  {
+    "id": "hi-m4-2",
+    "language": "hi",
+    "text": "कृपया ‘विज्ञान मेला’ कार्यक्रम के लिए 9:21 बजे के बाद आएँ। कृपया ‘खुला पुस्तकालय’ कार्यक्रम के लिए 10:28 बजे के बाद आएँ।"
+  },
+  {
+    "id": "hi-m4-3",
+    "language": "hi",
+    "text": "‘प्रश्नोत्तरी’ कार्यक्रम में अब कोई जगह उपलब्ध नहीं है। ‘कला कार्यशाला’ कार्यक्रम में अब कोई जगह उपलब्ध नहीं है।"
+  },
+  {
+    "id": "hi-m4-4",
+    "language": "hi",
+    "text": "‘पठन समूह’ कार्यक्रम 10 जून को होगा। कमरा बाद में बताया जाएगा। ‘मरम्मत शिविर’ कार्यक्रम 11 जून को होगा। कमरा बाद में बताया जाएगा।"
+  },
+  {
+    "id": "hi-m4-5",
+    "language": "hi",
+    "text": "ज़ोया, कृपया 9:24 बजे तक पंजीकरण पेज पर नया समय डालें। अमन, कृपया 10:31 बजे तक पंजीकरण पेज पर नया समय डालें।"
+  },
+  {
+    "id": "hi-m4-6",
+    "language": "hi",
+    "text": "पहुँचने पर पटना के मुख्य डेस्क पर पंजीकरण करें। दिया, कृपया 11:38 बजे तक पंजीकरण पेज पर नया समय डालें।"
+  },
+  {
+    "id": "hi-m5-1",
+    "language": "hi",
+    "text": "आशा को 9:00 बजे तक ‘पुस्तक अदला-बदली’ कार्यक्रम का स्थल चुनने में मदद करें। कबीर को 10:07 बजे तक ‘कक्षा प्रदर्शनी’ कार्यक्रम का स्थल चुनने में मदद करें।"
+  },
+  {
+    "id": "hi-m5-2",
+    "language": "hi",
+    "text": "‘विज्ञान मेला’ कार्यक्रम के दोनों स्थलों की पहुँच, खर्च और क्षमता की तुलना करें। ‘खुला पुस्तकालय’ कार्यक्रम के दोनों स्थलों की पहुँच, खर्च और क्षमता की तुलना करें।"
+  },
+  {
+    "id": "hi-m5-3",
+    "language": "hi",
+    "text": "‘प्रश्नोत्तरी’ कार्यक्रम के लिए पहुँच-सुलभ कमरा सुझाता हूँ, बुकिंग की पुष्टि बाकी है। ‘कला कार्यशाला’ कार्यक्रम के लिए पहुँच-सुलभ कमरा सुझाता हूँ, बुकिंग की पुष्टि बाकी है।"
+  },
+  {
+    "id": "hi-m5-4",
+    "language": "hi",
+    "text": "‘पठन समूह’ कार्यक्रम 9:03 बजे शुरू होगा। कृपया मुख्य डेस्क पर पंजीकरण करें। ‘मरम्मत शिविर’ कार्यक्रम 10:10 बजे शुरू होगा। कृपया मुख्य डेस्क पर पंजीकरण करें।"
+  },
+  {
+    "id": "hi-m5-5",
+    "language": "hi",
+    "text": "देर से आए लोगों की संख्या पुराने सत्र से तुलना करें और दिशा-सूचना सुधारें। देर से आए लोगों की संख्या पुराने सत्र से तुलना करें और दिशा-सूचना सुधारें।"
+  },
+  {
+    "id": "hi-m5-6",
+    "language": "hi",
+    "text": "मीरा को 11:14 बजे तक ‘कविता गोष्ठी’ कार्यक्रम का स्थल चुनने में मदद करें। देर से आए लोगों की संख्या पुराने सत्र से तुलना करें और दिशा-सूचना सुधारें।"
+  }
+]

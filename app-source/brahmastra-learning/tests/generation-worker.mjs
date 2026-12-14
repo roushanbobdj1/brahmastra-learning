@@ -26,7 +26,7 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news
   let source=await readFile(new URL(path,root),'utf8');
   source=source.replace(/^import .*;\n/gm,'');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  new Function('Deno','createClient','geminiFetch','assessmentThinking','fetchNewsEvidence',code)(Deno,createClient,async (_feature,_model,url,init)=>fetch(url,init),thinking,async()=>news);
+  new Function('Deno','createClient','routedGeminiFetch','hasGeminiKey','assessmentThinking','fetchNewsEvidence',code)(Deno,createClient,async (_feature,_model,url,init)=>fetch(url,init),()=>true,thinking,async()=>news);
   const response=await serve(new Request('https://unit.test',{method:'POST',headers:{'x-editorial-cron':'test-secret'},body:'{}'}));
   return {response:await response.json(),status:response.status,calls,requests};
 }
