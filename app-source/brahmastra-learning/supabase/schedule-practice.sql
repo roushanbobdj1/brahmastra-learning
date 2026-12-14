@@ -1,6 +1,6 @@
 -- Apply after practice migrations, starter seed, and practice-generator deployment.
 -- Uses the existing brahmastra_project_url and brahmastra_editorial_cron_secret Vault entries.
-select cron.schedule('brahmastra-practice-generation','*/5 * * * *',$job$
+select cron.schedule('brahmastra-practice-generation','* * * * *',$job$
   select net.http_post(
     url := (select rtrim(decrypted_secret,'/') from vault.decrypted_secrets
       where name='brahmastra_project_url' limit 1) || '/functions/v1/practice-generator',
