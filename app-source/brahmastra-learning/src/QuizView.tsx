@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Trophy, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { loadQuiz, submitQuiz } from './api';
 import type { Profile, Quiz, QuizMode, Result } from './types';
 import { CurrentAffairsSource, message, SpeakButton } from './ui';
@@ -58,11 +58,13 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   const shownQuiz = review ?? quiz;
   const shownScore = review ? review.result : finalScore;
   const weak = [...new Set(shownQuiz?.questions.filter(item => shownScore?.answers[item.id] && shownScore.answers[item.id].selected !== shownScore.answers[item.id].correct).map(item => item.topic).filter(Boolean))];
-  return <div className="detail">
-    <div className="intro"><p className="date-label"><ListChecks size={16} />{weekly ? 'Weekly review' : 'Daily practice'}</p>
+  return <div className="detail quiz-page">
+    <header className="quiz-hero"><div><p className="date-label"><ListChecks size={16} />{weekly ? 'Weekly review' : 'Daily practice'}</p>
       <h1>{weekly ? 'Weekly Test' : 'Daily Quiz'}</h1>
-      <p>{weekly ? 'Review completed lessons with a personalized 30-question test.' : 'Ten common questions on language, general knowledge and everyday skills.'}</p>
-    </div>
+      <p>{weekly ? 'Review completed lessons with a personalized 30-question test.' : 'Ten common questions on language, general knowledge and everyday skills.'}</p></div>
+      <div className="quiz-hero-art" aria-hidden="true"><span className="quiz-art-star"><Star size={24} fill="currentColor" /></span>
+        <span className="quiz-art-card"><CircleHelp size={41} /><span className="quiz-art-face" /></span><Sparkles className="quiz-art-spark" size={29} /></div>
+    </header>
     <div className="segments" role="group" aria-label="Quiz frequency">
       <button aria-pressed={!weekly} onClick={() => changeMode('daily')}>Daily Quiz</button>
       <button aria-pressed={weekly} onClick={() => changeMode('weekly')}>Weekly Test</button>
@@ -78,7 +80,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     {weekly && userId && !generateWeekly && !review && <button className="button primary" onClick={() => setGenerateWeekly(true)}>Open this week’s test</button>}
     {!quiz && !review && !error && (!weekly || !userId || generateWeekly) && <p className="loading inline" role="status">{weekly && userId ? 'Preparing your weekly test…' : 'Loading questions…'}</p>}
     {shownQuiz && shownScore && <>
-      <div className="quiz-result panel"><span className="result-icon"><Trophy size={31} /></span><h2>{shownScore.score} out of {shownScore.total}</h2><p>{shownQuiz.day} · {Math.round(shownScore.score * 100 / shownScore.total)}%</p></div>
+      <div className="quiz-result panel illustrated-quiz-result"><span className="result-icon"><Trophy size={31} /></span><h2>{shownScore.score} out of {shownScore.total}</h2><p>{shownQuiz.day} · {Math.round(shownScore.score * 100 / shownScore.total)}%</p></div>
       {weekly && weak.length > 0 && <div className="panel study-focus"><h3>Topics to revise</h3><p>{weak.join(" · ")}</p></div>}
       <div className="answer-review">{shownQuiz.questions.map((item) => {
         const answer = shownScore.answers[item.id];
@@ -92,7 +94,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     {review?.revision && <div className="answer-review"><h2>Revision · {review.day}</h2>{review.questions.map(item =>
       <article className="panel" key={item.id}><div><h3>{item.prompt}</h3><SpeakButton text={`${item.prompt}. ${item.options.join(". ")}`} lang={item.kind === "hi" ? "hi" : "en"} mode="quiz"/><p><strong>Correct answer</strong> {item.options[item.answer ?? -1]}</p>
       <p>{item.explanation}</p><CurrentAffairsSource {...item}/></div></article>)}</div>}
-    {quiz && question && !finalScore && !review && <section className="panel quiz-panel">
+    {quiz && question && !finalScore && !review && <section className="panel quiz-panel illustrated-quiz-panel">
       <div className="quiz-meta"><span><CircleHelp size={18} /> Question {position + 1} of {quiz.questions.length}</span>
         <span>{question.kind === 'hi' ? 'हिन्दी' : question.kind === 'en' ? 'English' : question.kind === 'gk' ? 'General knowledge' : 'Practical skills'}</span></div>
       <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={Object.keys(choices).length} aria-valuemin={0} aria-valuemax={quiz.questions.length}>
