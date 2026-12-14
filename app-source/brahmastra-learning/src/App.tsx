@@ -10,12 +10,11 @@ import { DailyKnowledge, DailyWords } from './DailyContent';
 import { Games } from './Games';
 import { Settings } from './Settings';
 import { Leaderboard } from './Leaderboard';
+import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
 import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { message } from './ui';
 import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
-
-type PracticeHistory = { day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
 
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
 const navigation = [
@@ -30,6 +29,7 @@ const navigation = [
   { id: 'settings', label: 'Profile', icon: Settings2 },
 ] as const;
 type Section = typeof navigation[number]['id'] | 'setup';
+const mobilePrimary: Section[] = ['home', 'practice', 'quiz', 'games'];
 function route(): Section {
   const key = location.hash.slice(1);
   return key === 'setup' || navigation.some(item => item.id === key) ? key as Section : 'home';
@@ -102,7 +102,7 @@ function Learner({ session }: { session: Session }) {
   }
   useEffect(() => { void reload(); }, []);
   useEffect(() => {
-    const onRoute = () => { const next = route(); setSection(next); if (next === 'progress') void reload(); };
+    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'progress') void reload(); };
     const onVisible = () => { if (!document.hidden) void reload(); };
     window.addEventListener('hashchange',onRoute); document.addEventListener('visibilitychange',onVisible);
     window.addEventListener('online',onVisible);
@@ -132,31 +132,26 @@ function Learner({ session }: { session: Session }) {
   const assignedStart = ({ Beginner: 1, Foundation: 11, Intermediate: 31, Advanced: 61, Master: 101 } as Record<string,number>)[overview.placement?.result_level ?? 'Beginner'] ?? 1;
   const stepsPassed = Math.max(0, Math.min(151, overview.step) - assignedStart);
   const assignedSteps = 151 - assignedStart;
-  const canPractice = overview.step <= 150 && overview.last_advanced !== overview.today;
   const period = quizMode === 'weekly' ? weekStart(day) : day;
   return <div className="shell" data-theme={plan.theme ?? 'violet'}>
     <aside className="sidebar"><button className="brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={24}/></span><strong>Brahmastra</strong></button>
-      <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
-      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.filter(item => ['home','leaderboard','quiz','games'].includes(item.id)).map(({id,label,icon:Icon}) =>
-        <button key={id} className={section === id ? 'mobile-nav-item active' : 'mobile-nav-item'} onClick={() => navigate(id)}><Icon size={21}/><span>{label === 'Daily Quiz' ? 'Quiz' : label === 'Leaderboard' ? 'Ranks' : label}</span></button>)}
-        <button className={mobileMenu ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-label="More sections" aria-expanded={mobileMenu}
+      <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
+      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label,icon:Icon}) =>
+        <button key={id} className={section === id ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21}/><span>{label === 'Daily Quiz' ? 'Quiz' : label}</span></button>)}
+        <button className={mobileMenu || !mobilePrimary.includes(section) ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-label="More sections" aria-expanded={mobileMenu}
           aria-controls="mobile-more-menu" onClick={() => setMobileMenu(value => !value)}><Menu size={21}/><span>More</span></button></nav>
       {mobileMenu && <><button className="mobile-menu-shade" aria-label="Close more sections" onClick={() => setMobileMenu(false)}/>
         <div className="mobile-more" id="mobile-more-menu" role="group" aria-label="More sections">
           <div className="mobile-more-heading"><strong>Explore more</strong><button onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={19}/></button></div>
-          {navigation.filter(item => !['home','leaderboard','quiz','games'].includes(item.id)).map(({id,label,icon:Icon}) =>
-            <button key={id} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span><ArrowRight size={16}/></button>)}
+          {navigation.filter(item => !mobilePrimary.includes(item.id)).map(({id,label,icon:Icon}) =>
+            <button key={id} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span><ArrowRight size={16}/></button>)}
         </div></>}
     </aside>
     <main className="workspace"><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{navigation.find(item => item.id === section)?.label ?? 'Preferences'}</span></div>
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
       <button className="account-avatar" onClick={() => setAccount(true)} aria-label="Your account">{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
-      {section === 'home' && <><div className="intro"><p className="date-label">{overview.today}</p><h1>Today Goal</h1><p>{plan.minutes} questions · {overview.level} {inTier}/{tierSize}</p></div>
-        <section className="panel study-focus"><h2>{overview.step > 150 ? 'All 150 steps complete' : `Current level · ${overview.level} ${inTier}/${tierSize}`}</h2>
-          <p>{overview.step > 150 ? 'You completed Master 50.' : canPractice ? 'Continue today’s questions at your own pace.' : 'The next step opens on your next study day.'}</p>
-          {overview.step <= 150 && <button className="button primary" onClick={() => navigate('practice')}>{canPractice ? 'Continue' : 'Review today'} <ArrowRight size={17}/></button>}</section>
-        <div className="dashboard-grid"><section className="panel study-focus"><h2>Latest Practice Score</h2><strong>{historyRows.find(row => row.score != null)?.score == null ? '—' : `${historyRows.find(row => row.score != null)?.score}/${historyRows.find(row => row.score != null)?.total}`}</strong></section>
-          <section className="panel study-focus"><h2>Daily Quiz</h2><button className="button outline" onClick={() => navigate('quiz')}>Open quiz</button></section></div></>}
+      {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
+        inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
       {section === 'progress' && <div className="journey-page"><header className="intro"><h1>Progress</h1><p>{overview.step > 150 ? 'Assigned practice path complete' : `${overview.level} ${inTier}/${tierSize}`}</p></header>
         <div className="panel study-focus"><h2>Practice steps passed</h2><strong>{stepsPassed}/{assignedSteps}</strong>
@@ -164,7 +159,7 @@ function Learner({ session }: { session: Session }) {
         <div className="studio-coverage">{[['Beginner',1,10],['Foundation',11,30],['Intermediate',31,60],['Advanced',61,100],['Master',101,150]].map(([name,start,end]) =>
           <div key={name}><span>{name}</span><strong>{Number(end) < assignedStart ? 'Placed ahead' : `${Math.min(Number(end)-Number(start)+1,Math.max(0,overview.step-Number(start)))}/${Number(end)-Number(start)+1}`}</strong></div>)}</div>
         <section className="panel study-focus"><h2>Recent practice</h2>{historyRows.length ? historyRows.slice(0,20).map(row =>
-          <div key={`${row.day}-${row.attempt}`}><span>{row.day} · Step {row.step} · Attempt {row.attempt}</span>
+          <div key={row.id ?? `${row.day}-${row.attempt}`}><span>{row.day} · Step {row.step} · Attempt {row.attempt}</span>
             <strong> {row.score == null ? 'In progress' : `${row.score}/${row.total} · ${row.passed ? 'Passed' : 'Retry'}`}</strong></div>) : <p>Start today’s practice to see your history.</p>}</section></div>}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
       {section === 'knowledge' && <DailyKnowledge/>}

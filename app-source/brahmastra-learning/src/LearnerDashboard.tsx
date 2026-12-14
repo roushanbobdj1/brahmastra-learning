@@ -1,0 +1,142 @@
+import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Flame, Gamepad2, Lightbulb, Mountain, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
+import { addDays, streakDays } from './api';
+import type { PracticeOverview } from './Practice';
+import type { LearningPlan } from './types';
+import './dashboard.css';
+
+export type PracticeHistory = { id?: string; day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
+
+const shortcuts = [
+  { id: 'quiz', label: 'Daily Quiz', detail: 'Test yourself', icon: ClipboardCheck },
+  { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
+  { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
+  { id: 'games', label: 'Games', detail: 'Play and practise', icon: Gamepad2 },
+] as const;
+
+const studyDate = (day: string) => new Date(day + 'T00:00:00Z');
+const dateLabel = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const weekdayLabel = new Intl.DateTimeFormat('en', { weekday: 'narrow', timeZone: 'UTC' });
+
+export function LearnerDashboard({ plan, overview, history, inTier, tierSize, stepsPassed, assignedSteps, navigate }: {
+  plan: LearningPlan;
+  overview: PracticeOverview;
+  history: PracticeHistory[];
+  inTier: number;
+  tierSize: number;
+  stepsPassed: number;
+  assignedSteps: number;
+  navigate: (section: 'practice' | 'progress' | typeof shortcuts[number]['id']) => void;
+}) {
+  const { today, step, attempt, level, last_advanced } = overview;
+  const complete = step > 150;
+  const finishedToday = last_advanced !== null && last_advanced >= today;
+  const passedDays = new Set(history.filter(row => row.passed).map(row => row.day));
+  const streak = streakDays(passedDays, today);
+  const oldestStreakDay = addDays(today, passedDays.has(today) ? 1 - streak : -streak);
+  // The history RPC returns the latest 100 attempts. A streak touching that boundary can be longer.
+  const streakMayBeLonger = streak > 0 && history.length === 100 && history.at(-1)?.day === oldestStreakDay;
+  const streakValue = `${streak}${streakMayBeLonger ? '+' : ''}`;
+  const recentDays = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6));
+  const latestScore = history.find(row => row.score !== null);
+  const questions = attempt && !attempt.finished ? attempt.items.length : plan.minutes;
+  const answered = attempt && !attempt.finished ? Object.keys(attempt.answers).length : 0;
+  const progressPercent = Math.round(stepsPassed / assignedSteps * 100);
+  const name = plan.display_name.trim().split(/\s+/)[0] || 'Learner';
+  const practiceLabel = finishedToday ? 'Review today’s practice'
+    : attempt?.finished ? 'Retry practice' : attempt ? 'Resume practice' : 'Start practice';
+
+  return <div className="learning-dashboard">
+    <header className="learning-welcome">
+      <time dateTime={today}><CalendarDays size={16} aria-hidden="true"/>{dateLabel.format(studyDate(today))}</time>
+      <h1>Hi, {name}!</h1>
+    </header>
+
+    <div className="learning-feature">
+      <section className="learning-hero" aria-labelledby="learning-goal">
+        <div className="learning-hero-copy">
+          <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{complete ? 'Practice path' : 'Today’s goal'}</span>
+          <h2 id="learning-goal">{complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}</h2>
+          <p>{complete ? 'You’ve completed your assigned practice path.'
+            : finishedToday ? 'You passed today’s step. Your next one opens on your next study day.'
+            : attempt?.started_on && attempt.started_on < today && !attempt.finished
+              ? <>Resume your saved practice. Your learning day stays here until you pass.{answered > 0 && <> {answered} answered so far.</>}</>
+              : <>{questions} questions at your own pace.{answered > 0 && <> {answered} answered so far.</>}</>}</p>
+          <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
+            {complete ? 'View progress' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
+          </button>
+        </div>
+        <div className="learning-art" aria-hidden="true">
+          <div className="learning-art-orbit"/>
+          <Sparkles className="learning-art-spark" size={34}/>
+          <Star className="learning-art-star" size={29} fill="currentColor"/>
+          <div className="learning-art-tile">अ</div>
+          <div className="book-mascot">
+            <span className="book-spine"/>
+            <span className="learning-book-mark">Aa</span>
+            <span className="book-face"><i className="book-eye"/><i className="book-eye"/><i className="book-smile"/></span>
+          </div>
+        </div>
+      </section>
+
+      <section className="learning-streak" aria-labelledby="learning-streak-title">
+        <div className="learning-streak-header">
+          <h2 id="learning-streak-title">Practice streak</h2>
+          <span className="learning-flame" aria-hidden="true"><Flame fill="currentColor" size={28}/></span>
+        </div>
+        <div className="learning-streak-value"><strong>{streakValue}</strong> {streak === 1 ? 'day' : 'days'}</div>
+        <p>{passedDays.has(today) ? 'You added a day today!' : streak ? 'Pass a step today to keep it going.' : 'Pass a step to start your streak.'}</p>
+        <ul className="learning-streak-days" aria-label="Last seven study days">
+          {recentDays.map(day => {
+            const passed = passedDays.has(day);
+            return <li key={day} data-passed={passed} data-today={day === today}>
+              <span className="learning-day-label" aria-hidden="true">{weekdayLabel.format(studyDate(day))}</span>
+              <span className="learning-day-mark" aria-hidden="true">{passed ? <Check size={14} strokeWidth={3}/> : <i/>}</span>
+              <span className="learning-sr-only">{dateLabel.format(studyDate(day))}, {passed ? 'step passed' : 'no step passed'}{day === today ? ', today' : ''}</span>
+            </li>;
+          })}
+        </ul>
+      </section>
+    </div>
+
+    <section className="learning-section" aria-labelledby="learning-progress">
+      <div className="learning-section-heading">
+        <h2 id="learning-progress">Your progress</h2>
+        <button className="text-button" onClick={() => navigate('progress')}>View progress <ArrowRight size={16} aria-hidden="true"/></button>
+      </div>
+      <div className="learning-metrics">
+        <article className="learning-metric">
+          <span className="learning-metric-icon learning-lilac"><Mountain size={22} aria-hidden="true"/></span>
+          <h3>Current level</h3>
+          <strong>{complete ? 'Master' : level}</strong>
+          <p>{complete ? 'All assigned steps complete' : `Learning day ${overview.learning_day ?? stepsPassed + 1} · Step ${inTier} of ${tierSize}`}</p>
+        </article>
+        <article className="learning-metric">
+          <span className="learning-metric-icon learning-mint"><TrendingUp size={22} aria-hidden="true"/></span>
+          <h3>Steps passed</h3>
+          <strong>{stepsPassed}<small> / {assignedSteps}</small></strong>
+          <progress aria-label="Assigned steps passed" value={stepsPassed} max={assignedSteps}/>
+          <p>{progressPercent}% of your practice path</p>
+        </article>
+        <article className="learning-metric">
+          <span className="learning-metric-icon learning-peach"><Target size={22} aria-hidden="true"/></span>
+          <h3>Latest score</h3>
+          <strong>{latestScore ? <>{latestScore.score}<small> / {latestScore.total}</small></> : '—'}</strong>
+          <p>{latestScore ? (latestScore.passed ? 'Step passed' : 'Practice attempt scored') : 'Finish a practice to see your score'}</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="learning-section" aria-labelledby="learning-explore">
+      <h2 id="learning-explore">Explore</h2>
+      <div className="learning-shortcuts">
+        {shortcuts.map(({ id, label, detail, icon: Icon }) =>
+          <button className="learning-shortcut" key={id} onClick={() => navigate(id)}>
+            <span className="learning-shortcut-icon"><Icon size={23} aria-hidden="true"/></span>
+            <span><strong>{label}</strong><small>{detail}</small></span>
+            <ArrowRight className="learning-shortcut-arrow" size={17} aria-hidden="true"/>
+          </button>
+        )}
+      </div>
+    </section>
+  </div>;
+}
