@@ -15,3 +15,6 @@ verify_jwt = false
 
 [functions.lesson-voice]
 verify_jwt = false
+
+[functions.course-voice-warm]
+verify_jwt = false

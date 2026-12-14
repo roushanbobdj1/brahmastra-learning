@@ -58,6 +58,10 @@ Deno.serve(async request => {
 
     const clip = await clipId(text, language, voice);
     const storage = server.storage.from(bucket);
+    // Course clips use the same content hash and model. Serve finished warm clips
+    // before reserving a new generation, so cached audio never consumes quota.
+    const { data: prepared } = await server.storage.from('course-voice').download(clip);
+    if (prepared) return audioResponse(prepared);
     const { data: state, error } = await server.rpc('reserve_lesson_voice', { clip, learner });
     if (error) throw new Error('Voice reservation failed: ' + error.code);
     if (state === 'cached') {
