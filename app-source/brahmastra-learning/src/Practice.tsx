@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { studyRpc } from './study';
 import { message } from './ui';
+import { PencilSticker, PracticeQuestion, type PracticeResponse } from './PracticeQuestion';
+import './practice.css';
 
 export type PracticeItem = {
   id: string; type: 'mcq' | 'fill' | 'matching' | 'arrangement' | 'translation' | 'meaning';
@@ -22,9 +24,6 @@ export function Practice({ overview, reload, placement = false }: {
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [draft, setDraft] = useState('');
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [matches, setMatches] = useState<Record<string,string>>({});
   const active = placement ? overview.placement : overview.attempt;
   const items = active?.items ?? [];
   const answers = active?.answers ?? {};
@@ -40,7 +39,7 @@ export function Practice({ overview, reload, placement = false }: {
   const index = position;
   const current = items[index];
   const feedback = current && answers[current.id];
-  useEffect(() => { setDraft(''); setChosen([]); setMatches({}); }, [current?.id]);
+
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true); setError('');
@@ -48,63 +47,62 @@ export function Practice({ overview, reload, placement = false }: {
     catch (failure) { setError(message(failure)); }
     finally { setBusy(false); }
   }
-  if (!active && !placement && overview.step > 150) return <section className="panel study-focus">
-    <h1>Practice path complete</h1>
-    <p>You’ve passed all your assigned steps.</p>
-  </section>;
-  if (!active) return <section className="panel study-focus">
-    <h1>{placement ? 'Level check' : 'Today Goal'}</h1>
-    <p>{placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
-      : `Step ${overview.step} · ${overview.level}. One question per study minute, with no timer. Missed days never skip this step.`}</p>
-    <button className="button primary" disabled={busy} onClick={() => void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'))}>
-      {busy ? 'Preparing…' : placement ? 'Start level check' : 'Continue'} <ArrowRight size={17}/></button>
-    {error && <p className="inline-error" role="alert">{error}</p>}
-  </section>;
-  if (!placement && 'finished' in active && active.finished) return <section className="panel study-focus">
-    <h1>{active.passed ? 'Step passed' : 'Try this step again'}</h1>
-    <p>{active.score}/{active.items.length} correct · {active.passed ? 'Your next step appears on your next study day.' : 'You can retry today with a fresh mix.'}</p>
-    {!active.passed && <button className="button primary" disabled={busy} onClick={() => void run(() => studyRpc('begin_practice'))}><RotateCcw size={17}/> Retry step</button>}
-    {error && <p className="inline-error" role="alert">{error}</p>}
-  </section>;
-  if (index >= items.length) return <section className="panel study-focus">
-    <h1>{placement ? 'Level check complete' : 'All questions answered'}</h1>
-    <p>{placement ? `${overview.placement?.score ?? 0}/10 correct · Starting at ${overview.placement?.result_level ?? overview.level}` : 'Submit to see your score.'}</p>
-    {!placement && <button className="button primary" disabled={busy} onClick={() => void run(() => studyRpc('finish_practice', { attempt_id: overview.attempt?.id }))}>Submit practice <Check size={17}/></button>}
-    {error && <p className="inline-error" role="alert">{error}</p>}
-  </section>;
+  if (!active && !placement && overview.step > 150) return <PracticeStage
+    title="Practice path complete" description="You’ve passed all your assigned steps."/>;
+  if (!active) return <PracticeStage title={placement ? 'Level check' : 'Today’s practice'}
+    description={placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
+      : `Step ${overview.step} · ${overview.level}. Take each question at your own pace. Your step stays open until you pass it.`} error={error}>
+    <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'))}>
+      {busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions'} <ArrowRight size={19} aria-hidden="true"/>
+    </button>
+  </PracticeStage>;
+  if (!placement && 'finished' in active && active.finished) return <PracticeStage
+    title={active.passed ? 'Step passed' : 'Try this step again'}
+    description={`${active.score}/${active.items.length} correct · ${active.passed ? 'Your next step appears on your next study day.' : 'You can retry today with a fresh mix.'}`} error={error}>
+    {!active.passed && <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc('begin_practice'))}>
+      <RotateCcw size={18} aria-hidden="true"/> Retry step
+    </button>}
+  </PracticeStage>;
+  if (index >= items.length) return <PracticeStage title={placement ? 'Level check complete' : 'All questions answered'}
+    description={placement ? `${overview.placement?.score ?? 0}/10 correct · Starting at ${overview.placement?.result_level ?? overview.level}` : 'Submit to see your score.'} error={error}>
+    {!placement && <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc('finish_practice', { attempt_id: overview.attempt?.id }))}>
+      {busy ? 'Submitting…' : 'Submit practice'} <Check size={19} aria-hidden="true"/>
+    </button>}
+  </PracticeStage>;
 
-  async function submit() {
+  function submit(value: PracticeResponse) {
     if (!current) return;
-    const value = current.type === 'matching' ? matches : current.type === 'arrangement' ? chosen : draft;
-    await run(() => studyRpc(placement ? 'answer_placement' : 'answer_practice', placement
+    void run(() => studyRpc(placement ? 'answer_placement' : 'answer_practice', placement
       ? { question_id: current.id, response: { value } }
       : { attempt_id: overview.attempt?.id, question_id: current.id, response: { value } }));
   }
-  return <section className="panel quiz-panel" lang={current.language}>
-    <div className="quiz-meta"><span>Question {index + 1} of {items.length}</span><span>{current.language === 'hi' ? 'हिन्दी' : 'English'}</span></div>
-    <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={Object.keys(answers).length} aria-valuemin={0} aria-valuemax={items.length}>
-      <i style={{ width: `${Object.keys(answers).length / items.length * 100}%` }}/></div>
-    <h2 style={{ whiteSpace: 'pre-wrap' }}>{current.prompt}</h2>
-    {current.type === 'mcq' && <div className="form-stack">{current.options?.map(option =>
-      <label className={'quiz-option' + (draft === option ? ' selected' : '')} key={option}>
-        <input type="radio" name={current.id} value={option} checked={draft === option} onChange={() => setDraft(option)}/><strong>{option}</strong>
-      </label>)}</div>}
-    {['fill','translation','meaning'].includes(current.type) && <label>Your answer<input value={draft} onChange={event => setDraft(event.target.value)} autoComplete="off"/></label>}
-    {current.type === 'matching' && <div className="form-stack">{current.left?.map(left => <label key={left}>{left}
-      <select value={matches[left] ?? ''} onChange={event => setMatches(value => ({...value,[left]:event.target.value}))}>
-        <option value="">Choose a match</option>{current.right?.map(right => <option key={right} value={right}>{right}</option>)}
-      </select></label>)}</div>}
-    {current.type === 'arrangement' && <div className="form-stack">
-      <p>{chosen.join(' → ') || 'Choose the parts in order.'}</p>
-      {(current.tiles ?? []).map((tile, tileIndex) =>
-        <button className="button outline" key={tileIndex} disabled={chosen.includes(tile)} onClick={() => setChosen(value => [...value,tile])}>{tile}</button>)}
-      <button className="text-button" onClick={() => setChosen([])}>Clear</button>
-    </div>}
-    {feedback && <div className="notice" role="status"><strong>{feedback.correct ? 'Correct' : 'Review this answer'}</strong><p>{feedback.explanation}</p><small>{feedback.revision}</small></div>}
-    {feedback ? <button className="button primary" onClick={() => setPosition(index + 1)}>Continue <ArrowRight size={17}/></button>
-      : <button className="button primary" disabled={busy || (current.type === 'matching' ? Object.keys(matches).length !== current.left?.length
-        : current.type === 'arrangement' ? chosen.length !== current.tiles?.length : !draft.trim())}
-        onClick={() => void submit()}>{busy ? 'Saving…' : 'Check answer'} <ArrowRight size={17}/></button>}
+
+  return <PracticeQuestion key={current.id} item={current} index={index} total={items.length}
+    answered={Object.keys(answers).length} context={placement ? 'Level check' : `Practice · Step ${overview.attempt?.step ?? overview.step}`}
+    feedback={feedback} busy={busy} error={error} check={submit} next={() => setPosition(index + 1)}/>;
+}
+
+function PracticeStage({ title, description, error, children }: {
+  title: string;
+  description: string;
+  error?: string;
+  children?: ReactNode;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [title]);
+
+  return <section className="practice-flow practice-state" aria-labelledby="practice-state-title">
+    <div className="practice-hero">
+      <div className="practice-hero-copy">
+        <h1 id="practice-state-title" ref={heading} tabIndex={-1}>{title}</h1>
+        <p>{description}</p>
+        {children}
+      </div>
+      <PencilSticker/>
+    </div>
     {error && <p className="inline-error" role="alert">{error}</p>}
   </section>;
 }
