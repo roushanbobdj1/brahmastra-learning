@@ -105,4 +105,51 @@ begin
     raise exception 'Hindi mode assigned another language'; end if;
 end;
 $$;
+-- Resumed typed items receive Hindi choices without altering the saved attempt.
+do $$
+declare step_key integer; question_kind text; language_key text; hindi_row record; english_row record;
+  attempt_id uuid; overview jsonb; assigned jsonb; options jsonb; answers jsonb;
+begin
+  foreach step_key in array array[4,30] loop
+    question_kind := case when step_key=4 then 'fill' else 'meaning' end;
+    language_key := case when step_key=4 then 'hi' else 'en' end;
+    select * into strict hindi_row from learning_private.practice_candidates(step_key,language_key)
+      where question->>'type'=question_kind and solution->>'value' ~ '[ऀ-ॿ]' limit 1;
+    select * into strict english_row from learning_private.practice_candidates(step_key,case when step_key=4 then 'en' else 'hi' end)
+      where question->>'type'=question_kind and solution->>'value' !~ '[ऀ-ॿ]' limit 1;
+
+    update learning_private.practice_progress set current_step=step_key where user_id=auth.uid();
+    assigned := jsonb_build_array(
+      learning_private.public_item(hindi_row.question-'options') || jsonb_build_object('id',hindi_row.id),
+      learning_private.public_item(english_row.question-'options') || jsonb_build_object('id',english_row.id));
+    assigned := assigned || (select jsonb_agg(learning_private.public_item(question) || jsonb_build_object('id',id))
+      from (select id,question from learning_private.practice_candidates(step_key,language_key)
+        where question->>'type'='mcq' order by id limit 8) filler);
+    insert into learning_private.practice_attempts(user_id,study_day,step_number,attempt_number,items,total)
+      values(auth.uid(),current_date-7,step_key,step_key,assigned,10) returning id into attempt_id;
+    perform public.answer_practice(attempt_id,english_row.id,jsonb_build_object('value',english_row.solution->'value'));
+    select a.answers into answers from learning_private.practice_attempts a where a.id=attempt_id;
+
+    overview := public.practice_overview();
+    options := overview#>'{attempt,items,0,options}';
+    if coalesce(jsonb_array_length(options),0)<3
+      or (select count(*) from jsonb_array_elements_text(options) option
+        where learning_private.grade_item(hindi_row.solution,jsonb_build_object('value',option)))<>1
+      or (select count(distinct option) from jsonb_array_elements_text(options) option)<>jsonb_array_length(options) then
+      raise exception 'Hindi % is missing distinct choices with exactly one correct answer',question_kind;
+    end if;
+    if overview#>>'{attempt,items,0,type}'<>question_kind
+      or overview#>'{attempt,items,0,solution}' is not null
+      or coalesce(jsonb_array_length(overview#>'{attempt,items,1,options}'),0)<>0
+      or overview#>'{attempt,answers}' is distinct from answers
+      or (select a.items from learning_private.practice_attempts a where a.id=attempt_id) is distinct from assigned
+      or options is distinct from public.practice_overview()#>'{attempt,items,0,options}' then
+      raise exception 'Choice projection changed stored work, grading data or English entry';
+    end if;
+    if public.answer_practice(attempt_id,hindi_row.id,jsonb_build_object('value',hindi_row.solution->'value'))->>'correct'<>'true' then
+      raise exception 'Selecting the correct Hindi % answer failed to grade',question_kind;
+    end if;
+  end loop;
+end;
+$$;
 rollback;

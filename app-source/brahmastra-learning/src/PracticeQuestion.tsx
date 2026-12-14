@@ -46,7 +46,12 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   const feedbackPanel = useRef<HTMLDivElement>(null);
   const tiles = item.tiles ?? [];
   const hasFeedback = Boolean(feedback);
-  const typed = item.type === 'fill' || item.type === 'translation' || item.type === 'meaning';
+  const hindiChoices = (item.type === 'fill' || item.type === 'meaning') && (item.options?.length ?? 0) > 1;
+  const multipleChoice = item.type === 'mcq' || hindiChoices;
+  const typed = !hindiChoices && (item.type === 'fill' || item.type === 'translation' || item.type === 'meaning');
+  const answerLabel = hindiChoices
+    ? (item.type === 'meaning' ? 'Choose the Hindi meaning' : 'Choose the missing word')
+    : answerLabels[item.type];
   const ready = item.type === 'matching' ? Object.keys(matches).length === item.left?.length
     : item.type === 'arrangement' ? chosen.length > 0 && chosen.length === tiles.length
     : Boolean(draft.trim());
@@ -92,12 +97,12 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         check(value);
       }}>
         <fieldset disabled={busy || hasFeedback}>
-          <legend>{answerLabels[item.type]}</legend>
-          {item.type === 'mcq' && <div className="practice-options">
+          <legend>{answerLabel}</legend>
+          {multipleChoice && <div className="practice-options">
             {item.options?.map((option, optionIndex) => <label className="practice-option" key={option}>
               <input type="radio" name={item.id} value={option} checked={draft === option} onChange={() => setDraft(option)}/>
               <span className="practice-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
-              <span lang={item.language}>{option}</span>
+              <span lang={hindiChoices ? 'hi' : item.language}>{option}</span>
               <Check className="practice-option-check" size={19} aria-hidden="true"/>
             </label>)}
           </div>}
