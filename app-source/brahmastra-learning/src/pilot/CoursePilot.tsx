@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, LockKeyhole } from 'lucide-react';
 import { SpeakButton } from '../ui';
 import { stopSpeech } from '../speech';
+import { supabase } from '../api';
 import type { Day, PilotModule, Question } from './curriculum';
 import { answerMatches, masteryLength, modules, requiredScore } from './modules';
 import './pilot.css';
@@ -33,10 +34,22 @@ function completedDays(progress: Progress, module: PilotModule) {
   return Number.isInteger(count) ? Math.max(0, Math.min(count, module.days.length)) : 0;
 }
 
+function mergeProgress(...sources: Progress[]): Progress {
+  const merged: Progress = {};
+  for (const source of sources) for (const module of modules) {
+    const value = source[module.id];
+    if (Number.isInteger(value) && value > 0) merged[module.id] = Math.max(merged[module.id] ?? 0, Math.min(value, 6));
+  }
+  return merged;
+}
+
 export default function CoursePilot({ userId }: { userId?: string }) {
   const storage = 'brahmastra-course-pilot-v1:' + (userId ?? 'guest');
   const [preferences, setPreferences] = useState(() => read(storage + ':preferences', defaults));
   const [progress, setProgress] = useState(() => read<Progress>(storage + ':progress', {}));
+  const progressRef = useRef(progress);
+  const [cloudReady, setCloudReady] = useState(!userId || !supabase);
+  const [syncError, setSyncError] = useState(false);
   const [dayIndex, setDayIndex] = useState<number | null>(null);
   const requested = modules.find(candidate => candidate.id === preferences.moduleId) ?? modules[0];
   const track = requested.track;
@@ -56,24 +69,94 @@ export default function CoursePilot({ userId }: { userId?: string }) {
   const completed = completedDays(progress, module);
   const planCompleted = plan.reduce((sum, candidate) => sum + completedDays(progress, candidate), 0);
   useEffect(() => {
+    if (!cloudReady) return;
     write(storage + ':preferences', preferences);
-  }, [preferences, storage]);
+    if (userId && supabase && !syncError) {
+      void supabase.from('course_plan_preferences').upsert({ user_id: userId, module_id: preferences.moduleId,
+        duration: preferences.duration, entry_level: preferences.entry ?? 0, course_length: preferences.length ?? 30,
+        updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(({ error }) => { if (error) setSyncError(true); });
+    }
+  }, [preferences, storage, userId, cloudReady, syncError]);
+
+  useEffect(() => {
+    if (!userId || !supabase) return;
+    const client = supabase;
+    let active = true;
+    let busy = false;
+    let planInitialized = false;
+    async function sync(initial = false) {
+      if (busy) return;
+      busy = true;
+      try {
+        const [days, planResult] = await Promise.all([
+          client.from('course_day_progress').select('module_id,completed_days').eq('user_id', userId),
+          initial ? client.from('course_plan_preferences').select('module_id,duration,entry_level,course_length').eq('user_id', userId).maybeSingle() : Promise.resolve(null),
+        ]);
+        if (days.error) throw days.error;
+        if (planResult?.error) throw planResult.error;
+        if (!active) return;
+        const remote = Object.fromEntries((days.data ?? []).map(row => [row.module_id, row.completed_days]));
+        const merged = mergeProgress(remote, read<Progress>(storage + ':progress', {}), progressRef.current);
+        const pending = Object.entries(merged).filter(([id, count]) => count > (remote[id] ?? 0));
+        if (pending.length) {
+          const upload = await client.from('course_day_progress').upsert(pending.map(([module_id, completed_days]) =>
+            ({ user_id: userId, module_id, completed_days })), { onConflict: 'user_id,module_id' });
+          if (upload.error) throw upload.error;
+        }
+        if (!active) return;
+        progressRef.current = mergeProgress(progressRef.current, merged);
+        setProgress(progressRef.current);
+        write(storage + ':progress', progressRef.current);
+        if (initial) {
+          planInitialized = true;
+          const saved = planResult?.data;
+          if (saved && modules.some(item => item.id === saved.module_id)) {
+            setPreferences({ moduleId: saved.module_id, duration: saved.duration === 30 ? 30 : 10,
+              entry: saved.entry_level, length: saved.course_length });
+          }
+        }
+        setSyncError(false);
+      } catch {
+        if (active) setSyncError(true);
+      } finally {
+        if (active && initial) setCloudReady(true);
+        busy = false;
+      }
+    }
+    void sync(true);
+    const onFocus = () => { void sync(!planInitialized); };
+    const onVisible = () => { if (document.visibilityState === 'visible') void sync(!planInitialized); };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { active = false; window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onVisible); };
+  }, [storage, userId]);
 
   useEffect(() => {
     function sync(event: StorageEvent) {
-      if (event.key === storage + ':progress') setProgress(read<Progress>(event.key, {}));
+      if (event.key === storage + ':progress') {
+        progressRef.current = mergeProgress(progressRef.current, read<Progress>(event.key, {}));
+        setProgress(progressRef.current);
+      }
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, [storage]);
 
   function finish(index: number) {
-    const latest = { ...progress, ...read<Progress>(storage + ':progress', {}) };
+    const latest = mergeProgress(progressRef.current, read<Progress>(storage + ':progress', {}));
     const previous = completedDays(latest, module);
     if (index !== previous) return;
     const updated = { ...latest, [module.id]: index + 1 };
     setProgress(updated);
+    progressRef.current = updated;
     write(storage + ':progress', updated);
+    if (userId && supabase) {
+      void supabase.from('course_day_progress').upsert({ user_id: userId, module_id: module.id,
+        completed_days: index + 1 }, { onConflict: 'user_id,module_id' }).then(({ error }) => {
+        if (error) setSyncError(true);
+        else setSyncError(false);
+      });
+    }
   }
 
   function open(index: number | null) {
@@ -108,6 +191,8 @@ export default function CoursePilot({ userId }: { userId?: string }) {
   }
 
   const langName = track === 'en' ? 'English' : 'Hindi';
+
+  if (!cloudReady) return <div className="loading">Syncing course progress…</div>;
 
   return <main className="pilot-shell">
     <div className="pilot-frame">
@@ -157,7 +242,8 @@ export default function CoursePilot({ userId }: { userId?: string }) {
                 </option>)}
               </select>
             </label>
-            <p>9/10 par agla day khulega. Course progress isi browser mein save hoti hai.</p>
+            <p>9/10 par agla day khulega. {userId ? 'Progress aapke account se phone aur laptop par sync hoti hai.' : 'Sign in karke progress phone aur laptop par sync karo.'}</p>
+            {syncError && <p role="status">Cloud sync abhi nahi ho pa rahi. Progress is browser mein saved hai; online aane par dobara sync hogi.</p>}
             <ol className="pilot-day-list">{module.days.map((day, index) =>
               <li key={day.title}>
                 <button className="pilot-day" type="button" disabled={index > completed} onClick={() => open(index)}>
