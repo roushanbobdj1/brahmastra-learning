@@ -5,7 +5,7 @@ import { disableDevicePush, enableDevicePush, remoteTest, saveProfile, saveRemin
 import type { Profile, Reminder } from './types';
 import { message } from './ui';
 import { SpeakButton } from './ui';
-import { chooseVoice, savedVoice, voiceOptions } from './speech';
+import { chooseVoice, savedVoice } from './speech';
 
 const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -26,9 +26,10 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
   const [selectedVoices, setSelectedVoices] = useState(() => ({ en: savedVoice('en'), hi: savedVoice('hi') }));
   const defaultZones = ['Asia/Kolkata', 'UTC', 'Asia/Kathmandu', 'Asia/Dubai', 'Europe/London', 'America/New_York'];
   const zones = [...new Set([draft.timezone, schedule.timezone, ...defaultZones, ...(Intl.supportedValuesOf?.('timeZone') || [])])];
-  function updateVoice(language: 'en' | 'hi', uri: string) {
-    chooseVoice(language, uri);
-    setSelectedVoices(previous => ({ ...previous, [language]: uri }));
+  function updateVoice(language: 'en' | 'hi', voice: string) {
+    if (voice !== 'Kore' && voice !== 'Puck') return;
+    chooseVoice(language, voice);
+    setSelectedVoices(previous => ({ ...previous, [language]: voice }));
   }
   useEffect(() => {
     let live = true;
@@ -113,13 +114,13 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
     </form>
 
     <section className="panel settings-panel form-stack">
-      <div className="settings-title"><span className="row-icon mint"><Volume2 size={21} /></span><div><h2>Lesson voice</h2><p>Choose a voice for Hindi and English. The model runs on this device after the first download.</p></div></div>
+      <div className="settings-title"><span className="row-icon mint"><Volume2 size={21} /></span><div><h2>Lesson voice</h2><p>Choose a Gemini voice for Hindi and English.</p></div></div>
       {(['en', 'hi'] as const).map(language => {
         return <div className="device-actions" key={language}>
           <label>{language === 'en' ? 'English (India)' : 'Hindi (India)'}
             <select value={selectedVoices[language]} onChange={event => updateVoice(language, event.target.value)}>
-              <option value={voiceOptions[language].female}>Female — Charvi</option>
-              <option value={voiceOptions[language].male}>Male — Satvik</option>
+              <option value="Kore">Kore</option>
+              <option value="Puck">Puck</option>
             </select>
           </label>
           <SpeakButton text={language === 'en' ? 'Hello! Welcome to your English lesson.' : 'नमस्ते! आज का पाठ शुरू करें।'} lang={language} label="Test voice" />

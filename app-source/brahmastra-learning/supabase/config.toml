@@ -21,3 +21,6 @@ verify_jwt = false
 
 [functions.learning-planner]
 verify_jwt = false
+
+[functions.lesson-voice]
+verify_jwt = false
