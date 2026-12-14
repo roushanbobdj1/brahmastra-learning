@@ -1,0 +1,37 @@
+{
+  "Beginner": [
+    {"en":"observe","hi":"ध्यान से देखना","sentence":"Observe the picture carefully.","translation":"चित्र को ध्यान से देखो।"},
+    {"en":"request","hi":"अनुरोध","sentence":"Please send your request today.","translation":"कृपया आज अपना अनुरोध भेजें।"},
+    {"en":"confirm","hi":"पुष्टि करना","sentence":"Please confirm the meeting time.","translation":"कृपया बैठक के समय की पुष्टि करें।"},
+    {"en":"listen","hi":"सुनना","sentence":"Listen to the short story.","translation":"छोटी कहानी सुनो।"},
+    {"en":"explain","hi":"समझाना","sentence":"Explain the answer in one sentence.","translation":"उत्तर को एक वाक्य में समझाओ।"}
+  ],
+  "Foundation": [
+    {"en":"compare","hi":"तुलना करना","sentence":"Compare the two bus routes.","translation":"दोनों बस मार्गों की तुलना करो।"},
+    {"en":"evidence","hi":"प्रमाण","sentence":"Give evidence for your claim.","translation":"अपने दावे के लिए प्रमाण दो।"},
+    {"en":"summarise","hi":"सारांश लिखना","sentence":"Summarise the story in two lines.","translation":"कहानी का सारांश दो पंक्तियों में लिखो।"},
+    {"en":"prepare","hi":"तैयार करना","sentence":"Prepare your questions before class.","translation":"कक्षा से पहले अपने प्रश्न तैयार करो।"},
+    {"en":"invite","hi":"आमंत्रित करना","sentence":"Invite your friend to the event.","translation":"अपने मित्र को कार्यक्रम में आमंत्रित करो।"}
+  ],
+  "Intermediate": [
+    {"en":"clarify","hi":"स्पष्ट करना","sentence":"Clarify the deadline before you begin.","translation":"शुरू करने से पहले अंतिम तिथि स्पष्ट करो।"},
+    {"en":"perspective","hi":"दृष्टिकोण","sentence":"Consider another perspective on the plan.","translation":"योजना पर एक और दृष्टिकोण पर विचार करो।"},
+    {"en":"deadline","hi":"अंतिम तिथि","sentence":"Confirm the deadline in your email.","translation":"अपने ईमेल में अंतिम तिथि की पुष्टि करो।"},
+    {"en":"revise","hi":"सुधार करना","sentence":"Revise the paragraph for clarity.","translation":"स्पष्टता के लिए अनुच्छेद में सुधार करो।"},
+    {"en":"resolve","hi":"समाधान करना","sentence":"Resolve the disagreement politely.","translation":"असहमति का विनम्रता से समाधान करो।"}
+  ],
+  "Advanced": [
+    {"en":"implication","hi":"निहितार्थ","sentence":"Explain the implication of this decision.","translation":"इस निर्णय का निहितार्थ समझाओ।"},
+    {"en":"counterargument","hi":"प्रतितर्क","sentence":"Address the counterargument fairly.","translation":"प्रतितर्क का निष्पक्ष उत्तर दो।"},
+    {"en":"justify","hi":"औचित्य बताना","sentence":"Justify your proposal with evidence.","translation":"प्रमाण देकर अपने प्रस्ताव का औचित्य बताओ।"},
+    {"en":"criteria","hi":"मानदंड","sentence":"State the criteria before comparing options.","translation":"विकल्पों की तुलना से पहले मानदंड बताओ।"},
+    {"en":"acknowledge","hi":"स्वीकार करना","sentence":"Acknowledge the other person's concern.","translation":"दूसरे व्यक्ति की चिंता को स्वीकार करो।"}
+  ],
+  "Master": [
+    {"en":"nuance","hi":"सूक्ष्म अंतर","sentence":"Explain the nuance in the two arguments.","translation":"दोनों तर्कों के बीच सूक्ष्म अंतर समझाओ।"},
+    {"en":"synthesis","hi":"समेकन","sentence":"Write a synthesis of both viewpoints.","translation":"दोनों दृष्टिकोणों का समेकन लिखो।"},
+    {"en":"qualification","hi":"सीमा का उल्लेख","sentence":"Add a qualification to the broad claim.","translation":"व्यापक दावे में उसकी सीमा का उल्लेख जोड़ो।"},
+    {"en":"consensus","hi":"सहमति","sentence":"Build consensus before announcing the change.","translation":"बदलाव की घोषणा से पहले सहमति बनाओ।"},
+    {"en":"tradeoff","hi":"लाभ और हानि का संतुलन","sentence":"Explain the tradeoff between speed and accuracy.","translation":"गति और सटीकता के बीच लाभ और हानि का संतुलन समझाओ।"}
+  ]
+}

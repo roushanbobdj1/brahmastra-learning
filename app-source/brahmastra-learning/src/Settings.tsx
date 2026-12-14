@@ -86,7 +86,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
           await remoteTest();
         } else {
           const registration = await worker();
-          await registration.showNotification('Brahmastra test reminder', { body: 'You’re ready for your next lesson.', tag: 'brahmastra-test' });
+          await registration.showNotification('Brahmastra test reminder', { body: 'You’re ready for today’s practice.', tag: 'brahmastra-test' });
         }
         notify('Test reminder sent.');
       }
@@ -95,7 +95,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
   }
 
   return <div className="detail">
-    <div className="intro"><h1>Profile & reminders</h1><p>Edit your course, study schedule, account and app installation.</p></div>
+    <div className="intro"><h1>Profile & reminders</h1><p>Edit your learning preferences, study schedule and account.</p></div>
 
     <form className="panel settings-panel form-stack" onSubmit={updateSchedule}>
       <div className="settings-title"><span className="row-icon peach"><CalendarClock size={21} /></span><div><h2>Study reminder</h2><p>{userId && vapidKey ? 'Schedule push reminders on enabled devices.' : 'Guest schedules can remind you while the app is open.'}</p></div></div>
@@ -114,7 +114,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
     </form>
 
     <section className="panel settings-panel form-stack">
-      <div className="settings-title"><span className="row-icon mint"><Volume2 size={21} /></span><div><h2>Lesson voice</h2><p>Choose a Gemini voice for Hindi and English.</p></div></div>
+      <div className="settings-title"><span className="row-icon mint"><Volume2 size={21} /></span><div><h2>Practice voice</h2><p>Choose a voice for Hindi and English.</p></div></div>
       {(['en', 'hi'] as const).map(language => {
         return <div className="device-actions" key={language}>
           <label>{language === 'en' ? 'English (India)' : 'Hindi (India)'}
@@ -123,7 +123,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
               <option value="Puck">Puck</option>
             </select>
           </label>
-          <SpeakButton text={language === 'en' ? 'Hello! Welcome to your English lesson.' : 'नमस्ते! आज का पाठ शुरू करें।'} lang={language} label="Test voice" />
+          <SpeakButton text={language === 'en' ? 'Hello! Welcome to your English practice.' : 'नमस्ते! आज का अभ्यास शुरू करें।'} lang={language} label="Test voice" />
         </div>;
       })}
     </section>
@@ -141,7 +141,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
     </section>
 
     <form className="panel settings-panel form-stack" onSubmit={updateProfile}>
-      <div className="settings-title"><span className="row-icon mint"><Globe size={21} /></span><div><h2>Learning preferences</h2><p>{userId ? 'Manage your course preferences and study timezone.' : 'Set your practice language and daily goal.'}</p></div></div>
+      <div className="settings-title"><span className="row-icon mint"><Globe size={21} /></span><div><h2>Learning preferences</h2><p>Manage your learning preferences and study timezone.</p></div></div>
       {!userId && <div className="input-row">
         <label>Learning language<select value={draft.track} onChange={(event) => setDraft({ ...draft, track: event.target.value as Profile['track'] })}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
         <label>Daily goal<select value={draft.goal} onChange={(event) => setDraft({ ...draft, goal: Number(event.target.value) })}>{[10, 15, 20].map((value) => <option key={value} value={value}>{value} minutes</option>)}</select></label>
@@ -149,7 +149,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
       <label>Study timezone<select value={draft.timezone} onChange={(event) => setDraft({ ...draft, timezone: event.target.value })}>{zones.map((item) => <option key={item}>{item}</option>)}</select></label>
       {profileError && <p className="inline-error" role="alert">{profileError}</p>}
       <button className="button primary" disabled={profileSaving}><Check size={17} />{profileSaving ? 'Saving…' : 'Save preferences'}</button>
-      {userId && <button className="button outline" type="button" onClick={placement}>Edit course, theme & privacy</button>}
+      {userId && <button className="button outline" type="button" onClick={placement}>Edit learning preferences, theme & privacy</button>}
     </form>
 
     <section className="panel settings-panel">
@@ -160,7 +160,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
     <details className="panel settings-panel learner-help">
       <summary>Help with getting started</summary>
       <dl>
-        <div><dt>Start at the right level</dt><dd>Open Find your starting level on Home. You can take the check or choose a level.</dd></div>
+        <div><dt>Start at the right level</dt><dd>Choose your current level in setup. Levels above Beginner include a 10-question placement check.</dd></div>
         <div><dt>Continue on another device</dt><dd>Sign in with the same email on both devices. Look in Spam if the sign-in email does not arrive.</dd></div>
         <div><dt>Receive study reminders</dt><dd>Sign in, save your reminder time, and enable notifications on each device. On iPhone, install Brahmastra from Safari’s Add to Home Screen menu first.</dd></div>
       </dl>

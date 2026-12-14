@@ -4,7 +4,7 @@ import { geminiFetch } from '../_shared/gemini-usage.ts';
 const env = (name: string) => Deno.env.get(name) ?? '';
 const categories = ['en', 'hi', 'gk', 'current'] as const;
 type Category = typeof categories[number];
-type ContentType = 'lesson' | 'article' | 'question';
+type ContentType = 'article' | 'question';
 const levels = ['Beginner', 'Foundation', 'Intermediate', 'Advanced', 'Master'];
 const topics = {
   en: ['Grammar in conversation', 'Vocabulary in context', 'Reading comprehension', 'Workplace email', 'Pronunciation awareness', 'Reasoning and tone', 'Travel and directions', 'Editing and punctuation'],
@@ -18,11 +18,6 @@ const strings = { type: 'array', items: string };
 const schema = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties) });
 const question = schema({ prompt: string, options: strings, answer: number, explanation: string, topic: string, level: string });
 const currentQuestion = schema({ ...question.properties, eventDate: string, evidence: number });
-const lesson = schema({
-  title: string, description: string, explanation: string, minutes: number,
-  examples: { type: 'array', items: { type: 'array', items: string } }, prompt: string, model: string,
-  speaking: schema({ prompt: string, seconds: { type: 'array', items: number }, checklist: strings }),
-});
 const article = schema({ title: string, summary: string, paragraphs: strings, action: string, category: string });
 const vocabularySchema = { type:'array', items:schema({ en:string, hi:string, example:string, exampleHi:string, level:string }) };
 
@@ -147,52 +142,6 @@ type Plan = {
   coverage: unknown[];
 };
 
-type EditorialClient = ReturnType<typeof createClient>;
-
-const courseThemes: Record<string, string[]> = {
-  Beginner: ['sounds and letters','introductions','daily routines','asking simple questions','essential verbs','short messages','numbers and dates','describing people','listening for key words','reading a short notice'],
-  Foundation: ['polite requests','directions','shopping conversations','past and future events','reading notices','clear paragraphs','making an appointment','telling a short story','explaining a problem','checking understanding'],
-  Intermediate: ['formal applications','summarising a story','workplace email','explaining an opinion','interview answers','editing for clarity','comparing two texts','explaining a process','paragraph transitions','speaking with examples'],
-  Advanced: ['reasoned arguments','presentations','audience and tone','evidence and uncertainty','feedback on a proposal','persuasive writing','formal correspondence','fact versus inference','responding to criticism','editing a long draft'],
-  Master: ['nuanced rebuttals','synthesis of views','executive summaries','complex reading analysis','policy correspondence','speech for two audiences','ethical disagreement','precise qualifications','complex Hindi or English register','editing for different readers'],
-};
-
-async function courseLesson(server: EditorialClient, target: { track: string; level: string; available: number }) {
-  const { data } = await server.from('lessons').select('data').eq('published',true);
-  const existing = (data || []).map(row => row.data).filter(row => row.track===target.track && row.level===target.level)
-    .map(row => row.title).slice(-20);
-  const themes = courseThemes[target.level] || courseThemes.Beginner;
-  const theme = themes[target.available % themes.length];
-  const skill = ['Reading','Writing','Speaking','Listening','Grammar','Vocabulary'][target.available%6];
-  const instruction = `Create one substantial original ${target.track==='hi'?'Hindi in Devanagari':'English'} language lesson for ${target.level} learners in India. Topic: ${theme}. Primary skill: ${skill}. Use that value in the skill field. Do not repeat these existing titles or lessons: ${JSON.stringify(existing)}. Teach one concrete language pattern with at least 220 characters of explanation, two distinct useful example pairs [sentence, why it works], an actionable writing prompt, a model response of at least 90 characters, and a speaking prompt with a realistic seconds range and at least three self-check points. Build a learner's capacity to use the skill in real life. Avoid time-sensitive factual claims, fabricated citations, and rote trivia.`;
-  const parsed = JSON.parse(textOf(await generate(instruction,{...lesson,
-    properties: {...lesson.properties, track:string, level:string, skill:string},
-    required:[...lesson.required,'track','level','skill'],
-  })));
-  if (parsed.track!==target.track || parsed.level!==target.level || typeof parsed.title!=='string'
-    || existing.some(title => title.toLowerCase()===parsed.title.toLowerCase())
-    || typeof parsed.explanation!=='string' || parsed.explanation.length<220
-    || typeof parsed.model!=='string' || parsed.model.length<90
-    || !Array.isArray(parsed.examples) || parsed.examples.length<2
-    || !Array.isArray(parsed.speaking?.checklist) || parsed.speaking.checklist.length<3) return null;
-  return {...parsed, skill, position: 1200 + levels.indexOf(target.level)*1000 + target.available, minutes: 5 + target.available%4*5};
-}
-
-async function fillCourse(server: EditorialClient, run: Run, refill: boolean) {
-  if (refill || !run.settings.auto_language) return {requested:0,generated:0,published:0,reasons:[]};
-  const planned = await server.rpc('plan_course_lessons');
-  if (planned.error || !Array.isArray(planned.data)) throw new Error('Could not inspect course gaps');
-  const outcomes = await Promise.allSettled(planned.data.map(target => courseLesson(server,target)));
-  const candidates = outcomes.flatMap(item => item.status==='fulfilled' && item.value ? [item.value] : []);
-  const reasons = outcomes.flatMap(item => item.status==='rejected'
-    ? [item.reason instanceof GeminiRateLimitError ? 'rate_limit' : 'generation_error'] : []);
-  const saved = candidates.length ? await server.rpc('publish_course_lessons',{candidates}) : {data:0,error:null};
-  if (saved.error) throw new Error('Could not publish course lessons');
-  const report = {requested:planned.data.length,generated:candidates.length,published:saved.data || 0,reasons};
-  await server.rpc('record_course_generation',{run_id:run.id,details:report});
-  return report;
-}
-
 async function fillDailyContent(server: EditorialClient, run: Pick<Run,'day'>, refill: boolean) {
   const { data: inventory, error } = await server.rpc('unassigned_daily_inventory');
   if (error || !inventory) throw new Error('Could not inspect daily content');
@@ -258,13 +207,7 @@ async function runAdaptive(server: EditorialClient, run: Run, refill: boolean) {
     run_id: run.id, candidates, report: { requested, generated: candidates.length, coverage, jobs, reasons },
   });
   if (finished.error) throw new Error('Could not save adaptive generation run');
-  let course;
-  try { course = await fillCourse(server,run,refill); }
-  catch (error) {
-    console.warn('Course generation failed:',String(error));
-    course = {requested:0,generated:0,published:0,reasons:['course_error']};
-    await server.rpc('record_course_generation',{run_id:run.id,details:course});
-  }
+  let course: Record<string, unknown> = {};
   try {
     course = {...course,daily:await fillDailyContent(server,run,refill)};
     await server.rpc('record_course_generation',{run_id:run.id,details:course});
@@ -328,8 +271,7 @@ Deno.serve(async request => {
   if (scheduled && !refill) params = {};
   const category = params.category;
   const type = params.type;
-  if (category && !categories.includes(category) || type && !['question','lesson','article'].includes(type)
-    || type === 'lesson' && category !== 'en' && category !== 'hi'
+  if (category && !categories.includes(category) || type && !['question','article'].includes(type)
     || type === 'article' && category !== 'gk'
     || params.level && !levels.includes(params.level)
     || params.topic && (typeof params.topic !== 'string' || params.topic.length > 80)
@@ -350,11 +292,10 @@ Deno.serve(async request => {
     let entries: unknown[];
     let incomplete = false;
     let rateLimited = false;
-    if (type === 'lesson' || type === 'article') {
-      const prompt = `Draft one ${type} in ${category === 'hi' ? 'clear Hindi in Devanagari' : 'clear English'} for Brahmastra, an educational app. Topic: ${JSON.stringify(params.topic || 'Everyday practice')}. Level: ${params.level || 'Beginner'}. Provide original material, practical examples and an actionable exercise. Lesson examples should be exactly two strings each. For speaking seconds return minimum and maximum positive seconds. Use timeless facts for GK articles.`;
-      const payload = JSON.parse(textOf(await generate(prompt, type === 'lesson' ? lesson : article)));
-      entries = [{ type, data: { ...payload, position: 1000, ...(type === 'lesson'
-        ? { track: category, level: params.level || 'Beginner' } : { kind: 'GK' }) } }];
+    if (type === 'article') {
+      const prompt = `Draft one GK article in clear English for Brahmastra. Topic: ${JSON.stringify(params.topic || 'Everyday practice')}. Use timeless facts and give practical examples.`;
+      const payload = JSON.parse(textOf(await generate(prompt,article)));
+      entries = [{ type, data: { ...payload, position: 1000, kind: 'GK' } }];
     } else {
       const selected = category ? [category] : categories;
       const outcomes = await Promise.allSettled(selected.map(group => {

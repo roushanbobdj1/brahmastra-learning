@@ -74,7 +74,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   return <div className="detail quiz-page">
     <header className="quiz-hero"><div><p className="date-label"><ListChecks size={16} />{weekly ? 'Weekly review' : 'Daily practice'}</p>
       <h1>{weekly ? 'Weekly Test' : 'Daily Quiz'}</h1>
-      <p>{weekly ? 'Review completed lessons with a personalized 30-question test.' : 'Ten common questions on language, general knowledge and everyday skills.'}</p></div>
+      <p>{weekly ? 'Review your language skills with a personalized 30-question test.' : 'Ten common questions on language, general knowledge and everyday skills.'}</p></div>
       <div className="quiz-hero-art" aria-hidden="true"><span className="quiz-art-star"><Star size={24} fill="currentColor" /></span>
         <span className="quiz-art-card"><CircleHelp size={41} /><span className="quiz-art-face" /></span><Sparkles className="quiz-art-spark" size={29} /></div>
     </header>
@@ -88,7 +88,6 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     </select></label>}
     {userId && !review && !finalScore && (weekly || quiz) && <SkipOptionalActivity
       key={weekly ? period : quiz?.day} activity={weekly ? 'weekly_test' : 'daily_quiz'} edition={weekly ? period : quiz?.day}/>}
-    {weekly && shownQuiz?.questions[0]?.skill==='recall' && <p>Course recall edition · based on your completed lessons.</p>}
     {reviewError && <p className="inline-error" role="alert">{reviewError}</p>}
     {weekly && userId && !generateWeekly && !review && <button className="button primary" onClick={() => setGenerateWeekly(true)}>Open this week’s test</button>}
     {!quiz && !review && !error && (!weekly || !userId || generateWeekly) && <p className="loading inline" role="status">{weekly && userId ? 'Preparing your weekly test…' : 'Loading questions…'}</p>}
