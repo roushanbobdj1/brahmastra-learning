@@ -7,6 +7,7 @@ import { levels } from './types';
 import { message } from './ui';
 import { studyRpc } from './study';
 import { Placement } from './Placement';
+import { DashboardThemePreview } from './StudyDashboard';
 
 const themes = [
   { value: 'violet', label: 'Violet' },
@@ -109,6 +110,7 @@ export function Setup({ userId, email, initial, timezone, reminder, save, back }
             <span className="setup-swatch" aria-hidden="true" /><span>{label}</span>
           </label>)}
         </div>
+        <DashboardThemePreview plan={plan} />
       </fieldset>
 
       <fieldset className="panel setup-section" disabled={busy}>
