@@ -147,15 +147,21 @@ export function StudyLessons({ plan, course, lessons, progress, open }: CoursePr
   const revision = path.ordered.filter(lesson => !scheduled.has(lesson.id) && progress.some(item => item.lesson_id === lesson.id));
   const from = (week - 1) * 7 + 1;
   const last = Math.min(week * 7, Math.max(plan.target_days, course.days.length));
-  return <div className="journey-page">
-    <div className="intro"><h1>Your lessons</h1><p>Pass each assessment with 80% or higher to unlock the next lesson.</p></div>
+  return <div className="journey-page study-lessons-page">
+    <header className="lesson-hero">
+      <div><span className="eyebrow"><Sparkles size={16} /> Your learning adventure</span><h1>Your lessons</h1>
+        <p>Pass each assessment with 80% or higher to unlock the next lesson.</p></div>
+      <div className="lesson-mascot" aria-hidden="true"><Star className="lesson-mascot-star" size={22} fill="currentColor" />
+        <div className="lesson-mascot-book"><span className="lesson-mascot-eyes" /><span className="lesson-mascot-smile" /></div>
+        <Pencil className="lesson-mascot-pencil" size={35} /></div>
+    </header>
     {guidance && <details className="panel study-focus"><summary>Your course milestones</summary><ol>{guidance.milestones.map((phase,index) =>
       <li key={index}><strong>{phase.title}</strong><p>{phase.description}</p></li>)}</ol></details>}
     <div className="quiz-actions"><button className="button outline" onClick={() => setWeek(week - 1)} disabled={week <= 1}>Previous week</button>
       <strong>Week {week} of {weeks}</strong><button className="button outline" onClick={() => setWeek(week + 1)} disabled={week >= weeks}>Next week</button></div>
     {Array.from({ length: Math.max(0,last - from + 1) }, (_, offset) => from + offset).map(number => {
       const day = course.days.find(item => item.number === number);
-      return day ? <section className="panel study-focus" key={number}><h2>Study day {number}</h2><StudyTasks day={day} lessons={lessons} open={open}/></section>
+      return day ? <section className="panel study-focus lesson-day-card" key={number}><h2>Study day {number}</h2><StudyTasks day={day} lessons={lessons} open={open}/></section>
         : <div key={number} className="locked-day"><LockKeyhole size={18}/><strong>Study day {number}</strong><span>Locked</span></div>;
     })}
     {revision.length > 0 && <section className="panel study-focus"><h2>Earlier lessons</h2><div className="lesson-list">

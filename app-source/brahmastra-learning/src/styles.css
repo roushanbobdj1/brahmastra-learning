@@ -869,3 +869,83 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 @media (max-width: 600px) {
   .full-dashboard-preview .container { padding-inline: 14px; }
 }
+
+/* Illustrated lesson pages */
+.lesson-hero, .lesson-detail-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  align-items: center;
+  gap: 1rem;
+  min-height: 190px;
+  padding: clamp(1.3rem, 4vw, 2.5rem);
+  border-radius: 30px 22px 33px 24px;
+  background: radial-gradient(circle at 86% 30%, #ffffff38, transparent 30%),
+    linear-gradient(120deg, var(--theme-dark, #30226b), var(--theme-button, #6544c5));
+  color: white;
+  box-shadow: 0 6px 0 var(--theme-soft, #e8def4);
+}
+.lesson-hero::before, .lesson-detail-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  aspect-ratio: 1;
+  right: -65px;
+  bottom: -180px;
+  border: 2px solid #ffffff28;
+  border-radius: 50%;
+}
+.lesson-hero .eyebrow { color: #f1e5ff; }
+.lesson-hero h1 { margin: .6rem 0; }
+.lesson-hero p, .lesson-detail-hero p { color: #f1ebff; }
+.lesson-mascot { position: relative; width: 112px; height: 112px; justify-self: center; }
+.lesson-mascot-book {
+  position: absolute;
+  inset: 13px 20px 12px 10px;
+  rotate: -10deg;
+  border: 5px solid white;
+  border-radius: 18px 16px 21px 18px;
+  background: linear-gradient(90deg, #79d6c1 17%, #d9f8eb 17%);
+  box-shadow: 7px 9px 0 #26185950;
+  animation: lesson-float 3.5s ease-in-out infinite;
+}
+.lesson-mascot-eyes { position: absolute; top: 35px; left: 30px; width: 8px; height: 8px; border-radius: 50%; background: #352873; box-shadow: 25px 0 #352873; }
+.lesson-mascot-smile { position: absolute; top: 50px; left: 35px; width: 21px; height: 12px; border-bottom: 3px solid #352873; border-radius: 50%; }
+.lesson-mascot-star { position: absolute; top: 0; left: -5px; color: #ffe58c; animation: twinkle 2.8s ease-in-out infinite; }
+.lesson-mascot-pencil { position: absolute; right: 2px; bottom: 6px; rotate: 20deg; color: #ffdb78; }
+@keyframes lesson-float { 50% { transform: translateY(-5px); } }
+.lesson-filters { margin-top: 1.25rem; }
+.lesson-chapter { margin-top: 1.5rem; }
+.lesson-chapter .section-heading { margin-bottom: .8rem; }
+.lesson-chapter .lesson-list, .study-lessons-page .lesson-list { gap: .7rem; }
+.illustrated-lesson-row, .study-lessons-page .lesson-row {
+  border-radius: 20px 15px 21px 16px;
+  box-shadow: 0 3px 0 var(--theme-soft, #e8def4);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.illustrated-lesson-row:hover, .study-lessons-page .lesson-row:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #bba8ef;
+  box-shadow: 0 5px 0 var(--theme-soft, #e8def4);
+}
+.lesson-day-card { border-radius: 25px; box-shadow: 0 4px 0 var(--theme-soft, #e8def4); }
+.lesson-detail { max-width: 920px; }
+.lesson-detail-hero { margin: 1.1rem 0 1.35rem; }
+.lesson-detail-hero .date-label { color: #eee4ff; }
+.lesson-detail-hero h1 { margin: .45rem 0; }
+.lesson-detail .lesson-panel { border-radius: 23px; box-shadow: 0 3px 0 var(--theme-soft, #e8def4); }
+.lesson-pattern { background: linear-gradient(135deg, #fff, var(--theme-soft, #f3edff)); }
+.lesson-practice { border-color: #d9c9ef; }
+@media (max-width: 600px) {
+  .lesson-hero, .lesson-detail-hero { grid-template-columns: minmax(0, 1fr) 70px; min-height: 155px; padding: 1.15rem; }
+  .lesson-hero h1, .lesson-detail-hero h1 { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+  .lesson-mascot { scale: .7; transform-origin: center right; }
+  .lesson-detail-hero .date-label { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-mascot-book, .lesson-mascot-star { animation: none; }
+  .illustrated-lesson-row:hover, .study-lessons-page .lesson-row:hover:not(:disabled) { transform: none; }
+}
