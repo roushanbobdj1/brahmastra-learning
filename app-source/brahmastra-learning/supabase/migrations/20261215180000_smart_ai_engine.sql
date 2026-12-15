@@ -148,7 +148,7 @@ begin
 end $$;
 
 create function public.stage_smart_practice(job_key uuid, candidates jsonb, failure_code text default null)
-returns void language plpgsql security definer set search_path='' as $
+returns void language plpgsql security definer set search_path='' as $$
 declare job learning_private.smart_practice_jobs%rowtype;
 begin
  if auth.role()<>'service_role' then raise exception 'Service role required'; end if;
@@ -161,7 +161,7 @@ begin
  else
   update learning_private.smart_practice_jobs set status='failed',drafts=null,finished_at=now(),error_code=left(failure_code,120) where id=job.id;
  end if;
-end $;
+end $$;
 revoke all on function public.stage_smart_practice(uuid,jsonb,text) from public,anon,authenticated;
 grant execute on function public.stage_smart_practice(uuid,jsonb,text) to service_role;
 
