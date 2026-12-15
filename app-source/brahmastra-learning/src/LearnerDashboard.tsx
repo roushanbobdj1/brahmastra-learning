@@ -74,7 +74,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
           {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{<UiText text={attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}/>}</span><span><UiText text={"Mixed exercises · Learning notes · 80% to pass"}/></span></div>}
           {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} <UiText text="steps passed today"/></strong> · {pace.minutes} <UiText text="min plan"/></span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} <UiText text="study days left at your selected pace, if you pass every step."/></span></div>}
           <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
-            {complete ? 'View progress' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
+            {<UiText text={complete ? 'View progress' : practiceLabel}/>}<ArrowRight size={18} aria-hidden="true"/>
           </button>
         </div>
         <div className="learning-art" aria-hidden="true">

@@ -73,22 +73,22 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
     description={placement ? t('Answer 10 questions at your selected level. Your work is saved across devices.')
       : `${t('Step')} ${overview.step} · ${t(overview.level)}. ${t(mastery?'Review the whole level. Score at least 80% in each selected language to advance.':'10 questions · 80% to pass.')} ${pace?`${pace.passed_today}/${pace.daily_steps} ${t('steps passed today')}.`:''} ${t('Your work stays saved until you pass.')}`} error={error}>
     {(placement||remaining>0)&&<button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'));}}>
-      {busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions'} <ArrowRight size={19} aria-hidden="true"/>
+      {t(busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions')} <ArrowRight size={19} aria-hidden="true"/>
     </button>}
     {!placement&&remaining===0&&<p><UiText text={"Daily goal complete. Your next step opens on your next study day."}/></p>}
   </PracticeStage>;
   if (!placement && 'finished' in active && active.finished) return <PracticeStage
     title={t(active.passed ? (active.mastery?'Level mastered!':'Step passed') : (active.mastery?'Try the mastery check again':'Try this step again'))}
-    description={`${active.score}/${active.items.length} correct · ${t(active.passed ? remaining>0?'Great work! Continue to your next step today.':'Daily goal complete. Your next step opens on your next study day.' : active.mastery?'At least 80% in each assigned language is required. Try a fresh level review.':'You can retry today with a fresh mix.')}`} error={error}>
+    description={`${active.score}/${active.items.length} ${t('correct')} · ${t(active.passed ? remaining>0?'Great work! Continue to your next step today.':'Daily goal complete. Your next step opens on your next study day.' : active.mastery?'At least 80% in each assigned language is required. Try a fresh level review.':'You can retry today with a fresh mix.')}`} error={error}>
     {pace&&<p>{pace.passed_today}/{pace.daily_steps} <UiText text="steps passed today"/> · {remaining} <UiText text="remaining"/></p>}
     {remaining>0 && <button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc('begin_practice'));}}>
       {active.passed?<><ArrowRight size={18} aria-hidden="true"/> {<UiText text={pace?.next_mastery?'Start mastery check':'Next step'}/>}</>:<><RotateCcw size={18} aria-hidden="true"/> <UiText text={"Retry"}/> {<UiText text={active.mastery?'mastery check':'step'}/>}</>}
     </button>}
   </PracticeStage>;
   if (index >= items.length) return <PracticeStage title={t(placement ? 'Level check complete' : 'All questions answered')}
-    description={placement ? `${overview.placement?.score ?? 0}/10 correct · Starting at ${overview.placement?.result_level ?? overview.level}` : t('Submit to see your score.')} error={error}>
+    description={placement ? `${overview.placement?.score ?? 0}/10 ${t('correct')} · ${t('Starting at')} ${t(overview.placement?.result_level ?? overview.level)}` : t('Submit to see your score.')} error={error}>
     {!placement && <button className="button practice-start" disabled={busy} onClick={() => {sound('tap');void run(async()=>{const result=await studyRpc<PracticeOverview>('finish_practice',{attempt_id:overview.attempt?.id});sound(result.attempt?.passed?'pass':'retry');});}}>
-      {busy ? 'Submitting…' : 'Submit practice'} <Check size={19} aria-hidden="true"/>
+      {t(busy ? 'Submitting…' : 'Submit practice')} <Check size={19} aria-hidden="true"/>
     </button>}
   </PracticeStage>;
 

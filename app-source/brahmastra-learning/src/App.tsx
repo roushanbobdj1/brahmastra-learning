@@ -168,12 +168,12 @@ function Learner({ session }: { session: Session }) {
   if (error) return <OfflinePage key={userId} owner={userId} standalone onBack={()=>void reload()}/>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
-  if (!overview) return <StartupLoader message="Loading progress…"/>;
+  if (!overview) return <StartupLoader message={t('Loading progress…')}/>;
   if (!overview.placed) return <UiLanguageProvider language={plan.language}><main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main></UiLanguageProvider>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
   if (overview.placement?.score != null && !localStorage.getItem(placementKey)) return <UiLanguageProvider language={plan.language}><main className="onboarding-main">
-    <section className="panel study-focus"><h1><UiText text={"Your level check"}/></h1><p>{overview.placement.score}/10 correct</p>
-      <p>Starting at {overview.placement.result_level} step 1.</p>
+    <section className="panel study-focus"><h1><UiText text={"Your level check"}/></h1><p>{overview.placement.score}/10 {t('correct')}</p>
+      <p>{t('Starting at')} {t(overview.placement.result_level ?? '')} {t('step')} 1.</p>
       <button className="button primary" onClick={() => { localStorage.setItem(placementKey,'1'); void reload(); }}><UiText text={"Continue to Home"}/> <ArrowRight size={17}/></button>
     </section></main></UiLanguageProvider>;
   const current = Math.min(overview.step,150);

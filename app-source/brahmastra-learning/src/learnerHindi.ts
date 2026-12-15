@@ -267,5 +267,16 @@ export const hindiCore:Record<string,string>={
   "Please wait…": "कृपया प्रतीक्षा करें…",
   "Verify": "सत्यापित करें",
   "Send sign-in email": "साइन इन ईमेल भेजें",
-  "Ready to learn something new?": "कुछ नया सीखने के लिए तैयार?"
+  "Ready to learn something new?": "कुछ नया सीखने के लिए तैयार?",
+  "Review today’s practice": "आज का अभ्यास दोहराएँ",
+  "Continue today’s practice": "आज का अभ्यास जारी रखें",
+  "Start today’s practice": "आज का अभ्यास शुरू करें",
+  "Resume saved practice": "सहेजा अभ्यास जारी रखें",
+  "correct": "सही",
+  "Starting at": "शुरुआत",
+  "From Beginner to Master: approximately": "शुरुआती से विशेषज्ञ तक: लगभग",
+  "successful study days at this pace, if every step is passed. For 15 or 45 minutes, alternate the lower and higher step goal on successful study days. Time is a planning estimate, not a timer. A daily goal is locked once practice starts; changes apply on your next study day.": "सफल अध्ययन दिवस इस गति से, यदि सभी चरण पास हों। 15 या 45 मिनट के लिए सफल अध्ययन दिवसों पर कम और अधिक चरण लक्ष्य बारी-बारी से लागू होंगे। समय योजना का अनुमान है, टाइमर नहीं। अभ्यास शुरू होने पर दैनिक लक्ष्य तय हो जाता है; बदलाव अगले अध्ययन दिवस से लागू होंगे।",
+  "Today’s practice complete": "आज का अभ्यास पूरा",
+  "Continue learning": "सीखना जारी रखें",
+  "Start learning": "सीखना शुरू करें"
 };

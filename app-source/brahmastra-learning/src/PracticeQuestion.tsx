@@ -109,7 +109,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
     <div className="practice-question-body">
       <div className="practice-hero">
         <div className="practice-hero-copy">
-          <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : 'English'} · {item.format==='paired'?'Combined MCQ':item.type==='mcq'?'MCQ':item.type==='fill'?'Fill in the blank':item.type==='arrangement'?'Word order':item.type==='matching'?'Matching':item.type==='translation'?'Translation':'Meaning'}</span>
+          <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : t('English')} · {t(item.format==='paired'?'Combined MCQ':item.type==='mcq'?'MCQ':item.type==='fill'?'Fill in the blank':item.type==='arrangement'?'Word order':item.type==='matching'?'Matching':item.type==='translation'?'Translation':'Meaning')}</span>
           <h1 id="practice-question" tabIndex={-1} ref={heading} lang={item.language}>{item.prompt}</h1>
         </div>
         <PencilSticker/>
@@ -176,9 +176,9 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         {error && <p className="inline-error" role="alert">{error}</p>}
         <div className="practice-form-actions">
           {feedback ? <button className="button practice-action" type="button" onClick={next}>
-            {index + 1 === total ? 'Finish questions' : 'Next question'} <ArrowRight size={19} aria-hidden="true"/>
+            {t(index + 1 === total ? 'Finish questions' : 'Next question')} <ArrowRight size={19} aria-hidden="true"/>
           </button> : <button className="button practice-action" data-checking={busy||undefined} disabled={busy || !ready} aria-busy={busy}>
-            {busy ? 'Checking…' : 'Check answer'} {busy?<LoaderCircle className="practice-check-spinner" size={19} aria-hidden="true"/>:<Check size={19} aria-hidden="true"/>}
+            {t(busy ? 'Checking…' : 'Check answer')} {busy?<LoaderCircle className="practice-check-spinner" size={19} aria-hidden="true"/>:<Check size={19} aria-hidden="true"/>}
           </button>}
         </div>
         <span className={busy&&slowCheck&&!feedback?'practice-check-status':'practice-check-status sr-only'} role="status" aria-live="polite">
