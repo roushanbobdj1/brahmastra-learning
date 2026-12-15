@@ -51,7 +51,7 @@ assert.equal(rejected.calls.find(c=>c.name==='finish_smart_practice').args.draft
 
 const editorial=await handler('editorial-ai/index.ts',{model:'gemini-3.6-flash',plan:[{category:'gk',count:1,levels:[]}],
  provider:(_url,_body,n)=>n===1 ? Response.json({}, {status:429}) : candidate([{prompt:'Which is the largest ocean?',options:['Pacific','Arctic','Indian','Atlantic'],answer:0,explanation:'The Pacific is the largest ocean.',topic:'World geography',level:'Beginner'}])});
-assert.equal(editorial.status,200);
+assert.equal(editorial.status,429,'Explicit provider throttling is surfaced without fallback');
 assert.equal(editorial.requests.length,1,'429 must not trigger model fallback');
 assert.equal(editorial.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.candidates.length,0);
 
