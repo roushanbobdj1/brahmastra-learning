@@ -39,7 +39,8 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
       - name: Install WebKit browser engine
         if: matrix.engine == 'webkit'
-        run: "$RUNNER_TEMP/brahmastra-browser/node_modules/.bin/playwright-core" install --with-deps webkit
+        run: |
+          "$RUNNER_TEMP/brahmastra-browser/node_modules/.bin/playwright-core" install --with-deps webkit
       - run: node tests/ui-smoke.mjs
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
