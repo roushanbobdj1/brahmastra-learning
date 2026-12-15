@@ -1,3 +1,4 @@
+import { playSound } from './appSound';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CloudSun, ExternalLink, Newspaper, RefreshCw, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { studyRpc } from './study';
@@ -48,7 +49,14 @@ export function CurrentAffairs() {
   async function answer(question:Question,selected:number) {
     if (question.selected!==undefined || busy!==null) return;
     setBusy(question.id); setError('');
-    try { setEdition(await studyRpc<Edition>('answer_current_affair',{question_id:question.id,selected_option:selected})); }
+    try {
+      const updated = await studyRpc<Edition>('answer_current_affair',{question_id:question.id,selected_option:selected});
+      setEdition(updated);
+      const graded = updated.questions.find(item => item.id === question.id);
+      if (graded?.answer !== undefined && graded.selected !== undefined) {
+        playSound(updated.questions.length === 10 && updated.questions.every(item => item.selected !== undefined) ? 'finish' : graded.selected === graded.answer ? 'correct' : 'wrong');
+      }
+    }
     catch (failure) { setError(message(failure)); }
     finally { setBusy(null); }
   }

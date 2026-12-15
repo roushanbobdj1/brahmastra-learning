@@ -4,7 +4,9 @@ import { studyRpc } from './study';
 import { message } from './ui';
 import { PencilSticker, PracticeQuestion, type PracticeResponse } from './PracticeQuestion';
 import './practice.css';
-import { playPracticeSound,readPracticeVolume,savePracticeVolume,type PracticeCue } from './practiceSound';
+import { playPracticeSound, type PracticeCue } from './practiceSound';
+import { setSoundVolume, toggleSound } from './appSound';
+import { useSoundVolume } from './useSoundVolume';
 import { Volume2,VolumeX } from 'lucide-react';
 
 export type PracticeItem = {
@@ -25,10 +27,10 @@ export function Practice({ overview, reload, placement = false }: {
   overview: PracticeOverview; reload: () => Promise<void>; placement?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
-  const [volume,setVolume]=useState(readPracticeVolume);
+  const volume=useSoundVolume();
   const sounded=useRef(new Set<string>());
-  const sound=(cue:PracticeCue)=>playPracticeSound(cue,volume);
-  const soundControl=<div className="practice-sound"><button type="button" className="text-button" aria-label={volume?'Mute practice sounds':'Unmute practice sounds'} onClick={()=>{const v=volume?0:.8;setVolume(v);savePracticeVolume(v);playPracticeSound('tap',v);}}>{volume?<Volume2 size={19}/>:<VolumeX size={19}/>}</button><label>Sound <input aria-label="Practice sound volume" type="range" min={0} max={1} step={.1} value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);savePracticeVolume(v);}}/></label></div>;
+  const sound=(cue:PracticeCue)=>playPracticeSound(cue);
+  const soundControl=<div className="practice-sound" data-sound="off"><button type="button" className="text-button" aria-label={volume?'Mute app sounds':'Unmute app sounds'} onClick={toggleSound}>{volume?<Volume2 size={19}/>:<VolumeX size={19}/>}</button><label>App sound <input aria-label="App sound volume" type="range" min={0} max={1} step={.05} value={volume} onChange={e=>setSoundVolume(Number(e.target.value))} onPointerUp={()=>playPracticeSound('tap')} onKeyUp={()=>playPracticeSound('tap')}/></label></div>;
   const [error, setError] = useState('');
   const active = placement ? overview.placement : overview.attempt;
   const items = active?.items ?? [];

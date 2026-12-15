@@ -6,6 +6,8 @@ import { levels, type LearningPlan } from './types';
 import { message } from './ui';
 import { eligibleGameWords, grammarChoices, normalizeGameText, shuffleGameItems, wordChoices, type GameId, type GameLanguage } from './gameLogic';
 import { playGameSound } from './gameSound';
+import { toggleSound } from './appSound';
+import { useSoundVolume } from './useSoundVolume';
 
 const games = [
   { id:'match', name:'Word Match', icon:Brain, description:'Pick the right meaning.', prompt:'Every word has a story.', tone:'violet' },
@@ -23,7 +25,7 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   const [game, setGame] = useState<GameId | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('steady');
   const [language, setLanguage] = useState<GameLanguage>(plan.language === 'hi' ? 'hi' : 'en');
-  const [sound, setSound] = useState(() => localStorage.getItem('brahmastra-games-sound') !== 'off');
+  const sound = useSoundVolume() > 0;
   const [review, setReview] = useState(false);
   const [sessionVersion, setSessionVersion] = useState(0);
   const [history, setHistory] = useState<GameResult[]>([]);
@@ -48,7 +50,7 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   const selected = useMemo(() => game ? eligibleGameWords(game, available) : available, [game, available]);
   const active = games.find(entry => entry.id === game);
   function start(next: GameId) {
-    playGameSound('tap', sound);
+    playGameSound('tap');
     setGame(next); setReview(false); setSessionVersion(value => value + 1);
   }
   async function save(gameId: GameId, mode: Difficulty, score: number) {
@@ -67,16 +69,14 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
         <option value="steady">Steady · take your time</option><option value="challenge">Challenge · extra points</option></select></label>
         {plan.language === 'both' && <label>Word language<select value={language} onChange={event => { setLanguage(event.target.value as GameLanguage); setSessionVersion(value => value + 1); }}>
           <option value="en">English → हिन्दी</option><option value="hi">हिन्दी → English</option></select></label>}</div>
-      <button className="arcade-sound-toggle" type="button" aria-pressed={sound} onClick={() => {
-        const next = !sound; setSound(next); localStorage.setItem('brahmastra-games-sound', next ? 'on' : 'off'); playGameSound('tap', next);
-      }}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>} Sound {sound ? 'on' : 'off'}</button>
+      <button className="arcade-sound-toggle" type="button" data-sound="off" aria-label="Toggle app sound effects" aria-pressed={sound} onClick={toggleSound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>} App sound {sound ? 'on' : 'off'}</button>
     </div>
     {active ? <><button className="text-button arcade-back" onClick={() => setGame(null)}><ArrowLeft size={17}/> All games</button>
       <section className="panel study-focus arcade-play illustrated-arcade-play arcade-stage" data-tone={active.tone}>
         <div className="arcade-stage-heading"><span className="arcade-stage-icon"><active.icon size={27}/></span><div><span className="arcade-kicker">{review ? 'Revision round' : 'Fresh round'}</span>
           <h2>{active.name}</h2><p>{active.prompt}</p></div><button className="icon-button arcade-close" aria-label="Close game" onClick={() => setGame(null)}><X size={21}/></button></div>
         <GameSession key={`${game}-${difficulty}-${language}-${review}-${sessionVersion}`} game={active.id} difficulty={difficulty}
-          language={language} currentLevel={plan.start_level} words={selected} review={review} sound={sound} save={save}
+          language={language} currentLevel={plan.start_level} words={selected} review={review} save={save}
           again={() => setSessionVersion(value => value + 1)} revision={() => { setReview(true); setSessionVersion(value => value + 1); }}/>
       </section></>
       : <><div className="arcade-section-heading"><div><span className="arcade-kicker">Choose your challenge</span><h2>Pick a game</h2></div><span>About 2 minutes each</span></div>
@@ -95,8 +95,8 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   </div>;
 }
 
-function GameSession({ game, difficulty, language, currentLevel, words, review, sound, save, again, revision }: {
-  game: GameId; difficulty: Difficulty; language: GameLanguage; currentLevel: LearningPlan['start_level']; words: Word[]; review: boolean; sound: boolean;
+function GameSession({ game, difficulty, language, currentLevel, words, review, save, again, revision }: {
+  game: GameId; difficulty: Difficulty; language: GameLanguage; currentLevel: LearningPlan['start_level']; words: Word[]; review: boolean;
   save: (game: GameId, difficulty: Difficulty, score: number) => Promise<void>; again: () => void; revision: () => void;
 }) {
   const [seed] = useState(() => Math.floor(Math.random() * 0x7fffffff));
@@ -156,37 +156,37 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
   const scrambled = shuffleGameItems(tokens.map((_, index) => index), seed + round);
   useEffect(() => {
     if (game !== 'speed' || status !== 'playing' || verdict || finished) return;
-    if (remaining === 0) { setVerdict({ correct:false, detail:`Time's up. ${prompt} means ${target}.` }); playGameSound('wrong', sound); return; }
+    if (remaining === 0) { setVerdict({ correct:false, detail:`Time's up. ${prompt} means ${target}.` }); playGameSound('wrong'); return; }
     const timer = setTimeout(() => setRemaining(value => value - 1), 1000);
     return () => clearTimeout(timer);
-  }, [game, status, verdict, finished, remaining, prompt, target, sound]);
+  }, [game, status, verdict, finished, remaining, prompt, target]);
   useEffect(() => {
     if (flips.length !== 2 || game !== 'memory') return;
     const [first, second] = flips.map(index => cards[index]);
     const timer = setTimeout(() => {
       if (first.id === second.id) {
-        playGameSound('correct', sound);
+        playGameSound('correct');
         setMatches(current => [...current, first.id]);
         if (matches.length + 1 === questions.length) {
           setScore(Math.max(50, questions.length * 100 - (turns - questions.length) * 15));
-          setFinished(true); playGameSound('finish', sound);
+          setFinished(true); playGameSound('finish');
         }
-      } else playGameSound('wrong', sound);
+      } else playGameSound('wrong');
       setFlips([]);
     }, 600);
     return () => clearTimeout(timer);
-  }, [flips, game, cards, matches, questions.length, turns, sound]);
+  }, [flips, game, cards, matches, questions.length, turns]);
   useEffect(() => { if (finished) void persist(); }, [finished]);
   function grade(value: string, expected: string, detail: string) {
     if (verdict) return;
     const correct = normalizeGameText(value) === normalizeGameText(expected);
     if (correct) setScore(current => current + (difficulty === 'challenge' ? 150 : 100));
     setVerdict({ correct, detail:correct ? detail : `Correct answer: ${expected}. ${detail}` });
-    playGameSound(correct ? 'correct' : 'wrong', sound);
+    playGameSound(correct ? 'correct' : 'wrong');
   }
   function advance() {
-    playGameSound('tap', sound);
-    if (round + 1 >= questions.length) { setFinished(true); playGameSound('finish', sound); return; }
+    playGameSound('tap');
+    if (round + 1 >= questions.length) { setFinished(true); playGameSound('finish'); return; }
     setRound(value => value + 1); setVerdict(null); setTiles([]); setRemaining(difficulty === 'challenge' ? 8 : 15);
   }
   async function persist() {
@@ -213,7 +213,7 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
       const shown = flips.includes(index) || matches.includes(card.id);
       return <button key={`${card.id}-${index}`} className={shown ? 'revealed' : ''} disabled={shown || flips.length >= 2}
         aria-label={shown ? card.value : `Flip card ${index + 1}`}
-        onClick={() => { playGameSound('tap', sound); if (flips.length === 1) setTurns(value => value + 1); setFlips(current => [...current, index]); }}>
+        onClick={() => { playGameSound('tap'); if (flips.length === 1) setTurns(value => value + 1); setFlips(current => [...current, index]); }}>
         {shown ? card.value : <span aria-hidden="true">✦</span>}</button>;
     })}</div></div>;
   if (!word) return <div className="arcade-message">No questions are available for this round.</div>;
@@ -240,7 +240,7 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
     {game === 'sentence' && <><span className="arcade-kicker">English sentence puzzle</span><h3 className="arcade-question">Tap the words in the right order</h3>
       <div className="sentence-output arcade-sentence-output" aria-live="polite">{tiles.map(index => tokens[index]).join(' ') || 'Your sentence appears here…'}</div>
       <div className="arcade-word-tiles">{scrambled.map(index => <button className="button outline" key={index} disabled={tiles.includes(index) || Boolean(verdict)}
-        onClick={() => { playGameSound('tap', sound); setTiles(current => [...current, index]); }}>{tokens[index]}</button>)}</div>
+        onClick={() => { playGameSound('tap'); setTiles(current => [...current, index]); }}>{tokens[index]}</button>)}</div>
       <div className="device-actions"><button className="button outline" disabled={!tiles.length || Boolean(verdict)} onClick={() => setTiles(current => current.slice(0, -1))}>Undo</button>
         <button className="button primary" disabled={tiles.length !== tokens.length || Boolean(verdict)}
           onClick={() => grade(tiles.map(index => tokens[index]).join(' '), word.example.trim(), 'Read the whole sentence to check its word order.')}>Check sentence</button></div></>}

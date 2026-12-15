@@ -1,3 +1,4 @@
+import { playSound } from './appSound';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, CheckCircle2, CircleHelp, LockKeyhole, RotateCcw, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { studyRpc } from './study';
@@ -39,7 +40,7 @@ export function WordCourse() {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const graded = await studyRpc<Result>('word_course_grade', { picks: answers });
-      setResult(graded); setPhase('result');
+      setResult(graded); setPhase('result'); playSound(graded.passed ? 'pass' : 'retry');
       await reload();
     } catch (failure) { setError(message(failure)); }
     finally { setBusy(false); }

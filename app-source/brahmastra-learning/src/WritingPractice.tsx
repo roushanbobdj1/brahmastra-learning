@@ -1,3 +1,4 @@
+import { playSound } from './appSound';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardCheck, Copy, FilePenLine, Lock } from 'lucide-react';
 import {
@@ -270,6 +271,7 @@ function ApplicationTest({ language, lesson, goBack, onGraded }: {
       }
       onGraded(data.passedLevels);
       setResult(data);
+      playSound(data.score >= passScore ? 'pass' : 'retry');
     } catch {
       setError(labels.errors.unavailable);
     } finally {

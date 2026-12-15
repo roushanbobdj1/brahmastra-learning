@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Bell, CalendarClock, Check, Download, Globe, UserRound } from 'lucide-react';
+import { Bell, CalendarClock, Check, Download, Globe, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { disableDevicePush, enableDevicePush, remoteTest, saveProfile, saveReminder, supabase, vapidKey, worker } from './api';
 import type { Profile, Reminder } from './types';
 import { message } from './ui';
+import { playSound, setSoundVolume, toggleSound } from './appSound';
+import { useSoundVolume } from './useSoundVolume';
 
 const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -12,6 +14,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
   notify: (message: string) => void; install: () => void; installed: boolean; account: () => void; placement: () => void;
 }) {
   const [draft, setDraft] = useState(profile);
+  const soundVolume = useSoundVolume();
   const [schedule, setSchedule] = useState({ ...reminder, local_time: reminder.local_time.slice(0, 5) });
   const [profileSaving, setProfileSaving] = useState(false);
   const [reminderSaving, setReminderSaving] = useState(false);
@@ -88,6 +91,14 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
 
   return <div className="detail">
     <div className="intro"><h1>Profile & reminders</h1><p>Edit your learning preferences, study schedule and account.</p></div>
+
+    <section className="panel settings-panel form-stack" data-sound="off">
+      <div className="settings-title"><span className="row-icon violet">{soundVolume > 0 ? <Volume2 size={21}/> : <VolumeX size={21}/>}</span><div><h2>Sound effects</h2><p>One setting for navigation, questions, games and all learning screens. Saved on this device.</p></div></div>
+      <label className="toggle-line"><span>Enable sound effects</span><input type="checkbox" checked={soundVolume > 0} onChange={toggleSound}/></label>
+      <label>Sound volume · {Math.round(soundVolume * 100)}%<input type="range" aria-label="Sound effects volume" min={0} max={1} step={.05} value={soundVolume} onChange={event => setSoundVolume(Number(event.target.value))} onPointerUp={() => playSound('tap')} onKeyUp={() => playSound('tap')}/></label>
+      <div className="device-actions"><button type="button" className="button outline" disabled={!soundVolume} onClick={() => playSound('correct')}><Volume2 size={17}/> Test sound</button></div>
+      <p>Changes apply immediately. Voice and pronunciation audio are not affected.</p>
+    </section>
 
     <form className="panel settings-panel form-stack" onSubmit={updateSchedule}>
       <div className="settings-title"><span className="row-icon peach"><CalendarClock size={21} /></span><div><h2>Study reminder</h2><p>{userId && vapidKey ? 'Schedule push reminders on enabled devices.' : 'Guest schedules can remind you while the app is open.'}</p></div></div>

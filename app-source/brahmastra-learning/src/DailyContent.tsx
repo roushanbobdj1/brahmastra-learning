@@ -1,3 +1,4 @@
+import { playSound } from './appSound';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, BookOpen, Brain, Check, ChevronDown, Compass, Globe2, Lightbulb, Search, Sparkles, Star, Trophy } from 'lucide-react';
 import type { Article, WordReview } from './types';
@@ -138,7 +139,7 @@ function VocabularyTest({ edition, done }: { edition: Edition; done: () => Promi
   const [working, setWorking] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(''); setWorking(true);
-    try { setResult(await studyRpc<WordResult>('study_grade_words', { selected_day: edition.day, picks: answers })); await done(); }
+    try { setResult(await studyRpc<WordResult>('study_grade_words', { selected_day: edition.day, picks: answers })); playSound('finish'); await done(); }
     catch (failure) { setError(message(failure)); }
     finally { setWorking(false); }
   }
@@ -174,7 +175,7 @@ export function DailyKnowledge() {
   useEffect(() => { setCategory(''); setAnswers({}); setCompleted([]); setIssue(''); }, [selected]);
   async function complete(article: Topic) {
     if (!edition) return;
-    try { await studyRpc('study_mark_knowledge', { selected_day: edition.day, article_key: article.id }); setCompleted(current => [...current,article.id]); }
+    try { await studyRpc('study_mark_knowledge', { selected_day: edition.day, article_key: article.id }); setCompleted(current => [...current,article.id]); playSound('correct'); }
     catch (failure) { setIssue(message(failure)); }
   }
   const topics = edition?.knowledge.filter(topic => !category || topic.category===category) ?? [];
@@ -203,7 +204,7 @@ export function DailyKnowledge() {
           {topic.paragraphs.map((part,index) => <p key={index}>{part}</p>)}<p><strong>Try it</strong> {topic.action}</p>
           {topic.practice && <fieldset><legend>{topic.practice.prompt}</legend>{topic.practice.options.map((option,index) =>
             <label key={option}><input type="radio" name={topic.id} checked={answers[topic.id]===index}
-              onChange={() => setAnswers({ ...answers,[topic.id]:index })}/>{option}</label>)}
+              onChange={() => { setAnswers({ ...answers,[topic.id]:index }); playSound(index === topic.practice?.answer ? 'correct' : 'wrong'); }}/>{option}</label>)}
             {answers[topic.id]!==undefined && <p role="status"><strong>{answers[topic.id]===topic.practice.answer ? 'Correct' : 'Correct answer: '+topic.practice.options[topic.practice.answer]}</strong> {topic.practice.explanation}</p>}</fieldset>}
           <CurrentAffairsSource {...topic}/></details>
         <button className={finished ? 'button outline' : 'button primary'} disabled={finished} onClick={() => void complete(topic)}>{finished ? <><Check size={17}/> Completed</> : <>Mark as completed <ArrowRight size={16}/></>}</button>

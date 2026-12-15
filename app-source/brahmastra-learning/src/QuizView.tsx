@@ -1,3 +1,4 @@
+import { playSound } from './appSound';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { loadQuiz, submitQuiz } from './api';
@@ -49,7 +50,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     if (!quiz) return;
     setWorking(true);
     setError('');
-    try { setResult(await submitQuiz(userId, quiz, choices, mode)); onFinish(); }
+    try { const graded = await submitQuiz(userId, quiz, choices, mode); setResult(graded); playSound('finish'); onFinish(); }
     catch (failure) { setError(message(failure)); }
     finally { setWorking(false); }
   }
