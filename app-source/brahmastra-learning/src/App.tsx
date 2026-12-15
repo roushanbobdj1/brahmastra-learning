@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X, Newspaper } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X, Newspaper, CloudDownload } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
@@ -11,6 +11,8 @@ import { DailyKnowledge } from './DailyContent';
 import { WordCourse } from './WordCourse';
 import { Games } from './Games';
 import { Settings } from './Settings';
+import { OfflinePage, useOnline } from './OfflinePage';
+import { forgetOfflineOwner, guestOwner, savedOfflineOwner, syncOffline } from './offlineStore';
 import { WritingPractice } from './WritingPractice';
 import { Leaderboard } from './Leaderboard';
 import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
@@ -33,6 +35,7 @@ const navigation = [
   { id: 'games', label: 'Games', icon: Gamepad2 },
   { id: 'progress', label: 'Progress', icon: Trophy },
   { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
+  { id: 'offline', label: 'Offline & Downloads', icon: CloudDownload },
   { id: 'settings', label: 'Profile', icon: Settings2 },
 ] as const;
 type Section = typeof navigation[number]['id'] | 'setup';
@@ -45,16 +48,21 @@ function route(): Section {
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(!supabase);
+  const online=useOnline();
+  const [offlineOpen,setOfflineOpen]=useState(()=>!navigator.onLine);
+  useEffect(()=>{if(!online)setOfflineOpen(true);},[online]);
+  useEffect(()=>{if(!online||!session)return;const owner=session.user.id;const saved=savedOfflineOwner();if(saved&&saved!==owner)forgetOfflineOwner();const sync=()=>{if(!document.hidden)void syncOffline(owner).catch(()=>undefined);};sync();window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);};},[online,session?.user.id]);
   useEffect(() => {
     if (!supabase) return;
-    const subscription = supabase.auth.onAuthStateChange((_event, current) => { setSession(current); setReady(true); }).data.subscription;
-    void supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
+    const subscription = supabase.auth.onAuthStateChange((event, current) => { if(event==='SIGNED_OUT'&&navigator.onLine)forgetOfflineOwner();setSession(current); setReady(true); }).data.subscription;
+    void supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); }).catch(()=>setReady(true));
     return () => subscription.unsubscribe();
   }, []);
+  if (offlineOpen || !online) { const owner=session?.user.id??(!online?savedOfflineOwner():null)??guestOwner;return <OfflinePage key={owner} owner={owner} standalone onBack={()=>{if(navigator.onLine){setOfflineOpen(false);if(!ready)location.reload();}}}/>; }
   if (!ready) return <StartupLoader message="Opening Brahmastra…"/>;
   if (!session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26}/></span>
     <h1>Brahmastra</h1><p>Build English and Hindi skills with daily questions and 150 progression steps.</p>
-    <span>Learn · Practise · Progress</span></div><div className="panel login-panel"><h2>Sign in to begin</h2><Account session={null}/></div></div>;
+    <span>Learn · Practise · Progress</span></div><div className="panel login-panel"><h2>Sign in to begin</h2><Account session={null}/><button className="button outline" onClick={()=>setOfflineOpen(true)}><CloudDownload size={17}/> Offline starter lessons</button></div></div>;
   return <SignedIn key={session.user.id} session={session}/>;
 }
 
@@ -62,7 +70,7 @@ function SignedIn({ session }: { session: Session }) {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [error, setError] = useState('');
   useEffect(() => { void checkAdmin().then(setAdmin).catch(failure => setError(message(failure))); }, []);
-  if (error) return <main className="onboarding-main"><section className="panel"><h1>Account access could not be checked</h1><p role="alert">{error}</p></section></main>;
+  if (error) return <OfflinePage key={session.user.id} owner={savedOfflineOwner()===session.user.id?session.user.id:guestOwner} standalone onBack={()=>location.reload()}/>;
   if (admin === null) return <StartupLoader message="Checking your account…"/>;
   if (admin) return <div className="admin-shell"><header className="admin-topbar"><strong>Brahmastra · Content Studio</strong>
     <button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}>Sign out</button></header>
@@ -121,8 +129,7 @@ function Learner({ session }: { session: Session }) {
     window.scrollTo(0,0);
   }
   if (!ready) return <StartupLoader message="Loading your learning plan…"/>;
-  if (error) return <main className="onboarding-main"><section className="panel"><h1>Learning data could not load</h1><p role="alert">{error}</p>
-    <button className="button primary" onClick={() => void reload()}>Retry</button></section></main>;
+  if (error) return <OfflinePage key={userId} owner={userId} standalone onBack={()=>void reload()}/>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
   if (!overview) return <StartupLoader message="Loading progress…"/>;
@@ -171,8 +178,9 @@ function Learner({ session }: { session: Session }) {
       {section === 'leaderboard' && <Leaderboard opted={plan.leaderboard} settings={() => navigate('setup')}/>}
       {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}
         back={() => navigate('settings')} saved={async () => { await reload(); navigate('settings'); setNotice('Preferences saved for future assignments.'); }}/>}
+      {section === 'offline' && <OfflinePage key={userId} owner={userId} vocabulary={vocabulary} allowDownload onBack={()=>navigate('home')}/>}
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
-        notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')}/>}
+        notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
       <footer className="footer">Brahmastra Learning Studio</footer></div></main>
       {notice && <div className="toast" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>Close</button></div>}
       {account && <AccountDialog session={session} onClose={() => setAccount(false)}/>}
@@ -210,7 +218,7 @@ function Account({ session }: { session: Session | null }) {
     finally { setPending(false); }
   }
   if (session) return <div className="form-stack"><p>Signed in as {session.user.email}</p><button className="button outline" disabled={pending} onClick={async () => {
-    setPending(true); await disableDevicePush().catch(() => undefined); await supabase?.auth.signOut({ scope:'local' }); setPending(false);
+    setPending(true); forgetOfflineOwner(); await disableDevicePush().catch(() => undefined); await supabase?.auth.signOut({ scope:'local' }); setPending(false);
   }}>Sign out</button></div>;
   return <form className="form-stack" onSubmit={submit}><p>{sent ? 'Check your email and enter the verification code.' : 'Use the same email on all your devices.'}</p>
     {!sent ? <label>Email<input required type="email" value={email} onChange={event => setEmail(event.target.value.trim())}/></label>

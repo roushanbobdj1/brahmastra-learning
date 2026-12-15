@@ -9,9 +9,9 @@ import { useSoundVolume } from './useSoundVolume';
 
 const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export function Settings({ userId, email, profile, reminder, refresh, notify, install, installed, account, placement }: {
+export function Settings({ userId, email, profile, reminder, refresh, notify, install, installed, account, placement, offline }: {
   userId: string | null; email?: string; profile: Profile; reminder: Reminder; refresh: () => Promise<void>;
-  notify: (message: string) => void; install: () => void; installed: boolean; account: () => void; placement: () => void;
+  notify: (message: string) => void; install: () => void; installed: boolean; account: () => void; placement: () => void; offline: () => void;
 }) {
   const [draft, setDraft] = useState(profile);
   const soundVolume = useSoundVolume();
@@ -145,6 +145,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
       <button className="button outline" onClick={account}>{email ? 'Manage account' : 'Sign in'}</button>
       {!installed && <button className="button outline install-setting" onClick={install}><Download size={17} /> Install app</button>}
     </section>
+    <section className="panel settings-panel"><div className="settings-title"><span className="row-icon mint"><Download size={21}/></span><div><h2>Offline & Downloads</h2><p>Download study packs, practise without internet and sync your personal activity.</p></div></div><button className="button primary" onClick={offline}>Open Offline Center</button></section>
     <details className="panel settings-panel learner-help">
       <summary>Help with getting started</summary>
       <dl>
