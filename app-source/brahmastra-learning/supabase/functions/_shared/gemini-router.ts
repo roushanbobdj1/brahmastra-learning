@@ -2,7 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import { geminiFetch } from './gemini-usage.ts';
 
 const questionKey = () => Deno.env.get('GEMINI_QUESTION_API_KEY') || Deno.env.get('GEMINI_API_KEY') || '';
-export const hasGeminiKey = () => Boolean(questionKey());
+const keyFor = (feature: string) => feature === 'current-affairs-daily' ? Deno.env.get('GEMINI_VOICE_API_KEY') || '' : questionKey();
+export const hasGeminiKey = (feature = '') => Boolean(keyFor(feature));
 
 const client = () => createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
   { auth: { persistSession: false } });
@@ -31,10 +32,10 @@ async function pause(roleKey: string, response: Response) {
 }
 
 export async function routedGeminiFetch(feature: string, model: string, url: string, init: RequestInit) {
-  const key = questionKey();
-  if (!key) return Response.json({ error: 'Gemini question key is unavailable' }, { status: 503 });
+  const key = keyFor(feature);
+  if (!key) return Response.json({ error: 'Gemini key is unavailable' }, { status: 503 });
   // Writing uses a text model with its own quota.
-  const roleKey = feature === 'application-writing' ? `writing:question:${model}` : 'question';
+  const roleKey = feature === 'current-affairs-daily' ? 'voice' : feature === 'application-writing' ? `writing:question:${model}` : 'question';
   if (await cooldown(roleKey) > Date.now())
     return Response.json({ error: 'Gemini question account is cooling down' }, { status: 429 });
   const headers = new Headers(init.headers);

@@ -44,7 +44,10 @@ try {
   env.GEMINI_API_KEY = '';
   calls.length = 0;
   assert.equal(exports.hasGeminiKey(), false, 'Reserved voice key does not enable question work');
+  assert.equal(exports.hasGeminiKey('current-affairs-daily'), true);
   assert.equal((await invoke()).status, 503);
   assert.deepEqual(calls, [], 'Reserved voice key must never be used');
-  console.log('PASS question key routing, cooldown recovery and reserved voice key isolation.');
+  assert.equal((await invoke('current-affairs-daily')).status, 200);
+  assert.deepEqual(calls, ['voice'], 'Current affairs must use the separate Gemini account');
+  console.log('PASS question key routing, cooldown recovery and current affairs voice key routing.');
 } finally { Date.now = realNow; }

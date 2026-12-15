@@ -15,3 +15,6 @@ verify_jwt = false
 
 [functions.application-writing]
 verify_jwt = false
+
+[functions.current-affairs-daily]
+verify_jwt = false

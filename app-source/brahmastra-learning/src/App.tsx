@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X, Newspaper } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
 import { NewSetup } from './NewSetup';
 import { QuizView } from './QuizView';
+import { CurrentAffairs } from './CurrentAffairs';
 import { DailyKnowledge } from './DailyContent';
 import { WordCourse } from './WordCourse';
 import { Games } from './Games';
@@ -24,6 +25,7 @@ const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ def
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'practice', label: 'Practice', icon: Target },
+  { id: 'current-affairs', label: 'Current Affairs', icon: Newspaper },
   { id: 'quiz', label: 'Daily Quiz', icon: ListChecks },
   { id: 'knowledge', label: 'GK & Skills', icon: Lightbulb },
   { id: 'words', label: 'Daily Words', icon: Sparkles },
@@ -34,7 +36,7 @@ const navigation = [
   { id: 'settings', label: 'Profile', icon: Settings2 },
 ] as const;
 type Section = typeof navigation[number]['id'] | 'setup';
-const mobilePrimary: Section[] = ['home', 'practice', 'quiz', 'games'];
+const mobilePrimary: Section[] = ['home', 'current-affairs', 'quiz', 'games'];
 function route(): Section {
   const key = location.hash.slice(1);
   return key === 'setup' || navigation.some(item => item.id === key) ? key as Section : 'home';
@@ -142,7 +144,7 @@ function Learner({ session }: { session: Session }) {
     <aside className="sidebar"><button className="brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={24}/></span><strong>Brahmastra</strong></button>
       <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
       <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label,icon:Icon}) =>
-        <button key={id} className={section === id ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21}/><span>{label === 'Daily Quiz' ? 'Quiz' : label}</span></button>)}
+        <button key={id} className={section === id ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21}/><span>{label === 'Daily Quiz' ? 'Quiz' : label === 'Current Affairs' ? 'Current' : label}</span></button>)}
         <button className={mobileMenu || !mobilePrimary.includes(section) ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-label="More sections" aria-expanded={mobileMenu}
           aria-controls="mobile-more-menu" onClick={() => setMobileMenu(value => !value)}><Menu size={21}/><span>More</span></button></nav>
       {mobileMenu && <><button className="mobile-menu-shade" aria-label="Close more sections" onClick={() => setMobileMenu(false)}/>
@@ -158,6 +160,7 @@ function Learner({ session }: { session: Session }) {
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
+      {section === 'current-affairs' && <CurrentAffairs/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
         assignedStart={assignedStart} navigate={navigate} openWeekly={() => { setQuizMode('weekly'); navigate('quiz'); }}/>}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
