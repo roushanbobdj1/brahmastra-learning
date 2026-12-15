@@ -69,3 +69,12 @@ assert.equal(restored.getSoundVolume(), 1, 'Global preference wins after reload'
 assert.equal(changes, 6);
 unsubscribe();
 console.log('PASS global sound: legacy mute, volume persistence, first gesture, shared context, audible gain, deduplication and mute.');
+
+const [practice,question,settings,css]=await Promise.all(['Practice.tsx','PracticeQuestion.tsx','Settings.tsx','practice.css'].map(p=>readFile(new URL('../src/'+p,import.meta.url),'utf8')));
+assert.doesNotMatch(practice,/soundControl|practice-sound|App sound volume|useSoundVolume/,'No duplicate sound controls in practice');
+assert.doesNotMatch(question,/soundControl/);
+assert.doesNotMatch(css,/\.practice-sound/);
+assert.match(practice,/playPracticeSound\(cue\)/,'Practice sound still uses shared audio');
+assert.match(practice,/sound\(result\.correct\?/,'Correct/incorrect feedback remains');
+assert.match(settings,/Enable sound effects/,'Global sound preference retained');
+console.log('PASS practice uses global sound preferences without duplicate controls.');

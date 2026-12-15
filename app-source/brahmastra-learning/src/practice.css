@@ -348,10 +348,6 @@
   .practice-hero, .practice-pencil, .practice-art-spark, .practice-answers, .practice-feedback { animation: none; }
 }
 
-.practice-sound{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0;color:var(--muted,#697386)}
-.practice-sound label{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600}
-.practice-sound input[type=range]{width:92px;accent-color:var(--primary,#7658cf);cursor:pointer}
-.practice-sound button{display:grid;place-items:center;min-width:36px;min-height:36px}
 .practice-learning-note{border:1px solid color-mix(in srgb,var(--primary,#7658cf) 24%,transparent);border-radius:16px;background:color-mix(in srgb,var(--primary,#7658cf) 7%,transparent);padding:12px 15px;margin:0 0 14px}
 .practice-learning-note summary{display:flex;align-items:center;gap:9px;font-weight:700;cursor:pointer;list-style:none}
 .practice-learning-note summary::-webkit-details-marker{display:none}
