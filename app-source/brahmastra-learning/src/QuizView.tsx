@@ -1,4 +1,5 @@
 import { playSound } from './appSound';
+import { ChallengeBoard, ChallengeClock } from './ChallengeBoard';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { loadQuiz, submitQuiz } from './api';
@@ -7,9 +8,9 @@ import { CurrentAffairsSource, message } from './ui';
 import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
 
-export function QuizView({ period, mode, changeMode, profile, existing, userId, ready, onFinish }: {
+export function QuizView({ period, mode, changeMode, profile, existing, userId, ready, onFinish, onSettings }: {
   period: string; mode: QuizMode; changeMode: (mode: QuizMode) => void; profile: Profile;
-  existing?: Result; userId: string | null; ready: boolean; onFinish: () => void;
+  existing?: Result; userId: string | null; ready: boolean; onFinish: () => void; onSettings: () => void;
 }) {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [choices, setChoices] = useState<Record<string, number>>({});
@@ -23,6 +24,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   const [review, setReview] = useState<Quiz | null>(null);
   const [reviewError, setReviewError] = useState('');
   const [generateWeekly, setGenerateWeekly] = useState(false);
+  const [openDaily, setOpenDaily] = useState(false);
   useEffect(() => {
     if (!userId) return;
     let current = true;
@@ -38,13 +40,13 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   }
   const finalScore = result ?? quiz?.result ?? (quiz?.day === existing?.day ? existing : undefined);
   useEffect(() => {
-    if (!ready || (weekly && userId && !generateWeekly)) return;
+    if (!ready || (weekly && userId && !generateWeekly) || (!weekly && !openDaily)) return;
     let current = true;
     setError('');
     loadQuiz(userId, period, profile, mode).then((value) => { if (current) setQuiz(value); })
       .catch((failure: unknown) => { if (current) setError(message(failure)); });
     return () => { current = false; };
-  }, [ready, userId, period, mode, profile, reload, generateWeekly]);
+  }, [ready, userId, period, mode, profile, reload, generateWeekly, openDaily]);
 
   async function finish() {
     if (!quiz) return;
@@ -74,11 +76,13 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     {userId && history.length > 0 && <label className="edition-select">History<select value={review?.day ?? ''} onChange={event => void viewReview(event.target.value)}>
       <option value="">Current {weekly ? 'week' : 'day'}</option>{history.map(item => <option key={item.day} value={item.day}>{item.day} · {item.total==null ? 'Revision' : `${item.score}/${item.total}`}</option>)}
     </select></label>}
+    {!weekly && <a className="challenge-quick-link" href="#daily_quiz-leaderboard"><Trophy size={17}/> Today’s leaderboard</a>}
+    {!weekly && !openDaily && !review && <div className="challenge-start"><div><strong>Ready for today’s quiz challenge?</strong><p>Your timer starts when the questions open. Finish all ten to rank.</p></div><button className="button primary" onClick={() => setOpenDaily(true)}>Start / resume <ArrowRight size={17}/></button></div>}
     {userId && !review && !finalScore && (weekly || quiz) && <SkipOptionalActivity
       key={weekly ? period : quiz?.day} activity={weekly ? 'weekly_test' : 'daily_quiz'} edition={weekly ? period : quiz?.day}/>}
     {reviewError && <p className="inline-error" role="alert">{reviewError}</p>}
     {weekly && userId && !generateWeekly && !review && <button className="button primary" onClick={() => setGenerateWeekly(true)}>Open this week’s test</button>}
-    {!quiz && !review && !error && (!weekly || !userId || generateWeekly) && <p className="loading inline" role="status">{weekly && userId ? 'Preparing your weekly test…' : 'Loading questions…'}</p>}
+    {!quiz && !review && !error && ((!weekly && openDaily) || (weekly && (!userId || generateWeekly))) && <p className="loading inline" role="status">{weekly && userId ? 'Preparing your weekly test…' : 'Loading questions…'}</p>}
     {shownQuiz && shownScore && <>
       <div className="quiz-result panel illustrated-quiz-result"><span className="result-icon"><Trophy size={31} /></span><h2>{shownScore.score} out of {shownScore.total}</h2><p>{shownQuiz.day} · {Math.round(shownScore.score * 100 / shownScore.total)}%</p></div>
       {weekly && weak.length > 0 && <div className="panel study-focus"><h3>Topics to revise</h3><p>{weak.join(" · ")}</p></div>}
@@ -94,6 +98,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     {review?.revision && <div className="answer-review"><h2>Revision · {review.day}</h2>{review.questions.map(item =>
       <article className="panel" key={item.id}><div><h3>{item.prompt}</h3><p><strong>Correct answer</strong> {item.options[item.answer ?? -1]}</p>
       <p>{item.explanation}</p><CurrentAffairsSource {...item}/></div></article>)}</div>}
+    {!weekly && quiz && !review && !finalScore && <ChallengeClock timing={quiz.timing}/>}
     {quiz && question && !finalScore && !review && <section className="panel quiz-panel illustrated-quiz-panel">
       <div className="quiz-meta"><span><CircleHelp size={18} /> Question {position + 1} of {quiz.questions.length}</span>
         <span>{question.kind === 'hi' ? 'हिन्दी' : question.kind === 'en' ? 'English' : question.kind === 'gk' ? 'General knowledge' : 'Practical skills'}</span></div>
@@ -113,5 +118,6 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
           : <button className="button primary" disabled={working || Object.keys(choices).length !== quiz.questions.length} onClick={finish}>{working ? 'Submitting…' : weekly ? 'Submit test' : 'Submit quiz'} <Check size={18} /></button>}
       </div>
     </section>}
+    {!weekly && <ChallengeBoard kind="daily_quiz" refreshKey={finalScore ? 1 : 0} onSettings={onSettings}/>}
   </div>;
 }

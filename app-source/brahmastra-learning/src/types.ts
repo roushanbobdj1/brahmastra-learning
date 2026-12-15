@@ -37,7 +37,7 @@ export type Question = {
 
 export type QuestionWithAnswer = Question & { answer: number; explanation: string };
 
-export type Quiz = { day: string; questions: (Question & Partial<QuestionWithAnswer>)[]; revision?: boolean; result?: Result | null; edition?: string };
+export type Quiz = { day: string; questions: (Question & Partial<QuestionWithAnswer>)[]; revision?: boolean; result?: Result | null; edition?: string; timing?: import('./ChallengeBoard').ChallengeTiming | null };
 export type Result = {
   day: string;
   score: number;

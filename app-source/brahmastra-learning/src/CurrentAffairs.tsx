@@ -1,5 +1,6 @@
 import { playSound } from './appSound';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { ChallengeBoard, ChallengeClock, type ChallengeTiming } from './ChallengeBoard';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CloudSun, ExternalLink, Newspaper, RefreshCw, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { studyRpc } from './study';
 import { message } from './ui';
@@ -7,7 +8,7 @@ import { message } from './ui';
 type Question = { id:number; en:{question:string;options:string[]}; hi:{question:string;options:string[]};
   answer?:number; selected?:number; explanationEn?:string; explanationHi?:string;
   sourceUrl:string; sourceTitle:string; sourcePublishedOn:string };
-type Edition = { day:string; status:'ready'|'preparing'; questions:Question[] };
+type Edition = { day:string; status:'ready'|'preparing'; questions:Question[]; timing?:ChallengeTiming|null };
 
 function NewsBuddy({ mood='happy' }: { mood?: 'happy'|'thinking'|'wow' }) {
   return <svg className={`news-buddy news-buddy-${mood}`} viewBox="0 0 188 196" fill="none" role="img" aria-label="Smiling cartoon newspaper mascot">
@@ -34,23 +35,24 @@ function NewsBuddy({ mood='happy' }: { mood?: 'happy'|'thinking'|'wow' }) {
   </svg>;
 }
 
-export function CurrentAffairs() {
+export function CurrentAffairs({ onSettings }: { onSettings: () => void }) {
   const [edition,setEdition]=useState<Edition|null>(null);
   const [language,setLanguage]=useState<'en'|'hi'>('hi');
   const [busy,setBusy]=useState<number|null>(null);
   const [error,setError]=useState('');
   const [index,setIndex]=useState(0);
+  const [opening,setOpening]=useState(false);
   async function refresh() {
-    setError('');
-    try { setEdition(await studyRpc<Edition>('get_current_affairs')); }
+    setError(''); setOpening(true);
+    try { const updated=await studyRpc<Edition>('get_current_affairs'); setEdition(updated); setIndex(Math.max(0,updated.questions.findIndex(q=>q.selected===undefined))); }
     catch (failure) { setError(message(failure)); }
+    finally { setOpening(false); }
   }
-  useEffect(()=>{ void refresh(); },[]);
   async function answer(question:Question,selected:number) {
-    if (question.selected!==undefined || busy!==null) return;
+    if (!edition || question.selected!==undefined || busy!==null) return;
     setBusy(question.id); setError('');
     try {
-      const updated = await studyRpc<Edition>('answer_current_affair',{question_id:question.id,selected_option:selected});
+      const updated = await studyRpc<Edition>('answer_current_affair_for_day',{edition_day:edition.day,question_id:question.id,selected_option:selected});
       setEdition(updated);
       const graded = updated.questions.find(item => item.id === question.id);
       if (graded?.answer !== undefined && graded.selected !== undefined) {
@@ -84,9 +86,11 @@ export function CurrentAffairs() {
       </div>
     </section>
     {error && <div className="current-notice" role="alert"><CircleHelp size={24}/>{error}<button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Retry</button></div>}
-    {!edition && !error && <div className="current-notice"><span className="current-loading-sticker">✦</span>{language==='hi'?'आज की खबरें ला रहे हैं…':'Bringing today’s news…'}</div>}
+    <a className="challenge-quick-link" href="#current_affairs-leaderboard"><Trophy size={17}/>{language==='hi'?'आज की लीडरबोर्ड':'Today’s leaderboard'}</a>
+    {!edition && !error && <div className="challenge-start"><div><strong>{language==='hi'?'आज की चुनौती के लिए तैयार?':'Ready for today’s news challenge?'}</strong><p>{language==='hi'?'सवाल खोलते ही समय शुरू होगा। सभी 10 सवाल पूरे करें।':'Your timer starts when the questions open. Finish all ten to rank.'}</p></div><button className="button primary" disabled={opening} onClick={()=>void refresh()}>{opening?(language==='hi'?'लोड हो रहा है…':'Opening…'):(language==='hi'?'शुरू करें / जारी रखें':'Start / resume')}<ArrowRight size={17}/></button></div>}
     {edition?.status==='preparing' && <div className="current-notice"><BookOpen size={28}/><strong>{language==='hi'?'आज के सवाल तैयार हो रहे हैं':'Today’s questions are being prepared'}</strong><p>{language==='hi'?'थोड़ी देर में फिर देखें।':'Please check back shortly.'}</p><button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Refresh</button></div>}
     {current && <>
+      <ChallengeClock timing={edition?.timing} completed={complete} hindi={language==='hi'}/>
       <section className="current-journey" aria-label="Quiz progress">
         <div className="current-journey-head"><div><span className="current-section-label">{language==='hi'?'तुम्हारी यात्रा':'YOUR JOURNEY'}</span><strong>{answered}/10 {language==='hi'?'पूरे':'done'}</strong></div><span className="current-score-chip"><Star size={16} fill="currentColor"/> {correct} {language==='hi'?'सही':'correct'}</span></div>
         <div className="current-progress-track"><span style={{width:`${answered*10}%`}}/></div>
@@ -117,5 +121,6 @@ export function CurrentAffairs() {
         <button className="current-next" disabled={index===9} onClick={()=>setIndex(i=>i+1)}>{language==='hi'?'अगला सवाल':'Next question'}<ArrowRight size={18}/></button></div>
       {complete && <div className="current-complete" role="status"><span className="current-complete-stars" aria-hidden="true">✦ ★ ✦</span><Trophy size={40}/><div><strong>{language==='hi'?'आज की न्यूज़ यात्रा पूरी!':'News quest complete!'}</strong><p>{language==='hi'?'कल फिर मिलेंगे 10 नई खबरों के साथ।':'Come back tomorrow for ten new stories.'}</p></div><span className="current-complete-score">{correct}/10</span></div>}
     </>}
+    <ChallengeBoard kind="current_affairs" refreshKey={answered} onSettings={onSettings} hindi={language==='hi'}/>
   </div>;
 }

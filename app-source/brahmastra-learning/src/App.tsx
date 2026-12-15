@@ -160,10 +160,10 @@ function Learner({ session }: { session: Session }) {
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
-      {section === 'current-affairs' && <CurrentAffairs/>}
+      {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
         assignedStart={assignedStart} navigate={navigate} openWeekly={() => { setQuizMode('weekly'); navigate('quiz'); }}/>}
-      {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
+      {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()} onSettings={() => navigate('setup')}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <WordCourse/>}
       {section === 'writing' && <WritingPractice userId={userId}/>}
