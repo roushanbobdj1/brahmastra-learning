@@ -1,3 +1,4 @@
+import { useUiLanguage } from './learnerLanguage';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Clock3, Crown, Medal, Newspaper, RefreshCw, Sparkles, Star, Trophy } from 'lucide-react';
 import { studyRpc } from './study';
@@ -15,7 +16,9 @@ function duration(seconds: number) {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 
-export function ChallengeClock({ timing, completed = false, hindi = false }: { timing?: ChallengeTiming | null; completed?: boolean; hindi?: boolean }) {
+export function ChallengeClock({ timing, completed = false, hindi: existingHindi = false }: { timing?: ChallengeTiming | null; completed?: boolean; hindi?: boolean }) {
+  const displayLanguage=useUiLanguage();
+  const hindi=displayLanguage==='both'?existingHindi:displayLanguage==='hi';
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!timing || timing.finishedAt || completed) return;
@@ -53,7 +56,9 @@ function RankCard({ entry, slot, hindi }: { entry?: Entry; slot: number; hindi: 
   </article>;
 }
 
-export function ChallengeBoard({ kind, refreshKey, onSettings, hindi = false }: { kind: Challenge; refreshKey: number; onSettings: () => void; hindi?: boolean }) {
+export function ChallengeBoard({ kind, refreshKey, onSettings, hindi: existingHindi = false }: { kind: Challenge; refreshKey: number; onSettings: () => void; hindi?: boolean }) {
+  const displayLanguage=useUiLanguage();
+  const hindi=displayLanguage==='both'?existingHindi:displayLanguage==='hi';
   const [data, setData] = useState<Board | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
@@ -83,7 +88,7 @@ export function ChallengeBoard({ kind, refreshKey, onSettings, hindi = false }: 
   const total = data?.total_count ?? 0;
   const mine = data?.my_entry;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const title = kind === 'current_affairs' ? (hindi ? 'आज के न्यूज़ चैंपियन' : 'Current Affairs champions') : 'Daily Quiz champions';
+  const title = kind === 'current_affairs' ? (hindi ? 'आज के न्यूज़ चैंपियन' : 'Current Affairs champions') : (hindi?'दैनिक क्विज़ चैंपियन':'Daily Quiz champions');
   const listId = kind + '-full-rankings';
   const toggle = () => { setExpanded(v => !v); setPage(0); };
   function findMe() {
@@ -93,7 +98,7 @@ export function ChallengeBoard({ kind, refreshKey, onSettings, hindi = false }: 
   }
   return <section className="challenge-board" data-challenge={kind} aria-label={title}>
     <header className="challenge-banner"><div>
-      <span className="challenge-kicker">{kind === 'current_affairs' ? <Newspaper size={15}/> : <Sparkles size={15}/>} {hindi ? 'दैनिक न्यूज़ रैंकिंग' : 'DAILY CHAMPIONS'}</span>
+      <span className="challenge-kicker">{kind === 'current_affairs' ? <Newspaper size={15}/> : <Sparkles size={15}/>} {hindi ? (kind==='daily_quiz'?'दैनिक क्विज़ रैंकिंग':'दैनिक न्यूज़ रैंकिंग') : 'DAILY CHAMPIONS'}</span>
       <h2>{title}</h2>
       <p>{hindi ? 'सही जवाब पहले, फिर सबसे कम समय।' : 'Most correct answers first. Fastest time breaks ties.'}</p>
       <span className="challenge-date"><Star size={14} fill="currentColor"/> {data?.day ?? (hindi ? 'आज' : 'Today')} · IST</span>
@@ -125,7 +130,7 @@ export function ChallengeBoard({ kind, refreshKey, onSettings, hindi = false }: 
         </div> : !error && <p>{hindi ? 'अभी कोई रैंक नहीं है।' : 'No ranked learners yet.'}</p>}
         {pages > 1 && <nav className="challenge-pagination" aria-label={hindi ? 'रैंक के पृष्ठ' : 'Ranking pages'}><button type="button" className="button outline compact" disabled={loading || page===0} onClick={()=>setPage(p=>p-1)}><ArrowLeft size={16}/>{hindi ? 'पिछला' : 'Previous'}</button><small>{page+1} / {pages}</small><button type="button" className="button outline compact" disabled={loading || page+1>=pages} onClick={()=>setPage(p=>p+1)}>{hindi ? 'अगला' : 'Next'}<ArrowRight size={16}/></button></nav>}
       </div>}
-      <p className="challenge-footer">{hindi ? 'यह सिर्फ़ आज की न्यूज़ चुनौती की रैंकिंग है। बराबर स्कोर और समय पर समान रैंक।' : kind === 'daily_quiz' ? 'Only today’s Daily Quiz counts. Equal scores and times share a rank.' : 'Only today’s Current Affairs challenge counts. Equal scores and times share a rank.'}</p>
+      <p className="challenge-footer">{hindi ? (kind==='daily_quiz'?'यह सिर्फ़ आज की दैनिक क्विज़ की रैंकिंग है। बराबर स्कोर और समय पर समान रैंक।':'यह सिर्फ़ आज की न्यूज़ चुनौती की रैंकिंग है। बराबर स्कोर और समय पर समान रैंक।') : kind === 'daily_quiz' ? 'Only today’s Daily Quiz counts. Equal scores and times share a rank.' : 'Only today’s Current Affairs challenge counts. Equal scores and times share a rank.'}</p>
     </div>
   </section>;
 }

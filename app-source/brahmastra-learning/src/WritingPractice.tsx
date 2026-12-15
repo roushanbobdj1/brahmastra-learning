@@ -1,3 +1,4 @@
+import { UiText, useUiLanguage } from './learnerLanguage';
 import { playSound } from './appSound';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardCheck, Copy, FilePenLine, Lock } from 'lucide-react';
@@ -114,7 +115,8 @@ export function WritingPractice({ userId }: { userId: string }) {
   const [testing, setTesting] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
   const lessonHeading = useRef<HTMLHeadingElement>(null);
-  const labels = copy[language];
+  const displayLanguage=useUiLanguage();
+  const labels = copy[displayLanguage==='both'?language:displayLanguage];
   const passed = progress[language];
   const level = selection[language] ?? Math.min(passed + 1, applicationCount);
   const lesson = applicationLesson(level, language)!;
@@ -177,7 +179,7 @@ export function WritingPractice({ userId }: { userId: string }) {
     <div className="writing-course">
       <div className="writing-toolbar">
         <div className="segments" role="group" aria-label={labels.language}>
-          <button type="button" aria-pressed={language === 'en'} onClick={() => { setLanguage('en'); setCopyStatus(''); }}>English</button>
+          <button type="button" aria-pressed={language === 'en'} onClick={() => { setLanguage('en'); setCopyStatus(''); }}><UiText text={"English"}/></button>
           <button type="button" lang="hi" aria-pressed={language === 'hi'} onClick={() => { setLanguage('hi'); setCopyStatus(''); }}>हिन्दी</button>
         </div>
         <label className="writing-picker">{labels.pickLevel}
@@ -248,7 +250,8 @@ function ApplicationTest({ language, lesson, goBack, onGraded }: {
   const heading = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const answerField = useRef<HTMLTextAreaElement>(null);
-  const labels = copy[language];
+  const displayLanguage=useUiLanguage();
+  const labels = copy[displayLanguage==='both'?language:displayLanguage];
 
   useEffect(() => { heading.current?.focus(); }, []);
   useEffect(() => { if (result) resultHeading.current?.focus(); }, [result]);
