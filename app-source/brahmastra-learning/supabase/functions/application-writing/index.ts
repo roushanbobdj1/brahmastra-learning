@@ -100,7 +100,6 @@ Deno.serve(async request => {
           },
         }),
       },
-      'question',
     );
     if (response.status === 429) return respond({ error: 'busy' }, 429);
     if (!response.ok) throw new Error('Gemini request failed');

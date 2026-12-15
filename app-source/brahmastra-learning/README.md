@@ -14,7 +14,6 @@ npm run seed:practice
 node tests/practice-bank.mjs
 npm run test:practice
 npm run build
-node tests/speech.mjs
 ```
 
 `practice-coverage.json` records the generated seed coverage. The starter questions come from the authored pilot curriculum and the curated bilingual lexicon. `practice-seed.sql` is generated from those sources. Run `npm run seed:practice` again after editing them.
@@ -60,15 +59,9 @@ Daily Words and GK/Skills topics refill today's and tomorrow's editions. Partial
 
 Apply `20261215000100_news_evidence_dates.sql` with the RSS fallback and deploy the additional `_shared/news-evidence.ts` dependency. When Search grounding is rate limited or returns no supported facts, current affairs can use recent publisher RSS headlines/descriptions from BBC News or PIB, with original article links and explicit publication-date provenance. Stale/future items, unsupported domains, unsafe XML declarations and sensitive developing reports are excluded. RSS publication dates render as “Published”, never as an inferred event date. No unsourced replacement is generated if both grounding and the publisher feeds are unavailable.
 
-### Two Gemini API projects
+### Gemini questions
 
-Apply `20261215010000_dual_gemini_accounts.sql` and deploy `practice-generator`, `editorial-ai`, `lesson-voice`, and `course-voice-warm` with `_shared/gemini-router.ts` and `_shared/gemini-usage.ts`. Set `GEMINI_QUESTION_API_KEY` for the question project and `GEMINI_VOICE_API_KEY` for the voice project in **Supabase Function Secrets**. The old `GEMINI_API_KEY` remains a question-key fallback during migration. Use API keys from **different Google Cloud projects**; multiple keys in one project share its quota. Never place either key in `VITE_` variables, GitHub, or the browser.
-
-Questions prefer the question account and voice prefers the voice account. An HTTP 429 temporarily cools that account for 5 minutes, or the provider's `Retry-After` (30 seconds to 1 hour), and immediately tries the other configured account. Transient 5xx and network failures try the other account as well. After cooldown expires the next request probes its preferred account again. If both accounts are unavailable, existing question generation retries later and saved voice clips still play. The application-level new voice limit remains in place.
-
-### Course voice delivery
-
-Apply `20261215030000_course_voice_delivery.sql` and deploy `lesson-voice`. The migration restores the 300-text, two-voice queue to source control without replacing completed jobs, schedules `course-voice-warm` every five minutes while work is eligible, and clears the stale pause recorded against the previous single-key account. Provider quota pauses and per-job retry limits still apply. The lesson voice endpoint checks finished course clips after authentication and serves them without a new Gemini call or new-audio quota charge. Other passages continue through the normal on-demand voice path.
+Question generation and Application Writing use `GEMINI_QUESTION_API_KEY`, with `GEMINI_API_KEY` as the existing fallback. `GEMINI_VOICE_API_KEY` is reserved for a future use and is not read by current functions. Do not place server API keys in `VITE_` variables or the browser. The Listen/TTS feature and its course audio queue have been removed. Speaking Practice microphone input remains available. Apply `20261215160000_remove_listen_tts.sql` to remove the old queue and quota tables.
 
 Scheduled current affairs prefer the dated publisher feeds first, with Search grounding as a fallback when those feeds cannot supply evidence. The structured news request uses at most six evidence snippets, a minimal thinking budget on Flash-Lite and a 40-second response window; ordinary content retains its shorter request budget. This avoids relying on a separately exhausted Search quota and accommodates live news-generation latency.
 
@@ -78,4 +71,4 @@ Apply `20261215040000_application_writing.sql` and `20261215113145_application_w
 
 English and Hindi each have 50 separate levels. Learners can browse all study examples, then take a test for an unlocked level with only the new scenario visible. The function checks the submission against four criteria and updates the signed-in learner's language-specific progress at 90% or higher. Only progress and the last attempt timestamp are stored in the database. Learners should use fictional details in tests because submitted text is sent to Gemini for grading.
 
-Writing uses model-specific Gemini cooldowns for each configured key. It records grading usage under `application-writing`.
+Writing uses a model-specific Gemini cooldown for the question key. It records grading usage under `application-writing`.

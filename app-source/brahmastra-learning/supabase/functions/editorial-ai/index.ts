@@ -66,7 +66,7 @@ async function generate(prompt: string, output?: object, background = false, com
         'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify(payload),signal:AbortSignal.timeout(output ? (compact ? 40000 : 18000) : 24000),
-        }, 'question');
+        });
     } catch (error) { if (index+1<models.length) continue; throw error; }
     if ((response.status===429 || response.status>=500) && index+1<models.length) continue;
     if (response.status===429) throw new GeminiRateLimitError();

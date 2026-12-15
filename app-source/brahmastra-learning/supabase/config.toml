@@ -13,11 +13,5 @@ verify_jwt = false
 [functions.practice-generator]
 verify_jwt = false
 
-[functions.lesson-voice]
-verify_jwt = false
-
-[functions.course-voice-warm]
-verify_jwt = false
-
 [functions.application-writing]
 verify_jwt = false

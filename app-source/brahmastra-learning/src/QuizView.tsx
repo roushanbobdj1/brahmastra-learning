@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { loadQuiz, submitQuiz } from './api';
 import type { Profile, Quiz, QuizMode, Result } from './types';
-import { CurrentAffairsSource, message, SpeakButton } from './ui';
+import { CurrentAffairsSource, message } from './ui';
 import { SkipOptionalActivity } from './SkipOptionalActivity';
 import { studyRpc } from './study';
-import { prefetchSpeech, stopSpeech } from './speech';
 
 export function QuizView({ period, mode, changeMode, profile, existing, userId, ready, onFinish }: {
   period: string; mode: QuizMode; changeMode: (mode: QuizMode) => void; profile: Profile;
@@ -56,18 +55,6 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   }
 
   const question = quiz?.questions[position];
-  useEffect(() => {
-    if (!quiz || finalScore || review) return;
-    const currentQuestion=quiz.questions[position];
-    if (!currentQuestion) return;
-    const language=currentQuestion.kind==='hi'?'hi':'en';
-    const cancelCurrent=prefetchSpeech(currentQuestion.prompt,language);
-    // Prepare one upcoming prompt while the learner answers.
-    const nextQuestion=quiz.questions[position+1];
-    const cancelNext=nextQuestion ? prefetchSpeech(nextQuestion.prompt,nextQuestion.kind==='hi'?'hi':'en',500) : undefined;
-    return () => {cancelCurrent?.();cancelNext?.();};
-  }, [quiz,position,finalScore,review]);
-  useEffect(() => () => stopSpeech(), []);
   const shownQuiz = review ?? quiz;
   const shownScore = review ? review.result : finalScore;
   const weak = [...new Set(shownQuiz?.questions.filter(item => shownScore?.answers[item.id] && shownScore.answers[item.id].selected !== shownScore.answers[item.id].correct).map(item => item.topic).filter(Boolean))];
@@ -99,12 +86,12 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
         if (!answer) return null;
         const correct = answer.correct === answer.selected;
         return <article className="panel" key={item.id}><span className={'row-icon ' + (correct ? 'mint' : 'peach')}>{correct ? <Check size={19} /> : <X size={19} />}</span>
-          <div><h3 lang={item.kind === 'hi' ? 'hi' : 'en'}>{item.prompt}</h3><SpeakButton text={`${item.prompt}. ${item.options.join('. ')}`} lang={item.kind === 'hi' ? 'hi' : 'en'}/><p><strong>Correct answer</strong> {item.options[answer.correct]} <SpeakButton text={item.options[answer.correct]} lang={item.kind === 'hi' ? 'hi' : 'en'}/></p>
-            <p>{answer.explanation} <SpeakButton text={answer.explanation} lang={item.kind === 'hi' ? 'hi' : 'en'} label="Listen to explanation"/></p><CurrentAffairsSource {...item} />{!correct && <p>Your answer was {item.options[answer.selected]}.</p>}</div></article>;
+          <div><h3 lang={item.kind === 'hi' ? 'hi' : 'en'}>{item.prompt}</h3><p><strong>Correct answer</strong> {item.options[answer.correct]}</p>
+            <p>{answer.explanation}</p><CurrentAffairsSource {...item} />{!correct && <p>Your answer was {item.options[answer.selected]}.</p>}</div></article>;
       })}</div>
     </>}
     {review?.revision && <div className="answer-review"><h2>Revision · {review.day}</h2>{review.questions.map(item =>
-      <article className="panel" key={item.id}><div><h3>{item.prompt}</h3><SpeakButton text={`${item.prompt}. ${item.options.join(". ")}`} lang={item.kind === "hi" ? "hi" : "en"}/><p><strong>Correct answer</strong> {item.options[item.answer ?? -1]}</p>
+      <article className="panel" key={item.id}><div><h3>{item.prompt}</h3><p><strong>Correct answer</strong> {item.options[item.answer ?? -1]}</p>
       <p>{item.explanation}</p><CurrentAffairsSource {...item}/></div></article>)}</div>}
     {quiz && question && !finalScore && !review && <section className="panel quiz-panel illustrated-quiz-panel">
       <div className="quiz-meta"><span><CircleHelp size={18} /> Question {position + 1} of {quiz.questions.length}</span>
@@ -112,13 +99,11 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
       <div className="progress-bar" role="progressbar" aria-label="Questions answered" aria-valuenow={Object.keys(choices).length} aria-valuemin={0} aria-valuemax={quiz.questions.length}>
         <i style={{ width: `${Object.keys(choices).length / quiz.questions.length * 100}%` }} /></div>
       <fieldset><legend lang={question.kind === 'hi' ? 'hi' : 'en'}>{question.prompt}</legend>
-        <div className="listening-controls"><SpeakButton text={question.prompt} lang={question.kind === 'hi' ? 'hi' : 'en'} label="Listen to question"/>
-          <SpeakButton text={question.prompt} lang={question.kind === 'hi' ? 'hi' : 'en'} label="Listen slowly" rate={.68}/></div>
-        {question.options.map((option, index) => <div className="quiz-choice-row" key={index}><label className={'quiz-option' + (choices[question.id] === index ? ' selected' : '')}>
+        {question.options.map((option, index) => <label className={'quiz-option' + (choices[question.id] === index ? ' selected' : '')} key={index}>
           <input type="radio" name={question.id} checked={choices[question.id] === index}
             onChange={() => setChoices({ ...choices, [question.id]: index })} />
           <span>{String.fromCharCode(65 + index)}</span><strong lang={question.kind === 'hi' ? 'hi' : 'en'}>{option}</strong>
-        </label><SpeakButton text={option} lang={question.kind === 'hi' ? 'hi' : 'en'} label={`Hear option ${String.fromCharCode(65 + index)}`} rate={.78}/></div>)}
+        </label>)}
       </fieldset>
       <div className="quiz-actions">
         <button className="button outline" disabled={position === 0 || working} onClick={() => setPosition(position - 1)}><ArrowLeft size={18} /> Previous</button>

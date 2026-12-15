@@ -46,7 +46,7 @@ async function generate(job: Job, day: string, earlier: string[]): Promise<Draft
       body: JSON.stringify({ contents: [{ parts: [{ text: request }] }],
         generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: 4000, ...assessmentThinking(model) } }),
       signal: AbortSignal.timeout(23000),
-    }, 'question');
+    });
   if (response.status === 429) throw new Error('Gemini quota exceeded (HTTP 429)');
   if (!response.ok) throw new Error(`Gemini request failed (HTTP ${response.status})`);
   const body = await response.json();
