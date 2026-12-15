@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { practiceNote } from './practiceNotes';
 import { ArrowRight, Check, CircleHelp, CornerDownLeft, Sparkles, Star } from 'lucide-react';
 import type { Feedback, PracticeItem } from './Practice';
 
@@ -27,7 +28,7 @@ export function PencilSticker() {
   </div>;
 }
 
-export function PracticeQuestion({ item, index, total, answered, context, feedback, busy, error, check, next }: {
+export function PracticeQuestion({ item, index, total, answered, context, feedback, busy, error, check, next, soundControl, tap }: {
   item: PracticeItem;
   index: number;
   total: number;
@@ -38,8 +39,11 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   error: string;
   check: (value: PracticeResponse) => void;
   next: () => void;
+  soundControl?:ReactNode;
+  tap?:()=>void;
 }) {
   const [draft, setDraft] = useState('');
+  const note=practiceNote(item);
   const [chosen, setChosen] = useState<number[]>([]);
   const [matches, setMatches] = useState<Record<string, string>>({});
   const heading = useRef<HTMLHeadingElement>(null);
@@ -68,6 +72,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   }, [hasFeedback]);
 
   function updateMatch(left: string, value: string) {
+    tap?.();
     setMatches(previous => {
       const nextMatches = { ...previous };
       if (value) nextMatches[left] = value;
@@ -83,16 +88,18 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         <span className="practice-count">Question <strong>{index + 1}</strong><span> / {total}</span></span>
       </div>
       <progress value={answered} max={total} aria-label="Questions answered"/>
+      {soundControl}
     </header>
     <div className="practice-question-body">
       <div className="practice-hero">
         <div className="practice-hero-copy">
-          <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : 'English'}</span>
+          <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : 'English'} · {item.format==='paired'?'Combined MCQ':item.type==='mcq'?'MCQ':item.type==='fill'?'Fill in the blank':item.type==='arrangement'?'Word order':item.type==='matching'?'Matching':item.type==='translation'?'Translation':'Meaning'}</span>
           <h1 id="practice-question" tabIndex={-1} ref={heading} lang={item.language}>{item.prompt}</h1>
         </div>
         <PencilSticker/>
       </div>
 
+      <details className="practice-learning-note"><summary><CircleHelp size={20} aria-hidden="true"/> {item.language==='hi'?'सीखने का नोट':'Learning note'} <span>{item.language==='hi'?'कैसे हल करें':'How to solve'}</span></summary><div><p>{note.rule}</p>{note.example&&<small>{note.example}</small>}</div></details>
       <form className="practice-answers" onSubmit={event => {
         event.preventDefault();
         if (feedback || !ready || busy) return;
@@ -103,7 +110,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           <legend>{answerLabel}</legend>
           {multipleChoice && <div className="practice-options">
             {item.options?.map((option, optionIndex) => <label className="practice-option" key={`${optionIndex}-${option}`}>
-              <input type="radio" name={item.id} value={option} checked={draft === option} onChange={() => setDraft(option)}/>
+              <input type="radio" name={item.id} value={option} checked={draft === option} onChange={() => {tap?.();setDraft(option);}}/>
               <span className="practice-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
               <span lang={hindiChoices ? optionLanguage : item.language}>{option}</span>
               <Check className="practice-option-check" size={19} aria-hidden="true"/>
@@ -130,7 +137,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
             <div className="practice-tiles" lang={item.language}>
               {tiles.map((tile, tileIndex) =>
                 <button type="button" className="practice-tile" key={tileIndex}
-                  disabled={chosen.includes(tileIndex)} onClick={() => setChosen([...chosen, tileIndex])}>{tile}</button>
+                  disabled={chosen.includes(tileIndex)} onClick={() => {tap?.();setChosen([...chosen, tileIndex]);}}>{tile}</button>
               )}
             </div>
             <button type="button" className="text-button practice-undo" disabled={!chosen.length} onClick={() => setChosen(chosen.slice(0, -1))}>
@@ -144,6 +151,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           <span className="practice-feedback-icon" aria-hidden="true">{feedback.correct ? <Star size={22} fill="currentColor"/> : <CircleHelp size={23}/>}</span>
           <div>
             <strong>{feedback.correct ? 'Nice work!' : 'Let’s review'}</strong>
+            {feedback.solution!==undefined&&typeof feedback.solution==='string'&&<p><b>{item.language==='hi'?'सही उत्तर: ':'Correct answer: '}</b>{feedback.solution}</p>}
             <p>{feedback.explanation}</p>
             {feedback.revision && <small>{feedback.revision}</small>}
           </div>
