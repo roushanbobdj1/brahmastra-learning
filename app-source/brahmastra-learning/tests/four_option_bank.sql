@@ -21,7 +21,7 @@ do $$
 declare state jsonb; old jsonb; items jsonb; before_answers jsonb; a uuid; item jsonb; correct jsonb; quiz jsonb;
 begin
  state:=public.begin_practice();a:=(state#>>'{attempt,id}')::uuid;
- if jsonb_array_length(state#>'{attempt,items}')<>30 then raise exception 'Practice count changed'; end if;
+ if jsonb_array_length(state#>'{attempt,items}')<>10 or state#>>'{pace,daily_steps}'<>'3' then raise exception 'Adaptive step count incorrect'; end if;
  select learning_private.public_item(question)||jsonb_build_object('id',id) into old
  from learning_private.practice_bank where id like 'starter-1-en-b-1-%' and not published and question->>'type'='mcq' order by id limit 1;
  update learning_private.practice_attempts set items=jsonb_set(practice_attempts.items,'{0}',old) where id=a;

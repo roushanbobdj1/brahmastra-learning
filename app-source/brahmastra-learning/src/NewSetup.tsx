@@ -25,7 +25,7 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
   }
   return <div className="journey-page setup-page">
     <header className="setup-hero"><div><h1>{initial ? 'Learning preferences' : 'Set up your learning'}</h1>
-      <p>Choose your current level and daily question goal.</p></div></header>
+      <p>Choose your current level and adaptive daily learning pace.</p></div></header>
     <form className="setup-form" onSubmit={submit}>
       <fieldset className="panel setup-section" disabled={working}><legend>Learning plan</legend><div className="journey-fields">
         <label>Name<input required minLength={2} maxLength={32} value={plan.display_name} onChange={event => change({ display_name: event.target.value })}/></label>
@@ -34,7 +34,8 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
         {!initial && <label>Current level<select value={plan.start_level} onChange={event => change({ start_level: event.target.value as LearningPlan['start_level'] })}>
           {levels.map(level => <option key={level}>{level}</option>)}</select></label>}
         <label>Study each day<select value={plan.minutes} onChange={event => change({ minutes: Number(event.target.value) })}>
-          {[10,15,20,30,45,60].map(minutes => <option key={minutes} value={minutes}>{minutes} minutes · {minutes} questions</option>)}</select></label>
+          {[10,15,20,30,45,60].map(minutes => <option key={minutes} value={minutes}>{minutes} min/day · {minutes%10===5?`${Math.floor(minutes/10)}–${Math.ceil(minutes/10)}`:minutes/10} steps</option>)}</select></label>
+        <div className="journey-fields" style={{gridColumn:'1 / -1'}}><div><strong>Adaptive learning path</strong><p>10 questions per step. Pass with 80%. Each level ends with a mastery check requiring 80% in every selected language.</p><p>From Beginner to Master: approximately {Math.ceil(1500/plan.minutes)} successful study days at this pace, if every step is passed. For 15 or 45 minutes, alternate the lower and higher step goal on successful study days. Time is a planning estimate, not a timer. A daily goal is locked once practice starts; changes apply on your next study day.</p></div></div>
         <label>GK topics<select value={plan.knowledge} onChange={event => change({ knowledge: event.target.value as LearningPlan['knowledge'] })}>
           <option value="gk">General knowledge</option><option value="current">Current affairs</option><option value="both">Both</option></select></label>
       </div></fieldset>

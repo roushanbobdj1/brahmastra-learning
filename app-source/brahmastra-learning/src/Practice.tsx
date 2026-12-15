@@ -16,8 +16,9 @@ export type Feedback = { correct: boolean; solution?: unknown; explanation: stri
 export type PracticeOverview = {
   placed: boolean; step: number; level: string; today: string; last_advanced: string | null;
   learning_day?: number; completed_days?: number;
+  pace?: {minutes:number;daily_steps:number;passed_today:number;remaining_steps:number;carry_minutes:number;next_mastery:boolean;locked:boolean;estimated_days:number};
   placement: null | { items: PracticeItem[]; answers: Record<string,Feedback>; score: number | null; result_level: string | null };
-  attempt: null | { id: string; step: number; started_on?: string; items: PracticeItem[]; answers: Record<string,Feedback>;
+  attempt: null | { id: string; step: number; started_on?: string; mastery?:boolean; items: PracticeItem[]; answers: Record<string,Feedback>;
     score: number | null; passed: boolean | null; finished: boolean };
 };
 
@@ -32,6 +33,9 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
   const sound=(cue:PracticeCue)=>playPracticeSound(cue);
   const [error, setError] = useState('');
   const active = placement ? overview.placement : overview.attempt;
+  const pace=overview.pace;
+  const remaining=pace?.remaining_steps??(overview.last_advanced===overview.today?0:1);
+  const mastery=!placement&&(overview.attempt&&!overview.attempt.finished?overview.attempt.mastery:pace?.next_mastery);
   const items = active?.items ?? [];
   const answers = active?.answers ?? {};
   const [position, setPosition] = useState(() => {
@@ -61,20 +65,22 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
       setBusy(false);
     }
   }
-  if (!active && !placement && overview.step > 150) return <PracticeStage
+  if (!placement && overview.step > 150) return <PracticeStage
     title="Practice path complete" description="You’ve passed all your assigned steps."/>;
-  if (!active) return <PracticeStage title={placement ? 'Level check' : 'Today’s practice'}
+  if (!active) return <PracticeStage title={placement ? 'Level check' : mastery?'Level mastery check':'Today’s practice'}
     description={placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
-      : `Step ${overview.step} · ${overview.level}. Take each question at your own pace. Your step stays open until you pass it.`} error={error}>
-    <button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'));}}>
+      : `Step ${overview.step} · ${overview.level}. ${mastery?'Review the whole level. Score at least 80% in each selected language to advance.':'10 questions · 80% to pass.'} ${pace?`${pace.passed_today}/${pace.daily_steps} steps passed today.`:''} Your work stays saved until you pass.`} error={error}>
+    {(placement||remaining>0)&&<button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'));}}>
       {busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions'} <ArrowRight size={19} aria-hidden="true"/>
-    </button>
+    </button>}
+    {!placement&&remaining===0&&<p>Daily goal complete. Your next step opens on your next study day.</p>}
   </PracticeStage>;
   if (!placement && 'finished' in active && active.finished) return <PracticeStage
-    title={active.passed ? 'Step passed' : 'Try this step again'}
-    description={`${active.score}/${active.items.length} correct · ${active.passed ? 'Your next step appears on your next study day.' : 'You can retry today with a fresh mix.'}`} error={error}>
-    {!active.passed && <button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc('begin_practice'));}}>
-      <RotateCcw size={18} aria-hidden="true"/> Retry step
+    title={active.passed ? (active.mastery?'Level mastered!':'Step passed') : (active.mastery?'Try the mastery check again':'Try this step again')}
+    description={`${active.score}/${active.items.length} correct · ${active.passed ? remaining>0?'Great work! Continue to your next step today.':'Daily goal complete. Your next step opens on your next study day.' : active.mastery?'At least 80% in each assigned language is required. Try a fresh level review.':'You can retry today with a fresh mix.'}`} error={error}>
+    {pace&&<p>{pace.passed_today}/{pace.daily_steps} steps passed today · {remaining} remaining</p>}
+    {remaining>0 && <button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc('begin_practice'));}}>
+      {active.passed?<><ArrowRight size={18} aria-hidden="true"/> {pace?.next_mastery?'Start mastery check':'Next step'}</>:<><RotateCcw size={18} aria-hidden="true"/> Retry {active.mastery?'mastery check':'step'}</>}
     </button>}
   </PracticeStage>;
   if (index >= items.length) return <PracticeStage title={placement ? 'Level check complete' : 'All questions answered'}
@@ -110,7 +116,7 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
   }
 
   return <PracticeQuestion key={current.id} item={current} index={index} total={items.length}
-    answered={Object.keys(answers).length} context={placement ? 'Level check' : `Practice · Step ${overview.attempt?.step ?? overview.step}`}
+    answered={Object.keys(answers).length} context={placement ? 'Level check' : `${overview.attempt?.mastery?'Mastery check':'Practice'} · Step ${overview.attempt?.step ?? overview.step}`}
     feedback={feedback} busy={busy} error={error} check={submit} tap={()=>sound('tap')} next={() => {sound('next');setPosition(index + 1);}}/>;
 }
 

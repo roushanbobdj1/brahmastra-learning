@@ -75,7 +75,8 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
       <div className="progress-world-copy">
         <span className="eyebrow"><Sparkles size={16} aria-hidden="true"/> Your learning journey</span>
         <h1>Look how far you’ve come, {firstName}!</h1>
-        <p>{completed ? 'You finished your assigned practice path. Every step was earned.' : `You’re on ${overview.level} step ${overview.step}. Keep growing, one study day at a time.`}</p>
+        <p>{completed ? 'You finished your assigned practice path. Every step was earned.' : `You’re on ${overview.level} step ${overview.step}. Pass each step and the level mastery check to keep growing.`}</p>
+        {overview.pace&&!completed&&<p>{overview.pace.passed_today}/{overview.pace.daily_steps} steps today · ~{overview.pace.estimated_days} successful study days remaining at your selected pace.</p>}
         <div className="progress-hero-meter"><span><strong>{passed}</strong> of {assignedTotal} assigned steps passed</span><strong>{percent}%</strong></div>
         <div className="progress-hero-track" role="progressbar" aria-label="Assigned practice steps passed" aria-valuenow={passed} aria-valuemin={0} aria-valuemax={assignedTotal}><i style={{ width: `${percent}%` }}/></div>
         <button className="progress-hero-action" onClick={() => navigate('practice')}>{completed ? 'Review practice' : overview.attempt && !overview.attempt.finished ? 'Resume practice' : 'Continue practice'} <ArrowRight size={18} aria-hidden="true"/></button>
@@ -86,7 +87,7 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
     </header>
 
     <section className="progress-snapshot" aria-label="Practice at a glance">
-      <div><span className="progress-snapshot-icon"><Trophy size={22}/></span><small>Current level</small><strong>{completed ? 'Master' : overview.level}</strong><span>{completed ? 'Path complete' : `Learning day ${overview.learning_day ?? passed + 1}`}</span></div>
+      <div><span className="progress-snapshot-icon"><Trophy size={22}/></span><small>Current level</small><strong>{completed ? 'Master' : overview.level}</strong><span>{completed ? 'Path complete' : `Path step ${overview.learning_day ?? passed + 1}`}</span></div>
       <div><span className="progress-snapshot-icon"><Flame size={22}/></span><small>Practice streak</small><strong>{streakLabel} <em>{streak === 1 ? 'day' : 'days'}</em></strong><span>{passedDays.has(overview.today) ? 'Today counts!' : 'Pass today’s step to grow it'}</span></div>
       <div><span className="progress-snapshot-icon"><Target size={22}/></span><small>Latest practice</small><strong>{latest ? `${latest.score}/${latest.total}` : '—'}</strong><span>{latest ? latest.passed ? 'Step passed' : 'Ready for a retry' : 'Your first score is waiting'}</span></div>
       <div><span className="progress-snapshot-icon"><Gamepad2 size={22}/></span><small>Games played</small><strong>{number(extra?.games)}</strong><span>Fun counts as practice</span></div>

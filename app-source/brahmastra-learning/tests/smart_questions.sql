@@ -122,7 +122,7 @@ begin
   active := public.practice_overview();
   if active#>>'{attempt,items,0,id}'='starter-1-en-b-4-17' then raise exception 'Old unsafe session was not repaired'; end if;
   before_items := active#>'{attempt,items}';
-  if jsonb_array_length(before_items)<>60 then raise exception '60-minute beginner session incomplete'; end if;
+  if jsonb_array_length(before_items)<>10 or active#>>'{pace,daily_steps}'<>'6' then raise exception '60-minute adaptive session incomplete'; end if;
   if before_items is distinct from public.begin_practice()#>'{attempt,items}' then raise exception 'Resume changed assignment'; end if;
   if exists(select 1 from jsonb_array_elements(before_items) x where x ? 'solution' or x ? 'explanation' or x ? 'revision') then
     raise exception 'Pre-answer feedback leaked'; end if;

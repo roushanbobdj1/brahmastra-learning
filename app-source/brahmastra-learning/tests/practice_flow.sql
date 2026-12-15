@@ -100,7 +100,7 @@ begin
     raise exception 'Below eight did not start lower tier'; end if;
   update public.learning_plans set minutes=60 where user_id=auth.uid();
   active := public.begin_practice();
-  if jsonb_array_length(active#>'{attempt,items}')<>60 then raise exception 'Sixty minutes needs sixty questions'; end if;
+  if jsonb_array_length(active#>'{attempt,items}')<>10 or active#>>'{pace,daily_steps}'<>'6' then raise exception 'Sixty minutes needs six ten-question steps'; end if;
   if exists(select 1 from jsonb_array_elements(active#>'{attempt,items}') x where x->>'language'<>'hi') then
     raise exception 'Hindi mode assigned another language'; end if;
 end;

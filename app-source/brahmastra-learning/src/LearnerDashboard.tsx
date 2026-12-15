@@ -37,7 +37,8 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
 }) {
   const { today, step, attempt, level, last_advanced } = overview;
   const complete = step > 150;
-  const finishedToday = last_advanced !== null && last_advanced >= today;
+  const pace=overview.pace;
+  const finishedToday = pace ? pace.remaining_steps===0 : last_advanced !== null && last_advanced >= today;
   const passedDays = new Set(history.filter(row => row.passed).map(row => row.day));
   const streak = streakDays(passedDays, today);
   const oldestStreakDay = addDays(today, passedDays.has(today) ? 1 - streak : -streak);
@@ -46,12 +47,12 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
   const streakValue = `${streak}${streakMayBeLonger ? '+' : ''}`;
   const recentDays = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6));
   const latestScore = history.find(row => row.score !== null);
-  const questions = attempt && !attempt.finished ? attempt.items.length : plan.minutes;
+  const questions = attempt && !attempt.finished ? attempt.items.length : 10;
   const answered = attempt && !attempt.finished ? Object.keys(attempt.answers).length : 0;
   const progressPercent = Math.round(stepsPassed / assignedSteps * 100);
   const name = plan.display_name.trim().split(/\s+/)[0] || 'Learner';
   const practiceLabel = finishedToday ? 'Review today’s practice'
-    : attempt?.finished ? 'Retry practice' : attempt ? 'Resume practice' : 'Start practice';
+    : attempt?.finished ? (attempt.passed?'Continue practice':'Retry practice') : attempt ? 'Resume practice' : 'Start practice';
 
   return <div className="learning-dashboard">
     <header className="learning-welcome">
@@ -65,11 +66,12 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
           <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{complete ? 'Practice path' : 'Today’s goal'}</span>
           <h2 id="learning-goal">{complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}</h2>
           <p>{complete ? 'You’ve completed your assigned practice path.'
-            : finishedToday ? 'You passed today’s step. Your next one opens on your next study day.'
+            : finishedToday ? 'You completed today’s step goal. Your next one opens on your next study day.'
             : attempt?.started_on && attempt.started_on < today && !attempt.finished
               ? <>Resume your saved practice. Your learning day stays here until you pass.{answered > 0 && <> {answered} answered so far.</>}</>
-              : <>{questions} questions at your own pace.{answered > 0 && <> {answered} answered so far.</>}</>}</p>
+              : <>{questions} questions in your next step.{answered > 0 && <> {answered} answered so far.</>} {pace?.next_mastery&&(!attempt||attempt.finished)&&'A level mastery check is next.'}</>}</p>
           {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}</span><span>Mixed exercises · Learning notes · 80% to pass</span></div>}
+          {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} steps passed today</strong> · {pace.minutes} min plan</span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} study days left at your selected pace, if you pass every step.</span></div>}
           <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
             {complete ? 'View progress' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
           </button>
@@ -119,7 +121,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
           <span className="learning-metric-icon learning-lilac"><Mountain size={22} aria-hidden="true"/></span>
           <h3>Current level</h3>
           <strong>{complete ? 'Master' : level}</strong>
-          <p>{complete ? 'All assigned steps complete' : `Learning day ${overview.learning_day ?? stepsPassed + 1} · Step ${inTier} of ${tierSize}`}</p>
+          <p>{complete ? 'All assigned steps complete' : `Path step ${overview.learning_day ?? stepsPassed + 1} · Step ${inTier} of ${tierSize}`}</p>
         </article>
         <article className="learning-metric">
           <span className="learning-metric-icon learning-mint"><TrendingUp size={22} aria-hidden="true"/></span>

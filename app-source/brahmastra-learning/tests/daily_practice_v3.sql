@@ -8,8 +8,8 @@ declare state jsonb; items jsonb; retry jsonb; item jsonb; prev jsonb; id_key uu
 begin
  perform public.practice_overview();
  state:=public.begin_practice();items:=state#>'{attempt,items}';id_key:=(state#>>'{attempt,id}')::uuid;
- if jsonb_array_length(items)<>30 then raise exception 'Expected 30 questions'; end if;
- if (select count(*) from jsonb_array_elements(items) v where v->>'language'='en')<>15 then raise exception 'Both not balanced'; end if;
+ if jsonb_array_length(items)<>10 or state#>>'{pace,daily_steps}'<>'3' then raise exception 'Expected three ten-question steps'; end if;
+ if (select count(*) from jsonb_array_elements(items) v where v->>'language'='en')<>5 then raise exception 'Both not balanced'; end if;
  if exists(select 1 from jsonb_array_elements(items) with ordinality x(v,ord) where v->>'language'<>case when ord%2=1 then 'en' else 'hi' end) then raise exception 'Both not interleaved'; end if;
  if exists(select 1 from jsonb_array_elements(items) v where v->>'type'='mcq' and jsonb_array_length(v->'options')<>4) then raise exception 'Short MCQ assigned'; end if;
  if items is distinct from public.practice_overview()#>'{attempt,items}' then raise exception 'Resume shuffle'; end if;
