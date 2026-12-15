@@ -36,7 +36,7 @@ async function fit(page,label){
   const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
-async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready'){
+async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready',authGuest=false){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
@@ -51,7 +51,7 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
   const practiceItems=displayLanguage==='hi'?hindiItems:displayLanguage==='both'&&mixedFixture?[englishItems[0],hindiItems[1]]:englishItems;
   let newsAnswers={};
   const newsQuestions=Array.from({length:10},(_,i)=>({id:i+1,en:{question:'Sample news '+(i+1),options:['A','B','C','D']},hi:{question:'Sample news '+(i+1),options:['A','B','C','D']},sourceUrl:'https://example.test',sourceTitle:'Fixture',sourcePublishedOn:today}));
-  await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
+  if(!authGuest)await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
   await context.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
     if(url.origin===base)return route.continue();
@@ -61,7 +61,9 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     const key=url.pathname.split('/').at(-1);
     requested.push(key);
     let payload;
-    if(url.pathname==='/auth/v1/user')payload=user;
+    if(url.pathname==='/auth/v1/otp'){assert(authGuest);assert.equal(req.postDataJSON().email,user.email);payload={};}
+    else if(url.pathname==='/auth/v1/verify'){assert(authGuest);const body=req.postDataJSON();assert.equal(body.email,user.email);assert.equal(body.type,'email');if(body.token!=='123456')return route.fulfill({status:403,headers,body:JSON.stringify({code:'otp_expired',msg:'Invalid verification code'})});payload=session;}
+    else if(url.pathname==='/auth/v1/user')payload=user;
     else if(key==='is_content_admin')payload=false;
     else if(key==='learning_plans'){if(req.method()==='PATCH'){savedPlan={...savedPlan,...req.postDataJSON()};payload={user_id:user.id};}else payload=[savedPlan];}
     else if(key==='set_study_reminder')payload=null;
@@ -98,6 +100,36 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
   browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  // Login redesign: exercise real form controls against mocked auth, never send email.
+  for(const [width,height] of (engine==='webkit'?[[390,844],[320,720]]:[[1280,900],[390,844],[320,720]])){
+    const {context,requested}=await fixtureContext(width,height,false,'both',false,'ready',true);
+    const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));
+    await page.goto(base);await waitVisible(page.getByRole('heading',{name:'Sign in to begin'}));
+    assert.equal(await page.locator('.login-adventure-art').count(),1);
+    assert.equal(await page.locator('.login-book-friend').evaluate(e=>getComputedStyle(e).animationName),'none');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await page.locator('.login-book-friend').evaluate(e=>getComputedStyle(e).animationName),'auth-float');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await fit(page,'Login '+width);
+    const email=page.getByRole('textbox',{name:'Email',exact:true});
+    const submit=page.getByRole('button',{name:'Send sign-in email'});
+    assert.equal(await email.getAttribute('autocomplete'),'email');
+    assert((await submit.boundingBox()).height>=44,'Accessible sign-in control');
+    await email.fill(user.email);
+    await submit.click();
+    const code=page.getByRole('textbox',{name:'Verification code'});
+    await waitVisible(code);
+    assert.equal(await code.getAttribute('autocomplete'),'one-time-code');
+    await code.fill('000000');await page.getByRole('button',{name:'Verify',exact:true}).click();
+    await waitVisible(page.getByRole('alert'));await fit(page,'Login error '+width);
+    await code.fill('123456');await page.getByRole('button',{name:'Verify',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:'Today’s missions'}));
+    assert.equal(requested.filter(k=>k==='otp').length,1);
+    assert.equal(requested.filter(k=>k==='verify').length,2);
+    assert.deepEqual(errors,[],'Login browser errors');
+    console.log('PASS '+engine+' login '+width+'px: artwork, reduced motion, email/OTP, error and sign-in');
+    await context.close();
+  }
   for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1280,900],[390,844],[320,720]])){
 
     const {context,requested}=await fixtureContext(width,height);

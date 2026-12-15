@@ -13,6 +13,7 @@ import { studyRpc } from './study';
 import { message } from './ui';
 import { StartupLoader } from './StartupLoader';
 import { CartoonMobileTab } from './CartoonMobileTab';
+import { LoginPage } from './LoginPage';
 import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
 
 const NewSetup = lazy(() => import('./NewSetup').then(module => ({ default: module.NewSetup })));
@@ -68,9 +69,7 @@ export function App() {
   }, []);
   if (offlineOpen || !online) { const owner=session?.user.id??(!online?savedOfflineOwner():null)??guestOwner;return <OfflinePage key={owner} owner={owner} standalone onBack={()=>{if(navigator.onLine){setOfflineOpen(false);if(!ready)location.reload();}}}/>; }
   if (!ready) return <StartupLoader message="Opening Brahmastra…"/>;
-  if (!session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26}/></span>
-    <h1>Brahmastra</h1><p>Build English and Hindi skills with daily questions and 150 progression steps.</p>
-    <span>Learn · Practise · Progress</span></div><div className="panel login-panel"><h2>Sign in to begin</h2><Account session={null}/><button className="button outline" onClick={()=>setOfflineOpen(true)}><CloudDownload size={17}/> Offline starter lessons</button></div></div>;
+  if (!session) return <LoginPage onOffline={()=>setOfflineOpen(true)}><Account session={null}/></LoginPage>;
   return <SignedIn key={session.user.id} session={session}/>;
 }
 
@@ -265,8 +264,8 @@ function Account({ session }: { session: Session | null }) {
   if (session) return <div className="form-stack"><p><UiText text={"Signed in as"}/> {session.user.email}</p><button className="button outline" disabled={pending} onClick={async () => {
     setPending(true); forgetOfflineOwner(); await disableDevicePush().catch(() => undefined); await supabase?.auth.signOut({ scope:'local' }); setPending(false);
   }}><UiText text={"Sign out"}/></button></div>;
-  return <form className="form-stack" onSubmit={submit}><p>{<UiText text={sent ? 'Check your email and enter the verification code.' : 'Use the same email on all your devices.'}/>}</p>
-    {!sent ? <label><UiText text={"Email"}/><input required type="email" value={email} onChange={event => setEmail(event.target.value.trim())}/></label>
-      : <label><UiText text={"Verification code"}/><input required inputMode="numeric" value={token} onChange={event => setToken(event.target.value.trim())}/></label>}
-    {error && <p role="alert" className="inline-error">{error}</p>}<button className="button primary" disabled={pending}>{<UiText text={pending ? 'Please wait…' : sent ? 'Verify' : 'Send sign-in email'}/>}</button></form>;
+  return <form className="form-stack auth-form" onSubmit={submit} aria-busy={pending}><p>{<UiText text={sent ? 'Check your email and enter the verification code.' : 'Use the same email on all your devices.'}/>}</p>
+    {!sent ? <label><UiText text={"Email"}/><input required type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value.trim())}/></label>
+      : <label><UiText text={"Verification code"}/><input required inputMode="numeric" autoComplete="one-time-code" placeholder="Enter your code" value={token} onChange={event => setToken(event.target.value.trim())}/></label>}
+    {error && <p role="alert" className="inline-error">{error}</p>}<button className="button primary auth-submit" disabled={pending}><UiText text={pending ? 'Please wait…' : sent ? 'Verify' : 'Send sign-in email'}/>{!pending&&<ArrowRight size={18} aria-hidden="true"/>}</button></form>;
 }
