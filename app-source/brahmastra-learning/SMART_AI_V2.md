@@ -48,3 +48,5 @@ step 1 remains curated. Drafts must pass structural and independent AI review;
 AI review is not human certification and can still miss semantic errors.
 Existing authored and historical questions are preserved. The initial rollout
 does not rewrite historical bank records or the adaptive selection algorithm.
+
+Generation and independent review run in separate cron invocations. Drafts remain private and pending for at least 70 seconds; review failures are retried with backoff, without regenerating content or publishing unreviewed items. This permits a conservative one-request-per-minute shared pool.

@@ -73,7 +73,8 @@ create table learning_private.smart_practice_jobs (
  id uuid primary key default gen_random_uuid(), day date not null,
  step integer not null check(step between 1 and 150), language text not null check(language in ('en','hi')),
  requested integer not null check(requested between 1 and 10), minimum_mcq integer not null check(minimum_mcq between 0 and 10),
- status text not null default 'working' check(status in ('working','done','partial','failed')),
+ status text not null default 'working' check(status in ('working','pending_review','reviewing','done','partial','failed')),
+ drafts jsonb, review_attempts integer not null default 0, review_after timestamptz,
  accepted integer not null default 0, started_at timestamptz not null default now(), finished_at timestamptz,
  error_code text
 );
@@ -97,8 +98,17 @@ begin
  if not settings.enabled then return null; end if;
  update learning_private.smart_practice_jobs set status='failed',finished_at=now(),error_code='expired_claim'
  where status='working' and started_at<now()-interval '5 minutes';
+ update learning_private.smart_practice_jobs set status=case when review_attempts>=3 then 'failed' else 'pending_review' end, review_after=now()+interval '1 minute',error_code='expired_review'
+ where status='reviewing' and review_after<now()-interval '5 minutes';
+ update learning_private.smart_practice_jobs set status='failed',drafts=null,finished_at=now(),error_code='review_expired' where status='pending_review' and day<d-1;
  -- One worker at a time; no parallel generation/review stampede.
- if exists(select 1 from learning_private.smart_practice_jobs where status='working') then return null; end if;
+ if exists(select 1 from learning_private.smart_practice_jobs where status in ('working','reviewing')) then return null; end if;
+ select * into job from learning_private.smart_practice_jobs where status='pending_review' and review_after<=now() and review_attempts<3 order by review_after limit 1 for update;
+ if found then
+  update learning_private.smart_practice_jobs set status='reviewing',review_attempts=review_attempts+1,review_after=now() where id=job.id returning * into job;
+  return jsonb_build_object('phase','review','id',job.id,'day',job.day,'step',job.step,'language',job.language,'needed',job.requested,'minimumMcq',job.minimum_mcq,'dayLimit',learning_private.practice_day_limit(job.step),'level',learning_private.level_for_step(job.step),'drafts',job.drafts,'examples',(select coalesce(jsonb_agg(q.prompt),'[]'::jsonb) from (select question->>'prompt' prompt from learning_private.practice_candidates(job.step,job.language) limit 32) q));
+ end if;
+ if exists(select 1 from learning_private.smart_practice_jobs where status='pending_review') then return null; end if;
  select settings.daily_budget-coalesce(sum(requested),0) into remaining
  from learning_private.smart_practice_jobs where day=d;
  if remaining<=0 then return null; end if;
@@ -131,11 +141,29 @@ begin
  insert into learning_private.smart_practice_jobs(day,step,language,requested,minimum_mcq)
  values(d,chosen.step,chosen.lang,least(10,remaining,greatest(settings.target-chosen.total,30-chosen.mcq)),
   least(10,remaining,greatest(0,30-chosen.mcq))) returning * into job;
- return jsonb_build_object('id',job.id,'day',d,'step',job.step,'language',job.language,'needed',job.requested,
+ return jsonb_build_object('phase','generate','id',job.id,'day',d,'step',job.step,'language',job.language,'needed',job.requested,
  'minimumMcq',job.minimum_mcq,'dayLimit',learning_private.practice_day_limit(job.step),'level',learning_private.level_for_step(job.step),
  'examples',(select coalesce(jsonb_agg(q.prompt),'[]'::jsonb) from (
    select question->>'prompt' prompt from learning_private.practice_candidates(job.step,job.language) limit 32) q));
 end $$;
+
+create function public.stage_smart_practice(job_key uuid, candidates jsonb, failure_code text default null)
+returns void language plpgsql security definer set search_path='' as $
+declare job learning_private.smart_practice_jobs%rowtype;
+begin
+ if auth.role()<>'service_role' then raise exception 'Service role required'; end if;
+ select * into job from learning_private.smart_practice_jobs where id=job_key for update;
+ if not found or job.status not in ('working','reviewing') then return; end if;
+ if job.status='working' and jsonb_typeof(candidates)='array' and jsonb_array_length(candidates) between 1 and job.requested and pg_column_size(candidates)<150000 then
+  update learning_private.smart_practice_jobs set status='pending_review',drafts=candidates,review_after=now()+interval '70 seconds',error_code=null where id=job.id;
+ elsif job.status='reviewing' and job.review_attempts<3 then
+  update learning_private.smart_practice_jobs set status='pending_review',review_after=now()+interval '15 minutes',error_code=left(failure_code,120) where id=job.id;
+ else
+  update learning_private.smart_practice_jobs set status='failed',drafts=null,finished_at=now(),error_code=left(failure_code,120) where id=job.id;
+ end if;
+end $;
+revoke all on function public.stage_smart_practice(uuid,jsonb,text) from public,anon,authenticated;
+grant execute on function public.stage_smart_practice(uuid,jsonb,text) to service_role;
 
 -- Only reviewed drafts reach the bank. The service-only worker passes the
 -- subset approved by the independent review call. Structural checks repeat here.
@@ -146,10 +174,11 @@ declare job learning_private.smart_practice_jobs%rowtype; item jsonb; q jsonb; s
 begin
  if auth.role()<>'service_role' then raise exception 'Service role required'; end if;
  select * into job from learning_private.smart_practice_jobs where id=job_key for update;
- if not found or job.status<>'working' then return jsonb_build_object('accepted',0,'status','not_claimed'); end if;
+ if not found or job.status<>'reviewing' then return jsonb_build_object('accepted',0,'status','not_claimed'); end if;
  if jsonb_typeof(drafts) is distinct from 'array' or jsonb_array_length(drafts)>job.requested then raise exception 'Invalid draft batch'; end if;
  perform pg_advisory_xact_lock(584912);
  for item in select value from jsonb_array_elements(drafts) loop
+   if not (job.drafts @> jsonb_build_array(item)) then continue; end if;
    typ:=item->>'type'; prompt:=trim(item->>'prompt');
    if coalesce(item->>'language','')<>job.language or coalesce(item->>'curriculum_day','') !~ '^[0-9]{1,2}$'
       or coalesce(typ,'') not in ('mcq','fill','meaning','translation','arrangement','matching')
@@ -199,7 +228,7 @@ begin
  end loop;
  update learning_private.smart_practice_jobs set accepted=finish_smart_practice.accepted,
  status=case when finish_smart_practice.accepted=requested then 'done' when finish_smart_practice.accepted>0 then 'partial' else 'failed' end,
- finished_at=now(),error_code=left(failure_code,120) where id=job.id;
+ finished_at=now(),drafts=null,error_code=left(failure_code,120) where id=job.id;
  return jsonb_build_object('accepted',accepted);
 end $$;
 
@@ -216,7 +245,7 @@ begin
    order by l.pool),'[]'::jsonb) from learning_private.smart_gemini_limits l),
  'today',(select jsonb_build_object('jobs',count(*),'requested',coalesce(sum(requested),0),'accepted',coalesce(sum(accepted),0),
  'failed',count(*) filter(where status='failed')) from learning_private.smart_practice_jobs where day=learning_private.common_today()),
- 'recent',(select coalesce(jsonb_agg(to_jsonb(j) order by j.started_at desc),'[]'::jsonb)
+ 'recent',(select coalesce(jsonb_agg((to_jsonb(j)-'drafts') order by j.started_at desc),'[]'::jsonb)
    from (select * from learning_private.smart_practice_jobs order by started_at desc limit 20) j));
 end $$;
 create function public.admin_smart_ai_settings(active boolean, daily_max integer, inventory_target integer)

@@ -11,7 +11,8 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news
   const rpc=(name,args)=>{
     calls.push({name,args});
     let data=null;
-    if(name==='reserve_practice_generation') data={day:'2026-12-15',jobs};
+    if(name==='claim_smart_practice') data=jobs[0]??null;
+    if(name==='finish_smart_practice') data={accepted:args.drafts.length};
     if(name==='reserve_editorial_run') data={id:'run',day:'2026-12-15',settings:{counts:{},auto_language:true},recent:[],coverage:[]};
     if(name==='plan_editorial_run') data={jobs:plan,coverage:[]};
     if(name==='unassigned_daily_inventory') data={words:24,knowledge:12,recent_words:[],article_titles:[]};
@@ -33,19 +34,26 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news
 const candidate=value=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(value)}]}}]});
 const question={policy_version:2,curriculum_day:1,skill:'greetings',type:'mcq',language:'en',prompt:'Choose a simple morning greeting.',
  options:['Good morning','Good night','Goodbye','See you later'],answer:0,explanation:'Good morning is used as a greeting in the morning.',revision:'Use morning greetings before noon.'};
-const practice=await handler('practice-generator/index.ts',{jobs:[{step:1,needed:1},{step:11,needed:1}],
- provider:(_url,_body,n)=>n===1 ? Response.json({}, {status:429}) : candidate([question])});
-assert.equal(practice.calls.filter(c=>c.name==='finish_practice_generation').length,2,'Every claimed step must finish even when one is rate limited');
-assert.equal(practice.requests.length,2);
-assert.ok(practice.requests.every(r=>!/-\d+ Hindi/.test(r.body.contents[0].parts[0].text)),'Partial retries cannot request negative Hindi counts');
-assert.equal(practice.response.results[1].error,null);
+const job={id:'job',day:'2026-12-15',step:1,language:'en',level:'Beginner',needed:1,minimumMcq:1,dayLimit:1,examples:[]};
+const idle=await handler('practice-generator/index.ts',{provider:()=>{throw new Error('No calls when bank sufficient');}});
+assert.equal(idle.requests.length,0);
+const practice=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'generate'}],provider:()=>candidate([question])});
+assert.equal(practice.response.status,'pending_review');
+assert.equal(practice.requests.length,1);
+assert.equal(practice.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,1);
+const limited=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>Response.json({}, {status:429})});
+assert.equal(limited.calls.filter(c=>c.name==='finish_smart_practice').length,0,'Never publish on review failure');
+assert.equal(limited.calls.find(c=>c.name==='stage_smart_practice').args.failure_code,'gemini_http_429');
+const reviewed=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({approved:[0]})});
+assert.equal(reviewed.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,1);
+const rejected=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({approved:[]})});
+assert.equal(rejected.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,0);
 
 const editorial=await handler('editorial-ai/index.ts',{model:'gemini-3.6-flash',plan:[{category:'gk',count:1,levels:[]}],
  provider:(_url,_body,n)=>n===1 ? Response.json({}, {status:429}) : candidate([{prompt:'Which is the largest ocean?',options:['Pacific','Arctic','Indian','Atlantic'],answer:0,explanation:'The Pacific is the largest ocean.',topic:'World geography',level:'Beginner'}])});
 assert.equal(editorial.status,200);
-assert.equal(editorial.requests.length,2);
-assert.match(editorial.requests[1].url,/gemini-3\.1-flash-lite/);
-assert.equal(editorial.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.candidates.length,1);
+assert.equal(editorial.requests.length,1,'429 must not trigger model fallback');
+assert.equal(editorial.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.candidates.length,0);
 
 const current=await handler('editorial-ai/index.ts',{plan:[{category:'current',count:1,levels:[]}],provider:(_url,body)=>{
  if(body.tools) return Response.json({candidates:[{content:{parts:[{text:'No verified facts found.'}]},groundingMetadata:{groundingChunks:[],groundingSupports:[]}}]});
@@ -54,7 +62,7 @@ const current=await handler('editorial-ai/index.ts',{plan:[{category:'current',c
 assert.equal(current.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.candidates.length,0);
 assert.equal(current.response.incomplete,true);
 assert.ok(current.calls.find(c=>c.name==='finish_adaptive_editorial_run').args.report.reasons.some(r=>r.code==='insufficient_cited_questions'));
-console.log('PASS provider handlers: parallel practice release, model fallback, and rejection of unsourced news.');
+console.log('PASS provider handlers: staged practice review, no quota fallback, and rejection of unsourced news.');
 
 const sourced=await handler('editorial-ai/index.ts',{plan:[{category:'current',count:1,levels:[]}],
  news:[{fact:'BBC News published this report on 2026-12-14: A university launched a new telescope.',url:'https://www.bbc.com/news/articles/test',title:'BBC News: Telescope',dateBasis:'publication',publishedOn:'2026-12-14'}],
