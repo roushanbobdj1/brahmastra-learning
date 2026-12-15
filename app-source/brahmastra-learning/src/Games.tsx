@@ -41,7 +41,8 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
     return () => { active = false; };
   }, [historyVersion]);
   const available = useMemo(() => {
-    const range = levels.slice(Math.max(0, levels.indexOf(plan.start_level)));
+    const current = Math.max(0, levels.indexOf(plan.start_level));
+    const range = levels.slice(0, Math.min(levels.length, current + 2));
     return words.filter(word => range.includes(word.level));
   }, [words, plan.start_level]);
   const selected = useMemo(() => game ? eligibleGameWords(game, available) : available, [game, available]);
@@ -75,7 +76,7 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
         <div className="arcade-stage-heading"><span className="arcade-stage-icon"><active.icon size={27}/></span><div><span className="arcade-kicker">{review ? 'Revision round' : 'Fresh round'}</span>
           <h2>{active.name}</h2><p>{active.prompt}</p></div><button className="icon-button arcade-close" aria-label="Close game" onClick={() => setGame(null)}><X size={21}/></button></div>
         <GameSession key={`${game}-${difficulty}-${language}-${review}-${sessionVersion}`} game={active.id} difficulty={difficulty}
-          language={language} words={selected} review={review} sound={sound} save={save}
+          language={language} currentLevel={plan.start_level} words={selected} review={review} sound={sound} save={save}
           again={() => setSessionVersion(value => value + 1)} revision={() => { setReview(true); setSessionVersion(value => value + 1); }}/>
       </section></>
       : <><div className="arcade-section-heading"><div><span className="arcade-kicker">Choose your challenge</span><h2>Pick a game</h2></div><span>About 2 minutes each</span></div>
@@ -94,8 +95,8 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   </div>;
 }
 
-function GameSession({ game, difficulty, language, words, review, sound, save, again, revision }: {
-  game: GameId; difficulty: Difficulty; language: GameLanguage; words: Word[]; review: boolean; sound: boolean;
+function GameSession({ game, difficulty, language, currentLevel, words, review, sound, save, again, revision }: {
+  game: GameId; difficulty: Difficulty; language: GameLanguage; currentLevel: LearningPlan['start_level']; words: Word[]; review: boolean; sound: boolean;
   save: (game: GameId, difficulty: Difficulty, score: number) => Promise<void>; again: () => void; revision: () => void;
 }) {
   const [seed] = useState(() => Math.floor(Math.random() * 0x7fffffff));
@@ -120,7 +121,11 @@ function GameSession({ game, difficulty, language, words, review, sound, save, a
     let active = true;
     async function load() {
       if (!pool.length) { setStatus('empty'); return; }
-      const candidates = shuffleGameItems(pool, seed);
+      const candidates = [
+        ...shuffleGameItems(pool.filter(word => word.level === currentLevel), seed),
+        ...shuffleGameItems(pool.filter(word => levels.indexOf(word.level) < levels.indexOf(currentLevel)), seed + 1),
+        ...shuffleGameItems(pool.filter(word => levels.indexOf(word.level) > levels.indexOf(currentLevel)), seed + 2),
+      ];
       if (review) { setQuestions(candidates.slice(0, game === 'memory' ? difficulty === 'challenge' ? 5 : 3 : roundLength)); setStatus('playing'); return; }
       if (!supabase) { setLoadError('Sign in to play fresh games.'); setStatus('error'); return; }
       const { data, error } = await supabase.rpc('claim_game_questions', {
@@ -135,7 +140,7 @@ function GameSession({ game, difficulty, language, words, review, sound, save, a
     }
     void load();
     return () => { active = false; };
-  }, [game, difficulty, historyLanguage, review, seed, pool]);
+  }, [game, difficulty, historyLanguage, review, seed, pool, currentLevel]);
   const cards = useMemo(() => shuffleGameItems(questions.flatMap(word => [
     { id:word.id, value:word.en }, { id:word.id, value:word.hi },
   ]), seed + 7), [questions, seed]);
