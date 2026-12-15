@@ -100,6 +100,18 @@ try{
     assert(!requested.includes('get_daily_quiz')&&!requested.includes('get_current_affairs'),'Home must not start a ranked timer');
     if(width<800){
       await waitVisible(page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'Practice',exact:true}));
+      const dock=page.getByRole('navigation',{name:'Mobile navigation'});
+      assert.equal(await dock.getByRole('button').count(),5,'Four primary tabs plus More');
+      assert.equal(await dock.locator('svg.cartoon-nav-art').count(),5,'Every tab has a custom cartoon');
+      assert.equal(await dock.getByRole('button',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
+      const bounds=await dock.boundingBox();
+      assert(bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=height+1,'Dock remains in mobile viewport');
+      for(const button of await dock.getByRole('button').all()){
+        const box=await button.boundingBox();assert(box&&box.width>=44&&box.height>=44,'Accessible mobile touch target');
+      }
+      const padding=await page.locator('.workspace .container').evaluate(e=>parseFloat(getComputedStyle(e).paddingBottom));
+      assert(padding>=bounds.height,'Bottom content has room for the floating dock');
+      assert.equal(await dock.locator('.cartoon-character').first().evaluate(e=>getComputedStyle(e).animationName),'none','Reduced-motion preference respected');
       await page.getByRole('button',{name:'More sections'}).click();
       await waitVisible(page.getByRole('group',{name:'More sections'}).getByRole('button',{name:'Offline & Downloads'}));
       await page.keyboard.press('Escape');
