@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, CheckCircle2, RefreshCw, Newspaper } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CloudSun, ExternalLink, Newspaper, RefreshCw, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { studyRpc } from './study';
 import { message } from './ui';
 
@@ -7,6 +7,31 @@ type Question = { id:number; en:{question:string;options:string[]}; hi:{question
   answer?:number; selected?:number; explanationEn?:string; explanationHi?:string;
   sourceUrl:string; sourceTitle:string; sourcePublishedOn:string };
 type Edition = { day:string; status:'ready'|'preparing'; questions:Question[] };
+
+function NewsBuddy({ mood='happy' }: { mood?: 'happy'|'thinking'|'wow' }) {
+  return <svg className={`news-buddy news-buddy-${mood}`} viewBox="0 0 188 196" fill="none" role="img" aria-label="Smiling cartoon newspaper mascot">
+    <ellipse cx="94" cy="186" rx="54" ry="8" fill="#38226C" opacity=".16"/>
+    <path className="buddy-arm-left" d="M43 92C18 86 13 66 21 62" stroke="#38235F" strokeWidth="8" strokeLinecap="round"/>
+    <path className="buddy-arm-right" d="M146 92C168 83 172 66 169 57" stroke="#38235F" strokeWidth="8" strokeLinecap="round"/>
+    <circle cx="22" cy="59" r="8" fill="#FFC55B" stroke="#38235F" strokeWidth="4"/>
+    <circle cx="169" cy="55" r="8" fill="#FFC55B" stroke="#38235F" strokeWidth="4"/>
+    <path d="M72 152L66 174M119 152L124 174" stroke="#38235F" strokeWidth="9" strokeLinecap="round"/>
+    <path d="M54 177H72M116 177H134" stroke="#38235F" strokeWidth="9" strokeLinecap="round"/>
+    <path d="M42 33Q42 23 52 23H136Q147 23 147 34V144Q147 154 137 154H51Q42 154 42 144V33Z" fill="#FFF7DA" stroke="#38235F" strokeWidth="5"/>
+    <path d="M42 42H147V63H42V42Z" fill="#FFD36F"/>
+    <path d="M56 34H117" stroke="#38235F" strokeWidth="5" strokeLinecap="round"/>
+    <path d="M57 52H129" stroke="#38235F" strokeWidth="5" strokeLinecap="round"/>
+    <rect x="54" y="77" width="33" height="24" rx="5" fill="#8C6BE5"/>
+    <path d="M98 80H133M98 92H126M54 113H135M54 125H122" stroke="#C4B5A0" strokeWidth="4" strokeLinecap="round"/>
+    <circle cx="72" cy="91" r="5" fill="#312453"/>
+    <circle cx="116" cy="91" r="5" fill="#312453"/>
+    {mood==='thinking' ? <path d="M88 105Q94 101 100 105" stroke="#312453" strokeWidth="4" strokeLinecap="round"/> : mood==='wow'
+      ? <ellipse cx="94" cy="107" rx="6" ry="8" fill="#312453"/>
+      : <path d="M87 104Q94 113 102 104" stroke="#312453" strokeWidth="4" strokeLinecap="round"/>}
+    <circle cx="59" cy="103" r="6" fill="#FF9A91" opacity=".75"/><circle cx="129" cy="103" r="6" fill="#FF9A91" opacity=".75"/>
+    <path d="M122 13L125 20L132 23L125 26L122 33L119 26L112 23L119 20Z" fill="#FFCD56" stroke="#38235F" strokeWidth="2"/>
+  </svg>;
+}
 
 export function CurrentAffairs() {
   const [edition,setEdition]=useState<Edition|null>(null);
@@ -31,38 +56,58 @@ export function CurrentAffairs() {
   const current=questions[index];
   const answered=questions.filter(question=>question.selected!==undefined).length;
   const correct=questions.filter(question=>question.selected!==undefined && question.selected===question.answer).length;
+  const complete=answered===10;
+  const mood=current?.selected===undefined ? 'thinking' : current.selected===current.answer ? 'happy' : 'wow';
+  const speech=complete ? (language==='hi'?'वाह! आज की यात्रा पूरी!':'Hooray! Quest complete!')
+    : current?.selected===undefined ? (language==='hi'?'चलो, आज की खबरें जानें!':'Let’s explore today’s news!')
+    : current.selected===current.answer ? (language==='hi'?'कमाल! बिल्कुल सही ✨':'Brilliant! You got it ✨')
+      : (language==='hi'?'नई बात सीख ली! 🌟':'A new fact learned! 🌟');
   return <div className="current-affairs-page">
-    <section className="current-hero"><div className="current-icon"><Newspaper size={29}/></div><div>
-      <span className="current-eyebrow">DAILY CURRENT AFFAIRS · {edition?.day||'TODAY'}</span>
-      <h1>{language==='hi'?'आज के करेंट अफेयर्स':'Today’s Current Affairs'}</h1>
-      <p>{language==='hi'?'परीक्षा और रोज़मर्रा की समझ के लिए 10 नए सवाल। हर जवाब के साथ कारण और स्रोत।':'10 fresh questions for exams and everyday understanding. Each answer includes an explanation and source.'}</p>
-    </div><div className="current-language" aria-label="Question language">
-      <button className={language==='hi'?'selected':''} onClick={()=>setLanguage('hi')}>हिन्दी</button>
-      <button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>English</button>
-    </div></section>
-    {error && <div className="current-notice" role="alert">{error} <button onClick={()=>void refresh()}>Retry</button></div>}
-    {!edition && !error && <div className="current-notice">Loading today’s questions…</div>}
-    {edition?.status==='preparing' && <div className="current-notice"><BookOpen size={24}/><strong>{language==='hi'?'आज के सवाल तैयार हो रहे हैं':'Today’s questions are being prepared'}</strong><p>{language==='hi'?'कृपया थोड़ी देर में फिर देखें।':'Please check back shortly.'}</p><button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Refresh</button></div>}
+    <section className="current-hero">
+      <div className="current-hero-copy"><span className="current-kicker"><Sparkles size={14}/> DAILY NEWS QUEST</span>
+        <h1>{language==='hi'?'खबरों की मज़ेदार दुनिया!':'The curious news club!'}</h1>
+        <p>{language==='hi'?'हर दिन 10 नई खबरें, 10 सवाल और ढेर सारी नई सीख।':'Ten fresh stories, ten playful questions, and something new to learn every day.'}</p>
+        <div className="current-hero-badges"><span><CloudSun size={16}/> {edition?.day||'Today'}</span><span><Star size={16}/> 10 {language==='hi'?'सवाल':'questions'}</span></div>
+      </div>
+      <div className="current-hero-art" aria-hidden="true"><span className="current-art-star current-art-star-one">✦</span><span className="current-art-star current-art-star-two">✳</span><span className="current-art-sticker">WOW!</span><NewsBuddy mood={mood}/></div>
+      <div className="current-language" role="group" aria-label="Question language">
+        <button className={language==='hi'?'selected':''} aria-pressed={language==='hi'} onClick={()=>setLanguage('hi')}>हिन्दी</button>
+        <button className={language==='en'?'selected':''} aria-pressed={language==='en'} onClick={()=>setLanguage('en')}>English</button>
+      </div>
+    </section>
+    {error && <div className="current-notice" role="alert"><CircleHelp size={24}/>{error}<button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Retry</button></div>}
+    {!edition && !error && <div className="current-notice"><span className="current-loading-sticker">✦</span>{language==='hi'?'आज की खबरें ला रहे हैं…':'Bringing today’s news…'}</div>}
+    {edition?.status==='preparing' && <div className="current-notice"><BookOpen size={28}/><strong>{language==='hi'?'आज के सवाल तैयार हो रहे हैं':'Today’s questions are being prepared'}</strong><p>{language==='hi'?'थोड़ी देर में फिर देखें।':'Please check back shortly.'}</p><button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Refresh</button></div>}
     {current && <>
-      <div className="current-progress"><span>{answered}/10 {language==='hi'?'पूरे':'answered'}</span><span>{correct} {language==='hi'?'सही':'correct'}</span></div>
-      <div className="current-progress-bar"><span style={{width:`${answered*10}%`}}/></div>
-      <div className="current-pips" aria-label="Questions">{questions.map((question,i)=><button key={question.id} aria-label={`Question ${i+1}`} aria-current={i===index?'step':undefined}
-        className={`${i===index?'active ':''}${question.selected!==undefined?'done':''}`} onClick={()=>setIndex(i)}>{i+1}</button>)}</div>
-      <article className="current-question" key={current.id}>
-        <span className="current-eyebrow">QUESTION {index+1} OF 10</span>
-        <h2>{current[language].question}</h2>
-        <div className="current-options">{current[language].options.map((option,i)=><button key={i}
-          disabled={busy!==null || current.selected!==undefined} onClick={()=>void answer(current,i)}
-          className={current.answer===i?'correct':current.selected===i?'incorrect':''}><span>{String.fromCharCode(65+i)}</span>{option}</button>)}</div>
-        {current.selected!==undefined && <div className={`current-explanation ${current.selected===current.answer?'right':'wrong'}`}>
-          <strong><CheckCircle2 size={18}/>{current.selected===current.answer ? (language==='hi'?'सही जवाब!':'Correct!') : (language==='hi'?'सही जवाब':'Correct answer') + ': ' + current[language].options[current.answer!]}</strong>
-          <p>{language==='hi'?current.explanationHi:current.explanationEn}</p>
-          <a href={current.sourceUrl} target="_blank" rel="noopener noreferrer">{language==='hi'?'स्रोत पढ़ें':'Read source'} · {current.sourceTitle} ({current.sourcePublishedOn}) ↗</a>
-        </div>}
-      </article>
-      <div className="current-actions"><button className="button outline" disabled={index===0} onClick={()=>setIndex(i=>i-1)}>← {language==='hi'?'पिछला':'Previous'}</button>
-        <button className="button primary" disabled={index===9} onClick={()=>setIndex(i=>i+1)}>{language==='hi'?'अगला':'Next'} →</button></div>
-      {answered===10 && <div className="current-complete"><strong>{language==='hi'?'आज का अभ्यास पूरा!':'Today’s set complete!'}</strong><span>{correct}/10</span></div>}
+      <section className="current-journey" aria-label="Quiz progress">
+        <div className="current-journey-head"><div><span className="current-section-label">{language==='hi'?'तुम्हारी यात्रा':'YOUR JOURNEY'}</span><strong>{answered}/10 {language==='hi'?'पूरे':'done'}</strong></div><span className="current-score-chip"><Star size={16} fill="currentColor"/> {correct} {language==='hi'?'सही':'correct'}</span></div>
+        <div className="current-progress-track"><span style={{width:`${answered*10}%`}}/></div>
+        <div className="current-pips">{questions.map((question,i)=><button key={question.id} aria-label={`${language==='hi'?'सवाल':'Question'} ${i+1}${question.selected!==undefined?', answered':''}`}
+          aria-current={i===index?'step':undefined} className={`${i===index?'active ':''}${question.selected!==undefined?'done':''}`} onClick={()=>setIndex(i)}>{question.selected!==undefined?<Check size={16} strokeWidth={3}/>:i+1}</button>)}</div>
+      </section>
+      <div className="current-stage">
+        <aside className="current-buddy-note" aria-live="polite"><span className="current-buddy-bubble">{speech}</span><span className="current-note-sparkle">✦</span></aside>
+        <article className="current-question" key={current.id}>
+          <div className="current-question-top"><span className="current-question-sticker"><Newspaper size={18}/>{language==='hi'?'खबर चुनौती':'NEWS CHALLENGE'}</span><span>{String(index+1).padStart(2,'0')} / 10</span></div>
+          <h2>{current[language].question}</h2>
+          <div className="current-options">{current[language].options.map((option,i)=><button key={i}
+            disabled={busy!==null || current.selected!==undefined} onClick={()=>void answer(current,i)}
+            className={current.answer===i?'correct':current.selected===i?'incorrect':''}>
+            <span className="current-option-letter">{String.fromCharCode(65+i)}</span><span className="current-option-text">{option}</span>
+            {current.selected!==undefined && current.answer===i && <Check size={20} strokeWidth={3}/>}
+            {current.selected===i && current.answer!==i && <X size={20} strokeWidth={3}/>}</button>)}</div>
+          {busy===current.id && <div className="current-saving" role="status">{language==='hi'?'जवाब सहेज रहे हैं…':'Saving your answer…'}</div>}
+          {current.selected!==undefined && <div className={`current-explanation ${current.selected===current.answer?'right':'wrong'}`}>
+            <div className="current-explanation-heading"><span>{current.selected===current.answer?<Star size={21} fill="currentColor"/>:<BookOpen size={21}/>}</span><strong>{current.selected===current.answer ? (language==='hi'?'शानदार जवाब!':'Spot on!') : (language==='hi'?'सीखने का मौका!':'A little discovery!')}</strong></div>
+            {current.selected!==current.answer && <p className="current-correct-line">{language==='hi'?'सही जवाब':'Correct answer'}: <strong>{current[language].options[current.answer!]}</strong></p>}
+            <p>{language==='hi'?current.explanationHi:current.explanationEn}</p>
+            <a href={current.sourceUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/>{language==='hi'?'खबर का स्रोत देखें':'Read the source'} · {current.sourceTitle} ({current.sourcePublishedOn})</a>
+          </div>}
+        </article>
+      </div>
+      <div className="current-actions"><button className="current-previous" disabled={index===0} onClick={()=>setIndex(i=>i-1)}><ArrowLeft size={18}/>{language==='hi'?'पिछला':'Previous'}</button>
+        <button className="current-next" disabled={index===9} onClick={()=>setIndex(i=>i+1)}>{language==='hi'?'अगला सवाल':'Next question'}<ArrowRight size={18}/></button></div>
+      {complete && <div className="current-complete" role="status"><span className="current-complete-stars" aria-hidden="true">✦ ★ ✦</span><Trophy size={40}/><div><strong>{language==='hi'?'आज की न्यूज़ यात्रा पूरी!':'News quest complete!'}</strong><p>{language==='hi'?'कल फिर मिलेंगे 10 नई खबरों के साथ।':'Come back tomorrow for ten new stories.'}</p></div><span className="current-complete-score">{correct}/10</span></div>}
     </>}
   </div>;
 }
