@@ -158,6 +158,11 @@ try{
     await fit(page,'Achievements '+width);
     assert.equal(await page.getByText('Brave voice',{exact:true}).count(),0,'Retired badge is absent');
     assert.equal(await page.locator('.achievement').count(),8);
+    const vocabRequests=requested.filter(k=>k==='vocabulary').length;
+    assert(vocabRequests>=1,'First visit loaded vocabulary');
+    await page.reload();
+    await waitVisible(page.getByRole('heading',{name:'Achievement collection'}));
+    assert.equal(requested.filter(k=>k==='vocabulary').length,vocabRequests,'Public vocabulary cached across reload');
     await page.goto(base+'/#speaking');
     await waitVisible(page.getByRole('heading',{name:'Today’s missions'}));
     assert.equal(await page.getByText('Speaking Academy',{exact:true}).count(),0,'Old bookmark returns Home; retired module absent');

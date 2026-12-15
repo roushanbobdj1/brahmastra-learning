@@ -1,5 +1,6 @@
 import { addDays, dayIn, saveProfile, saveReminder, supabase } from './api';
 import { levels } from './types';
+import { getPublishedVocabulary } from './vocabularyCache';
 import type { LearningPlan, Level, Reminder, WordReview } from './types';
 
 export type Word = { id: string; en: string; hi: string; example: string; level: Level };
@@ -31,22 +32,19 @@ export async function loadJourney(userId: string): Promise<{plan: LearningPlan|n
   if(a.error) throw new Error(a.error.message);
   if(b.error) throw new Error(b.error.message);
   const reviews = (b.data ?? []) as WordReview[];
-  const vocabulary: Word[] = [];
-  for (let offset=0; ; offset+=500) {
-    const page = await supabase.from('vocabulary').select('id,en,hi,example,level')
-      .eq('published',true).order('id').range(offset,offset+499);
-    if (page.error) throw new Error(page.error.message);
-    vocabulary.push(...page.data as Word[]);
-    if ((page.data?.length ?? 0)<500) break;
-  }
-  const loaded = new Set(vocabulary.map(word => word.id));
-  const missing = [...new Set(reviews.map(review => review.word_id).filter(id => !loaded.has(id)))];
-  for (let offset = 0; offset < missing.length; offset += 100) {
-    const result = await supabase.from('vocabulary').select('id,en,hi,example,level')
-      .in('id', missing.slice(offset, offset + 100)).eq('published', true);
-    if (result.error) throw new Error(result.error.message);
-    vocabulary.push(...result.data as Word[]);
-  }
+  // All published words are already fetched by pagination. A deleted/unpublished word
+  // must not be fetched again merely because a learner has an older review for it.
+  const vocabulary=await getPublishedVocabulary(async()=>{
+    const bank:Word[]=[];
+    for(let offset=0;;offset+=500){
+      const page=await supabase!.from('vocabulary').select('id,en,hi,example,level')
+        .eq('published',true).order('id').range(offset,offset+499);
+      if(page.error)throw new Error(page.error.message);
+      bank.push(...page.data as Word[]);
+      if((page.data?.length??0)<500)break;
+    }
+    return bank;
+  });
   return { plan: a.data as LearningPlan | null, reviews, vocabulary };
 }
 export async function saveJourney(userId:string, plan:LearningPlan, reminder:Reminder, timezone:string) {

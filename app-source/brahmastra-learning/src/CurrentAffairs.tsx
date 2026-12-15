@@ -86,7 +86,7 @@ export function CurrentAffairs({ onSettings }: { onSettings: () => void }) {
       </div>
     </section>
     {error && <div className="current-notice" role="alert"><CircleHelp size={24}/>{error}<button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Retry</button></div>}
-    <ChallengeBoard kind="current_affairs" refreshKey={answered} onSettings={onSettings} hindi={language==='hi'}/>
+    <ChallengeBoard kind="current_affairs" refreshKey={complete ? 1 : 0} onSettings={onSettings} hindi={language==='hi'}/>
     {!edition && !error && <div className="challenge-start"><div><strong>{language==='hi'?'आज की चुनौती के लिए तैयार?':'Ready for today’s news challenge?'}</strong><p>{language==='hi'?'सवाल खोलते ही समय शुरू होगा। सभी 10 सवाल पूरे करें।':'Your timer starts when the questions open. Finish all ten to rank.'}</p></div><button className="button primary" disabled={opening} onClick={()=>void refresh()}>{opening?(language==='hi'?'लोड हो रहा है…':'Opening…'):(language==='hi'?'शुरू करें / जारी रखें':'Start / resume')}<ArrowRight size={17}/></button></div>}
     {edition?.status==='preparing' && <div className="current-notice"><BookOpen size={28}/><strong>{language==='hi'?'आज के सवाल तैयार हो रहे हैं':'Today’s questions are being prepared'}</strong><p>{language==='hi'?'थोड़ी देर में फिर देखें।':'Please check back shortly.'}</p><button className="button primary" onClick={()=>void refresh()}><RefreshCw size={16}/> Refresh</button></div>}
     {current && <>

@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
-import { Practice, type PracticeOverview } from './Practice';
+import { Practice, type PracticeOverview, type Feedback } from './Practice';
 import { useOnline } from './useOnline';
 import { forgetOfflineOwner, guestOwner, savedOfflineOwner, syncOffline } from './offlineStore';
 import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
@@ -101,7 +101,27 @@ function Learner({ session }: { session: Session }) {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
   const [day, setDay] = useState(() => dayIn(initialProfile.timezone));
-  async function reload() {
+  const reloadInFlight=useRef<Promise<void>|null>(null);
+  const lastReload=useRef(0);
+  const answerVersion=useRef(0);
+  function reload():Promise<void>{
+    // Share simultaneous automatic reloads; explicit actions always get a fresh read
+    // after any outstanding request so successful writes cannot be hidden by stale data.
+    const previous=reloadInFlight.current;
+    if(previous)return previous.then(()=>reload());
+    const task=load().finally(()=>{if(reloadInFlight.current===task)reloadInFlight.current=null;});
+    reloadInFlight.current=task;return task;
+  }
+  function refreshIfNeeded(){
+    if(reloadInFlight.current||Date.now()-lastReload.current<30000)return;
+    void reload();
+  }
+  function applyPracticeAnswer(attemptId:string,questionId:string,feedback:Feedback){
+    answerVersion.current++;
+    setOverview(current=>current?.attempt?.id===attemptId&&!current.attempt.finished?{...current,attempt:{...current.attempt,answers:{...current.attempt.answers,[questionId]:feedback}}}:current);
+  }
+  async function load() {
+    const version=answerVersion.current;
     setError('');
     try {
       const [journey, profileResult, reminderResult] = await Promise.all([
@@ -115,16 +135,21 @@ function Learner({ session }: { session: Session }) {
       if (journey.plan) {
         const [nextOverview,nextHistory] = await Promise.all([
           studyRpc<PracticeOverview>('practice_overview'),studyRpc<PracticeHistory[]>('practice_history')]);
-        setOverview(nextOverview); setHistoryRows(nextHistory);
+        setOverview(current=>{
+          if(version!==answerVersion.current&&current?.attempt&&nextOverview.attempt?.id===current.attempt.id&&!nextOverview.attempt.finished){
+            return {...nextOverview,attempt:{...nextOverview.attempt,answers:{...current.attempt.answers,...nextOverview.attempt.answers}}};
+          }
+          return nextOverview;
+        }); setHistoryRows(nextHistory);
       } else { setOverview(null); setHistoryRows([]); }
-      setDay(dayIn(profileResult.data?.timezone ?? initialProfile.timezone));
+      setDay(dayIn(profileResult.data?.timezone ?? initialProfile.timezone));lastReload.current=Date.now();
     } catch (failure) { setError(message(failure)); }
     finally { setReady(true); }
   }
   useEffect(() => { void reload(); }, []);
   useEffect(() => {
-    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'quiz') setQuizMode('daily'); if (next === 'progress' || next === 'home') void reload(); };
-    const onVisible = () => { if (!document.hidden) void reload(); };
+    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'quiz') setQuizMode('daily'); if (next === 'progress' || next === 'home') refreshIfNeeded(); };
+    const onVisible = () => { if (!document.hidden) refreshIfNeeded(); };
     window.addEventListener('hashchange',onRoute); document.addEventListener('visibilitychange',onVisible);
     window.addEventListener('online',onVisible);
     return () => { window.removeEventListener('hashchange',onRoute); document.removeEventListener('visibilitychange',onVisible); window.removeEventListener('online',onVisible); };
@@ -132,7 +157,7 @@ function Learner({ session }: { session: Session }) {
   useEffect(() => { if (!mobileMenu) return; const close=(event: KeyboardEvent)=>{if(event.key==='Escape')setMobileMenu(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close); },[mobileMenu]);
   function navigate(next: Section) {
     setMobileMenu(false); setSection(next); if (next === 'quiz') setQuizMode('daily'); history.pushState(null,'',next === 'home' ? location.pathname : '#' + next);
-    if (next === 'progress') void reload();
+    if (next === 'progress' || next === 'home') refreshIfNeeded();
     window.scrollTo(0,0);
   }
   if (!ready) return <StartupLoader message="Loading your learning plan…"/>;
@@ -178,7 +203,7 @@ function Learner({ session }: { session: Session }) {
       <Suspense fallback={<div className="panel" role="status"><p>Opening your learning activity…</p></div>}>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
-      {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
+      {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
         assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>}

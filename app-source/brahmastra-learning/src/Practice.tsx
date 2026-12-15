@@ -20,8 +20,8 @@ export type PracticeOverview = {
     score: number | null; passed: boolean | null; finished: boolean };
 };
 
-export function Practice({ overview, reload, placement = false }: {
-  overview: PracticeOverview; reload: () => Promise<void>; placement?: boolean;
+export function Practice({ overview, reload, onAnswer, placement = false }: {
+  overview: PracticeOverview; reload: () => Promise<void>; onAnswer?: (attemptId:string,questionId:string,feedback:Feedback)=>void; placement?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const sounded=useRef(new Set<string>());
@@ -44,9 +44,9 @@ export function Practice({ overview, reload, placement = false }: {
   const feedback = current && answers[current.id];
 
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<unknown>, refresh = true) {
     setBusy(true); setError('');
-    try { await action(); await reload(); }
+    try { await action(); if(refresh)await reload(); }
     catch (failure) { setError(message(failure)); }
     finally { setBusy(false); }
   }
@@ -80,6 +80,7 @@ export function Practice({ overview, reload, placement = false }: {
     void run(async()=>{
       const result=await studyRpc<Feedback>(placement?'answer_placement':'answer_practice',placement
         ?{question_id:current.id,response:{value}}:{attempt_id:overview.attempt?.id,question_id:current.id,response:{value}});
+      if(!placement&&overview.attempt&&onAnswer)onAnswer(overview.attempt.id,current.id,result);
       const id=sessionKey+':'+current.id;
       if(!sounded.current.has(id)){
         sounded.current.add(id);
@@ -87,7 +88,7 @@ export function Practice({ overview, reload, placement = false }: {
         for(let i=index-1;i>=0&&answers[items[i].id]?.correct;i--)consecutive++;
         sound(result.correct?(consecutive%3===0?'combo':'correct'):'wrong');
       }
-    });
+    },placement||!onAnswer);
   }
 
   return <PracticeQuestion key={current.id} item={current} index={index} total={items.length}
