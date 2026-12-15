@@ -17,6 +17,7 @@ import { ProgressPage } from './ProgressPage';
 import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { message } from './ui';
+import { StartupLoader } from './StartupLoader';
 import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
 
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
@@ -48,7 +49,7 @@ export function App() {
     void supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
     return () => subscription.unsubscribe();
   }, []);
-  if (!ready) return <div className="loading">Opening Brahmastra…</div>;
+  if (!ready) return <StartupLoader message="Opening Brahmastra…"/>;
   if (!session) return <div className="login-gate"><div className="login-art"><span className="brand-logo"><Zap size={26}/></span>
     <h1>Brahmastra</h1><p>Build English and Hindi skills with daily questions and 150 progression steps.</p>
     <span>Learn · Practise · Progress</span></div><div className="panel login-panel"><h2>Sign in to begin</h2><Account session={null}/></div></div>;
@@ -60,7 +61,7 @@ function SignedIn({ session }: { session: Session }) {
   const [error, setError] = useState('');
   useEffect(() => { void checkAdmin().then(setAdmin).catch(failure => setError(message(failure))); }, []);
   if (error) return <main className="onboarding-main"><section className="panel"><h1>Account access could not be checked</h1><p role="alert">{error}</p></section></main>;
-  if (admin === null) return <div className="loading">Checking your account…</div>;
+  if (admin === null) return <StartupLoader message="Checking your account…"/>;
   if (admin) return <div className="admin-shell"><header className="admin-topbar"><strong>Brahmastra · Content Studio</strong>
     <button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}>Sign out</button></header>
     <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div>;
@@ -117,12 +118,12 @@ function Learner({ session }: { session: Session }) {
     if (next === 'progress') void reload();
     window.scrollTo(0,0);
   }
-  if (!ready) return <div className="loading">Loading your learning plan…</div>;
+  if (!ready) return <StartupLoader message="Loading your learning plan…"/>;
   if (error) return <main className="onboarding-main"><section className="panel"><h1>Learning data could not load</h1><p role="alert">{error}</p>
     <button className="button primary" onClick={() => void reload()}>Retry</button></section></main>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
-  if (!overview) return <div className="loading">Loading progress…</div>;
+  if (!overview) return <StartupLoader message="Loading progress…"/>;
   if (!overview.placed) return <main className="onboarding-main"><Practice overview={overview} reload={reload} placement/></main>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
   if (overview.placement?.score != null && !localStorage.getItem(placementKey)) return <main className="onboarding-main">
