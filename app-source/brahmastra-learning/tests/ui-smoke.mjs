@@ -37,6 +37,7 @@ async function fit(page,label){
 async function fixtureContext(width,height){
   const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
+  let reviewed=false;
   await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
   await context.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
@@ -57,6 +58,14 @@ async function fixtureContext(width,height){
     else if(key==='practice_overview')payload=overview;
     else if(key==='practice_history')payload=[{day:today,step:1,score:18,total:20,passed:true,attempt:1}];
     else if(key==='study_daily_missions')payload={day:today,quiz_done:true,quiz_ready:true,news_ready:true,news_answered:4};
+    else if(key==='study_revision_items')payload=[{key:'a'.repeat(32),source:'quiz',day:'2026-12-15',prompt:'Choose the verb',language:'en',options:['go','book','sun','table'],solution:'go',explanation:'Go is a verb.',tip:'',reviewed}];
+    else if(key==='study_mark_revision'){reviewed=req.postDataJSON().reviewed;payload=null;}
+    else if(key==='study_achievement_counts')payload={practice:1,perfect_quiz:1,news:0,words:2,writing:0,revision:reviewed?1:0,speaking:0};
+    else if(key==='speaking-lab'){
+      const args=req.postDataJSON(),wav=Buffer.from(args.audio,'base64');
+      assert.equal(args.language,'hi');assert.equal(args.topic,'routine');assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.toString('ascii',8,12),'WAVE');assert.equal(wav.readUInt32LE(24),16000);assert.equal(wav.readUInt16LE(22),1);assert(wav.length>=32044&&wav.length<=960044);
+      payload={feedback:{understandable:true,strength:'Good effort.',improve:'Speak slowly.',example:'मैं सुबह उठता हूँ।',practice:'Repeat the sentence.'}};
+    }
     else if(key==='study_quiz_history')payload=[];
     else if(key==='get_challenge_leaderboard_page'){
       const args=req.postDataJSON();const entries=[...top(args.challenge),myEntry];
@@ -69,7 +78,7 @@ async function fixtureContext(width,height){
 }
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   for(const [width,height] of [[1280,900],[390,844],[320,720]]){
     const {context,requested}=await fixtureContext(width,height);
     const page=await context.newPage();
@@ -100,8 +109,38 @@ try{
     await waitVisible(page.getByText('News Champion',{exact:true}));
     await fit(page,'News board '+width);
     assert(!requested.includes('get_daily_quiz')&&!requested.includes('get_current_affairs'),'Leaderboard viewing must not start a timer');
+    await page.goto(base+'/#revision');
+    await waitVisible(page.getByRole('heading',{name:'Mistake Revision Center'}));
+    await waitVisible(page.getByText('Choose the verb',{exact:true}));
+    await page.getByRole('button',{name:/Choose the verb/}).click();
+    await page.getByRole('button',{name:'book',exact:true}).click();
+    await waitVisible(page.getByText('Go is a verb.',{exact:true}));
+    await page.getByRole('button',{name:'Mark reviewed',exact:true}).click();
+    await waitVisible(page.getByText('You’re all caught up!'));
+    await fit(page,'Revision '+width);
+    await page.goto(base+'/#achievements');
+    await waitVisible(page.getByText('2 / 9 badges earned'));
+    assert.equal(await page.locator('.achievement.earned').count(),2);
+    await fit(page,'Achievements '+width);
+    await page.goto(base+'/#speaking');
+    await waitVisible(page.getByRole('heading',{name:'AI Speaking Lab'}));
+    await page.getByRole('button',{name:'हिन्दी',exact:true}).click();
+    await page.locator('select').selectOption('1');
+    await waitVisible(page.getByRole('heading',{name:'मेरी दिनचर्या'}));
+    if(width===1280){
+      await page.getByRole('button',{name:'Start recording'}).click();
+      await waitVisible(page.getByRole('button',{name:'Stop recording'}));
+      await pause(1800);
+      await page.getByRole('button',{name:'Stop recording'}).click();
+      await waitVisible(page.getByRole('button',{name:'Check with AI'}));
+      assert(!requested.includes('speaking-lab'),'Recording must not upload automatically');
+      await page.getByRole('button',{name:'Check with AI'}).click();
+      await waitVisible(page.getByRole('heading',{name:'Your speaking feedback'}));
+      await waitVisible(page.getByText('Speak slowly.',{exact:true}));
+    }
+    await fit(page,'Speaking '+width);
     assert.deepEqual(errors,[],'Unexpected browser exceptions');
-    console.log('PASS browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, navigation and layout');
+    console.log('PASS browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, revision, achievements, speaking UI and layout');
     await context.close();
   }
   const guest=await browser.newContext({viewport:{width:390,height:844}});
