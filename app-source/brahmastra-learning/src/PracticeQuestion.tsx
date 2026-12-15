@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { practiceNote } from './practiceNotes';
 import { ArrowRight, Check, CircleHelp, CornerDownLeft, Sparkles, Star } from 'lucide-react';
 import type { Feedback, PracticeItem } from './Practice';
@@ -28,7 +28,7 @@ export function PencilSticker() {
   </div>;
 }
 
-export function PracticeQuestion({ item, index, total, answered, context, feedback, busy, error, check, next, soundControl, tap }: {
+export function PracticeQuestion({ item, index, total, answered, context, feedback, busy, error, check, next, tap }: {
   item: PracticeItem;
   index: number;
   total: number;
@@ -39,7 +39,6 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   error: string;
   check: (value: PracticeResponse) => void;
   next: () => void;
-  soundControl?:ReactNode;
   tap?:()=>void;
 }) {
   const [draft, setDraft] = useState('');
@@ -88,7 +87,6 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         <span className="practice-count">Question <strong>{index + 1}</strong><span> / {total}</span></span>
       </div>
       <progress value={answered} max={total} aria-label="Questions answered"/>
-      {soundControl}
     </header>
     <div className="practice-question-body">
       <div className="practice-hero">
