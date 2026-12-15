@@ -3,26 +3,30 @@ begin;
 -- The new rows use existing independently authored correct/wrong choices.
 -- Every original short MCQ gets one replacement. Never fabricate distractors.
 create function learning_private.valid_four_mcq(q jsonb,sol jsonb)
-returns boolean language sql immutable set search_path='' as $$
- select case when jsonb_typeof(q->'options') is distinct from 'array' then false
- else coalesce(jsonb_array_length(q->'options')=4
- and sol->>'type'='mcq' and length(trim(sol->>'value'))>0
- and (select count(distinct lower(trim(v))) from jsonb_array_elements_text(q->'options') v)=4
- and not exists(select 1 from jsonb_array_elements(q->'options') v where jsonb_typeof(v)<>'string' or length(trim(v#>>'{}'))=0)
- and (select count(*) from jsonb_array_elements_text(q->'options') v where v=sol->>'value')=1,false) end
-$$;
+returns boolean language plpgsql immutable set search_path='' as $$
+declare opts jsonb:=q->'options'; a text; b text; c text; d text;
+begin
+ if jsonb_typeof(opts) is distinct from 'array' then return false; end if;
+ if jsonb_array_length(opts)<>4 or sol->>'type' is distinct from 'mcq' or length(trim(coalesce(sol->>'value','')))=0 then return false; end if;
+ if jsonb_typeof(opts->0) is distinct from 'string' or jsonb_typeof(opts->1) is distinct from 'string'
+ or jsonb_typeof(opts->2) is distinct from 'string' or jsonb_typeof(opts->3) is distinct from 'string' then return false; end if;
+ a:=lower(trim(opts->>0)); b:=lower(trim(opts->>1)); c:=lower(trim(opts->>2)); d:=lower(trim(opts->>3));
+ return a<>'' and b<>'' and c<>'' and d<>'' and a<>b and a<>c and a<>d and b<>c and b<>d and c<>d
+ and opts ? (sol->>'value');
+end $$;
 revoke all on function learning_private.valid_four_mcq(jsonb,jsonb) from public,anon,authenticated;
 
-create function learning_private.upgrade_authored_four_mcqs()
+create function learning_private.upgrade_authored_four_mcqs(first_step integer default 1,last_step integer default 150)
 returns integer language plpgsql set search_path='' as $$
 declare pending_count integer; added_count integer;
 begin
+ if first_step not between 1 and 150 or last_step not between first_step and 150 then raise exception 'Invalid conversion range'; end if;
  perform pg_advisory_xact_lock(hashtext('authored-four-choice-bank-v4'));
  select count(*) into pending_count from learning_private.practice_bank b
- where b.published and b.question->>'type'='mcq' and not learning_private.valid_four_mcq(b.question,b.solution);
+ where b.step_number between first_step and last_step and b.published and b.question->>'type'='mcq' and not learning_private.valid_four_mcq(b.question,b.solution);
  if pending_count=0 then return 0; end if;
  if exists(select 1 from learning_private.practice_bank b
- where b.published and b.question->>'type'='mcq' and not learning_private.valid_four_mcq(b.question,b.solution)
+ where b.step_number between first_step and last_step and b.published and b.question->>'type'='mcq' and not learning_private.valid_four_mcq(b.question,b.solution)
  and (b.source !~ '^(en|hi)-[bfiam][1-5]/[1-6]$'
  or b.id !~ '^starter-[0-9]+-(en|hi)-[bfiam]-[0-9]+-[0-9]+$'
  or jsonb_typeof(b.question->'options') is distinct from 'array'
@@ -35,7 +39,7 @@ begin
  b.solution->>'value' correct,
  (select v from jsonb_array_elements_text(b.question->'options') v where v<>b.solution->>'value'
   order by md5(b.id||v) limit 1) wrong
- from learning_private.practice_bank b where b.published and b.question->>'type'='mcq'
+ from learning_private.practice_bank b where b.step_number between first_step and last_step and b.published and b.question->>'type'='mcq'
  and not learning_private.valid_four_mcq(b.question,b.solution)
  ), paired as (
  select l.*,coalesce(lead(l.id) over w,first_value(l.id) over w) partner
@@ -66,15 +70,24 @@ begin
  get diagnostics added_count=row_count;
  if added_count<>pending_count then raise exception 'Incomplete authored conversion: %/%',added_count,pending_count; end if;
  update learning_private.practice_bank b set published=false
- where b.published and b.question->>'type'='mcq' and not learning_private.valid_four_mcq(b.question,b.solution)
+ where b.step_number between first_step and last_step and b.published and b.question->>'type'='mcq' and not learning_private.valid_four_mcq(b.question,b.solution)
  and exists(select 1 from learning_private.practice_bank upgraded where upgraded.id='four-'||b.id
  and upgraded.published and learning_private.valid_four_mcq(upgraded.question,upgraded.solution));
- if exists(select 1 from learning_private.practice_bank b where b.published and b.question->>'type'='mcq'
+ if exists(select 1 from learning_private.practice_bank b where b.step_number between first_step and last_step and b.published and b.question->>'type'='mcq'
  and not learning_private.valid_four_mcq(b.question,b.solution)) then raise exception 'Published non-four MCQ remains'; end if;
  return added_count;
 end $$;
-revoke all on function learning_private.upgrade_authored_four_mcqs() from public,anon,authenticated;
-select learning_private.upgrade_authored_four_mcqs();
+revoke all on function learning_private.upgrade_authored_four_mcqs(integer,integer) from public,anon,authenticated;
+select learning_private.upgrade_authored_four_mcqs(1,15);
+select learning_private.upgrade_authored_four_mcqs(16,30);
+select learning_private.upgrade_authored_four_mcqs(31,45);
+select learning_private.upgrade_authored_four_mcqs(46,60);
+select learning_private.upgrade_authored_four_mcqs(61,75);
+select learning_private.upgrade_authored_four_mcqs(76,90);
+select learning_private.upgrade_authored_four_mcqs(91,105);
+select learning_private.upgrade_authored_four_mcqs(106,120);
+select learning_private.upgrade_authored_four_mcqs(121,135);
+select learning_private.upgrade_authored_four_mcqs(136,150);
 
 -- Protect every future publishing path (manual, AI, imports). Archived originals
 -- can still be graded for historical attempts; they cannot be published as-is.
