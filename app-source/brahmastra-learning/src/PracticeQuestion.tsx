@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, CircleHelp, CornerDownLeft, Sparkles, Star } from 'lucide-react';
 import type { Feedback, PracticeItem } from './Practice';
+import { SpeakButton } from './ui';
 
 export type PracticeResponse = string | string[] | Record<string, string>;
 
@@ -88,6 +89,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         <div className="practice-hero-copy">
           <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : 'English'}</span>
           <h1 id="practice-question" tabIndex={-1} ref={heading} lang={item.language}>{item.prompt}</h1>
+          <SpeakButton text={item.prompt} lang={item.language} label="Listen to question"/>
         </div>
         <PencilSticker/>
       </div>
@@ -101,12 +103,13 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         <fieldset disabled={busy || hasFeedback}>
           <legend>{answerLabel}</legend>
           {multipleChoice && <div className="practice-options">
-            {item.options?.map((option, optionIndex) => <label className="practice-option" key={option}>
+            {item.options?.map((option, optionIndex) => <div className="practice-option-row" key={`${optionIndex}-${option}`}><label className="practice-option">
               <input type="radio" name={item.id} value={option} checked={draft === option} onChange={() => setDraft(option)}/>
               <span className="practice-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
               <span lang={hindiChoices ? 'hi' : item.language}>{option}</span>
               <Check className="practice-option-check" size={19} aria-hidden="true"/>
-            </label>)}
+            </label><SpeakButton text={option} lang={hindiChoices ? 'hi' : item.language}
+              label={`Hear option ${String.fromCharCode(65 + optionIndex)}`}/></div>)}
           </div>}
           {typed && <label className="practice-type-answer">
             <span>Your answer</span>
@@ -144,6 +147,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           <div>
             <strong>{feedback.correct ? 'Nice work!' : 'Let’s review'}</strong>
             <p>{feedback.explanation}</p>
+            <SpeakButton text={feedback.explanation} lang={item.language} label="Listen to explanation"/>
             {feedback.revision && <small>{feedback.revision}</small>}
           </div>
         </div>}
