@@ -13,6 +13,7 @@ import { Settings } from './Settings';
 import { WritingPractice } from './WritingPractice';
 import { Leaderboard } from './Leaderboard';
 import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
+import { ProgressPage } from './ProgressPage';
 import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { message } from './ui';
@@ -27,7 +28,7 @@ const navigation = [
   { id: 'words', label: 'Daily Words', icon: Sparkles },
   { id: 'writing', label: 'Application Writing', icon: PenLine },
   { id: 'games', label: 'Games', icon: Gamepad2 },
-  { id: 'progress', label: 'Progress', icon: Target },
+  { id: 'progress', label: 'Progress', icon: Trophy },
   { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
   { id: 'settings', label: 'Profile', icon: Settings2 },
 ] as const;
@@ -156,14 +157,8 @@ function Learner({ session }: { session: Session }) {
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
-      {section === 'progress' && <div className="journey-page"><header className="intro"><h1>Progress</h1><p>{overview.step > 150 ? 'Assigned practice path complete' : `${overview.level} ${inTier}/${tierSize}`}</p></header>
-        <div className="panel study-focus"><h2>Practice steps passed</h2><strong>{stepsPassed}/{assignedSteps}</strong>
-          <p>{assignedStart > 1 ? `Your level check placed you at ${overview.placement?.result_level}. Earlier steps were not assigned. ` : ''}Progress is shared across your devices.</p></div>
-        <div className="studio-coverage">{[['Beginner',1,10],['Foundation',11,30],['Intermediate',31,60],['Advanced',61,100],['Master',101,150]].map(([name,start,end]) =>
-          <div key={name}><span>{name}</span><strong>{Number(end) < assignedStart ? 'Placed ahead' : `${Math.min(Number(end)-Number(start)+1,Math.max(0,overview.step-Number(start)))}/${Number(end)-Number(start)+1}`}</strong></div>)}</div>
-        <section className="panel study-focus"><h2>Recent practice</h2>{historyRows.length ? historyRows.slice(0,20).map(row =>
-          <div key={row.id ?? `${row.day}-${row.attempt}`}><span>{row.day} · Step {row.step} · Attempt {row.attempt}</span>
-            <strong> {row.score == null ? 'In progress' : `${row.score}/${row.total} · ${row.passed ? 'Passed' : 'Retry'}`}</strong></div>) : <p>Start today’s practice to see your history.</p>}</section></div>}
+      {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
+        assignedStart={assignedStart} navigate={navigate} openWeekly={() => { setQuizMode('weekly'); navigate('quiz'); }}/>}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <WordCourse/>}
