@@ -1,6 +1,6 @@
 import { SmartAIControl } from './SmartAIControl';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Archive, BookOpen, Check, ChevronLeft, ChevronRight, Clock, FileText, LayoutDashboard, ListChecks, Plus, Search, Sparkles } from 'lucide-react';
+import { Archive, Users, Check, ChevronLeft, ChevronRight, Clock, FileText, LayoutDashboard, ListChecks, Plus, Search, Sparkles, RefreshCw, ArrowRight, Layers3, ShieldCheck } from 'lucide-react';
 import {
   generateBatch, getUsers, getEntries, getHistory, getOverview, publishBatch, saveAutomation, saveEntry,
   type AdaptiveResult, type Category, type Entry, type EntryData, type EntryType, type GenerationSettings, type Overview, type Version, type UserList,
@@ -11,14 +11,16 @@ import { supabase } from './api';
 import { studyRpc } from './study';
 import release from '../package.json';
 import { PracticeBankAdmin } from './PracticeBankAdmin';
+import {AdminDashboardOverview,type StudioTab,type StudyHealth} from './AdminDashboardOverview';
+import './admin-console.css';
 
 const tabs = [
   { id: 'overview', text: 'Overview', icon: LayoutDashboard },
   { id: 'question', text: 'Question bank', icon: ListChecks },
-  { id: 'practice', text: 'Practice bank', icon: ListChecks },
+  { id: 'practice', text: 'Practice bank', icon: Layers3 },
   { id: 'article', text: 'GK & skills', icon: FileText },
   { id: 'automation', text: 'Automation', icon: Sparkles },
-  { id: 'users', text: 'Users & admins', icon: BookOpen },
+  { id: 'users', text: 'Users & admins', icon: Users },
 ] as const;
 const categoryLabels: Record<Category, string> = { en: 'English', hi: 'Hindi', gk: 'General knowledge', current: 'Current affairs' };
 const questionOptions: [string, string][] = [['en', 'English'], ['hi', 'Hindi'], ['gk', 'GK'], ['skill', 'Life skills']];
@@ -56,7 +58,7 @@ function NumberField({ label, value, set, min, max }: { label: string; value: nu
 function Row({ children }: { children: ReactNode }) { return <div className="studio-fields">{children}</div>; }
 
 export function ContentStudio({ onPublished }: { onPublished: () => void }) {
-  const [tab, setTab] = useState<EntryType | 'automation' | 'users' | 'overview' | 'practice'>('overview');
+  const [tab, setTab] = useState<StudioTab>('overview');
   const [rows, setRows] = useState<Entry[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
@@ -66,7 +68,10 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
   const [selected, select] = useState<Entry[]>([]);
   const [editor, open] = useState<{ entry: Entry | null; type: EntryType } | null>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
-  const [health, setHealth] = useState<Record<string, number | null | Record<string, number>> | null>(null);
+  const [health, setHealth] = useState<StudyHealth | null>(null);
+  const [overviewLoading,setOverviewLoading]=useState(true);
+  const [overviewErrors,setOverviewErrors]=useState<string[]>([]);
+  const [lastSnapshot,setLastSnapshot]=useState<string|null>(null);
   const [vocabularyCount, setVocabularyCount] = useState<number | null>(null);
   const [revision, refresh] = useState(0);
   const [error, setError] = useState('');
@@ -75,16 +80,23 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let active = true;
-    studyRpc<NonNullable<typeof health>>('admin_study_health').then(value => { if (active) setHealth(value); })
-      .catch(failure => { if (active) setError(message(failure)); });
-    getOverview().then(value => { if (active) setOverview(value); })
-      .catch(failure => { if (active) setError(message(failure)); });
-    supabase?.from('vocabulary').select('id',{count:'exact',head:true}).eq('published',true).then(({count,error}) => {
-      if (active && !error) setVocabularyCount(count);
+    let active=true;
+    setOverviewLoading(true);setOverviewErrors([]);
+    const vocab=async()=>{
+      if(!supabase)throw new Error('Unavailable');
+      const {count,error}=await supabase.from('vocabulary').select('id',{count:'exact',head:true}).eq('published',true);
+      if(error)throw error;return count;
+    };
+    void Promise.allSettled([studyRpc<StudyHealth>('admin_study_health'),getOverview(),vocab()]).then(([a,b,c])=>{
+      if(!active)return;
+      const errors:string[]=[];
+      if(a.status==='fulfilled')setHealth(a.value);else{setHealth(null);errors.push('Learning activity');}
+      if(b.status==='fulfilled')setOverview(b.value);else{setOverview(null);errors.push('Editorial overview');}
+      if(c.status==='fulfilled')setVocabularyCount(c.value);else{setVocabularyCount(null);errors.push('Vocabulary count');}
+      setOverviewErrors(errors);setOverviewLoading(false);setLastSnapshot(new Date().toISOString());
     });
-    return () => { active = false; };
-  }, [revision]);
+    return()=>{active=false;};
+  },[revision]);
 
   useEffect(() => {
     if (tab === 'automation' || tab === 'users' || tab === 'overview' || tab === 'practice') return;
@@ -97,16 +109,17 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     return () => { active = false; };
   }, [tab, statusFilter, search, page, revision]);
 
-  function changeTab(next: typeof tab) {
+  function changeTab(next: StudioTab, initialStatus='') {
     setTab(next);
     setPage(0);
-    setStatusFilter('');
+    setStatusFilter(initialStatus);
     setQuery('');
     setSearch('');
     setError('');
     setNotice('');
     select([]);
     open(null);
+    window.scrollTo(0,0);
   }
 
   async function approve() {
@@ -122,31 +135,18 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     finally { setBusy(false); }
   }
 
-  return <section className="studio">
-    <section className="studio-release" aria-label="Live app update">
-      <span className="studio-release-tag">Version {release.version}</span>
-      <div><h2>Learning activity</h2><p>Monitor study-day completion, active time and common content editions.</p></div>
-      <div className="studio-release-stats"><strong>{overview?.questions ?? '—'} quiz questions</strong><strong>{vocabularyCount ?? '—'} words</strong></div>
-      {health && <><div className="journey-metrics">{[['Students',health.students],['Active in seven days',health.active],['Study days completed',health.study_days],['Study hours',health.study_hours],['Quiz editions',health.quiz_editions],['Word editions',health.word_editions],['GK & Skills editions',health.knowledge_editions]].map(([label,value]) => <div key={String(label)}><strong>{String(value)}</strong><span>{String(label)}</span></div>)}</div>
-      <div className="device-actions">{['today','tomorrow'].map(period => {
-        const edition = health[period] as Record<string,number> | null;
-        return <small key={period}><strong>{period==='today'?'Today':'Tomorrow'}</strong> · {edition ? `${edition.quiz}/10 quiz questions · ${edition.words}/10 words · ${edition.knowledge} topics` : 'Edition pending'}</small>;
-      })}</div></>}
-    </section>
-    <div className="studio-hero">
-      <div><p className="studio-eyebrow">Brahmastra administration</p><h1>Content Studio</h1>
-        <p>Monitor learning content, question coverage and the daily AI publishing pipeline.</p></div>
-      <div className="studio-metrics">
-        <div><strong>{overview?.drafts ?? '—'}</strong><span>Drafts to review</span></div>
-        <div><strong>{overview?.questions ?? '—'}</strong><span>Published questions</span></div>
-        <div><strong>{overview?.published ?? '—'}</strong><span>Published content</span></div>
-      </div>
-    </div>
-    <nav className="studio-tabs" aria-label="Content Studio navigation">{tabs.map(({ id, text, icon: Icon }) =>
-      <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => changeTab(id)}><Icon size={17} />{text}</button>)}</nav>
+  const descriptions:Record<StudioTab,string>={overview:'Monitor learner activity, publishing and question coverage.',question:'Review, search, schedule and publish quiz questions.',practice:'Manage the 150-step bilingual practice bank.',article:'Maintain general knowledge and life skills content.',automation:'Control publishing schedules, refill jobs and AI quotas.',users:'Inspect registered accounts and learning activity.'};
+  const actions=[{label:'Review quiz drafts',detail:'Filter unpublished questions',Icon:ListChecks,target:'question' as const,filter:'draft'},{label:'Review article drafts',detail:'Filter unpublished articles',Icon:FileText,target:'article' as const,filter:'draft'},{label:'Practice bank',detail:'Inspect coverage & questions',Icon:Layers3,target:'practice' as const,filter:''},{label:'AI automation',detail:'Schedules, quotas & history',Icon:Sparkles,target:'automation' as const,filter:''}];
+  return <section className="studio admin-console">
+    <aside className="console-sidebar"><span className="console-nav-label">WORKSPACE</span><nav className="console-nav" aria-label="Content Studio navigation">{tabs.map(({id,text,icon:Icon})=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>changeTab(id)}><Icon size={19} aria-hidden="true"/><span>{text}</span></button>)}</nav><div className="console-sidebar-foot"><strong><ShieldCheck size={14}/> Admin workspace</strong><small>Version {release.version}</small></div></aside>
+    <div className="console-body">
+    <header className="console-page-head"><div className="console-page-copy"><span className="console-breadcrumb">Administration <ChevronRight size={14}/> {tabs.find(item=>item.id===tab)?.text}</span><h1>{tab==='overview'?'Admin overview':tabs.find(item=>item.id===tab)?.text}</h1><p>{descriptions[tab]}</p></div>
+    <div className="console-refresh"><button type="button" className="button outline" disabled={overviewLoading} onClick={()=>refresh(v=>v+1)}><RefreshCw size={16}/>{overviewLoading?'Refreshing…':'Refresh data'}</button><small role="status">{overviewLoading?'Loading snapshot':lastSnapshot?(overviewErrors.length?'Last refresh attempt: ':'Refreshed: ')+timeLabel(lastSnapshot)+' IST':'No snapshot yet'}</small></div></header>
+    {overviewErrors.length>0&&<div className="console-load-note" role="alert"><strong>Some overview data is unavailable.</strong> {overviewErrors.join(' · ')}. Unavailable values show dashes. Use Refresh data to retry.</div>}
+    {tab==='overview'&&<div className="console-quick-grid" aria-label="Quick actions">{actions.map(({label,detail,Icon,target,filter})=><button type="button" className="console-quick" key={label} onClick={()=>changeTab(target,filter)}><Icon size={21}/><span><strong>{label}</strong><small>{detail}</small></span><ArrowRight size={15}/></button>)}</div>}
     {error && <p className="notice error" role="alert">{error}</p>}
     {notice && <p className="notice studio-success" role="status">{notice}</p>}
-    {tab === 'practice' ? <PracticeBankAdmin/> : tab === 'overview' ? overview && <AdminOverview overview={overview} open={changeTab} /> : tab === 'users' ? <UsersPanel /> : tab === 'automation' ? <>
+    {tab === 'practice' ? <PracticeBankAdmin/> : tab === 'overview' ? <AdminDashboardOverview overview={overview} health={health} vocabularyCount={vocabularyCount} open={changeTab}/> : tab === 'users' ? <UsersPanel /> : tab === 'automation' ? <>
       {overview && <Automation key={JSON.stringify(overview.settings)} overview={overview} refresh={() => refresh(value => value + 1)} />}
       <SmartAIControl/>
       <GeminiUsage/>
@@ -189,45 +189,8 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
         </div>
       </>}
     </div>}
+    </div>
   </section>;
-}
-
-function AdminOverview({ overview, open }: { overview: Overview; open: (tab: EntryType | 'automation' | 'users' | 'overview' | 'practice') => void }) {
-  const latest = overview.runs.find(run => run.scope === 'scheduled');
-  const currentRetry = overview.runs.find(run => run.scope === 'refill');
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const generatedToday = latest?.started_at && new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(latest.started_at)) === today;
-  const current = overview.coverage.filter(item => item.kind === 'current').reduce((sum, item) => sum + item.total, 0);
-  return <div className="admin-overview">
-    <section className="studio-panel"><div className="studio-heading"><div><h2>Daily publishing</h2>
-      <p>Questions are shared across learners and rotated by language, level and recent practice.</p></div>
-      <span className={`studio-status ${overview.settings.enabled && overview.settings.auto_language ? 'published' : 'draft'}`}>
-        {overview.settings.enabled && overview.settings.auto_language ? 'Automatic · active' : 'Needs attention'}</span></div>
-      <div className="admin-kpis">
-        <div><small>Next scheduled time</small><strong>{overview.settings.run_time.slice(0, 5)} IST</strong></div>
-        <div><small>Latest scheduled run</small><strong>{latest ? `${latest.status} · ${latest.count} items` : 'Waiting for first run'}</strong></div>
-        <div><small>Current affairs in bank</small><strong>{current}</strong></div>
-      </div>
-      {currentRetry && <p className="admin-advisory">Generation retry: {currentRetry.status} · {currentRetry.count} questions · {timeLabel(currentRetry.started_at)}</p>}
-      <p className="admin-advisory">{!overview.settings.enabled ? 'Daily generation is off. Enable it in Automation.'
-        : !overview.settings.auto_language ? 'Questions are being drafted. Enable automatic publishing in Automation.'
-        : latest?.status === 'failed' ? 'The latest generation failed. Check the run history and Gemini configuration.'
-        : generatedToday && latest?.count === 0 ? 'Today’s run added no questions. Check source availability and generation history.'
-        : current === 0 ? 'No sourced current affairs have passed checks yet. Check Gemini quota and sources; regular GK stays available.'
-        : 'The schedule is active. New questions appear after validation and publishing.'}</p>
-      <div className="studio-actions"><button className="button primary" onClick={() => open('automation')}>Manage automation</button>
-        <button className="button outline" onClick={() => open('question')}>Open question bank</button></div>
-    </section>
-    <section className="studio-panel"><div className="studio-heading"><div><h2>Coverage by topic</h2><p>Published question counts guide what to create next.</p></div></div>
-      <div className="studio-coverage">{overview.coverage.length ? overview.coverage.map(item =>
-        <div key={item.kind + item.topic}><span>{categoryLabels[item.kind as Category] || item.kind} · {item.topic}</span><strong>{item.total}</strong></div>) : <p>Coverage will appear after questions are published.</p>}</div>
-    </section>
-    <section className="studio-panel"><h2>Practice steps</h2><p>Inspect all 150 steps, question coverage and today's Gemini generation.</p>
-      <button className="button primary" onClick={() => open('practice')}>Open practice bank</button></section>
-    <section className="studio-panel"><h2>Recent generation</h2>{overview.runs.length ? overview.runs.slice(0, 5).map(run =>
-      <div className="studio-history" key={run.id}><span>{timeLabel(run.started_at)} · {run.scope} · {run.count} items</span>
-        <span className={`studio-status ${run.status === 'completed' ? 'published' : 'draft'}`}>{run.status}</span></div>) : <p>No runs yet.</p>}</section>
-  </div>;
 }
 
 function Editor({ type, entry, close, onSaved }: {

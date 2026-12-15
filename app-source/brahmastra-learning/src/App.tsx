@@ -1,7 +1,7 @@
 import { UiText, UiLanguageProvider, translateUi } from './learnerLanguage';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal, ShieldCheck, LogOut } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview, type Feedback } from './Practice';
@@ -79,8 +79,7 @@ function SignedIn({ session }: { session: Session }) {
   useEffect(() => { void checkAdmin().then(setAdmin).catch(failure => setError(message(failure))); }, []);
   if (error) return <OfflinePage key={session.user.id} owner={savedOfflineOwner()===session.user.id?session.user.id:guestOwner} standalone onBack={()=>location.reload()}/>;
   if (admin === null) return <StartupLoader message="Checking your account…"/>;
-  if (admin) return <div className="admin-shell"><header className="admin-topbar"><strong>Brahmastra · Content Studio</strong>
-    <button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><UiText text={"Sign out"}/></button></header>
+  if (admin) return <div className="admin-shell"><header className="admin-topbar"><div className="admin-identity"><span className="brand-logo"><Zap size={23}/></span><span><strong>Brahmastra</strong><small>Administration console</small></span></div><div className="admin-account"><span className="admin-role"><ShieldCheck size={15}/> Administrator</span><button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><LogOut size={16}/><UiText text={"Sign out"}/></button></div></header>
     <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div>;
   return <Learner session={session}/>;
 }

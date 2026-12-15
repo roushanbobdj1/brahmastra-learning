@@ -36,7 +36,7 @@ async function fit(page,label){
   const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
-async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready',authGuest=false){
+async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready',authGuest=false,adminFixture=false){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
@@ -64,13 +64,21 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     if(url.pathname==='/auth/v1/otp'){assert(authGuest);assert.equal(req.postDataJSON().email,user.email);payload={};}
     else if(url.pathname==='/auth/v1/verify'){assert(authGuest);const body=req.postDataJSON();assert.equal(body.email,user.email);assert.equal(body.type,'email');if(body.token!=='123456')return route.fulfill({status:403,headers,body:JSON.stringify({code:'otp_expired',msg:'Invalid verification code'})});payload=session;}
     else if(url.pathname==='/auth/v1/user')payload=user;
-    else if(key==='is_content_admin')payload=false;
+    else if(key==='is_content_admin')payload=adminFixture;
+    else if(key==='editorial_overview'){assert(adminFixture);payload={drafts:12,published:82,questions:60,settings:{enabled:true,run_time:'05:30:00',counts:{en:6,hi:6,gk:6,current:6},auto_language:true},coverage:[{kind:'en',topic:'Grammar',total:30},{kind:'hi',topic:'Writing',total:20},{kind:'gk',topic:'Science',total:10}],runs:[{id:'fixture-run',scope:'scheduled',status:'completed',count:8,started_at:today+'T01:00:00Z'}]};}
+    else if(key==='admin_study_health'){assert(adminFixture);payload={students:100,active:40,study_days:250,study_hours:48.5,quiz_editions:30,word_editions:30,knowledge_editions:29,today:{quiz:10,words:10,knowledge:3},tomorrow:{quiz:4,words:0,knowledge:0}};}
+    else if(key==='editorial_list'){assert(adminFixture);const args=req.postDataJSON();payload={total:1,entries:[{id:'draft-fixture',type:args.entry_type,stage:'draft',data:args.entry_type==='article'?{title:'Sample article',kind:'GK',paragraphs:[]}: {prompt:'Sample draft question',kind:'en',level:'Beginner',mode:'both',options:['A','B','C','D'],answer:0},origin:'manual',revision:1,changed_at:today+'T00:00:00Z'}]};}
+    else if(key==='admin_users'){assert(adminFixture);payload={total:1,admins:1,users:[{id:user.id,email:user.email,created_at:today+'T00:00:00Z',last_sign_in_at:null,administrator:true,track:'en',goal:20,timezone:'Asia/Kolkata',quizzes:0}]};}
+    else if(key==='admin_practice_coverage'){assert(adminFixture);payload={cells:[{step:1,language:'en',total:100}],today:{done:1,generated:5,failed:0}};}
+    else if(key==='admin_practice_questions'){assert(adminFixture);payload=[];}
+    else if(key==='admin_smart_ai_state'){assert(adminFixture);payload={settings:{enabled:true,daily_budget:24,target:60},pools:[],today:{jobs:0,requested:0,accepted:0,failed:0},recent:[]};}
+    else if(key==='admin_gemini_usage'){assert(adminFixture);payload=[];}
     else if(key==='learning_plans'){if(req.method()==='PATCH'){savedPlan={...savedPlan,...req.postDataJSON()};payload={user_id:user.id};}else payload=[savedPlan];}
     else if(key==='set_study_reminder')payload=null;
     else if(key==='profiles')payload=[{track:'en',goal:20,timezone:'Asia/Kolkata'}];
     else if(key==='reminders')payload=[{enabled:false,local_time:'19:30',weekdays:[0,1,2,3,4,5,6],timezone:'Asia/Kolkata'}];
     else if(key==='word_reviews')payload=[];
-    else if(key==='vocabulary')payload=vocabulary;
+    else if(key==='vocabulary'){if(adminFixture&&req.method()==='HEAD')return route.fulfill({status:200,headers:{...headers,'content-range':'0-0/569'},body:''});payload=vocabulary;}
     else if(key==='practice_overview')payload=activeOverview;
     else if(key==='study_master_hub'){assert(completed);payload=masterHub();}
     else if(key==='issue_master_certificate'){assert(completed);certificate??={certificate_id:'00000000-0000-4000-8000-000000000001',learner_name:'UI Learner & मित्र',assigned_start:1,passed_steps:150,completed_on:today,issued_at:today+'T00:00:00Z'};payload=certificate;}
@@ -100,6 +108,43 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
   browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  // Admin read-only navigation with mocked APIs. No production user data or writes.
+  for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1440,900],[390,844],[320,720]])){
+    const {context,requested}=await fixtureContext(width,height,false,'both',false,'ready',false,true);
+    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);
+    await waitVisible(page.getByRole('heading',{name:'Admin overview',exact:true}));
+    await waitVisible(page.locator('.console-kpi').first().getByText('100',{exact:true}));
+    await waitVisible(page.locator('.console-resources').getByText('569',{exact:true}));
+    assert.equal(await page.locator('.console-kpi').count(),4);
+    assert.equal(await page.locator('.console-bar').count(),3);
+    assert.equal(await page.locator('.console-edition').count(),2);
+    await fit(page,'Admin overview '+width);
+    assert.equal(requested.filter(k=>k==='admin_study_health').length,1);
+    await page.getByRole('button',{name:'Refresh data',exact:true}).click();
+    await waitVisible(page.getByRole('button',{name:'Refresh data',exact:true}));
+    assert.equal(requested.filter(k=>k==='admin_study_health').length,2);
+    const listRequest=page.waitForRequest(r=>new URL(r.url()).pathname.endsWith('/editorial_list'));
+    await page.getByRole('button',{name:'Review quiz drafts'}).click();
+    assert.equal((await listRequest).postDataJSON().stage_filter,'draft');
+    await waitVisible(page.getByRole('button',{name:'Sample draft question'}));
+    await fit(page,'Admin draft filter '+width);
+    const nav=page.getByRole('navigation',{name:'Content Studio navigation'});
+    await nav.getByRole('button',{name:'Users & admins',exact:true}).click();
+    await waitVisible(page.getByText(user.email,{exact:true}));await fit(page,'Admin users '+width);
+    await nav.getByRole('button',{name:'Practice bank',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:'Practice question bank'}));await fit(page,'Admin practice '+width);
+    await nav.getByRole('button',{name:'GK & skills',exact:true}).click();
+    await waitVisible(page.getByRole('button',{name:'Sample article'}));
+    await nav.getByRole('button',{name:'Automation',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:'Smart AI Engine V2'}));await fit(page,'Admin automation '+width);
+    await nav.getByRole('button',{name:'Overview',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:'Admin overview',exact:true}));
+    assert.deepEqual(errors,[]);
+    assert(!requested.some(k=>k==='editorial_save'||k==='editorial_publish_batch'||k==='admin_smart_ai_settings'));
+    console.log('PASS '+engine+' admin console '+width+'px: metrics, refresh, all modules and draft filter');
+    await context.close();
+  }
   // Login redesign: exercise real form controls against mocked auth, never send email.
   for(const [width,height] of (engine==='webkit'?[[390,844],[320,720]]:[[1280,900],[390,844],[320,720]])){
     const {context,requested}=await fixtureContext(width,height,false,'both',false,'ready',true);
