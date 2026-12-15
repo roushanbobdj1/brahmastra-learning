@@ -99,6 +99,13 @@ try{
       for(const button of await dock.getByRole('button').all()){
         const box=await button.boundingBox();assert(box&&box.width>=44&&box.height>=44,'Accessible mobile touch target');
       }
+      const compactDock=await page.locator('.shell .sidebar').boundingBox();
+      const maxDockHeight=width<=360?65:71;
+      assert(compactDock&&compactDock.height<=maxDockHeight,'Compact dock height '+JSON.stringify(compactDock));
+      for(const stage of await dock.locator('.cartoon-nav-stage').all()){
+        const dimensions=await stage.evaluate(e=>({width:parseFloat(getComputedStyle(e).width),height:parseFloat(getComputedStyle(e).height)}));
+        assert(dimensions.width<=36&&dimensions.height<=36,'Compact cartoon icon '+JSON.stringify(dimensions));
+      }
       const padding=await page.locator('.workspace .container').evaluate(e=>parseFloat(getComputedStyle(e).paddingBottom));
       assert(padding>=bounds.height,'Bottom content has room for the floating dock');
       assert.equal(await dock.locator('.cartoon-character').first().evaluate(e=>getComputedStyle(e).animationName),'none','Reduced-motion preference respected');
