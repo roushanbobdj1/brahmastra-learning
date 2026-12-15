@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { studyRpc } from './study';
-import { message, SpeakButton } from './ui';
+import { message } from './ui';
 
 type Word = { word: string; meaning: string; example: string; clue: string; position: number };
 type State = { completed: number; attempts_today: number; words: Word[] };
@@ -42,7 +42,7 @@ export function WordCourse() {
         <p>{completed} of 520 levels passed · {state.attempts_today} of 3 tests used today</p>
         <p>Pass with at least 9 of 10 correct. After three tests, return tomorrow.</p></div>
       {phase === 'study' && <><div className="daily-cards">{state.words.map(word => <article key={word.position} className="panel vocabulary-card">
-        <div className="panel-title"><h2>{word.word}</h2><SpeakButton text={word.word} lang="en" label="Listen to English word"/></div>
+        <div className="panel-title"><h2>{word.word}</h2></div>
         <p lang="hi" className="vocabulary-meaning">{word.meaning}</p>
         {word.example && <p>{word.example}</p>}
       </article>)}</div>
