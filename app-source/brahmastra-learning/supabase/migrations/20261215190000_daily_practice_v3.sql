@@ -123,7 +123,7 @@ begin
  n:=jsonb_array_length(opts);
  if old_pos=new_pos and n>1 then
  shift:=1+floor(random()*(n-1))::int;
- select jsonb_agg(value order by (ord+shift)%n) into opts from jsonb_array_elements(opts) with ordinality x(value,ord);
+ select jsonb_agg(value order by (ord-1+shift)%n) into opts from jsonb_array_elements(opts) with ordinality x(value,ord);
  end if;
  end if;
  outq:=jsonb_set(outq,array[field],opts);
