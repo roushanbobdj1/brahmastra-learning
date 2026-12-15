@@ -2,6 +2,7 @@
 // No real Supabase credentials or production mutations.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import {readFile} from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const require = createRequire(process.env.BROWSER_SMOKE_MODULE_ROOT + '/package.json');
 const { chromium, webkit, devices } = require('playwright-core');
@@ -35,11 +36,13 @@ async function fit(page,label){
   const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
-async function fixtureContext(width,height){
+async function fixtureContext(width,height,completed=false){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
-  let activeOverview=structuredClone(overview);
+  let activeOverview=completed?{...structuredClone(overview),step:151,level:'Complete',learning_day:150,completed_days:150,pace:{...overview.pace,remaining_steps:0,estimated_days:0}}:structuredClone(overview);
+  let certificate=null,masterSessions={},masterSeq=0;
+  const masterHub=()=>({today,week:'2026-12-14',certificate,daily:masterSessions.daily??null,challenge:masterSessions.challenge??null,revision:Object.values(masterSessions).filter(a=>a.kind==='revision').map(a=>({level_end:a.level_end,finished:a.finished,score:a.score,total:a.total})),recent:Object.values(masterSessions).filter(a=>a.kind!=='revision'&&a.finished).map(a=>({kind:a.kind,scope:a.scope,score:a.score,total:a.total,passed:a.passed}))});
   const practiceItems=[{id:'perf-a',type:'mcq',language:'en',prompt:'Choose the verb for this practice',options:['go','book','sun','table']},{id:'perf-b',type:'mcq',language:'en',prompt:'Choose another verb',options:['run','book','sun','table']}];
   let newsAnswers={};
   const newsQuestions=Array.from({length:10},(_,i)=>({id:i+1,en:{question:'Sample news '+(i+1),options:['A','B','C','D']},hi:{question:'Sample news '+(i+1),options:['A','B','C','D']},sourceUrl:'https://example.test',sourceTitle:'Fixture',sourcePublishedOn:today}));
@@ -61,6 +64,11 @@ async function fixtureContext(width,height){
     else if(key==='word_reviews')payload=[];
     else if(key==='vocabulary')payload=vocabulary;
     else if(key==='practice_overview')payload=activeOverview;
+    else if(key==='study_master_hub'){assert(completed);payload=masterHub();}
+    else if(key==='issue_master_certificate'){assert(completed);certificate??={certificate_id:'00000000-0000-4000-8000-000000000001',learner_name:'UI Learner & मित्र',assigned_start:1,passed_steps:150,completed_on:today,issued_at:today+'T00:00:00Z'};payload=certificate;}
+    else if(key==='begin_master_practice'){assert(completed);const {mode,tier}=req.postDataJSON(),k=mode==='revision'?mode+tier:mode;if(!masterSessions[k]||(mode==='revision'&&masterSessions[k].finished)){masterSessions[k]={id:'master-'+(++masterSeq),kind:mode,scope:mode==='challenge'?'2026-12-14':mode==='revision'?String(tier):today,level_end:tier,language:'en',items:[{id:'master-q',type:'mcq',language:'en',prompt:'Master sample question',options:['go','book','sun','table']}],answers:{},total:1,score:null,passed:null,finished:false};}payload=masterSessions[k];}
+    else if(key==='answer_master_practice'){const {attempt_id,question_id}=req.postDataJSON(),a=Object.values(masterSessions).find(s=>s.id===attempt_id);assert(a);a.answers[question_id]??={correct:true,solution:'go',explanation:'Master server feedback.',revision:'Revise this topic.'};payload=a.answers[question_id];}
+    else if(key==='finish_master_practice'){const a=Object.values(masterSessions).find(s=>s.id===req.postDataJSON().attempt_id);assert(a&&Object.keys(a.answers).length===a.total);a.finished=true;a.score=a.total;a.passed=true;payload=a;}
     else if(key==='begin_practice'){assert(activeOverview.pace.remaining_steps>0);activeOverview={...activeOverview,pace:{...activeOverview.pace,locked:true},attempt:{id:'test-practice-'+activeOverview.step,step:activeOverview.step,items:practiceItems,answers:{},score:null,passed:null,finished:false}};payload=activeOverview;}
     else if(key==='finish_practice'){assert.equal(Object.keys(activeOverview.attempt.answers).length,practiceItems.length);activeOverview={...activeOverview,step:activeOverview.step+1,last_advanced:today,learning_day:activeOverview.learning_day+1,completed_days:activeOverview.completed_days+1,attempt:{...activeOverview.attempt,score:practiceItems.length,passed:true,finished:true},pace:{...activeOverview.pace,passed_today:activeOverview.pace.passed_today+1,remaining_steps:activeOverview.pace.remaining_steps-1}};payload=activeOverview;}
     else if(key==='answer_practice'){const args=req.postDataJSON();await pause(args.question_id==='perf-a'?2600:100);payload={correct:true,solution:'go',explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
@@ -233,6 +241,51 @@ try{
     await fit(page,'Home after retired route '+width);
     assert.deepEqual(errors,[],'Unexpected browser exceptions');
     console.log('PASS '+engine+' browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, revision, achievements, retired speaking route and layout');
+    await context.close();
+  }
+  // Completed learner: verify the real frontend independently of the SQL fixture.
+  for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1280,900],[390,844]])){
+    const {context,requested}=await fixtureContext(width,height,true);
+    const page=await context.newPage();
+    const errors=[];page.on('pageerror',err=>errors.push(err.message));
+    await page.goto(base);
+    await page.getByRole('button',{name:'Open Master Hub'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Congratulations, Master!'}));
+    await waitVisible(page.getByRole('heading',{name:'Daily Master Practice'}));
+    await waitVisible(page.getByRole('heading',{name:'Weekly Master Challenge'}));
+    await page.getByRole('button',{name:'Get certificate'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Certificate of Completion'}));
+    await fit(page,'Master Hub certificate '+width);
+    if(engine==='chromium'){
+      const event=page.waitForEvent('download');
+      await page.getByRole('button',{name:'Download certificate (SVG)'}).click();
+      const download=await event;
+      assert.match(download.suggestedFilename(),/^Brahmastra-Certificate-.*\.svg$/);
+      const svg=await readFile(await download.path(),'utf8');
+      assert(svg.includes('UI Learner &amp; मित्र')&&svg.includes('150 earned steps')&&svg.includes('Not an accredited language qualification'),'Certificate contains escaped learner name and completion record');
+      await page.emulateMedia({media:'print'});
+      assert.equal(await page.locator('.master-mode-grid').isVisible(),false,'Print excludes other hub sections');
+      await page.emulateMedia({media:'screen'});
+    }
+    await page.getByRole('button',{name:'Hide certificate'}).click();
+    await page.locator('.master-daily').getByRole('button',{name:'Start',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:'Master sample question'}));
+    await page.locator('label.practice-option').filter({hasText:'go'}).click();
+    await page.getByRole('button',{name:'Check answer'}).click();
+    await waitVisible(page.getByText('Master server feedback.',{exact:true}));
+    await page.getByRole('button',{name:'Finish questions'}).click();
+    await page.getByRole('button',{name:'Submit master practice'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Excellent work!'}));
+    await page.getByRole('button',{name:'Back to Master Hub',exact:true}).click();
+    await waitVisible(page.locator('.master-daily').getByRole('button',{name:'View result'}));
+    await page.getByRole('button',{name:/Beginner/}).click();
+    await page.getByRole('button',{name:'Start revision'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Master sample question'}));
+    await page.getByRole('button',{name:'Master Hub',exact:true}).click();
+    await waitVisible(page.getByRole('button',{name:'Resume revision'}));
+    assert(requested.includes('issue_master_certificate')&&requested.includes('finish_master_practice')&&!requested.includes('begin_practice'),'Master activity is separate from course progression');
+    assert.deepEqual(errors,[]);
+    console.log('PASS '+engine+' Master Hub '+width+'px: certificate, daily result, revision resume and separate progression');
     await context.close();
   }
   if(engine==='chromium'){
