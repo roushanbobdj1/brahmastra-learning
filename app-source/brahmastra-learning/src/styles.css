@@ -236,7 +236,7 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 @media (prefers-reduced-motion: reduce) { .startup-book, .startup-face, .startup-glyph, .startup-star, .startup-dots i { animation: none; } }
 .toast { z-index: 8; position: fixed; bottom: 17px; right: 16px; background: #292043; color: #fff; padding: 10px 13px; border-radius: 11px; display: flex; align-items: center; gap: 8px; box-shadow: 0 12px 25px #0003; max-width: calc(100% - 32px); }
 .toast .icon-button:hover { background: #ffffff18; }
-.modal { width: min(calc(100% - 28px), 460px); border: 0; color: var(--ink); background: white; border-radius: 16px; padding: 19px; box-shadow: 0 18px 56px #22152955; }
+.modal { width: min(calc(100% - 28px), 460px); max-height: calc(100dvh - 32px); margin: auto; overflow-y: auto; border: 0; color: var(--ink); background: white; border-radius: 16px; padding: 19px; box-shadow: 0 18px 56px #22152955; }
 .modal::backdrop { background: #20123b65; }
 .modal-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
 .install-help p + p { margin-top: 9px; }
