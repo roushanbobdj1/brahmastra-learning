@@ -69,7 +69,7 @@ export function App() {
   }, []);
   if (offlineOpen || !online) { const owner=session?.user.id??(!online?savedOfflineOwner():null)??guestOwner;return <OfflinePage key={owner} owner={owner} standalone onBack={()=>{if(navigator.onLine){setOfflineOpen(false);if(!ready)location.reload();}}}/>; }
   if (!ready) return <StartupLoader message="Opening Brahmastra…"/>;
-  if (!session) return <LoginPage onOffline={()=>setOfflineOpen(true)}><Account session={null}/></LoginPage>;
+  if (!session) return <LoginPage><Account session={null}/></LoginPage>;
   return <SignedIn key={session.user.id} session={session}/>;
 }
 

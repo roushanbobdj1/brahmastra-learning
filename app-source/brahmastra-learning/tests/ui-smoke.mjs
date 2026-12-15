@@ -456,10 +456,9 @@ try{
   const guest=await browser.newContext({viewport:{width:390,height:844}});
   const page=await guest.newPage();
   await page.goto(base);
-  await waitVisible(page.getByRole('button',{name:'Offline starter lessons'}));
+  await waitVisible(page.getByRole('heading',{name:'Sign in to begin'}));
+  assert.equal(await page.getByRole('button',{name:'Offline starter lessons'}).count(),0);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:25000});
-  await page.getByRole('button',{name:'Offline starter lessons'}).click();
-  await waitVisible(page.getByRole('heading',{name:'Offline Learning Hub'}));
   await guest.setOffline(true);
   await page.reload();
   await waitVisible(page.getByRole('heading',{name:'Offline Learning Hub'}));

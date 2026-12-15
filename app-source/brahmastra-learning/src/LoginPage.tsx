@@ -1,5 +1,5 @@
 import {useId,type ReactNode} from 'react';
-import {BookOpen,Check,CloudDownload,Mail,ShieldCheck,Sparkles,Zap} from 'lucide-react';
+import {BookOpen,Check,Mail,ShieldCheck,Sparkles,Zap} from 'lucide-react';
 import './login-page.css';
 
 function LearningAdventure(){
@@ -78,7 +78,7 @@ function LearningAdventure(){
  </svg>;
 }
 
-export function LoginPage({children,onOffline}:{children:ReactNode;onOffline:()=>void}){
+export function LoginPage({children}:{children:ReactNode}){
  return <main className="auth-welcome" aria-labelledby="auth-title">
   <div className="auth-layout">
    <section className="auth-hero" aria-labelledby="auth-title">
@@ -90,8 +90,6 @@ export function LoginPage({children,onOffline}:{children:ReactNode;onOffline:()=
    <section className="auth-card" aria-labelledby="auth-form-title">
     <div className="auth-card-head"><span className="auth-mail-icon"><Mail size={25} strokeWidth={2.1} aria-hidden="true"/></span><span className="auth-welcome-label">WELCOME TO BRAHMASTRA</span><h2 id="auth-form-title">Sign in to begin</h2><p>Start or continue your learning journey.</p></div>
     {children}
-    <div className="auth-divider"><span/> <span>Just exploring?</span> <span/></div>
-    <button type="button" className="button auth-offline" onClick={onOffline}><CloudDownload size={19} aria-hidden="true"/> Offline starter lessons</button>
     <p className="auth-privacy"><ShieldCheck size={15} aria-hidden="true"/> No password needed. Sign in with your email.</p>
    </section>
   </div>
