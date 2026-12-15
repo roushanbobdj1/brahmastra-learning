@@ -1,11 +1,12 @@
 import { UiText } from './learnerLanguage';
-import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp, Trophy, RotateCcw, Medal } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Target, TrendingUp, Trophy, RotateCcw, Medal } from 'lucide-react';
 import { addDays, streakDays } from './api';
 import type { PracticeOverview } from './Practice';
 import type { LearningPlan } from './types';
 import './dashboard.css';
 import './dashboard-engagement.css';
 import { DailyMissions, DashboardWord } from './DashboardMissions';
+import { TodayGoalCard } from './TodayGoalCard';
 import type { Word } from './journey';
 
 export type PracticeHistory = { id?: string; day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
@@ -36,7 +37,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
   vocabulary: Word[];
   navigate: (section: 'practice' | 'progress' | 'quiz' | 'current-affairs' | typeof shortcuts[number]['id']) => void;
 }) {
-  const { today, step, attempt, level, last_advanced } = overview;
+  const { today, step, level, last_advanced } = overview;
   const dateFormat=plan.language==='hi'?new Intl.DateTimeFormat('hi-IN',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}):dateLabel;
   const weekdayFormat=plan.language==='hi'?new Intl.DateTimeFormat('hi-IN',{weekday:'short',timeZone:'UTC'}):weekdayLabel;
   const complete = step > 150;
@@ -50,12 +51,8 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
   const streakValue = `${streak}${streakMayBeLonger ? '+' : ''}`;
   const recentDays = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6));
   const latestScore = history.find(row => row.score !== null);
-  const questions = attempt && !attempt.finished ? attempt.items.length : 10;
-  const answered = attempt && !attempt.finished ? Object.keys(attempt.answers).length : 0;
   const progressPercent = Math.round(stepsPassed / assignedSteps * 100);
   const name = plan.display_name.trim().split(/\s+/)[0] || 'Learner';
-  const practiceLabel = finishedToday ? 'Review today’s practice'
-    : attempt?.finished ? (attempt.passed?'Continue practice':'Retry practice') : attempt ? 'Resume practice' : 'Start practice';
 
   return <div className="learning-dashboard">
     <header className="learning-welcome">
@@ -64,33 +61,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
     </header>
 
     <div className="learning-feature">
-      <section className="learning-hero" aria-labelledby="learning-goal">
-        <div className="learning-hero-copy">
-          <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{<UiText text={complete ? 'Practice path' : 'Today’s goal'}/>}</span>
-          <h2 id="learning-goal">{<UiText text={complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}/>}</h2>
-          <p>{complete ? <UiText text="You’ve completed your assigned practice path. Your certificate, daily Master practice and advanced challenges are waiting."/>
-            : finishedToday ? <UiText text="You completed today’s step goal. Your next one opens on your next study day."/>
-            : attempt?.started_on && attempt.started_on < today && !attempt.finished
-              ? <><UiText text={"Resume your saved practice. Your learning day stays here until you pass."}/>{answered > 0 && <> {answered} <UiText text="answered so far."/></>}</>
-              : <>{questions} <UiText text="questions in your next step."/>{answered > 0 && <> {answered} <UiText text="answered so far."/></>} {pace?.next_mastery&&(!attempt||attempt.finished)&&<UiText text="A level mastery check is next."/>}</>}</p>
-          {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{<UiText text={attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}/>}</span><span><UiText text={"Mixed exercises · Learning notes · 80% to pass"}/></span></div>}
-          {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} <UiText text="steps passed today"/></strong> · {pace.minutes} <UiText text="min plan"/></span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} <UiText text="study days left at your selected pace, if you pass every step."/></span></div>}
-          <button className="button learning-start" onClick={() => navigate('practice')}>
-            {<UiText text={complete ? 'Open Master Hub' : practiceLabel}/>}<ArrowRight size={18} aria-hidden="true"/>
-          </button>
-        </div>
-        <div className="learning-art" aria-hidden="true">
-          <div className="learning-art-orbit"/>
-          <Sparkles className="learning-art-spark" size={34}/>
-          <Star className="learning-art-star" size={29} fill="currentColor"/>
-          <div className="learning-art-tile">अ</div>
-          <div className="book-mascot">
-            <span className="book-spine"/>
-            <span className="learning-book-mark">Aa</span>
-            <span className="book-face"><i className="book-eye"/><i className="book-eye"/><i className="book-smile"/></span>
-          </div>
-        </div>
-      </section>
+      <TodayGoalCard overview={overview} plan={plan} stepsPassed={stepsPassed} assignedSteps={assignedSteps} onPractice={()=>navigate('practice')}/>
 
       <section className="learning-streak" aria-labelledby="learning-streak-title">
         <div className="learning-streak-header">

@@ -36,12 +36,14 @@ async function fit(page,label){
   const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
-async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false){
+async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready'){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
   let savedPlan={...plan,language:displayLanguage};
   let activeOverview=completed?{...structuredClone(overview),step:151,level:'Complete',learning_day:150,completed_days:150,pace:{...overview.pace,remaining_steps:0,estimated_days:0}}:structuredClone(overview);
+  if(goalState==='done')activeOverview={...activeOverview,last_advanced:today,pace:{...activeOverview.pace,passed_today:2,remaining_steps:0}};
+  if(goalState==='partial')activeOverview={...activeOverview,last_advanced:today,pace:{...activeOverview.pace,passed_today:1,remaining_steps:1}};
   let certificate=null,masterSessions={},masterSeq=0;
   const masterHub=()=>({today,week:'2026-12-14',certificate,daily:masterSessions.daily??null,challenge:masterSessions.challenge??null,revision:Object.values(masterSessions).filter(a=>a.kind==='revision').map(a=>({level_end:a.level_end,finished:a.finished,score:a.score,total:a.total})),recent:Object.values(masterSessions).filter(a=>a.kind!=='revision'&&a.finished).map(a=>({kind:a.kind,scope:a.scope,score:a.score,total:a.total,passed:a.passed}))});
   const hindiItems=[{id:'perf-hi-a',type:'mcq',language:'hi',prompt:'सही शब्द चुनें — मूल प्रश्न',options:['पुस्तक','घर','पेड़','जल']},{id:'perf-hi-b',type:'mcq',language:'hi',prompt:'दूसरा मूल प्रश्न',options:['जल','घर','पेड़','पुस्तक']}];
@@ -105,6 +107,16 @@ try{
     await waitVisible(page.getByRole('heading',{name:'Today’s missions'}));
     await waitVisible(page.getByText('1/3 missions complete'));
     await waitVisible(page.getByText('0/2 steps passed today',{exact:true}));
+    const goal=page.locator('.goal-card');
+    assert.equal(await goal.getAttribute('data-goal-state'),'active');
+    assert.equal(await goal.locator('progress').getAttribute('value'),'0');
+    assert.equal(await goal.locator('progress').getAttribute('max'),'2');
+    assert.equal(await goal.locator('.goal-rocket').count(),1);
+    assert.equal(await goal.locator('.goal-character').evaluate(e=>getComputedStyle(e).animationName),'none','Respect reduced motion');
+    assert((await goal.boundingBox()).height<=260,'Compact goal card at '+width+'px');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await goal.locator('.goal-character').evaluate(e=>getComputedStyle(e).animationName),'goal-float');
+    await page.emulateMedia({reducedMotion:'reduce'});
     await waitVisible(page.getByText('4/10 answered'));
     await fit(page,'Dashboard '+width);
     await page.locator('.word-mini-options button').first().click();
@@ -253,6 +265,8 @@ try{
     const page=await context.newPage();
     const errors=[];page.on('pageerror',err=>errors.push(err.message));
     await page.goto(base);
+    await waitVisible(page.locator('.goal-card[data-goal-state="master"]'));
+    assert.equal(await page.locator('.goal-card .goal-trophy').count(),1);
     await page.getByRole('button',{name:'Open Master Hub'}).click();
     await waitVisible(page.getByRole('heading',{name:'Congratulations, Master!'}));
     await waitVisible(page.getByRole('heading',{name:'Daily Master Practice'}));
@@ -345,6 +359,22 @@ try{
     await context.close();
     console.log('PASS '+engine+' saved display language '+language+': original prompts/options, saved preference, reload and resumed attempt');
   }
+  // Check progress and mascot states with the Hindi display mode on a narrow phone.
+  for(const [state,done] of [['partial',1],['done',2]]){
+    const {context,requested}=await fixtureContext(320,720,false,'hi',false,state);
+    const page=await context.newPage();await page.goto(base);
+    const goal=page.locator('.goal-card');await waitVisible(goal);
+    assert.equal(await goal.locator('progress').getAttribute('value'),String(done));
+    assert.equal(await goal.locator('progress').getAttribute('max'),'2');
+    assert.equal(await goal.getAttribute('data-goal-state'),state==='done'?'done':'active');
+    assert.equal(await goal.locator(state==='done'?'.goal-trophy':'.goal-rocket').count(),1);
+    assert.equal(await goal.getByText('आज का लक्ष्य',{exact:true}).count(),1);
+    assert((await goal.boundingBox()).height<=260,'Compact Hindi goal at 320px');
+    await fit(page,'Goal '+state+' Hindi');
+    assert(!requested.includes('begin_practice'),'Goal rendering does not start a practice attempt');
+    await context.close();
+  }
+  console.log('PASS '+engine+' compact animated goal card: ready, partial, daily complete, course complete, Hindi and reduced motion');
   if(engine==='chromium'){
   const guest=await browser.newContext({viewport:{width:390,height:844}});
   const page=await guest.newPage();

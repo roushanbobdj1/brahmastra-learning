@@ -427,5 +427,12 @@ export const hindiExtra:Record<string,string>={
   "Earned": "प्राप्त",
   "Achievements earned": "प्राप्त उपलब्धियाँ",
   "Badges reflect current saved progress. Revision badges count marked reviews, not verified test scores.": "बैज सहेजी गई वर्तमान प्रगति दिखाते हैं। पुनरावृत्ति बैज चिह्नित पुनरावृत्तियाँ गिनते हैं, प्रमाणित परीक्षा स्कोर नहीं।",
-  "Skip optional activity": "वैकल्पिक गतिविधि छोड़ें"
+  "Skip optional activity": "वैकल्पिक गतिविधि छोड़ें",
+  "Your next chapter awaits.": "अब आगे की सीख शुरू करें।",
+  "See you on your next study day.": "अगले अध्ययन दिवस पर मिलेंगे।",
+  "questions answered": "प्रश्न पूरे",
+  "questions · 80% to pass": "प्रश्न · पास होने के लिए 80%",
+  "steps earned": "चरण पूरे",
+  "Daily practice steps passed": "आज पूरे हुए अभ्यास चरण",
+  "Assigned steps passed": "पूरे हुए निर्धारित चरण"
 };
