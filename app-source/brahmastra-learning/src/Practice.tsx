@@ -5,6 +5,7 @@ import { message } from './ui';
 import { PencilSticker, PracticeQuestion, type PracticeResponse } from './PracticeQuestion';
 import './practice.css';
 import { playPracticeSound, type PracticeCue } from './practiceSound';
+import { recordAnswerTiming } from './practiceTiming';
 
 export type PracticeItem = {
   id: string; type: 'mcq' | 'fill' | 'matching' | 'arrangement' | 'translation' | 'meaning';
@@ -20,10 +21,13 @@ export type PracticeOverview = {
     score: number | null; passed: boolean | null; finished: boolean };
 };
 
-export function Practice({ overview, reload, onAnswer, placement = false }: {
-  overview: PracticeOverview; reload: () => Promise<void>; onAnswer?: (attemptId:string,questionId:string,feedback:Feedback)=>void; placement?: boolean;
+export function Practice({ overview, reload, onAnswer, onAnswerActivity, placement = false }: {
+  overview: PracticeOverview; reload: () => Promise<void>; onAnswer?: (attemptId:string,questionId:string,feedback:Feedback)=>void;
+  onAnswerActivity?: (delta:1|-1)=>void; placement?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  // Ref locks the action synchronously, including two taps before React repaints.
+  const actionInFlight = useRef(false);
   const sounded=useRef(new Set<string>());
   const sound=(cue:PracticeCue)=>playPracticeSound(cue);
   const [error, setError] = useState('');
@@ -44,11 +48,18 @@ export function Practice({ overview, reload, onAnswer, placement = false }: {
   const feedback = current && answers[current.id];
 
 
-  async function run(action: () => Promise<unknown>, refresh = true) {
+  async function run(action: () => Promise<unknown>, refresh = true, answering = false) {
+    if(actionInFlight.current)return;
+    actionInFlight.current=true;
+    if(answering)onAnswerActivity?.(1);
     setBusy(true); setError('');
     try { await action(); if(refresh)await reload(); }
     catch (failure) { setError(message(failure)); }
-    finally { setBusy(false); }
+    finally {
+      actionInFlight.current=false;
+      if(answering)onAnswerActivity?.(-1);
+      setBusy(false);
+    }
   }
   if (!active && !placement && overview.step > 150) return <PracticeStage
     title="Practice path complete" description="You’ve passed all your assigned steps."/>;
@@ -74,12 +85,19 @@ export function Practice({ overview, reload, onAnswer, placement = false }: {
   </PracticeStage>;
 
   function submit(value: PracticeResponse) {
-    if (!current) return;
-    if(busy)return;
+    if (!current || feedback || busy || actionInFlight.current) return;
     sound('tap');
     void run(async()=>{
-      const result=await studyRpc<Feedback>(placement?'answer_placement':'answer_practice',placement
-        ?{question_id:current.id,response:{value}}:{attempt_id:overview.attempt?.id,question_id:current.id,response:{value}});
+      const started=performance.now();
+      let result:Feedback;
+      try {
+        result=await studyRpc<Feedback>(placement?'answer_placement':'answer_practice',placement
+          ?{question_id:current.id,response:{value}}:{attempt_id:overview.attempt?.id,question_id:current.id,response:{value}});
+        recordAnswerTiming('rpc',started);
+      } catch(failure) {
+        recordAnswerTiming('rpc-error',started);
+        throw failure;
+      }
       if(!placement&&overview.attempt&&onAnswer)onAnswer(overview.attempt.id,current.id,result);
       const id=sessionKey+':'+current.id;
       if(!sounded.current.has(id)){
@@ -88,7 +106,7 @@ export function Practice({ overview, reload, onAnswer, placement = false }: {
         for(let i=index-1;i>=0&&answers[items[i].id]?.correct;i--)consecutive++;
         sound(result.correct?(consecutive%3===0?'combo':'correct'):'wrong');
       }
-    },placement||!onAnswer);
+    },placement||!onAnswer,true);
   }
 
   return <PracticeQuestion key={current.id} item={current} index={index} total={items.length}

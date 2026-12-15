@@ -104,6 +104,8 @@ function Learner({ session }: { session: Session }) {
   const reloadInFlight=useRef<Promise<void>|null>(null);
   const lastReload=useRef(0);
   const answerVersion=useRef(0);
+  const answersInFlight=useRef(0);
+  function trackAnswerActivity(delta:1|-1){answersInFlight.current=Math.max(0,answersInFlight.current+delta);}
   function reload():Promise<void>{
     // Share simultaneous automatic reloads; explicit actions always get a fresh read
     // after any outstanding request so successful writes cannot be hidden by stale data.
@@ -113,7 +115,7 @@ function Learner({ session }: { session: Session }) {
     reloadInFlight.current=task;return task;
   }
   function refreshIfNeeded(){
-    if(reloadInFlight.current||Date.now()-lastReload.current<30000)return;
+    if(answersInFlight.current>0||reloadInFlight.current||Date.now()-lastReload.current<30000)return;
     void reload();
   }
   function applyPracticeAnswer(attemptId:string,questionId:string,feedback:Feedback){
@@ -165,7 +167,7 @@ function Learner({ session }: { session: Session }) {
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
   if (!overview) return <StartupLoader message="Loading progress…"/>;
-  if (!overview.placed) return <main className="onboarding-main"><Practice overview={overview} reload={reload} placement/></main>;
+  if (!overview.placed) return <main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
   if (overview.placement?.score != null && !localStorage.getItem(placementKey)) return <main className="onboarding-main">
     <section className="panel study-focus"><h1>Your level check</h1><p>{overview.placement.score}/10 correct</p>
@@ -203,7 +205,7 @@ function Learner({ session }: { session: Session }) {
       <Suspense fallback={<div className="panel" role="status"><p>Opening your learning activity…</p></div>}>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
-      {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer}/>}
+      {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
         assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>}

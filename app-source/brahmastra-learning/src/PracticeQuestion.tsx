@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { practiceNote } from './practiceNotes';
-import { ArrowRight, Check, CircleHelp, CornerDownLeft, Sparkles, Star } from 'lucide-react';
+import { recordAnswerTiming } from './practiceTiming';
+import { ArrowRight, Check, CircleHelp, CornerDownLeft, LoaderCircle, Sparkles, Star } from 'lucide-react';
 import type { Feedback, PracticeItem } from './Practice';
 
 export type PracticeResponse = string | string[] | Record<string, string>;
@@ -42,6 +43,8 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   tap?:()=>void;
 }) {
   const [draft, setDraft] = useState('');
+  const [slowCheck,setSlowCheck]=useState(false);
+  const submittedAt=useRef<number|null>(null);
   const note=practiceNote(item);
   const [chosen, setChosen] = useState<number[]>([]);
   const [matches, setMatches] = useState<Record<string, string>>({});
@@ -67,7 +70,18 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
     heading.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
-    if (hasFeedback) feedbackPanel.current?.focus();
+    if (!busy || hasFeedback) {setSlowCheck(false);return;}
+    const timer=window.setTimeout(()=>setSlowCheck(true),850);
+    return ()=>window.clearTimeout(timer);
+  }, [busy,hasFeedback]);
+  useEffect(() => {
+    if (!hasFeedback) return;
+    // Measure when confirmed feedback reaches the rendering pipeline.
+    if(submittedAt.current!==null){
+      recordAnswerTiming('feedback',submittedAt.current);
+      submittedAt.current=null;
+    }
+    feedbackPanel.current?.focus();
   }, [hasFeedback]);
 
   function updateMatch(left: string, value: string) {
@@ -102,6 +116,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         event.preventDefault();
         if (feedback || !ready || busy) return;
         const value = item.type === 'matching' ? matches : item.type === 'arrangement' ? chosen.map(tile => tiles[tile]) : draft;
+        submittedAt.current=performance.now();
         check(value);
       }}>
         <fieldset disabled={busy || hasFeedback}>
@@ -158,10 +173,13 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         <div className="practice-form-actions">
           {feedback ? <button className="button practice-action" type="button" onClick={next}>
             {index + 1 === total ? 'Finish questions' : 'Next question'} <ArrowRight size={19} aria-hidden="true"/>
-          </button> : <button className="button practice-action" disabled={busy || !ready}>
-            {busy ? 'Checking…' : 'Check answer'} <Check size={19} aria-hidden="true"/>
+          </button> : <button className="button practice-action" data-checking={busy||undefined} disabled={busy || !ready} aria-busy={busy}>
+            {busy ? 'Checking…' : 'Check answer'} {busy?<LoaderCircle className="practice-check-spinner" size={19} aria-hidden="true"/>:<Check size={19} aria-hidden="true"/>}
           </button>}
         </div>
+        <span className={busy&&slowCheck&&!feedback?'practice-check-status':'practice-check-status sr-only'} role="status" aria-live="polite">
+          {busy&&!feedback?(slowCheck?'Waiting for confirmation. Your answer will be saved when the server responds.':'Checking your answer.'):''}
+        </span>
       </form>
     </div>
   </section>;
