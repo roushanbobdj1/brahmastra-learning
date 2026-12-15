@@ -18,7 +18,6 @@ function duration(seconds: number) {
 }
 
 export function ChallengeClock({ timing, completed = false, hindi: existingHindi = false }: { timing?: ChallengeTiming | null; completed?: boolean; hindi?: boolean }) {
-  const rankingVersion=useRankingLive();
   const displayLanguage=useUiLanguage();
   const hindi=displayLanguage==='both'?existingHindi:displayLanguage==='hi';
   const [now, setNow] = useState(Date.now);
@@ -59,6 +58,7 @@ function RankCard({ entry, slot, hindi }: { entry?: Entry; slot: number; hindi: 
 }
 
 export function ChallengeBoard({ kind, refreshKey, onSettings, hindi: existingHindi = false }: { kind: Challenge; refreshKey: number; onSettings: () => void; hindi?: boolean }) {
+  const rankingVersion=useRankingLive();
   const displayLanguage=useUiLanguage();
   const hindi=displayLanguage==='both'?existingHindi:displayLanguage==='hi';
   const [data, setData] = useState<Board | null>(null);
