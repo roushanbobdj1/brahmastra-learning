@@ -165,7 +165,8 @@ try{
     await waitVisible(page.getByRole('heading',{name:'Choose the verb for this practice'}));
     const overviewBefore=requested.filter(k=>k==='practice_overview').length;
     const historyBefore=requested.filter(k=>k==='practice_history').length;
-    await page.getByRole('radio',{name:/go/}).check();
+    await page.locator('label.practice-option').filter({hasText:'go'}).click();
+    assert.equal(await page.getByRole('radio',{name:/go/}).isChecked(),true);
     const answersBefore=requested.filter(k=>k==='answer_practice').length;
     // Simulate a slower connection and a double submit in the same event loop.
     await page.getByRole('button',{name:'Check answer'}).evaluate(button=>{

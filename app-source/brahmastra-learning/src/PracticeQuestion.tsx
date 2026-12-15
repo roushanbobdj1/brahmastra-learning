@@ -178,7 +178,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           </button>}
         </div>
         <span className={busy&&slowCheck&&!feedback?'practice-check-status':'practice-check-status sr-only'} role="status" aria-live="polite">
-          {busy&&!feedback?(slowCheck?'Waiting for confirmation. Your answer will be saved when the server responds.':'Checking your answer.'):''}
+          {busy&&!feedback?(slowCheck?'Waiting for confirmation. Please keep this question open.':'Checking your answer.'):''}
         </span>
       </form>
     </div>
