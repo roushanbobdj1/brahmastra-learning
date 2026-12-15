@@ -1,3 +1,4 @@
+import { SmartAIControl } from './SmartAIControl';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Archive, BookOpen, Check, ChevronLeft, ChevronRight, Clock, FileText, LayoutDashboard, ListChecks, Plus, Search, Sparkles } from 'lucide-react';
 import {
@@ -147,6 +148,7 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     {notice && <p className="notice studio-success" role="status">{notice}</p>}
     {tab === 'practice' ? <PracticeBankAdmin/> : tab === 'overview' ? overview && <AdminOverview overview={overview} open={changeTab} /> : tab === 'users' ? <UsersPanel /> : tab === 'automation' ? <>
       {overview && <Automation key={JSON.stringify(overview.settings)} overview={overview} refresh={() => refresh(value => value + 1)} />}
+      <SmartAIControl/>
       <GeminiUsage/>
     </> : editor ? <Editor key={editor.entry?.id ?? 'new'} type={editor.type} entry={editor.entry} close={() => open(null)}
       onSaved={(action) => {

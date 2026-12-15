@@ -47,10 +47,10 @@ export function PracticeBankAdmin() {
     finally { setWorking(false); }
   }
   return <div className="studio-panel"><h2>Practice question bank</h2>
-    <p>All 150 steps need at least 60 questions per language for the largest daily goal. Only questions within the step’s curriculum count as covered. Beginner AI drafts require review before use.</p>
+    <p>The smart engine refills eligible banks only when active learners need them. New AI questions require an independent review before publication.</p>
     <div className="journey-metrics"><div><strong>{coverage?.cells.filter(cell => cell.total>=60).length ?? '—'}/300</strong><span>Covered step and language cells</span></div>
-      <div><strong>{coverage?.today?.generated ?? '—'}/750</strong><span>Gemini questions today</span></div>
-      <div><strong>{coverage?.today?.failed ?? '—'}</strong><span>Failed generation steps</span></div></div>
+      <div><strong>{coverage?.today?.generated ?? '—'}</strong><span>Legacy generation (today)</span></div>
+      <div><strong>{coverage?.today?.failed ?? '—'}</strong><span>Legacy failed steps</span></div></div>
     <div className="studio-fields"><label>Step<select value={step} onChange={event => setStep(Number(event.target.value))}>
       {Array.from({length:150},(_,index) => <option key={index+1} value={index+1}>{index+1}</option>)}</select></label>
       <label>Language<select value={language} onChange={event => setLanguage(event.target.value as 'en'|'hi')}>

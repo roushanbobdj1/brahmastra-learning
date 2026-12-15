@@ -48,11 +48,12 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   const hasFeedback = Boolean(feedback);
   const isTextAnswer = item.type === 'fill' || item.type === 'translation' || item.type === 'meaning';
   const hindiChoices = isTextAnswer && (item.options?.length ?? 0) > 1;
+  const optionLanguage = item.options?.every(option => /[\u0900-\u097f]/.test(option)) ? 'hi' : 'en';
   const multipleChoice = item.type === 'mcq' || hindiChoices;
   const typed = isTextAnswer && !hindiChoices;
   const answerLabel = hindiChoices
-    ? (item.type === 'translation' ? 'Choose the Hindi translation'
-      : item.type === 'meaning' ? 'Choose the Hindi meaning' : 'Choose the missing word')
+    ? (item.type === 'translation' ? 'Choose the translation'
+      : item.type === 'meaning' ? 'Choose the meaning' : 'Choose the missing word')
     : answerLabels[item.type];
   const ready = item.type === 'matching' ? Object.keys(matches).length === item.left?.length
     : item.type === 'arrangement' ? chosen.length > 0 && chosen.length === tiles.length
@@ -104,7 +105,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
             {item.options?.map((option, optionIndex) => <label className="practice-option" key={`${optionIndex}-${option}`}>
               <input type="radio" name={item.id} value={option} checked={draft === option} onChange={() => setDraft(option)}/>
               <span className="practice-option-letter" aria-hidden="true">{String.fromCharCode(65 + optionIndex)}</span>
-              <span lang={hindiChoices ? 'hi' : item.language}>{option}</span>
+              <span lang={hindiChoices ? optionLanguage : item.language}>{option}</span>
               <Check className="practice-option-check" size={19} aria-hidden="true"/>
             </label>)}
           </div>}
