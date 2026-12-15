@@ -39,7 +39,7 @@ const navigation = [
   { id: 'settings', label: 'Profile', icon: Settings2 },
 ] as const;
 type Section = typeof navigation[number]['id'] | 'setup';
-const mobilePrimary: Section[] = ['home', 'current-affairs', 'quiz', 'games'];
+const mobilePrimary: Section[] = ['home', 'practice', 'current-affairs', 'quiz'];
 function route(): Section {
   const key = location.hash.slice(1);
   return key === 'setup' || navigation.some(item => item.id === key) ? key as Section : 'home';
@@ -117,14 +117,15 @@ function Learner({ session }: { session: Session }) {
   }
   useEffect(() => { void reload(); }, []);
   useEffect(() => {
-    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'progress') void reload(); };
+    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'quiz') setQuizMode('daily'); if (next === 'progress' || next === 'home') void reload(); };
     const onVisible = () => { if (!document.hidden) void reload(); };
     window.addEventListener('hashchange',onRoute); document.addEventListener('visibilitychange',onVisible);
     window.addEventListener('online',onVisible);
     return () => { window.removeEventListener('hashchange',onRoute); document.removeEventListener('visibilitychange',onVisible); window.removeEventListener('online',onVisible); };
   }, []);
+  useEffect(() => { if (!mobileMenu) return; const close=(event: KeyboardEvent)=>{if(event.key==='Escape')setMobileMenu(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close); },[mobileMenu]);
   function navigate(next: Section) {
-    setMobileMenu(false); setSection(next); history.pushState(null,'',next === 'home' ? location.pathname : '#' + next);
+    setMobileMenu(false); setSection(next); if (next === 'quiz') setQuizMode('daily'); history.pushState(null,'',next === 'home' ? location.pathname : '#' + next);
     if (next === 'progress') void reload();
     window.scrollTo(0,0);
   }
@@ -148,6 +149,7 @@ function Learner({ session }: { session: Session }) {
   const assignedSteps = 151 - assignedStart;
   const period = quizMode === 'weekly' ? weekStart(day) : day;
   return <div className="shell" data-theme={plan.theme ?? 'violet'}>
+    <button className="skip-to-content" onClick={()=>document.getElementById('workspace-main')?.focus()}>Skip to content</button>
     <aside className="sidebar"><button className="brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={24}/></span><strong>Brahmastra</strong></button>
       <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
       <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label,icon:Icon}) =>
@@ -161,15 +163,15 @@ function Learner({ session }: { session: Session }) {
             <button key={id} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span><ArrowRight size={16}/></button>)}
         </div></>}
     </aside>
-    <main className="workspace"><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{navigation.find(item => item.id === section)?.label ?? 'Preferences'}</span></div>
+    <main className="workspace" id="workspace-main" tabIndex={-1}><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{navigation.find(item => item.id === section)?.label ?? 'Preferences'}</span></div>
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
       <button className="account-avatar" onClick={() => setAccount(true)} aria-label="Your account">{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
-        inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} navigate={navigate}/>}
+        inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
-        assignedStart={assignedStart} navigate={navigate} openWeekly={() => { setQuizMode('weekly'); navigate('quiz'); }}/>}
+        assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()} onSettings={() => navigate('setup')}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <WordCourse/>}

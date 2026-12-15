@@ -1,24 +1,28 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp, Trophy } from 'lucide-react';
 import { addDays, streakDays } from './api';
 import type { PracticeOverview } from './Practice';
 import type { LearningPlan } from './types';
 import './dashboard.css';
+import './dashboard-engagement.css';
+import { DailyMissions, DashboardWord } from './DashboardMissions';
+import type { Word } from './journey';
 
 export type PracticeHistory = { id?: string; day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
 
 const shortcuts = [
-  { id: 'quiz', label: 'Daily Quiz', detail: 'Test yourself', icon: ClipboardCheck },
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
   { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
   { id: 'writing', label: 'Application Writing', detail: 'Learn formats and take writing tests', icon: PenLine },
   { id: 'games', label: 'Games', detail: 'Play and practise', icon: Gamepad2 },
+  { id: 'offline', label: 'Offline & Downloads', detail: 'Learn without internet', icon: CloudDownload },
+  { id: 'leaderboard', label: 'Study leaderboard', detail: 'Study activity & streaks', icon: Trophy },
 ] as const;
 
 const studyDate = (day: string) => new Date(day + 'T00:00:00Z');
 const dateLabel = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const weekdayLabel = new Intl.DateTimeFormat('en', { weekday: 'narrow', timeZone: 'UTC' });
 
-export function LearnerDashboard({ plan, overview, history, inTier, tierSize, stepsPassed, assignedSteps, navigate }: {
+export function LearnerDashboard({ plan, overview, history, inTier, tierSize, stepsPassed, assignedSteps, vocabulary, navigate }: {
   plan: LearningPlan;
   overview: PracticeOverview;
   history: PracticeHistory[];
@@ -26,7 +30,8 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
   tierSize: number;
   stepsPassed: number;
   assignedSteps: number;
-  navigate: (section: 'practice' | 'progress' | typeof shortcuts[number]['id']) => void;
+  vocabulary: Word[];
+  navigate: (section: 'practice' | 'progress' | 'quiz' | 'current-affairs' | typeof shortcuts[number]['id']) => void;
 }) {
   const { today, step, attempt, level, last_advanced } = overview;
   const complete = step > 150;
@@ -100,6 +105,8 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
       </section>
     </div>
 
+    <DailyMissions today={today} practiceDone={complete || finishedToday} navigate={navigate}/>
+
     <section className="learning-section" aria-labelledby="learning-progress">
       <div className="learning-section-heading">
         <h2 id="learning-progress">Your progress</h2>
@@ -127,6 +134,8 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
         </article>
       </div>
     </section>
+
+    <DashboardWord vocabulary={vocabulary} today={today} onWords={()=>navigate('words')}/>
 
     <section className="learning-section" aria-labelledby="learning-explore">
       <h2 id="learning-explore">Explore</h2>
