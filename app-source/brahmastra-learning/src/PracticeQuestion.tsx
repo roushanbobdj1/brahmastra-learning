@@ -1,3 +1,4 @@
+import { UiText, useUiText, useUiLanguage } from './learnerLanguage';
 import { useEffect, useRef, useState } from 'react';
 import { practiceNote } from './practiceNotes';
 import { recordAnswerTiming } from './practiceTiming';
@@ -42,6 +43,9 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   next: () => void;
   tap?:()=>void;
 }) {
+  const t=useUiText();
+  const displayLanguage=useUiLanguage();
+  const uiHindi=displayLanguage==='both'?item.language==='hi':displayLanguage==='hi';
   const [draft, setDraft] = useState('');
   const [slowCheck,setSlowCheck]=useState(false);
   const submittedAt=useRef<number|null>(null);
@@ -97,10 +101,10 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   return <section className="practice-flow" aria-labelledby="practice-question">
     <header className="practice-tracker">
       <div className="practice-tracker-line">
-        <span className="practice-context"><span className="practice-context-icon"><Sparkles size={17} aria-hidden="true"/></span>{context}</span>
-        <span className="practice-count">Question <strong>{index + 1}</strong><span> / {total}</span></span>
+        <span className="practice-context"><span className="practice-context-icon"><Sparkles size={17} aria-hidden="true"/></span>{<UiText text={context}/>}</span>
+        <span className="practice-count"><UiText text={"Question"}/> <strong>{index + 1}</strong><span> / {total}</span></span>
       </div>
-      <progress value={answered} max={total} aria-label="Questions answered"/>
+      <progress value={answered} max={total} aria-label={t("Questions answered")}/>
     </header>
     <div className="practice-question-body">
       <div className="practice-hero">
@@ -111,7 +115,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         <PencilSticker/>
       </div>
 
-      <details className="practice-learning-note"><summary><CircleHelp size={20} aria-hidden="true"/> {item.language==='hi'?'सीखने का नोट':'Learning note'} <span>{item.language==='hi'?'कैसे हल करें':'How to solve'}</span></summary><div><p>{note.rule}</p>{note.example&&<small>{note.example}</small>}</div></details>
+      <details className="practice-learning-note"><summary><CircleHelp size={20} aria-hidden="true"/> {uiHindi?'सीखने का नोट':'Learning note'} <span>{uiHindi?'कैसे हल करें':'How to solve'}</span></summary><div><p>{note.rule}</p>{note.example&&<small>{note.example}</small>}</div></details>
       <form className="practice-answers" onSubmit={event => {
         event.preventDefault();
         if (feedback || !ready || busy) return;
@@ -120,7 +124,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
         check(value);
       }}>
         <fieldset disabled={busy || hasFeedback}>
-          <legend>{answerLabel}</legend>
+          <legend>{<UiText text={answerLabel}/>}</legend>
           {multipleChoice && <div className="practice-options">
             {item.options?.map((option, optionIndex) => <label className="practice-option" key={`${optionIndex}-${option}`}>
               <input type="radio" name={item.id} value={option} checked={draft === option} onChange={() => {tap?.();setDraft(option);}}/>
@@ -130,23 +134,23 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
             </label>)}
           </div>}
           {typed && <label className="practice-type-answer">
-            <span>Your answer</span>
+            <span><UiText text={"Your answer"}/></span>
             <input value={draft} onChange={event => setDraft(event.target.value)} autoComplete="off" spellCheck={false}/>
           </label>}
           {item.type === 'matching' && <div className="practice-matches">
             {item.left?.map(left => <label className="practice-match" key={left}>
               <strong lang={item.language}>{left}</strong>
               <select value={matches[left] ?? ''} onChange={event => updateMatch(left, event.target.value)}>
-                <option value="">Choose a match</option>{item.right?.map(right => <option key={right} lang={item.language} value={right}>{right}</option>)}
+                <option value=""><UiText text={"Choose a match"}/></option>{item.right?.map(right => <option key={right} lang={item.language} value={right}>{right}</option>)}
               </select>
             </label>)}
           </div>}
           {item.type === 'arrangement' && <div className="practice-arrangement">
             {chosen.length > 0
-              ? <ol className="practice-arranged" aria-label="Your answer" lang={item.language}>
+              ? <ol className="practice-arranged" aria-label={t("Your answer")} lang={item.language}>
                 {chosen.map(tile => <li key={tile}>{tiles[tile]}</li>)}
               </ol>
-              : <p className="practice-arranged">Tap a tile to start your answer.</p>}
+              : <p className="practice-arranged"><UiText text={"Tap a tile to start your answer."}/></p>}
             <div className="practice-tiles" lang={item.language}>
               {tiles.map((tile, tileIndex) =>
                 <button type="button" className="practice-tile" key={tileIndex}
@@ -163,8 +167,8 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           tabIndex={-1} role="status">
           <span className="practice-feedback-icon" aria-hidden="true">{feedback.correct ? <Star size={22} fill="currentColor"/> : <CircleHelp size={23}/>}</span>
           <div>
-            <strong>{feedback.correct ? 'Nice work!' : 'Let’s review'}</strong>
-            {feedback.solution!==undefined&&typeof feedback.solution==='string'&&<p><b>{item.language==='hi'?'सही उत्तर: ':'Correct answer: '}</b>{feedback.solution}</p>}
+            <strong>{<UiText text={feedback.correct ? 'Nice work!' : 'Let’s review'}/>}</strong>
+            {feedback.solution!==undefined&&typeof feedback.solution==='string'&&<p><b>{uiHindi?'सही उत्तर: ':'Correct answer: '}</b>{feedback.solution}</p>}
             <p>{feedback.explanation}</p>
             {feedback.revision && <small>{feedback.revision}</small>}
           </div>
@@ -178,7 +182,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           </button>}
         </div>
         <span className={busy&&slowCheck&&!feedback?'practice-check-status':'practice-check-status sr-only'} role="status" aria-live="polite">
-          {busy&&!feedback?(slowCheck?'Waiting for confirmation. Please keep this question open.':'Checking your answer.'):''}
+          {busy&&!feedback?t(slowCheck?'Waiting for confirmation. Please keep this question open.':'Checking your answer.'):''}
         </span>
       </form>
     </div>

@@ -1,3 +1,4 @@
+import { UiText, UiLanguageProvider, translateUi } from './learnerLanguage';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal } from 'lucide-react';
@@ -79,7 +80,7 @@ function SignedIn({ session }: { session: Session }) {
   if (error) return <OfflinePage key={session.user.id} owner={savedOfflineOwner()===session.user.id?session.user.id:guestOwner} standalone onBack={()=>location.reload()}/>;
   if (admin === null) return <StartupLoader message="Checking your account…"/>;
   if (admin) return <div className="admin-shell"><header className="admin-topbar"><strong>Brahmastra · Content Studio</strong>
-    <button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}>Sign out</button></header>
+    <button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><UiText text={"Sign out"}/></button></header>
     <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div>;
   return <Learner session={session}/>;
 }
@@ -88,6 +89,7 @@ function Learner({ session }: { session: Session }) {
   const userId = session.user.id;
   const [section, setSection] = useState<Section>(route);
   const [plan, setPlan] = useState<LearningPlan | null>(null);
+  const t=(text:string)=>translateUi(plan?.language,text);
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [reminder, setReminder] = useState<Reminder>(initialReminder);
   const [reviews, setReviews] = useState<WordReview[]>([]);
@@ -167,13 +169,13 @@ function Learner({ session }: { session: Session }) {
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
   if (!overview) return <StartupLoader message="Loading progress…"/>;
-  if (!overview.placed) return <main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main>;
+  if (!overview.placed) return <UiLanguageProvider language={plan.language}><main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main></UiLanguageProvider>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
-  if (overview.placement?.score != null && !localStorage.getItem(placementKey)) return <main className="onboarding-main">
-    <section className="panel study-focus"><h1>Your level check</h1><p>{overview.placement.score}/10 correct</p>
+  if (overview.placement?.score != null && !localStorage.getItem(placementKey)) return <UiLanguageProvider language={plan.language}><main className="onboarding-main">
+    <section className="panel study-focus"><h1><UiText text={"Your level check"}/></h1><p>{overview.placement.score}/10 correct</p>
       <p>Starting at {overview.placement.result_level} step 1.</p>
-      <button className="button primary" onClick={() => { localStorage.setItem(placementKey,'1'); void reload(); }}>Continue to Home <ArrowRight size={17}/></button>
-    </section></main>;
+      <button className="button primary" onClick={() => { localStorage.setItem(placementKey,'1'); void reload(); }}><UiText text={"Continue to Home"}/> <ArrowRight size={17}/></button>
+    </section></main></UiLanguageProvider>;
   const current = Math.min(overview.step,150);
   const inTier = current <= 10 ? current : current <= 30 ? current-10 : current <= 60 ? current-30 : current <= 100 ? current-60 : current-100;
   const tierSize = current <= 10 ? 10 : current <= 30 ? 20 : current <= 60 ? 30 : current <= 100 ? 40 : 50;
@@ -181,28 +183,28 @@ function Learner({ session }: { session: Session }) {
   const stepsPassed = Math.max(0, Math.min(151, overview.step) - assignedStart);
   const assignedSteps = 151 - assignedStart;
   const period = quizMode === 'weekly' ? weekStart(day) : day;
-  return <div className="shell" data-theme={plan.theme ?? 'violet'}>
-    <button className="skip-to-content" onClick={()=>document.getElementById('workspace-main')?.focus()}>Skip to content</button>
+  return <UiLanguageProvider language={plan.language}><div className="shell" lang={plan.language==='hi'?'hi':'en'} data-theme={plan.theme ?? 'violet'}>
+    <button className="skip-to-content" onClick={()=>document.getElementById('workspace-main')?.focus()}><UiText text={"Skip to content"}/></button>
     <aside className="sidebar"><button className="brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={24}/></span><strong>Brahmastra</strong></button>
-      <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
-      <nav className="mobile-nav cartoon-navigation" aria-label="Mobile navigation">{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label}) =>
+      <nav className="desktop-nav" aria-label={t("Main navigation")}>{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{t(label)}</span></button>)}</nav>
+      <nav className="mobile-nav cartoon-navigation" aria-label={t("Mobile navigation")}>{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label}) =>
         <CartoonMobileTab key={id} kind={id} active={!mobileMenu && section===id} current={section===id}
-          label={label === 'Daily Quiz' ? 'Quiz' : label === 'Current Affairs' ? 'Current' : label}
-          accessibleLabel={label} onSelect={()=>navigate(id)}/>)}
-        <CartoonMobileTab kind="more" label="More" active={mobileMenu || !mobilePrimary.includes(section)}
-          current={!mobilePrimary.includes(section)} accessibleLabel="More sections" expanded={mobileMenu}
+          label={t(label === 'Daily Quiz' ? 'Quiz' : label === 'Current Affairs' ? 'Current' : label)}
+          accessibleLabel={t(label)} onSelect={()=>navigate(id)}/>)}
+        <CartoonMobileTab kind="more" label={t("More")} active={mobileMenu || !mobilePrimary.includes(section)}
+          current={!mobilePrimary.includes(section)} accessibleLabel={t("More sections")} expanded={mobileMenu}
           controls="mobile-more-menu" onSelect={()=>setMobileMenu(value=>!value)}/></nav>
-      {mobileMenu && <><button className="mobile-menu-shade" aria-label="Close more sections" onClick={() => setMobileMenu(false)}/>
-        <div className="mobile-more" id="mobile-more-menu" role="group" aria-label="More sections">
-          <div className="mobile-more-heading"><strong>Explore more</strong><button onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={19}/></button></div>
+      {mobileMenu && <><button className="mobile-menu-shade" aria-label={t("Close more sections")} onClick={() => setMobileMenu(false)}/>
+        <div className="mobile-more" id="mobile-more-menu" role="group" aria-label={t("More sections")}>
+          <div className="mobile-more-heading"><strong><UiText text={"Explore more"}/></strong><button onClick={() => setMobileMenu(false)} aria-label={t("Close menu")}><X size={19}/></button></div>
           {navigation.filter(item => !mobilePrimary.includes(item.id)).map(({id,label,icon:Icon}) =>
-            <button key={id} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span><ArrowRight size={16}/></button>)}
+            <button key={id} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{t(label)}</span><ArrowRight size={16}/></button>)}
         </div></>}
     </aside>
-    <main className="workspace" id="workspace-main" tabIndex={-1}><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{navigation.find(item => item.id === section)?.label ?? 'Preferences'}</span></div>
+    <main className="workspace" id="workspace-main" tabIndex={-1}><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{t(navigation.find(item => item.id === section)?.label ?? 'Preferences')}</span></div>
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
-      <button className="account-avatar" onClick={() => setAccount(true)} aria-label="Your account">{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
-      <Suspense fallback={<div className="panel" role="status"><p>Opening your learning activity…</p></div>}>
+      <button className="account-avatar" onClick={() => setAccount(true)} aria-label={t("Your account")}>{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
+      <Suspense fallback={<div className="panel" role="status"><p><UiText text={"Opening your learning activity…"}/></p></div>}>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/>}
@@ -224,9 +226,9 @@ function Learner({ session }: { session: Session }) {
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
       </Suspense>
       <footer className="footer">Brahmastra Learning Studio</footer></div></main>
-      {notice && <div className="toast" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>Close</button></div>}
+      {notice && <div className="toast" role="status"><span>{t(notice)}</span><button onClick={() => setNotice('')}><UiText text={"Close"}/></button></div>}
       {account && <AccountDialog session={session} onClose={() => setAccount(false)}/>}
-  </div>;
+  </div></UiLanguageProvider>;
 }
 
 export function AccountDialog({ session, onClose }: { session: Session; onClose: () => void }) {
@@ -238,7 +240,7 @@ export function AccountDialog({ session, onClose }: { session: Session; onClose:
   }, []);
   return <dialog ref={dialogRef} className="modal" aria-label="Account" onClose={onClose}
     onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-    <div className="modal-heading"><h2>Account</h2><button className="button outline compact" onClick={() => dialogRef.current?.close()}>Close</button></div>
+    <div className="modal-heading"><h2><UiText text={"Account"}/></h2><button className="button outline compact" onClick={() => dialogRef.current?.close()}><UiText text={"Close"}/></button></div>
     <Account session={session}/>
   </dialog>;
 }
@@ -259,11 +261,11 @@ function Account({ session }: { session: Session | null }) {
     } catch (failure) { setError(message(failure)); }
     finally { setPending(false); }
   }
-  if (session) return <div className="form-stack"><p>Signed in as {session.user.email}</p><button className="button outline" disabled={pending} onClick={async () => {
+  if (session) return <div className="form-stack"><p><UiText text={"Signed in as"}/> {session.user.email}</p><button className="button outline" disabled={pending} onClick={async () => {
     setPending(true); forgetOfflineOwner(); await disableDevicePush().catch(() => undefined); await supabase?.auth.signOut({ scope:'local' }); setPending(false);
-  }}>Sign out</button></div>;
-  return <form className="form-stack" onSubmit={submit}><p>{sent ? 'Check your email and enter the verification code.' : 'Use the same email on all your devices.'}</p>
-    {!sent ? <label>Email<input required type="email" value={email} onChange={event => setEmail(event.target.value.trim())}/></label>
-      : <label>Verification code<input required inputMode="numeric" value={token} onChange={event => setToken(event.target.value.trim())}/></label>}
-    {error && <p role="alert" className="inline-error">{error}</p>}<button className="button primary" disabled={pending}>{pending ? 'Please wait…' : sent ? 'Verify' : 'Send sign-in email'}</button></form>;
+  }}><UiText text={"Sign out"}/></button></div>;
+  return <form className="form-stack" onSubmit={submit}><p>{<UiText text={sent ? 'Check your email and enter the verification code.' : 'Use the same email on all your devices.'}/>}</p>
+    {!sent ? <label><UiText text={"Email"}/><input required type="email" value={email} onChange={event => setEmail(event.target.value.trim())}/></label>
+      : <label><UiText text={"Verification code"}/><input required inputMode="numeric" value={token} onChange={event => setToken(event.target.value.trim())}/></label>}
+    {error && <p role="alert" className="inline-error">{error}</p>}<button className="button primary" disabled={pending}>{<UiText text={pending ? 'Please wait…' : sent ? 'Verify' : 'Send sign-in email'}/>}</button></form>;
 }
