@@ -1,6 +1,6 @@
 import {useLiveData} from './liveSync';
 import { SmartAIControl } from './SmartAIControl';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Archive, Users, Check, ChevronLeft, ChevronRight, Clock, FileText, LayoutDashboard, ListChecks, Plus, Search, Sparkles, RefreshCw, ArrowRight, Layers3, ShieldCheck } from 'lucide-react';
 import {
   generateBatch, getUsers, getEntries, getHistory, getOverview, publishBatch, saveAutomation, saveEntry,
@@ -81,8 +81,10 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
   const [loading, setLoading] = useState(true);
   const {admin:liveVersion}=useLiveData();
   const [snapshotLiveVersion,setSnapshotLiveVersion]=useState(0);
-  const safeLiveVersion=tab==='overview'?liveVersion:snapshotLiveVersion;
+  const [autoRevision,setAutoRevision]=useState(0);
+  const consumedLive=useRef(0);
   const listLiveVersion=!editor&&!selected.length&&!busy?liveVersion:0;
+  useEffect(()=>{if(tab==='overview'&&liveVersion>consumedLive.current){consumedLive.current=liveVersion;setAutoRevision(v=>v+1);}},[tab,liveVersion]);
 
   useEffect(() => {
     let active=true;
@@ -98,10 +100,10 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
       if(a.status==='fulfilled')setHealth(a.value);else{setHealth(null);errors.push('Learning activity');}
       if(b.status==='fulfilled')setOverview(b.value);else{setOverview(null);errors.push('Editorial overview');}
       if(c.status==='fulfilled')setVocabularyCount(c.value);else{setVocabularyCount(null);errors.push('Vocabulary count');}
-      setOverviewErrors(errors);setOverviewLoading(false);setLastSnapshot(new Date().toISOString());setSnapshotLiveVersion(safeLiveVersion);
+      setOverviewErrors(errors);setOverviewLoading(false);setLastSnapshot(new Date().toISOString());setSnapshotLiveVersion(liveVersion);consumedLive.current=Math.max(consumedLive.current,liveVersion);
     });
     return()=>{active=false;};
-  },[revision,safeLiveVersion]);
+  },[revision,autoRevision]);
 
   useEffect(() => {
     if (tab === 'automation' || tab === 'users' || tab === 'overview' || tab === 'practice') return;

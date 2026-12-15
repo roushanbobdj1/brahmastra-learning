@@ -39,6 +39,30 @@ async function fit(page,label){
 async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready',authGuest=false,adminFixture=false){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
+  let adminStudents=100,onlineLearners=3;
+  const liveChannels=new Map();let sequence=0;
+  // Mock Phoenix/Supabase Realtime frames, not browser custom events. No production socket.
+  await context.routeWebSocket(/\/realtime\/v1\/websocket/,socket=>{
+    socket.onMessage(raw=>{
+      if(typeof raw!=='string')return;
+      const m=JSON.parse(raw),array=Array.isArray(m);
+      const [join,ref,topic,event,payload]=array?m:[m.join_ref,m.ref,m.topic,m.event,m.payload];
+      const send=(e,p,r=ref)=>socket.send(JSON.stringify(array?[join,r,topic,e,p]:{join_ref:join,ref:r,topic,event:e,payload:p}));
+      if(event==='phx_join'){
+        const changes=(payload.config?.postgres_changes??[]).map(c=>({...c,id:++sequence}));
+        liveChannels.set(topic,{changes,send});
+        send('phx_reply',{status:'ok',response:{postgres_changes:changes}});
+      }else if(event==='phx_leave'){liveChannels.delete(topic);send('phx_reply',{status:'ok',response:{}});}
+      else if(event==='heartbeat')send('phx_reply',{status:'ok',response:{}});
+    });
+  });
+  function emitSignal(scope,owner=null,kind='progress'){
+    const row={id:'00000000-0000-4000-8000-000000000009',scope,owner_id:owner,kind,version:++sequence,changed_at:new Date().toISOString()};
+    for(const {changes,send} of liveChannels.values()){
+      const ids=changes.filter(c=>c.event==='UPDATE'&&(!c.filter||c.filter==='scope=eq.'+scope||c.filter==='owner_id=eq.'+owner)).map(c=>c.id);
+      if(ids.length)send('postgres_changes',{ids,data:{schema:'public',table:'app_live_signals',commit_timestamp:new Date().toISOString(),type:'UPDATE',errors:null,columns:[{name:'id',type:'uuid'},{name:'scope',type:'text'},{name:'owner_id',type:'uuid'},{name:'kind',type:'text'},{name:'version',type:'int8'},{name:'changed_at',type:'timestamptz'}],record:row,old_record:{id:row.id}}},null);
+    }
+  }
   let reviewed=false;
   let savedPlan={...plan,language:displayLanguage};
   let activeOverview=completed?{...structuredClone(overview),step:151,level:'Complete',learning_day:150,completed_days:150,pace:{...overview.pace,remaining_steps:0,estimated_days:0}}:structuredClone(overview);
@@ -56,7 +80,7 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     const req=route.request(),url=new URL(req.url());
     if(url.origin===base)return route.continue();
     if(url.hostname!=='smoke-test.supabase.co')return route.abort();
-    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','content-type':'application/json'};
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS,HEAD','access-control-expose-headers':'content-range','content-type':'application/json'};
     if(req.method()==='OPTIONS')return route.fulfill({status:200,headers,body:''});
     const key=url.pathname.split('/').at(-1);
     requested.push(key);
@@ -66,7 +90,9 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else if(url.pathname==='/auth/v1/user')payload=user;
     else if(key==='is_content_admin')payload=adminFixture;
     else if(key==='editorial_overview'){assert(adminFixture);payload={drafts:12,published:82,questions:60,settings:{enabled:true,run_time:'05:30:00',counts:{en:6,hi:6,gk:6,current:6},auto_language:true},coverage:[{kind:'en',topic:'Grammar',total:30},{kind:'hi',topic:'Writing',total:20},{kind:'gk',topic:'Science',total:10}],runs:[{id:'fixture-run',scope:'scheduled',status:'completed',count:8,started_at:today+'T01:00:00Z'}]};}
-    else if(key==='admin_study_health'){assert(adminFixture);payload={students:100,active:40,study_days:250,study_hours:48.5,quiz_editions:30,word_editions:30,knowledge_editions:29,today:{quiz:10,words:10,knowledge:3},tomorrow:{quiz:4,words:0,knowledge:0}};}
+    else if(key==='admin_study_health'){assert(adminFixture);payload={students:adminStudents,active:40,study_days:250,study_hours:48.5,quiz_editions:30,word_editions:30,knowledge_editions:29,today:{quiz:10,words:10,knowledge:3},tomorrow:{quiz:4,words:0,knowledge:0}};}
+    else if(key==='admin_online_learners'){assert(adminFixture);payload=onlineLearners;}
+    else if(key==='app_presence_heartbeat'){assert(!adminFixture);payload=null;}
     else if(key==='editorial_list'){assert(adminFixture);const args=req.postDataJSON();payload={total:1,entries:[{id:'draft-fixture',type:args.entry_type,stage:'draft',data:args.entry_type==='article'?{title:'Sample article',kind:'GK',paragraphs:[]}: {prompt:'Sample draft question',kind:'en',level:'Beginner',mode:'both',options:['A','B','C','D'],answer:0},origin:'manual',revision:1,changed_at:today+'T00:00:00Z'}]};}
     else if(key==='admin_users'){assert(adminFixture);payload={total:1,admins:1,users:[{id:user.id,email:user.email,created_at:today+'T00:00:00Z',last_sign_in_at:null,administrator:true,track:'en',goal:20,timezone:'Asia/Kolkata',quizzes:0}]};}
     else if(key==='admin_practice_coverage'){assert(adminFixture);payload={cells:[{step:1,language:'en',total:100}],today:{done:1,generated:5,failed:0}};}
@@ -103,20 +129,22 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else return route.fulfill({status:400,headers,body:JSON.stringify({message:'Unexpected fixture endpoint: '+key})});
     return route.fulfill({status:200,headers,body:JSON.stringify(payload)});
   });
-  return {context,requested};
+  return {context,requested,emitSignal,adminUpdate:()=>{adminStudents++;onlineLearners++;emitSignal('admin',null,'content');},advanceOtherDevice:()=>{activeOverview={...activeOverview,step:activeOverview.step+1,learning_day:activeOverview.learning_day+1,pace:{...activeOverview.pace,passed_today:1,remaining_steps:1}};emitSignal('learner',user.id);}};
 }
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
   browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
   // Admin read-only navigation with mocked APIs. No production user data or writes.
   for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1440,900],[390,844],[320,720]])){
-    const {context,requested}=await fixtureContext(width,height,false,'both',false,'ready',false,true);
+    const {context,requested,adminUpdate}=await fixtureContext(width,height,false,'both',false,'ready',false,true);
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
     await waitVisible(page.getByRole('heading',{name:'Admin overview',exact:true}));
-    await waitVisible(page.locator('.console-kpi').first().getByText('100',{exact:true}));
+    await waitVisible(page.locator('.console-kpi').filter({hasText:'Enrolled learners'}).getByText('100',{exact:true}));
+    await waitVisible(page.locator('.console-kpi-online').getByText('3',{exact:true}));
+    await waitVisible(page.locator('.live-connected'));
     await waitVisible(page.locator('.console-resources').getByText('569',{exact:true}));
-    assert.equal(await page.locator('.console-kpi').count(),4);
+    assert.equal(await page.locator('.console-kpi').count(),5);
     assert.equal(await page.locator('.console-bar').count(),3);
     assert.equal(await page.locator('.console-edition').count(),2);
     await fit(page,'Admin overview '+width);
@@ -124,6 +152,11 @@ try{
     await page.getByRole('button',{name:'Refresh data',exact:true}).click();
     await waitVisible(page.getByRole('button',{name:'Refresh data',exact:true}));
     assert.equal(requested.filter(k=>k==='admin_study_health').length,2);
+    await page.evaluate(()=>{window.__livePageMarker='same document';});
+    adminUpdate();
+    await waitVisible(page.locator('.console-kpi').filter({hasText:'Enrolled learners'}).getByText('101',{exact:true}));
+    await waitVisible(page.locator('.console-kpi-online').getByText('4',{exact:true}));
+    assert.equal(await page.evaluate(()=>window.__livePageMarker),'same document','Admin updates without navigation');
     const listRequest=page.waitForRequest(r=>new URL(r.url()).pathname.endsWith('/editorial_list'));
     await page.getByRole('button',{name:'Review quiz drafts'}).click();
     assert.equal((await listRequest).postDataJSON().stage_filter,'draft');
@@ -143,6 +176,24 @@ try{
     assert.deepEqual(errors,[]);
     assert(!requested.some(k=>k==='editorial_save'||k==='editorial_publish_batch'||k==='admin_smart_ai_settings'));
     console.log('PASS '+engine+' admin console '+width+'px: metrics, refresh, all modules and draft filter');
+    await context.close();
+  }
+  // Another device completes a step; the open Home view updates in place.
+  {
+    const {context,requested,advanceOtherDevice,emitSignal}=await fixtureContext(390,844);
+    const page=await context.newPage();await page.goto(base);
+    await waitVisible(page.locator('.goal-card').getByText('0/2 steps passed today',{exact:true}));
+    await waitVisible(page.locator('.live-connected'));
+    const baseline=requested.filter(k=>k==='practice_overview').length;
+    emitSignal('learner','00000000-0000-4000-8000-000000000007');
+    await pause(1900);assert.equal(requested.filter(k=>k==='practice_overview').length,baseline,'Other learner signals are ignored');
+    await page.evaluate(()=>{window.__livePageMarker='same document';});
+    advanceOtherDevice();
+    await waitVisible(page.locator('.goal-card').getByText('1/2 steps passed today',{exact:true}));
+    assert.equal(await page.evaluate(()=>window.__livePageMarker),'same document');
+    assert(requested.includes('app_presence_heartbeat'),'Enrolled learner presence heartbeat');
+    await fit(page,'Live learner dashboard');
+    console.log('PASS '+engine+' realtime learner dashboard updates without reload');
     await context.close();
   }
   // Login redesign: exercise real form controls against mocked auth, never send email.
