@@ -1,3 +1,4 @@
+import { UiText, useUiText } from './learnerLanguage';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Bell, CalendarClock, Check, Download, Globe, UserRound, Volume2, VolumeX } from 'lucide-react';
@@ -14,6 +15,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
   notify: (message: string) => void; install: () => void; installed: boolean; account: () => void; placement: () => void; offline: () => void;
 }) {
   const [draft, setDraft] = useState(profile);
+  const t=useUiText();
   const soundVolume = useSoundVolume();
   const [schedule, setSchedule] = useState({ ...reminder, local_time: reminder.local_time.slice(0, 5) });
   const [profileSaving, setProfileSaving] = useState(false);
@@ -90,68 +92,68 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
   }
 
   return <div className="detail">
-    <div className="intro"><h1>Profile & reminders</h1><p>Edit your learning preferences, study schedule and account.</p></div>
+    <div className="intro"><h1><UiText text={"Profile & reminders"}/></h1><p><UiText text={"Edit your learning preferences, study schedule and account."}/></p></div>
 
     <section className="panel settings-panel form-stack" data-sound="off">
-      <div className="settings-title"><span className="row-icon violet">{soundVolume > 0 ? <Volume2 size={21}/> : <VolumeX size={21}/>}</span><div><h2>Sound effects</h2><p>One setting for navigation, questions, games and all learning screens. Saved on this device.</p></div></div>
-      <label className="toggle-line"><span>Enable sound effects</span><input type="checkbox" checked={soundVolume > 0} onChange={toggleSound}/></label>
-      <label>Sound volume · {Math.round(soundVolume * 100)}%<input type="range" aria-label="Sound effects volume" min={0} max={1} step={.05} value={soundVolume} onChange={event => setSoundVolume(Number(event.target.value))} onPointerUp={() => playSound('tap')} onKeyUp={() => playSound('tap')}/></label>
-      <div className="device-actions"><button type="button" className="button outline" disabled={!soundVolume} onClick={() => playSound('correct')}><Volume2 size={17}/> Test sound</button></div>
-      <p>Changes apply immediately. Voice and pronunciation audio are not affected.</p>
+      <div className="settings-title"><span className="row-icon violet">{soundVolume > 0 ? <Volume2 size={21}/> : <VolumeX size={21}/>}</span><div><h2><UiText text={"Sound effects"}/></h2><p><UiText text={"One setting for navigation, questions, games and all learning screens. Saved on this device."}/></p></div></div>
+      <label className="toggle-line"><span><UiText text={"Enable sound effects"}/></span><input type="checkbox" checked={soundVolume > 0} onChange={toggleSound}/></label>
+      <label><UiText text={"Sound volume ·"}/> {Math.round(soundVolume * 100)}%<input type="range" aria-label={t("Sound effects volume")} min={0} max={1} step={.05} value={soundVolume} onChange={event => setSoundVolume(Number(event.target.value))} onPointerUp={() => playSound('tap')} onKeyUp={() => playSound('tap')}/></label>
+      <div className="device-actions"><button type="button" className="button outline" disabled={!soundVolume} onClick={() => playSound('correct')}><Volume2 size={17}/> <UiText text={"Test sound"}/></button></div>
+      <p><UiText text={"Changes apply immediately. Voice and pronunciation audio are not affected."}/></p>
     </section>
 
     <form className="panel settings-panel form-stack" onSubmit={updateSchedule}>
-      <div className="settings-title"><span className="row-icon peach"><CalendarClock size={21} /></span><div><h2>Study reminder</h2><p>{userId && vapidKey ? 'Schedule push reminders on enabled devices.' : 'Guest schedules can remind you while the app is open.'}</p></div></div>
-      <label className="toggle-line"><span>Enable study reminder</span><input type="checkbox" checked={schedule.enabled} onChange={(event) => setSchedule({ ...schedule, enabled: event.target.checked })} /></label>
+      <div className="settings-title"><span className="row-icon peach"><CalendarClock size={21} /></span><div><h2><UiText text={"Study reminder"}/></h2><p>{<UiText text={userId && vapidKey ? 'Schedule push reminders on enabled devices.' : 'Guest schedules can remind you while the app is open.'}/>}</p></div></div>
+      <label className="toggle-line"><span><UiText text={"Enable study reminder"}/></span><input type="checkbox" checked={schedule.enabled} onChange={(event) => setSchedule({ ...schedule, enabled: event.target.checked })} /></label>
       <div className="input-row">
-        <label>Reminder time<input type="time" required value={schedule.local_time} onChange={(event) => setSchedule({ ...schedule, local_time: event.target.value })} /></label>
-        <label>Reminder timezone<select value={schedule.timezone} onChange={(event) => setSchedule({ ...schedule, timezone: event.target.value })}>{zones.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label><UiText text={"Reminder time"}/><input type="time" required value={schedule.local_time} onChange={(event) => setSchedule({ ...schedule, local_time: event.target.value })} /></label>
+        <label><UiText text={"Reminder timezone"}/><select value={schedule.timezone} onChange={(event) => setSchedule({ ...schedule, timezone: event.target.value })}>{zones.map((item) => <option key={item}>{item}</option>)}</select></label>
       </div>
-      <fieldset className="day-picker"><legend>Repeat on</legend><div>{weekdayNames.map((name, day) => <label key={name}>
+      <fieldset className="day-picker"><legend><UiText text={"Repeat on"}/></legend><div>{weekdayNames.map((name, day) => <label key={name}>
         <input type="checkbox" checked={schedule.weekdays.includes(day)} onChange={(event) => setSchedule({
           ...schedule, weekdays: event.target.checked ? [...schedule.weekdays, day] : schedule.weekdays.filter((item) => item !== day),
-        })} /><span>{name}</span>
+        })} /><span>{t(name)}</span>
       </label>)}</div></fieldset>
       {reminderError && <p className="inline-error" role="alert">{reminderError}</p>}
-      <button className="button primary" disabled={reminderSaving}><Check size={17} />{reminderSaving ? 'Saving…' : 'Save reminder'}</button>
+      <button className="button primary" disabled={reminderSaving}><Check size={17} />{<UiText text={reminderSaving ? 'Saving…' : 'Save reminder'}/>}</button>
     </form>
 
     <section className="panel settings-panel">
-      <div className="settings-title"><span className="row-icon violet"><Bell size={21} /></span><div><h2>Device notifications</h2><p>{userId && vapidKey ? (subscribed ? 'Cloud push is enabled on this device.' : 'Enable this device to receive scheduled push reminders.') : 'Play a test notification on this device.'}</p></div></div>
+      <div className="settings-title"><span className="row-icon violet"><Bell size={21} /></span><div><h2><UiText text={"Device notifications"}/></h2><p>{<UiText text={userId && vapidKey ? (subscribed ? 'Cloud push is enabled on this device.' : 'Enable this device to receive scheduled push reminders.') : 'Play a test notification on this device.'}/>}</p></div></div>
       <div className="device-actions">
         <button className="button outline" disabled={deviceWorking || (userId && vapidKey ? subscribed : permission === 'granted')}
-          onClick={() => void deviceAction('enable')}>Enable notifications</button>
+          onClick={() => void deviceAction('enable')}><UiText text={"Enable notifications"}/></button>
         <button className="button outline" disabled={deviceWorking || permission !== 'granted' || Boolean(userId && vapidKey && !subscribed)}
-          onClick={() => void deviceAction('test')}>Send test notification</button>
-        {subscribed && <button className="text-button" disabled={deviceWorking} onClick={() => void deviceAction('disable')}>Disable on this device</button>}
+          onClick={() => void deviceAction('test')}><UiText text={"Send test notification"}/></button>
+        {subscribed && <button className="text-button" disabled={deviceWorking} onClick={() => void deviceAction('disable')}><UiText text={"Disable on this device"}/></button>}
       </div>
       {deviceError && <p className="inline-error" role="alert">{deviceError}</p>}
     </section>
 
     <form className="panel settings-panel form-stack" onSubmit={updateProfile}>
-      <div className="settings-title"><span className="row-icon mint"><Globe size={21} /></span><div><h2>Learning preferences</h2><p>Manage your learning preferences and study timezone.</p></div></div>
+      <div className="settings-title"><span className="row-icon mint"><Globe size={21} /></span><div><h2><UiText text={"Learning preferences"}/></h2><p><UiText text={"Manage your learning preferences and study timezone."}/></p></div></div>
       {!userId && <div className="input-row">
-        <label>Learning language<select value={draft.track} onChange={(event) => setDraft({ ...draft, track: event.target.value as Profile['track'] })}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
-        <label>Daily goal<select value={draft.goal} onChange={(event) => setDraft({ ...draft, goal: Number(event.target.value) })}>{[10, 15, 20].map((value) => <option key={value} value={value}>{value} minutes</option>)}</select></label>
+        <label><UiText text={"Learning language"}/><select value={draft.track} onChange={(event) => setDraft({ ...draft, track: event.target.value as Profile['track'] })}><option value="en"><UiText text={"English"}/></option><option value="hi">हिन्दी</option></select></label>
+        <label><UiText text={"Daily goal"}/><select value={draft.goal} onChange={(event) => setDraft({ ...draft, goal: Number(event.target.value) })}>{[10, 15, 20].map((value) => <option key={value} value={value}>{value} <UiText text="minutes"/></option>)}</select></label>
       </div>}
-      <label>Study timezone<select value={draft.timezone} onChange={(event) => setDraft({ ...draft, timezone: event.target.value })}>{zones.map((item) => <option key={item}>{item}</option>)}</select></label>
+      <label><UiText text={"Study timezone"}/><select value={draft.timezone} onChange={(event) => setDraft({ ...draft, timezone: event.target.value })}>{zones.map((item) => <option key={item}>{item}</option>)}</select></label>
       {profileError && <p className="inline-error" role="alert">{profileError}</p>}
-      <button className="button primary" disabled={profileSaving}><Check size={17} />{profileSaving ? 'Saving…' : 'Save preferences'}</button>
-      {userId && <button className="button outline" type="button" onClick={placement}>Edit learning preferences, theme & privacy</button>}
+      <button className="button primary" disabled={profileSaving}><Check size={17} />{<UiText text={profileSaving ? 'Saving…' : 'Save preferences'}/>}</button>
+      {userId && <button className="button outline" type="button" onClick={placement}><UiText text={"Edit learning preferences, theme & privacy"}/></button>}
     </form>
 
     <section className="panel settings-panel">
-      <div className="settings-title"><span className="row-icon violet"><UserRound size={21} /></span><div><h2>Account</h2><p>{email || 'Guest profile on this device'}</p></div></div>
-      <button className="button outline" onClick={account}>{email ? 'Manage account' : 'Sign in'}</button>
-      {!installed && <button className="button outline install-setting" onClick={install}><Download size={17} /> Install app</button>}
+      <div className="settings-title"><span className="row-icon violet"><UserRound size={21} /></span><div><h2><UiText text={"Account"}/></h2><p>{<UiText text={email || 'Guest profile on this device'}/>}</p></div></div>
+      <button className="button outline" onClick={account}>{<UiText text={email ? 'Manage account' : 'Sign in'}/>}</button>
+      {!installed && <button className="button outline install-setting" onClick={install}><Download size={17} /> <UiText text={"Install app"}/></button>}
     </section>
-    <section className="panel settings-panel"><div className="settings-title"><span className="row-icon mint"><Download size={21}/></span><div><h2>Offline & Downloads</h2><p>Download study packs, practise without internet and sync your personal activity.</p></div></div><button className="button primary" onClick={offline}>Open Offline Center</button></section>
+    <section className="panel settings-panel"><div className="settings-title"><span className="row-icon mint"><Download size={21}/></span><div><h2><UiText text={"Offline & Downloads"}/></h2><p><UiText text={"Download study packs, practise without internet and sync your personal activity."}/></p></div></div><button className="button primary" onClick={offline}><UiText text={"Open Offline Center"}/></button></section>
     <details className="panel settings-panel learner-help">
-      <summary>Help with getting started</summary>
+      <summary><UiText text={"Help with getting started"}/></summary>
       <dl>
-        <div><dt>Start at the right level</dt><dd>Choose your current level in setup. Levels above Beginner include a 10-question placement check.</dd></div>
-        <div><dt>Continue on another device</dt><dd>Sign in with the same email on both devices. Look in Spam if the sign-in email does not arrive.</dd></div>
-        <div><dt>Receive study reminders</dt><dd>Sign in, save your reminder time, and enable notifications on each device. On iPhone, install Brahmastra from Safari’s Add to Home Screen menu first.</dd></div>
+        <div><dt><UiText text={"Start at the right level"}/></dt><dd><UiText text={"Choose your current level in setup. Levels above Beginner include a 10-question placement check."}/></dd></div>
+        <div><dt><UiText text={"Continue on another device"}/></dt><dd><UiText text={"Sign in with the same email on both devices. Look in Spam if the sign-in email does not arrive."}/></dd></div>
+        <div><dt><UiText text={"Receive study reminders"}/></dt><dd><UiText text={"Sign in, save your reminder time, and enable notifications on each device. On iPhone, install Brahmastra from Safari’s Add to Home Screen menu first."}/></dd></div>
       </dl>
     </details>
   </div>;

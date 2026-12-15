@@ -1,3 +1,4 @@
+import { UiText } from './learnerLanguage';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Gamepad2, ListChecks, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { supabase } from './api';
@@ -60,37 +61,37 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
     setHistoryVersion(value => value + 1);
   }
   return <div className="journey-page games-page arcade-page">
-    <section className="games-hero"><div><span className="eyebrow"><Sparkles size={16}/> The learning arcade</span>
-      <h1>Play your way to progress</h1><p>Five quick games. Fresh questions first. One more round?</p></div>
+    <section className="games-hero"><div><span className="eyebrow"><Sparkles size={16}/> <UiText text={"The learning arcade"}/></span>
+      <h1><UiText text={"Play your way to progress"}/></h1><p><UiText text={"Five quick games. Fresh questions first. One more round?"}/></p></div>
       <div className="games-hero-art" aria-hidden="true"><Star className="games-hero-star" size={27} fill="currentColor"/>
         <span className="games-controller"><Gamepad2 size={75}/><span className="games-controller-face"/></span><Sparkles className="games-hero-spark" size={28}/></div></section>
     <div className="arcade-toolbar">
-      <div className="edition-filters"><label>Difficulty<select value={difficulty} onChange={event => { setDifficulty(event.target.value as Difficulty); setSessionVersion(value => value + 1); }}>
-        <option value="steady">Steady · take your time</option><option value="challenge">Challenge · extra points</option></select></label>
-        {plan.language === 'both' && <label>Word language<select value={language} onChange={event => { setLanguage(event.target.value as GameLanguage); setSessionVersion(value => value + 1); }}>
-          <option value="en">English → हिन्दी</option><option value="hi">हिन्दी → English</option></select></label>}</div>
-      <button className="arcade-sound-toggle" type="button" data-sound="off" aria-label="Toggle app sound effects" aria-pressed={sound} onClick={toggleSound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>} App sound {sound ? 'on' : 'off'}</button>
+      <div className="edition-filters"><label><UiText text={"Difficulty"}/><select value={difficulty} onChange={event => { setDifficulty(event.target.value as Difficulty); setSessionVersion(value => value + 1); }}>
+        <option value="steady"><UiText text={"Steady · take your time"}/></option><option value="challenge"><UiText text={"Challenge · extra points"}/></option></select></label>
+        {plan.language === 'both' && <label><UiText text={"Word language"}/><select value={language} onChange={event => { setLanguage(event.target.value as GameLanguage); setSessionVersion(value => value + 1); }}>
+          <option value="en"><UiText text={"English → हिन्दी"}/></option><option value="hi"><UiText text={"हिन्दी → English"}/></option></select></label>}</div>
+      <button className="arcade-sound-toggle" type="button" data-sound="off" aria-label="Toggle app sound effects" aria-pressed={sound} onClick={toggleSound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>} <UiText text="App sound"/> <UiText text={sound ? 'on' : 'off'}/></button>
     </div>
-    {active ? <><button className="text-button arcade-back" onClick={() => setGame(null)}><ArrowLeft size={17}/> All games</button>
+    {active ? <><button className="text-button arcade-back" onClick={() => setGame(null)}><ArrowLeft size={17}/> <UiText text={"All games"}/></button>
       <section className="panel study-focus arcade-play illustrated-arcade-play arcade-stage" data-tone={active.tone}>
-        <div className="arcade-stage-heading"><span className="arcade-stage-icon"><active.icon size={27}/></span><div><span className="arcade-kicker">{review ? 'Revision round' : 'Fresh round'}</span>
-          <h2>{active.name}</h2><p>{active.prompt}</p></div><button className="icon-button arcade-close" aria-label="Close game" onClick={() => setGame(null)}><X size={21}/></button></div>
+        <div className="arcade-stage-heading"><span className="arcade-stage-icon"><active.icon size={27}/></span><div><span className="arcade-kicker">{<UiText text={review ? 'Revision round' : 'Fresh round'}/>}</span>
+          <h2>{<UiText text={active.name}/>}</h2><p>{<UiText text={active.prompt}/>}</p></div><button className="icon-button arcade-close" aria-label="Close game" onClick={() => setGame(null)}><X size={21}/></button></div>
         <GameSession key={`${game}-${difficulty}-${language}-${review}-${sessionVersion}`} game={active.id} difficulty={difficulty}
           language={language} currentLevel={plan.start_level} words={selected} review={review} save={save}
           again={() => setSessionVersion(value => value + 1)} revision={() => { setReview(true); setSessionVersion(value => value + 1); }}/>
       </section></>
-      : <><div className="arcade-section-heading"><div><span className="arcade-kicker">Choose your challenge</span><h2>Pick a game</h2></div><span>About 2 minutes each</span></div>
+      : <><div className="arcade-section-heading"><div><span className="arcade-kicker"><UiText text={"Choose your challenge"}/></span><h2><UiText text={"Pick a game"}/></h2></div><span><UiText text={"About 2 minutes each"}/></span></div>
         <div className="game-grid">{games.map(({ id, name, icon:Icon, description, tone }, index) =>
           <button className="panel arcade-card illustrated-arcade-card" data-tone={tone} key={id} onClick={() => start(id)}>
             <span className="arcade-card-number">0{index + 1} / 05</span><span className="arcade-icon arcade-sticker"><Icon size={27}/></span>
-            <strong>{name}</strong><span>{description}</span><span className="arcade-card-foot">
-              <small>{best[id] ? <><Trophy size={14}/> Best {best[id]} pts</> : 'Ready for your first round'}</small><ArrowRight size={19}/></span>
+            <strong>{<UiText text={name}/>}</strong><span>{<UiText text={description}/>}</span><span className="arcade-card-foot">
+              <small>{best[id] ? <><Trophy size={14}/> <UiText text={"Best"}/> {best[id]} pts</> : 'Ready for your first round'}</small><ArrowRight size={19}/></span>
           </button>)}</div></>}
-    <section className="panel study-focus illustrated-game-history arcade-history"><div className="arcade-section-heading"><div><span className="arcade-kicker">Your journey</span><h2>Recent games</h2></div></div>
+    <section className="panel study-focus illustrated-game-history arcade-history"><div className="arcade-section-heading"><div><span className="arcade-kicker"><UiText text={"Your journey"}/></span><h2><UiText text={"Recent games"}/></h2></div></div>
       {historyError && <p className="inline-error" role="alert">{historyError}</p>}
-      {!history.length && !historyError && <p>Finish a game to start your history.</p>}
-      <div className="game-history">{history.map((item, index) => <div key={index}><span>{games.find(entry => entry.id === item.game)?.name ?? 'Past game'}
-        <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span><strong>{item.score} pts</strong></div>)}</div>
+      {!history.length && !historyError && <p><UiText text={"Finish a game to start your history."}/></p>}
+      <div className="game-history">{history.map((item, index) => <div key={index}><span>{<UiText text={games.find(entry => entry.id === item.game)?.name ?? 'Past game'}/>}
+        <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span><strong>{item.score} <UiText text="pts"/></strong></div>)}</div>
     </section>
   </div>;
 }
@@ -195,20 +196,20 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
     catch (failure) { setSaveError(message(failure)); }
     finally { setWorking(false); }
   }
-  if (status === 'loading') return <div className="arcade-message" role="status"><span className="arcade-spinner"/>Finding fresh questions…</div>;
-  if (status === 'error') return <div className="arcade-message"><p role="alert">{loadError}</p><button className="button outline" onClick={again}><RotateCcw size={17}/> Try again</button></div>;
-  if (status === 'empty') return <div className="arcade-message"><Trophy size={38}/><h3>{words.length ? 'You have played every fresh question here!' : 'More words are coming soon'}</h3>
-    <p>{words.length ? 'New questions will appear as the word bank grows. You can also revisit past questions.' : 'Try another game or level for now.'}</p>
-    {words.length > 0 && !review && <button className="button primary" onClick={revision}><RotateCcw size={17}/> Play revision round</button>}</div>;
+  if (status === 'loading') return <div className="arcade-message" role="status"><span className="arcade-spinner"/><UiText text={"Finding fresh questions…"}/></div>;
+  if (status === 'error') return <div className="arcade-message"><p role="alert">{loadError}</p><button className="button outline" onClick={again}><RotateCcw size={17}/> <UiText text={"Try again"}/></button></div>;
+  if (status === 'empty') return <div className="arcade-message"><Trophy size={38}/><h3>{<UiText text={words.length ? 'You have played every fresh question here!' : 'More words are coming soon'}/>}</h3>
+    <p>{<UiText text={words.length ? 'New questions will appear as the word bank grows. You can also revisit past questions.' : 'Try another game or level for now.'}/>}</p>
+    {words.length > 0 && !review && <button className="button primary" onClick={revision}><RotateCcw size={17}/> <UiText text={"Play revision round"}/></button>}</div>;
   if (finished) return <div className="game-finish arcade-finish"><div className="arcade-confetti" aria-hidden="true">✦ ✦ ✦</div><Trophy size={43}/>
-    <span className="arcade-kicker">Round complete</span><h3>{score} points</h3><p>{review ? 'Great revision! Your memory is getting stronger.' : 'Fresh questions played. Keep the streak going!'}</p>
-    {score >= 300 && <span className="study-state complete"><Check size={16}/> Arcade milestone</span>}
-    {working && <p role="status">Saving score…</p>}{persisted && <p>Score saved to your game history.</p>}
-    {saveError && <p role="alert">{saveError} <button className="text-button" onClick={() => void persist()}>Save again</button></p>}
-    <button className="button primary" onClick={again}>Play another round <ArrowRight size={17}/></button></div>;
+    <span className="arcade-kicker"><UiText text={"Round complete"}/></span><h3>{score} <UiText text="points"/></h3><p>{<UiText text={review ? 'Great revision! Your memory is getting stronger.' : 'Fresh questions played. Keep the streak going!'}/>}</p>
+    {score >= 300 && <span className="study-state complete"><Check size={16}/> <UiText text={"Arcade milestone"}/></span>}
+    {working && <p role="status"><UiText text={"Saving score…"}/></p>}{persisted && <p><UiText text={"Score saved to your game history."}/></p>}
+    {saveError && <p role="alert">{saveError} <button className="text-button" onClick={() => void persist()}><UiText text={"Save again"}/></button></p>}
+    <button className="button primary" onClick={again}><UiText text={"Play another round"}/> <ArrowRight size={17}/></button></div>;
   if (game === 'memory') return <div className="arcade-session"><div className="arcade-meta"><strong>{matches.length}/{questions.length} pairs found</strong><span>{turns} turns</span></div>
     <div className="arcade-progress"><span style={{ width:`${questions.length ? matches.length / questions.length * 100 : 0}%` }}/></div>
-    <p className="arcade-instruction">Flip two cards. Match each English word with its Hindi meaning.</p>
+    <p className="arcade-instruction"><UiText text={"Flip two cards. Match each English word with its Hindi meaning."}/></p>
     <div className="memory-grid arcade-memory-grid">{cards.map((card, index) => {
       const shown = flips.includes(index) || matches.includes(card.id);
       return <button key={`${card.id}-${index}`} className={shown ? 'revealed' : ''} disabled={shown || flips.length >= 2}
@@ -216,11 +217,11 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
         onClick={() => { playGameSound('tap'); if (flips.length === 1) setTurns(value => value + 1); setFlips(current => [...current, index]); }}>
         {shown ? card.value : <span aria-hidden="true">✦</span>}</button>;
     })}</div></div>;
-  if (!word) return <div className="arcade-message">No questions are available for this round.</div>;
-  return <div className="arcade-session" key={round}><div className="arcade-meta"><strong>Round {round + 1} / {questions.length}</strong><span>{score} points</span></div>
+  if (!word) return <div className="arcade-message"><UiText text={"No questions are available for this round."}/></div>;
+  return <div className="arcade-session" key={round}><div className="arcade-meta"><strong><UiText text={"Round"}/> {round + 1} / {questions.length}</strong><span>{score} points</span></div>
     <div className="arcade-progress"><span style={{ width:`${(round + (verdict ? 1 : 0)) / questions.length * 100}%` }}/></div>
     {game === 'speed' && <div className="arcade-timer" role="timer"><Timer size={18}/> {remaining}s left</div>}
-    {game === 'match' && <><span className="arcade-kicker">Find the meaning</span>
+    {game === 'match' && <><span className="arcade-kicker"><UiText text={"Find the meaning"}/></span>
       <h3 className="arcade-prompt" lang={language === 'en' ? 'en' : 'hi'}>{prompt}</h3>
       <div className="game-options arcade-options">{choices.map(option => {
         const value = language === 'en' ? option.hi : option.en;
@@ -228,27 +229,27 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
         return <button key={option.id} className={verdict ? isAnswer ? 'correct' : 'muted' : ''} disabled={Boolean(verdict)}
           onClick={() => grade(value, target, `${prompt} means ${target}.`)}>{value}</button>;
       })}</div></>}
-    {game === 'speed' && <><span className="arcade-kicker">Is this meaning right?</span>
+    {game === 'speed' && <><span className="arcade-kicker"><UiText text={"Is this meaning right?"}/></span>
       <h3 className="arcade-prompt" lang={language === 'en' ? 'en' : 'hi'}>{prompt}</h3>
       <div className="arcade-speed-claim">{speedMeaning}</div>
       <div className="game-options arcade-options arcade-speed-options">
         <button disabled={Boolean(verdict)} className={verdict && speedShowsCorrect ? 'correct' : ''}
-          onClick={() => grade('yes', speedShowsCorrect ? 'yes' : 'no', `${prompt} means ${target}.`)}>Yes, that's right <Check size={18}/></button>
+          onClick={() => grade('yes', speedShowsCorrect ? 'yes' : 'no', `${prompt} means ${target}.`)}><UiText text={"Yes, that's right"}/> <Check size={18}/></button>
         <button disabled={Boolean(verdict)} className={verdict && !speedShowsCorrect ? 'correct' : ''}
-          onClick={() => grade('no', speedShowsCorrect ? 'yes' : 'no', `${prompt} means ${target}.`)}>No, different meaning <X size={18}/></button>
+          onClick={() => grade('no', speedShowsCorrect ? 'yes' : 'no', `${prompt} means ${target}.`)}><UiText text={"No, different meaning"}/> <X size={18}/></button>
       </div></>}
-    {game === 'sentence' && <><span className="arcade-kicker">English sentence puzzle</span><h3 className="arcade-question">Tap the words in the right order</h3>
+    {game === 'sentence' && <><span className="arcade-kicker"><UiText text={"English sentence puzzle"}/></span><h3 className="arcade-question"><UiText text={"Tap the words in the right order"}/></h3>
       <div className="sentence-output arcade-sentence-output" aria-live="polite">{tiles.map(index => tokens[index]).join(' ') || 'Your sentence appears here…'}</div>
       <div className="arcade-word-tiles">{scrambled.map(index => <button className="button outline" key={index} disabled={tiles.includes(index) || Boolean(verdict)}
         onClick={() => { playGameSound('tap'); setTiles(current => [...current, index]); }}>{tokens[index]}</button>)}</div>
-      <div className="device-actions"><button className="button outline" disabled={!tiles.length || Boolean(verdict)} onClick={() => setTiles(current => current.slice(0, -1))}>Undo</button>
+      <div className="device-actions"><button className="button outline" disabled={!tiles.length || Boolean(verdict)} onClick={() => setTiles(current => current.slice(0, -1))}><UiText text={"Undo"}/></button>
         <button className="button primary" disabled={tiles.length !== tokens.length || Boolean(verdict)}
-          onClick={() => grade(tiles.map(index => tokens[index]).join(' '), word.example.trim(), 'Read the whole sentence to check its word order.')}>Check sentence</button></div></>}
-    {game === 'grammar' && <><span className="arcade-kicker">Grammar detective</span><h3 className="arcade-question">Which sentence is written correctly?</h3>
+          onClick={() => grade(tiles.map(index => tokens[index]).join(' '), word.example.trim(), 'Read the whole sentence to check its word order.')}><UiText text={"Check sentence"}/></button></div></>}
+    {game === 'grammar' && <><span className="arcade-kicker"><UiText text={"Grammar detective"}/></span><h3 className="arcade-question"><UiText text={"Which sentence is written correctly?"}/></h3>
       <div className="game-options arcade-options arcade-grammar-options">{grammar?.options.map((option, index) =>
         <button key={index} className={verdict ? normalizeGameText(option) === normalizeGameText(word.example) ? 'correct' : 'muted' : ''}
           disabled={Boolean(verdict)} onClick={() => grade(option, word.example.trim(), grammar.explanation)}>{option}</button>)}</div></>}
-    {verdict && <div className={`arcade-feedback ${verdict.correct ? 'correct' : 'wrong'}`} role="status"><strong>{verdict.correct ? 'Nice work!' : 'Keep going!'}</strong>
-      <p>{verdict.detail}</p><button className="button primary" onClick={advance}>{round + 1 >= questions.length ? 'Finish game' : 'Next round'} <ArrowRight size={17}/></button></div>}
+    {verdict && <div className={`arcade-feedback ${verdict.correct ? 'correct' : 'wrong'}`} role="status"><strong>{<UiText text={verdict.correct ? 'Nice work!' : 'Keep going!'}/>}</strong>
+      <p>{verdict.detail}</p><button className="button primary" onClick={advance}>{<UiText text={round + 1 >= questions.length ? 'Finish game' : 'Next round'}/>} <ArrowRight size={17}/></button></div>}
   </div>;
 }
