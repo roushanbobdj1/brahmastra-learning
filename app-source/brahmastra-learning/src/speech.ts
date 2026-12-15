@@ -49,11 +49,14 @@ async function loadAudio(audio: AudioContext, text: string, language: Language, 
   if (!supabase) throw new Error('Gemini voice is unavailable in this app setup.');
   const body = text === welcome && language === 'en' ? { sample: 'welcome' } : { text, language, voice };
   const deadline = AbortSignal.timeout(38000);
+  let pendingAttempts = 0;
   while (!deadline.aborted) {
     const { data, error } = await supabase.functions.invoke<Blob>('lesson-voice', { body, signal: deadline });
     if (data instanceof Blob && data.size) return audio.decodeAudioData(await data.arrayBuffer());
     if (error instanceof FunctionsHttpError) {
       if (error.context.status === 409) {
+        // Another request is preparing this clip. Avoid holding Listen for 30+ seconds.
+        if (++pendingAttempts >= 3) break;
         const delay = new Promise(resolve => window.setTimeout(resolve, 1200));
         await delay;
         continue;
@@ -86,32 +89,16 @@ function getAudio(audio: AudioContext, value: string, language: Language) {
   return request;
 }
 
-export function prefetchSpeech(text: string, language: Language, delay = 0) {
-  if (!supabase || !('AudioContext' in window) || !text.trim()) return;
-  const timer = window.setTimeout(() => {
-    try {
-      const audio = context ??= new AudioContext({ sampleRate: 24000 });
-      // Decoding does not require playback permission. The Listen tap resumes the context.
-      void getAudio(audio, text, language).catch(() => undefined);
-    } catch { /* The Listen button can retry. */ }
-  }, delay);
-  return () => window.clearTimeout(timer);
+export function prefetchSpeech(_text: string, _language: Language, _delay = 0) {
+  // TTS has a small daily quota. Only request a new clip when the learner taps Listen.
+  return () => undefined;
 }
 
 export function playSpeech(text: string, lang = 'en', events: SpeechEvents = {}, rate = .86) {
   stopSpeech();
-  let audio: AudioContext;
-  let unlocked: Promise<void>;
-  try {
-    audio = context ??= new AudioContext({ sampleRate: 24000 });
-    unlocked = audio.resume();
-  } catch {
-    events.error?.('This browser cannot play Gemini voice.');
-    return;
-  }
-
   let live = true;
   let source: AudioBufferSourceNode | undefined;
+  let utterance: SpeechSynthesisUtterance | undefined;
   function finish() {
     live = false;
     if (current === stop) current = undefined;
@@ -126,12 +113,52 @@ export function playSpeech(text: string, lang = 'en', events: SpeechEvents = {},
       source.stop();
       source.disconnect();
     }
+    if (utterance) {
+      utterance.onend = null;
+      utterance.onerror = null;
+      window.speechSynthesis.cancel();
+    }
   }
   function hide() { if (document.hidden) stop(); }
   document.addEventListener('visibilitychange', hide);
   current = stop;
 
   const language = lang.startsWith('hi') ? 'hi' : 'en';
+  function browserVoice(reason: unknown) {
+    if (!live) return;
+    if (!text.trim() || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      stop();
+      events.error?.(reason instanceof Error ? reason.message : 'Audio could not play.');
+      return;
+    }
+    try {
+      const speech = window.speechSynthesis;
+      speech.cancel();
+      utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+      utterance.rate = Math.max(.6, Math.min(1.1, rate));
+      const voices = speech.getVoices();
+      utterance.voice = voices.find(voice => voice.lang.toLowerCase() === utterance!.lang.toLowerCase())
+        ?? voices.find(voice => voice.lang.toLowerCase().startsWith(language)) ?? null;
+      utterance.onstart = () => { if (live) events.start?.(); };
+      utterance.onend = () => { if (live) { finish(); events.end?.(); } };
+      utterance.onerror = () => { if (live) { stop(); events.error?.('Browser voice could not play.'); } };
+      speech.speak(utterance);
+    } catch {
+      stop();
+      events.error?.('Browser voice could not play.');
+    }
+  }
+
+  let audio: AudioContext;
+  let unlocked: Promise<void>;
+  try {
+    audio = context ??= new AudioContext({ sampleRate: 24000 });
+    unlocked = audio.resume();
+  } catch (error) {
+    browserVoice(error);
+    return stop;
+  }
   void Promise.all([unlocked, getAudio(audio, text, language)]).then(([, buffer]) => {
     if (!live) return;
     const playback = audio.createBufferSource();
@@ -148,9 +175,7 @@ export function playSpeech(text: string, lang = 'en', events: SpeechEvents = {},
     source = playback;
     events.start?.();
   }).catch(error => {
-    if (!live) return;
-    stop();
-    events.error?.(error instanceof Error ? error.message : 'Gemini voice could not play.');
+    browserVoice(error);
   });
   return stop;
 }
