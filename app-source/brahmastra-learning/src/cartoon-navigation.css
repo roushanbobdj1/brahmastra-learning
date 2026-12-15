@@ -1,30 +1,30 @@
 /* Mobile-only floating dock; no raster assets, libraries or network requests. */
 @media (max-width:800px){
- .shell{--cartoon-dock-height:88px;--cartoon-dock-gap:8px;--cartoon-dock-bottom:calc(env(safe-area-inset-bottom,0px) + var(--cartoon-dock-gap));--cartoon-dock-tint:238,233,255;--cartoon-dock-selected:213,198,251;--cartoon-dock-shade:48,35,98;--cartoon-dock-accent:var(--theme-button,#6544e3);--cartoon-dock-surface:rgba(var(--cartoon-dock-tint),.82);--cartoon-dock-menu:rgba(var(--cartoon-dock-tint),.96);--cartoon-dock-border:rgba(var(--cartoon-dock-shade),.16);--cartoon-dock-muted:var(--theme-dark,#493479);--cartoon-dock-ink:var(--theme-dark,#34274d)}
+ .shell{--cartoon-dock-height:70px;--cartoon-dock-gap:8px;--cartoon-dock-bottom:calc(env(safe-area-inset-bottom,0px) + var(--cartoon-dock-gap));--cartoon-dock-tint:238,233,255;--cartoon-dock-selected:213,198,251;--cartoon-dock-shade:48,35,98;--cartoon-dock-accent:var(--theme-button,#6544e3);--cartoon-dock-surface:rgba(var(--cartoon-dock-tint),.82);--cartoon-dock-menu:rgba(var(--cartoon-dock-tint),.96);--cartoon-dock-border:rgba(var(--cartoon-dock-shade),.16);--cartoon-dock-muted:var(--theme-dark,#493479);--cartoon-dock-ink:var(--theme-dark,#34274d)}
  /* Setup's saved theme, not the phone's dark/light preference, controls the dock. */
  .shell[data-theme="ocean"]{--cartoon-dock-tint:225,240,251;--cartoon-dock-selected:185,219,243;--cartoon-dock-shade:18,56,85}
  .shell[data-theme="sunset"]{--cartoon-dock-tint:255,231,228;--cartoon-dock-selected:255,201,194;--cartoon-dock-shade:89,35,61}
  .shell[data-theme="forest"]{--cartoon-dock-tint:227,242,230;--cartoon-dock-selected:190,227,204;--cartoon-dock-shade:20,59,49}
- .shell .sidebar{inset:auto max(8px,env(safe-area-inset-right,0px)) var(--cartoon-dock-bottom) max(8px,env(safe-area-inset-left,0px));width:auto;min-height:var(--cartoon-dock-height);padding:5px;display:flex;justify-content:center;background:transparent;border:1px solid var(--cartoon-dock-border);border-radius:25px;box-shadow:0 10px 28px rgba(var(--cartoon-dock-shade),.17),0 -3px 20px rgba(var(--cartoon-dock-shade),.05);overflow:visible;color-scheme:light}
+ .shell .sidebar{inset:auto max(8px,env(safe-area-inset-right,0px)) var(--cartoon-dock-bottom) max(8px,env(safe-area-inset-left,0px));width:auto;min-height:var(--cartoon-dock-height);padding:5px;display:flex;justify-content:center;background:transparent;border:1px solid var(--cartoon-dock-border);border-radius:21px;box-shadow:0 10px 28px rgba(var(--cartoon-dock-shade),.17),0 -3px 20px rgba(var(--cartoon-dock-shade),.05);overflow:visible;color-scheme:light}
  /* Keep the blur on a pseudo-element: filtering the fixed sidebar itself
     would change the containing block of its fixed More menu and backdrop. */
  .shell .sidebar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0;pointer-events:none;background:var(--cartoon-dock-surface);-webkit-backdrop-filter:blur(14px) saturate(1.18);backdrop-filter:blur(14px) saturate(1.18)}
  .shell .sidebar .cartoon-navigation{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;align-items:stretch;isolation:isolate}
- .shell .cartoon-tab{--cartoon-accent:var(--cartoon-dock-accent);--cartoon-wash:rgba(var(--cartoon-dock-selected),.78);position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;width:100%;min-width:0;min-height:76px;padding:1px 0 4px;background:transparent;border:1px solid transparent;border-radius:19px;color:var(--cartoon-dock-muted);font-size:.68rem;font-weight:750;line-height:1.2;isolation:isolate;touch-action:manipulation;transition:background .2s,color .2s,transform .15s,border-color .2s}
+ .shell .cartoon-tab{--cartoon-accent:var(--cartoon-dock-accent);--cartoon-wash:rgba(var(--cartoon-dock-selected),.78);position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;width:100%;min-width:0;min-height:58px;padding:1px 0 2px;background:transparent;border:1px solid transparent;border-radius:15px;color:var(--cartoon-dock-muted);font-size:.68rem;font-weight:750;line-height:1.2;isolation:isolate;touch-action:manipulation;transition:background .2s,color .2s,transform .15s,border-color .2s}
  .shell .cartoon-tab.active{color:var(--cartoon-accent);background:var(--cartoon-wash);border-color:rgba(var(--cartoon-dock-shade),.13);box-shadow:inset 0 1px 0 #ffffff9c,0 3px 10px rgba(var(--cartoon-dock-shade),.08)}
  .shell .cartoon-tab::after{content:"";position:absolute;inset:2px;border-radius:inherit;opacity:0;border:2px solid var(--cartoon-accent);pointer-events:none;z-index:-1}
  .shell .cartoon-tab:active{transform:scale(.94)}
  .shell .cartoon-tab:focus-visible{outline:3px solid var(--cartoon-accent);outline-offset:2px;z-index:4}
- .shell .cartoon-tab .cartoon-nav-stage{display:grid;place-items:center;width:clamp(39px,12vw,52px);height:clamp(39px,12vw,52px);max-width:none;overflow:visible;transform:translateY(1px);color:var(--cartoon-accent);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
- .shell .cartoon-tab.active .cartoon-nav-stage{transform:translateY(-5px) scale(1.11)}
+ .shell .cartoon-tab .cartoon-nav-stage{display:grid;place-items:center;width:clamp(30px,9vw,36px);height:clamp(30px,9vw,36px);max-width:none;overflow:visible;transform:translateY(1px);color:var(--cartoon-accent);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+ .shell .cartoon-tab.active .cartoon-nav-stage{transform:translateY(-2px) scale(1.05)}
  .cartoon-nav-art{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 2px 2px #392d5930)}
  .cartoon-nav-art :is(.cartoon-character,.cartoon-door,.cartoon-page,.cartoon-pencil,.cartoon-continents,.cartoon-news,.cartoon-blocks,.cartoon-eyes,.cartoon-sparkles,.cartoon-ground){transform-box:fill-box;transform-origin:center}
  .cartoon-nav-art .cartoon-door,.cartoon-nav-art .cartoon-page{transform-origin:left center}
  .cartoon-nav-art .cartoon-page{opacity:0}
  .cartoon-nav-art .cartoon-sparkles{opacity:0}
  .shell .cartoon-tab .cartoon-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.025em;padding:0 2px}
- .shell .cartoon-tab .cartoon-nav-indicator{display:block;width:0;height:3px;min-height:3px;border-radius:8px;margin-top:4px;background:var(--cartoon-accent);opacity:0;transition:width .25s,opacity .2s}
- .shell .cartoon-tab.active .cartoon-nav-indicator{width:17px;opacity:1}
+ .shell .cartoon-tab .cartoon-nav-indicator{display:block;width:0;height:2px;min-height:2px;border-radius:8px;margin-top:2px;background:var(--cartoon-accent);opacity:0;transition:width .25s,opacity .2s}
+ .shell .cartoon-tab.active .cartoon-nav-indicator{width:14px;opacity:1}
  .cartoon-tab.active .cartoon-character,.cartoon-replay .cartoon-character{animation:cartoon-nav-hop .58s cubic-bezier(.16,.8,.25,1) both}
  .cartoon-tab.active .cartoon-sparkles,.cartoon-replay .cartoon-sparkles{animation:cartoon-nav-stars .75s ease-out both}
  .cartoon-tab.active .cartoon-eyes,.cartoon-replay .cartoon-eyes{animation:cartoon-nav-blink .75s ease-in-out both}
@@ -45,12 +45,12 @@
  .shell .toast{bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 12px)}
 }
 @media (max-width:360px){
- .shell{--cartoon-dock-height:80px;--cartoon-dock-gap:6px}
- .shell .sidebar{padding:3px;border-radius:21px}
+ .shell{--cartoon-dock-height:64px;--cartoon-dock-gap:6px}
+ .shell .sidebar{padding:3px;border-radius:18px}
  .shell .sidebar .cartoon-navigation{gap:1px}
- .shell .cartoon-tab{min-height:72px;font-size:.61rem;border-radius:15px}
+ .shell .cartoon-tab{min-height:56px;font-size:.65rem;border-radius:13px}
 }
-@keyframes cartoon-nav-hop{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-6px) rotate(-6deg) scale(1.02)}48%{transform:translateY(1px) rotate(4deg) scale(1.06,.93)}72%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes cartoon-nav-hop{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-4px) rotate(-6deg) scale(1.02)}48%{transform:translateY(1px) rotate(4deg) scale(1.06,.93)}72%{transform:translateY(-2px) rotate(-2deg)}}
 @keyframes cartoon-nav-stars{0%{opacity:0;transform:scale(.55)}27%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
 @keyframes cartoon-nav-blink{0%,45%,65%,100%{transform:scaleY(1)}55%{transform:scaleY(.12)}}
 @keyframes cartoon-nav-door{0%,100%{transform:scaleX(1)}42%,63%{transform:scaleX(.23)}}
@@ -58,7 +58,7 @@
 @keyframes cartoon-nav-pencil{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-19deg) translateY(-3px)}65%{transform:rotate(9deg) translateY(1px)}}
 @keyframes cartoon-nav-globe{0%,100%{transform:rotate(0)}50%{transform:rotate(30deg)}}
 @keyframes cartoon-nav-news{0%,100%{transform:rotate(0)}45%{transform:rotate(20deg) translateY(-4px)}}
-@keyframes cartoon-nav-trophy{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(8deg)}50%{transform:translateY(1px) scale(1.08,.93) rotate(-5deg)}75%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes cartoon-nav-trophy{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(8deg)}50%{transform:translateY(1px) scale(1.08,.93) rotate(-5deg)}75%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes cartoon-nav-blocks{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(15deg) scale(.92)}65%{transform:rotate(-9deg) scale(1.04)}}
 @keyframes cartoon-menu-rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.cartoon-navigation *,.cartoon-tab,.mobile-more{animation:none!important;transition:none!important}.cartoon-tab.active .cartoon-nav-stage{transform:none}}
