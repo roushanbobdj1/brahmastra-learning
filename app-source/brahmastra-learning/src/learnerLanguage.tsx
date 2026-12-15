@@ -18,6 +18,8 @@ export function translateUi(language:DisplayLanguage|undefined,text:string):stri
  if((m=text.match(/^([A-Z]) · Level (\d+) of 20$/)))return m[1]+' · स्तर '+m[2]+'/20';
  if((m=text.match(/^(\d+) left today$/)))return 'आज '+m[1]+' शेष';
  if((m=text.match(/^You’re on (.+) step (\d+)\. Pass each step and the level mastery check to keep growing\.$/)))return 'आप '+translateUi(language,m[1])+' स्तर के चरण '+m[2]+' पर हैं। आगे बढ़ने के लिए हर चरण और दक्षता परीक्षा पास करें।';
+ if((m=text.match(/^(\d+) \/ (\d+) badges earned$/)))return m[1]+' / '+m[2]+' बैज प्राप्त';
+ if((m=text.match(/^(\d+) of (\d+) recent mistakes reviewed$/)))return m[1]+'/'+m[2]+' हाल की गलतियाँ दोहराई गईं';
  return text;
 }
 export function UiLanguageProvider({language,children}:{language:DisplayLanguage;children:ReactNode}){

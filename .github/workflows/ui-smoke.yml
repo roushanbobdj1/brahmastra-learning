@@ -1,5 +1,10 @@
 name: Brahmastra browser smoke tests
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app-source/brahmastra-learning/**'
+      - '.github/workflows/ui-smoke.yml'
   push:
     branches: [main]
     paths:

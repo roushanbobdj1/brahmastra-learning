@@ -112,7 +112,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
       <fieldset className="day-picker"><legend><UiText text={"Repeat on"}/></legend><div>{weekdayNames.map((name, day) => <label key={name}>
         <input type="checkbox" checked={schedule.weekdays.includes(day)} onChange={(event) => setSchedule({
           ...schedule, weekdays: event.target.checked ? [...schedule.weekdays, day] : schedule.weekdays.filter((item) => item !== day),
-        })} /><span>{name}</span>
+        })} /><span>{t(name)}</span>
       </label>)}</div></fieldset>
       {reminderError && <p className="inline-error" role="alert">{reminderError}</p>}
       <button className="button primary" disabled={reminderSaving}><Check size={17} />{<UiText text={reminderSaving ? 'Saving…' : 'Save reminder'}/>}</button>
@@ -124,7 +124,7 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
         <button className="button outline" disabled={deviceWorking || (userId && vapidKey ? subscribed : permission === 'granted')}
           onClick={() => void deviceAction('enable')}><UiText text={"Enable notifications"}/></button>
         <button className="button outline" disabled={deviceWorking || permission !== 'granted' || Boolean(userId && vapidKey && !subscribed)}
-          onClick={() => void deviceAction('test')}>Send test notification</button>
+          onClick={() => void deviceAction('test')}><UiText text={"Send test notification"}/></button>
         {subscribed && <button className="text-button" disabled={deviceWorking} onClick={() => void deviceAction('disable')}><UiText text={"Disable on this device"}/></button>}
       </div>
       {deviceError && <p className="inline-error" role="alert">{deviceError}</p>}
@@ -149,11 +149,11 @@ export function Settings({ userId, email, profile, reminder, refresh, notify, in
     </section>
     <section className="panel settings-panel"><div className="settings-title"><span className="row-icon mint"><Download size={21}/></span><div><h2><UiText text={"Offline & Downloads"}/></h2><p><UiText text={"Download study packs, practise without internet and sync your personal activity."}/></p></div></div><button className="button primary" onClick={offline}><UiText text={"Open Offline Center"}/></button></section>
     <details className="panel settings-panel learner-help">
-      <summary>Help with getting started</summary>
+      <summary><UiText text={"Help with getting started"}/></summary>
       <dl>
-        <div><dt>Start at the right level</dt><dd>Choose your current level in setup. Levels above Beginner include a 10-question placement check.</dd></div>
-        <div><dt>Continue on another device</dt><dd>Sign in with the same email on both devices. Look in Spam if the sign-in email does not arrive.</dd></div>
-        <div><dt>Receive study reminders</dt><dd>Sign in, save your reminder time, and enable notifications on each device. On iPhone, install Brahmastra from Safari’s Add to Home Screen menu first.</dd></div>
+        <div><dt><UiText text={"Start at the right level"}/></dt><dd><UiText text={"Choose your current level in setup. Levels above Beginner include a 10-question placement check."}/></dd></div>
+        <div><dt><UiText text={"Continue on another device"}/></dt><dd><UiText text={"Sign in with the same email on both devices. Look in Spam if the sign-in email does not arrive."}/></dd></div>
+        <div><dt><UiText text={"Receive study reminders"}/></dt><dd><UiText text={"Sign in, save your reminder time, and enable notifications on each device. On iPhone, install Brahmastra from Safari’s Add to Home Screen menu first."}/></dd></div>
       </dl>
     </details>
   </div>;

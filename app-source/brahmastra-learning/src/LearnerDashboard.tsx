@@ -37,6 +37,8 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
   navigate: (section: 'practice' | 'progress' | 'quiz' | 'current-affairs' | typeof shortcuts[number]['id']) => void;
 }) {
   const { today, step, attempt, level, last_advanced } = overview;
+  const dateFormat=plan.language==='hi'?new Intl.DateTimeFormat('hi-IN',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}):dateLabel;
+  const weekdayFormat=plan.language==='hi'?new Intl.DateTimeFormat('hi-IN',{weekday:'short',timeZone:'UTC'}):weekdayLabel;
   const complete = step > 150;
   const pace=overview.pace;
   const finishedToday = pace ? pace.remaining_steps===0 : last_advanced !== null && last_advanced >= today;
@@ -57,7 +59,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
 
   return <div className="learning-dashboard">
     <header className="learning-welcome">
-      <time dateTime={today}><CalendarDays size={16} aria-hidden="true"/>{dateLabel.format(studyDate(today))}</time>
+      <time dateTime={today}><CalendarDays size={16} aria-hidden="true"/>{dateFormat.format(studyDate(today))}</time>
       <h1><UiText text={"Hi,"}/> {name}!</h1>
     </header>
 
@@ -101,9 +103,9 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
           {recentDays.map(day => {
             const passed = passedDays.has(day);
             return <li key={day} data-passed={passed} data-today={day === today}>
-              <span className="learning-day-label" aria-hidden="true">{weekdayLabel.format(studyDate(day))}</span>
+              <span className="learning-day-label" aria-hidden="true">{weekdayFormat.format(studyDate(day))}</span>
               <span className="learning-day-mark" aria-hidden="true">{passed ? <Check size={14} strokeWidth={3}/> : <i/>}</span>
-              <span className="learning-sr-only">{dateLabel.format(studyDate(day))}, {passed ? 'step passed' : 'no step passed'}{day === today ? ', today' : ''}</span>
+              <span className="learning-sr-only">{dateFormat.format(studyDate(day))}, {passed ? 'step passed' : 'no step passed'}{day === today ? ', today' : ''}</span>
             </li>;
           })}
         </ul>

@@ -35,7 +35,7 @@ export function SkipOptionalActivity({ activity, edition }: { activity: Activity
   if (!status?.available && !error) return null;
   return <div className="device-actions">
     {status?.available && <button className="button outline compact" type="button" disabled={busy} onClick={() => void toggle()}>
-      {status.skipped ? 'Undo skip' : 'Skip optional activity'}
+      {<UiText text={status.skipped ? 'Undo skip' : 'Skip optional activity'}/>}
     </button>}
     {status?.skipped && <small role="status"><UiText text={"Marked as skipped. You can still complete this activity."}/></small>}
     {error && <><small role="alert" className="inline-error">{error}</small>

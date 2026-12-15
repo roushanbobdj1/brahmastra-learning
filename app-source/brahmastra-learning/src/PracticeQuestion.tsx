@@ -158,7 +158,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
               )}
             </div>
             <button type="button" className="text-button practice-undo" disabled={!chosen.length} onClick={() => setChosen(chosen.slice(0, -1))}>
-              <CornerDownLeft size={16} aria-hidden="true"/> Undo last tile
+              <CornerDownLeft size={16} aria-hidden="true"/> {t('Undo last tile')}
             </button>
           </div>}
         </fieldset>

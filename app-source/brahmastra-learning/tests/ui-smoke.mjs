@@ -36,14 +36,17 @@ async function fit(page,label){
   const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
-async function fixtureContext(width,height,completed=false,displayLanguage=plan.language){
+async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
+  let savedPlan={...plan,language:displayLanguage};
   let activeOverview=completed?{...structuredClone(overview),step:151,level:'Complete',learning_day:150,completed_days:150,pace:{...overview.pace,remaining_steps:0,estimated_days:0}}:structuredClone(overview);
   let certificate=null,masterSessions={},masterSeq=0;
   const masterHub=()=>({today,week:'2026-12-14',certificate,daily:masterSessions.daily??null,challenge:masterSessions.challenge??null,revision:Object.values(masterSessions).filter(a=>a.kind==='revision').map(a=>({level_end:a.level_end,finished:a.finished,score:a.score,total:a.total})),recent:Object.values(masterSessions).filter(a=>a.kind!=='revision'&&a.finished).map(a=>({kind:a.kind,scope:a.scope,score:a.score,total:a.total,passed:a.passed}))});
-  const practiceItems=displayLanguage==='hi'?[{id:'perf-hi-a',type:'mcq',language:'hi',prompt:'सही शब्द चुनें — मूल प्रश्न',options:['पुस्तक','घर','पेड़','जल']},{id:'perf-hi-b',type:'mcq',language:'hi',prompt:'दूसरा मूल प्रश्न',options:['जल','घर','पेड़','पुस्तक']}]:[{id:'perf-a',type:'mcq',language:'en',prompt:'Choose the verb for this practice',options:['go','book','sun','table']},{id:'perf-b',type:'mcq',language:'en',prompt:'Choose another verb',options:['run','book','sun','table']}];
+  const hindiItems=[{id:'perf-hi-a',type:'mcq',language:'hi',prompt:'सही शब्द चुनें — मूल प्रश्न',options:['पुस्तक','घर','पेड़','जल']},{id:'perf-hi-b',type:'mcq',language:'hi',prompt:'दूसरा मूल प्रश्न',options:['जल','घर','पेड़','पुस्तक']}];
+  const englishItems=[{id:'perf-a',type:'mcq',language:'en',prompt:'Choose the verb for this practice',options:['go','book','sun','table']},{id:'perf-b',type:'mcq',language:'en',prompt:'Choose another verb',options:['run','book','sun','table']}];
+  const practiceItems=displayLanguage==='hi'?hindiItems:displayLanguage==='both'&&mixedFixture?[englishItems[0],hindiItems[1]]:englishItems;
   let newsAnswers={};
   const newsQuestions=Array.from({length:10},(_,i)=>({id:i+1,en:{question:'Sample news '+(i+1),options:['A','B','C','D']},hi:{question:'Sample news '+(i+1),options:['A','B','C','D']},sourceUrl:'https://example.test',sourceTitle:'Fixture',sourcePublishedOn:today}));
   await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
@@ -51,14 +54,15 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     const req=route.request(),url=new URL(req.url());
     if(url.origin===base)return route.continue();
     if(url.hostname!=='smoke-test.supabase.co')return route.abort();
-    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','content-type':'application/json'};
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','content-type':'application/json'};
     if(req.method()==='OPTIONS')return route.fulfill({status:200,headers,body:''});
     const key=url.pathname.split('/').at(-1);
     requested.push(key);
     let payload;
     if(url.pathname==='/auth/v1/user')payload=user;
     else if(key==='is_content_admin')payload=false;
-    else if(key==='learning_plans')payload=[{...plan,language:displayLanguage}];
+    else if(key==='learning_plans'){if(req.method()==='PATCH'){savedPlan={...savedPlan,...req.postDataJSON()};payload={user_id:user.id};}else payload=[savedPlan];}
+    else if(key==='set_study_reminder')payload=null;
     else if(key==='profiles')payload=[{track:'en',goal:20,timezone:'Asia/Kolkata'}];
     else if(key==='reminders')payload=[{enabled:false,local_time:'19:30',weekdays:[0,1,2,3,4,5,6],timezone:'Asia/Kolkata'}];
     else if(key==='word_reviews')payload=[];
@@ -71,7 +75,7 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else if(key==='finish_master_practice'){const a=Object.values(masterSessions).find(s=>s.id===req.postDataJSON().attempt_id);assert(a&&Object.keys(a.answers).length===a.total);a.finished=true;a.score=a.total;a.passed=true;payload=a;}
     else if(key==='begin_practice'){assert(activeOverview.pace.remaining_steps>0);activeOverview={...activeOverview,pace:{...activeOverview.pace,locked:true},attempt:{id:'test-practice-'+activeOverview.step,step:activeOverview.step,items:practiceItems,answers:{},score:null,passed:null,finished:false}};payload=activeOverview;}
     else if(key==='finish_practice'){assert.equal(Object.keys(activeOverview.attempt.answers).length,practiceItems.length);activeOverview={...activeOverview,step:activeOverview.step+1,last_advanced:today,learning_day:activeOverview.learning_day+1,completed_days:activeOverview.completed_days+1,attempt:{...activeOverview.attempt,score:practiceItems.length,passed:true,finished:true},pace:{...activeOverview.pace,passed_today:activeOverview.pace.passed_today+1,remaining_steps:activeOverview.pace.remaining_steps-1}};payload=activeOverview;}
-    else if(key==='answer_practice'){const args=req.postDataJSON();await pause(args.question_id==='perf-a'?2600:100);payload={correct:true,solution:'go',explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
+    else if(key==='answer_practice'){const args=req.postDataJSON();await pause(args.question_id==='perf-a'?2600:100);const question=activeOverview.attempt.items.find(i=>i.id===args.question_id);assert(question);payload={correct:args.response.value===question.options[0],solution:question.options[0],explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
     else if(key==='get_current_affairs')payload={day:today,status:'ready',questions:newsQuestions.map(q=>newsAnswers[q.id]??q),timing:{startedAt:new Date().toISOString(),finishedAt:null}};
     else if(key==='answer_current_affair_delta'){const args=req.postDataJSON(),q=newsQuestions[args.question_id-1];newsAnswers[q.id]??={...q,answer:0,selected:args.selected_option,explanationEn:'Server graded news.',explanationHi:'Server graded news.'};payload={day:today,question:newsAnswers[q.id],answered_count:Object.keys(newsAnswers).length,timing:{startedAt:new Date().toISOString(),finishedAt:Object.keys(newsAnswers).length===10?new Date().toISOString():null}};}
     else if(key==='practice_history')payload=[{day:today,step:1,score:18,total:20,passed:true,attempt:1}];
@@ -288,11 +292,11 @@ try{
     console.log('PASS '+engine+' Master Hub '+width+'px: certificate, daily result, revision resume and separate progression');
     await context.close();
   }
-  if(engine==='chromium'){
-  // Saved single-language plans change presentation, not assigned question text or answer values.
-  for(const language of ['hi','en']){
-    const {context,requested}=await fixtureContext(390,844,false,language);
+  // Check all three display modes on both browser engines, including saved language changes.
+  for(const language of ['hi','en','both']){
+    const {context,requested}=await fixtureContext(390,844,false,language,true);
     const page=await context.newPage();
+    const errors=[];page.on('pageerror',err=>errors.push(err.message));
     await page.goto(base);
     const hi=language==='hi';
     await waitVisible(page.getByRole('heading',{name:hi?'आज के लक्ष्य':'Today’s missions'}));
@@ -310,6 +314,11 @@ try{
     await waitVisible(page.getByRole('button',{name:hi?'अगला प्रश्न':'Next question'}));
     await fit(page,'Localized practice '+language);
     assert.equal(requested.filter(k=>k==='answer_practice').length,1);
+    const secondPrompt=language==='en'?'Choose another verb':'दूसरा मूल प्रश्न';
+    const secondOptions=language==='en'?['run','book','sun','table']:['जल','घर','पेड़','पुस्तक'];
+    await page.getByRole('button',{name:hi?'अगला प्रश्न':'Next question'}).click();
+    await waitVisible(page.getByRole('heading',{name:secondPrompt}));
+    assert.deepEqual(await page.locator('.practice-option input').evaluateAll(nodes=>nodes.map(n=>n.value)),secondOptions);
     await page.goto(base+'/#setup');
     await waitVisible(page.getByRole('heading',{name:hi?'अध्ययन प्राथमिकताएँ':'Learning preferences'}));
     const langSelect=page.locator('.setup-page select').first();
@@ -319,9 +328,24 @@ try{
     await waitVisible(page.getByRole('heading',{name:'Learning preferences'}));
     await langSelect.selectOption('hi');
     await waitVisible(page.getByRole('heading',{name:'अध्ययन प्राथमिकताएँ'}));
+    const nextLanguage=hi?'en':'hi';
+    await langSelect.selectOption(nextLanguage);
+    const patch=page.waitForRequest(r=>r.method()==='PATCH'&&new URL(r.url()).pathname.endsWith('/learning_plans'));
+    await page.getByRole('button',{name:nextLanguage==='hi'?'प्राथमिकताएँ सहेजें':'Save preferences',exact:true}).click();
+    const saved=await patch;
+    assert.equal(saved.postDataJSON().language,nextLanguage,'Existing plan language persists unmodified');
+    await waitVisible(page.getByRole('heading',{name:nextLanguage==='hi'?'प्रोफ़ाइल और रिमाइंडर':'Profile & reminders'}));
+    await page.reload();
+    await waitVisible(page.getByRole('heading',{name:nextLanguage==='hi'?'प्रोफ़ाइल और रिमाइंडर':'Profile & reminders'}));
+    await page.goto(base+'/#practice');
+    await waitVisible(page.getByRole('heading',{name:secondPrompt}));
+    assert.deepEqual(await page.locator('.practice-option input').evaluateAll(nodes=>nodes.map(n=>n.value)),secondOptions,'Saved attempt stays intact after changing language');
+    assert.equal(requested.filter(k=>k==='begin_practice').length,1,'Display setting never restarts practice');
+    assert.deepEqual(errors,[],'No browser exceptions in '+language);
     await context.close();
-    console.log('PASS saved display language '+language+': navigation, original question/answer, setup preview and unchanged language values');
+    console.log('PASS '+engine+' saved display language '+language+': original prompts/options, saved preference, reload and resumed attempt');
   }
+  if(engine==='chromium'){
   const guest=await browser.newContext({viewport:{width:390,height:844}});
   const page=await guest.newPage();
   await page.goto(base);
