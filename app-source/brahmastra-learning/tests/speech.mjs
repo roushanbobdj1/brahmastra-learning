@@ -5,6 +5,7 @@ import ts from 'typescript';
 
 const requests = [];
 const sources = [];
+const browserSpeech = [];
 const listeners = new Map();
 const preferences = new Map([['brahmastra-local-voices', '{"hi":"satvik"}']]);
 let resumes = 0;
@@ -21,7 +22,10 @@ class MockAudioContext {
 }
 
 globalThis.AudioContext = MockAudioContext;
-globalThis.window = { AudioContext: MockAudioContext, setTimeout, clearTimeout };
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+globalThis.window = { AudioContext: MockAudioContext, SpeechSynthesisUtterance,
+  speechSynthesis: { cancel() {}, getVoices: () => [{ lang: 'hi-IN' }, { lang: 'en-IN' }],
+    speak(utterance) { browserSpeech.push(utterance); utterance.onstart?.(); } }, setTimeout, clearTimeout };
 globalThis.document = {
   hidden: false,
   addEventListener(type, callback) { listeners.set(type, callback); },
@@ -50,14 +54,14 @@ assert.equal(savedVoice('en'), 'Kore');
 const prompt = 'कौन-सा सही है? (A) हाँ';
 prefetchSpeech(prompt, 'hi');
 await delay(0);
-assert.equal(requests.length, 1);
-assert.deepEqual(requests[0].body, { text: prompt, language: 'hi', voice: 'Puck' });
+assert.equal(requests.length, 0, 'Prefetch must not spend the daily TTS quota');
 assert.equal(resumes, 0, 'Prefetch must not play audio');
 
 let ended = 0;
 playSpeech(prompt, 'hi', { end: () => ended++ });
 assert.equal(resumes, 1, 'Playback unlock must run during the tap');
-assert.equal(requests.length, 1, 'Tap shares an in-flight prefetch');
+assert.equal(requests.length, 1);
+assert.deepEqual(requests[0].body, { text: prompt, language: 'hi', voice: 'Puck' });
 await complete();
 assert.equal(sources.length, 1);
 sources[0].onended();
@@ -89,12 +93,17 @@ await delay(15);
 assert.equal(requests.length, 3);
 
 let error = '';
-playSpeech('Try again', 'en', { error: value => { error = value; } });
+let browserStarts = 0;
+playSpeech('Try again', 'en', { start: () => browserStarts++, error: value => { error = value; } });
 requests.at(-1).resolve({ error: new Error('offline') });
 await delay(0);
-assert.match(error, /temporarily unavailable/);
+assert.equal(browserSpeech.at(-1).text, 'Try again');
+assert.equal(browserSpeech.at(-1).lang, 'en-IN');
+assert.equal(browserStarts, 1);
+assert.equal(error, '');
+browserSpeech.at(-1).onend();
 playSpeech('Try again');
 await complete();
 assert.equal(sources.length, 4);
 
-console.log('PASS: Gemini prefetch, bilingual requests, replay, slow playback, stop, welcome and retry.');
+console.log('PASS: quota-safe Listen, bilingual requests, replay, slow playback, stop, welcome and browser fallback.');
