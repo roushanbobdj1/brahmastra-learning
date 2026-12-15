@@ -66,15 +66,15 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
         <div className="learning-hero-copy">
           <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{<UiText text={complete ? 'Practice path' : 'Today’s goal'}/>}</span>
           <h2 id="learning-goal">{<UiText text={complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}/>}</h2>
-          <p>{complete ? <UiText text="You’ve completed your assigned practice path."/>
+          <p>{complete ? <UiText text="You’ve completed your assigned practice path. Your certificate, daily Master practice and advanced challenges are waiting."/>
             : finishedToday ? <UiText text="You completed today’s step goal. Your next one opens on your next study day."/>
             : attempt?.started_on && attempt.started_on < today && !attempt.finished
               ? <><UiText text={"Resume your saved practice. Your learning day stays here until you pass."}/>{answered > 0 && <> {answered} <UiText text="answered so far."/></>}</>
               : <>{questions} <UiText text="questions in your next step."/>{answered > 0 && <> {answered} <UiText text="answered so far."/></>} {pace?.next_mastery&&(!attempt||attempt.finished)&&<UiText text="A level mastery check is next."/>}</>}</p>
           {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{<UiText text={attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}/>}</span><span><UiText text={"Mixed exercises · Learning notes · 80% to pass"}/></span></div>}
           {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} <UiText text="steps passed today"/></strong> · {pace.minutes} <UiText text="min plan"/></span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} <UiText text="study days left at your selected pace, if you pass every step."/></span></div>}
-          <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
-            {<UiText text={complete ? 'View progress' : practiceLabel}/>}<ArrowRight size={18} aria-hidden="true"/>
+          <button className="button learning-start" onClick={() => navigate('practice')}>
+            {<UiText text={complete ? 'Open Master Hub' : practiceLabel}/>}<ArrowRight size={18} aria-hidden="true"/>
           </button>
         </div>
         <div className="learning-art" aria-hidden="true">

@@ -28,6 +28,7 @@ const ProgressPage = lazy(() => import('./ProgressPage').then(module => ({ defau
 const OfflinePage = lazy(() => import('./OfflinePage').then(module => ({ default: module.OfflinePage })));
 const MistakeCenter = lazy(() => import('./LearningExtras').then(module => ({default:module.MistakeCenter})));
 const Achievements = lazy(() => import('./LearningExtras').then(module => ({default:module.Achievements})));
+const MasterHub=lazy(()=>import('./MasterHub').then(module=>({default:module.MasterHub})));
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
@@ -207,7 +208,7 @@ function Learner({ session }: { session: Session }) {
       <Suspense fallback={<div className="panel" role="status"><p><UiText text={"Opening your learning activity…"}/></p></div>}>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
-      {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/>}
+      {section === 'practice' && (overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
         assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>}
