@@ -12,7 +12,11 @@ for(const cls of ['cartoon-door','cartoon-page','cartoon-pencil','cartoon-contin
 assert.match(nav,/aria-current=\{current/);assert.match(nav,/aria-expanded=\{expanded/);assert.match(nav,/aria-hidden="true"/);
 assert.match(nav,/data-sound="off"/);assert.match(nav,/playSound\('nav'\)/);
 assert.match(css,/max-width:800px/);assert.match(css,/max-width:360px/);
-assert.match(css,/safe-area-inset-bottom/);assert.match(css,/prefers-reduced-motion/);assert.match(css,/prefers-color-scheme:dark/);
+assert.match(css,/safe-area-inset-bottom/);assert.match(css,/prefers-reduced-motion/);assert.doesNotMatch(css,/prefers-color-scheme/,'OS dark mode must not override the selected app theme');
+for(const theme of ['ocean','sunset','forest'])assert.ok(css.includes('.shell[data-theme="'+theme+'"]'));
+assert.match(css,/--cartoon-dock-surface:rgba\(var\(--cartoon-dock-tint\),\.82\)/);
+assert.match(css,/--cartoon-accent:var\(--cartoon-dock-accent\)/);
+assert.match(css,/\.shell \.sidebar::before\{[^}]*backdrop-filter:blur/);
 assert.match(css,/\.shell \.container\{padding-bottom:calc\(var\(--cartoon-dock-bottom\)/);
 assert.match(css,/overflow-y:auto/);assert.match(main,/import '\.\/cartoon-navigation\.css'/);
 console.log('PASS cartoon navigation structure: original routes, more menu, SVG characters, safe areas, accessibility and shared sound.');

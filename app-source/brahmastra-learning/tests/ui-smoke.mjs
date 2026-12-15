@@ -112,6 +112,24 @@ try{
       const padding=await page.locator('.workspace .container').evaluate(e=>parseFloat(getComputedStyle(e).paddingBottom));
       assert(padding>=bounds.height,'Bottom content has room for the floating dock');
       assert.equal(await dock.locator('.cartoon-character').first().evaluate(e=>getComputedStyle(e).animationName),'none','Reduced-motion preference respected');
+      const themeResults=await page.evaluate(()=>{
+        const shell=document.querySelector('.shell'),sidebar=shell.querySelector('.sidebar'),active=sidebar.querySelector('.cartoon-tab.active');
+        const original=shell.getAttribute('data-theme');
+        try{return ['violet','ocean','sunset','forest'].map(theme=>{
+          shell.setAttribute('data-theme',theme);
+          return {theme,glass:getComputedStyle(sidebar,'::before').backgroundColor,active:getComputedStyle(active).backgroundColor,label:getComputedStyle(active).color};
+        });}finally{if(original===null)shell.removeAttribute('data-theme');else shell.setAttribute('data-theme',original);}
+      });
+      assert.equal(new Set(themeResults.map(t=>t.glass)).size,4,'Each Setup theme gives a different glass color');
+      assert.equal(new Set(themeResults.map(t=>t.active)).size,4,'Active button follows Setup theme');
+      assert.equal(new Set(themeResults.map(t=>t.label)).size,4,'Active label follows Setup theme');
+      for(const t of themeResults)assert.match(t.glass,/^rgba\(\d+, \d+, \d+, 0\.82\)$/,'Glass is translucent, not solid black');
+      const getGlass=()=>page.locator('.shell .sidebar').evaluate(e=>getComputedStyle(e,'::before').backgroundColor);
+      const lightGlass=await getGlass();
+      await page.emulateMedia({colorScheme:'dark'});
+      assert.equal(await getGlass(),lightGlass,'Phone dark mode cannot override Setup theme');
+      await page.emulateMedia({colorScheme:'light'});
+
       await page.getByRole('button',{name:'More sections'}).click();
       await waitVisible(page.getByRole('group',{name:'More sections'}).getByRole('button',{name:'Offline & Downloads'}));
       await page.keyboard.press('Escape');
