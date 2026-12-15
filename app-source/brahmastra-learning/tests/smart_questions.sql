@@ -89,9 +89,9 @@ begin
 end;
 $$;
 -- A model's self-declared beginner label cannot bypass the review requirement.
-insert into learning_private.practice_bank(id,step_number,language,question,solution,source)
+insert into learning_private.practice_bank(id,step_number,language,question,solution,source,published)
 values ('test-hard-ai',1,'en','{"type":"mcq","prompt":"Explain the counterfactual implication.","options":["A","B"],"explanation":"x","revision":"x","policy_version":2,"curriculum_day":1,"skill":"advanced-logic"}',
-  '{"type":"mcq","value":"A"}','gemini');
+  '{"type":"mcq","value":"A"}','gemini',false);
 do $$
 begin
   if exists(select 1 from learning_private.practice_candidates(1,'en') where id='test-hard-ai') then
