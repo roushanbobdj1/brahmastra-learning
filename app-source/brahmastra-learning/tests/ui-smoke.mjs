@@ -165,7 +165,8 @@ try{
     await waitVisible(page.getByRole('heading',{name:'Choose the verb for this practice'}));
     const overviewBefore=requested.filter(k=>k==='practice_overview').length;
     const historyBefore=requested.filter(k=>k==='practice_history').length;
-    await page.getByRole('radio',{name:/go/}).check();
+    await page.locator('label.practice-option').filter({hasText:'go'}).click();
+    assert.equal(await page.getByRole('radio',{name:/go/}).isChecked(),true);
     await page.getByRole('button',{name:'Check answer'}).click();
     await waitVisible(page.getByText('Server graded answer.',{exact:true}));
     assert.equal(requested.filter(k=>k==='practice_overview').length,overviewBefore,'Answer must not reload practice overview');
