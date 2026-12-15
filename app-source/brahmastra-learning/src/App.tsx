@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
@@ -172,8 +172,22 @@ function Learner({ session }: { session: Session }) {
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')}/>}
       <footer className="footer">Brahmastra Learning Studio</footer></div></main>
       {notice && <div className="toast" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>Close</button></div>}
-      {account && <div className="modal" role="dialog" aria-modal="true" aria-label="Account"><div className="modal-heading"><h2>Account</h2><button onClick={() => setAccount(false)}>Close</button></div><Account session={session}/></div>}
+      {account && <AccountDialog session={session} onClose={() => setAccount(false)}/>}
   </div>;
+}
+
+export function AccountDialog({ session, onClose }: { session: Session; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => { if (dialog?.open) dialog.close(); };
+  }, []);
+  return <dialog ref={dialogRef} className="modal" aria-label="Account" onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <div className="modal-heading"><h2>Account</h2><button className="button outline compact" onClick={() => dialogRef.current?.close()}>Close</button></div>
+    <Account session={session}/>
+  </dialog>;
 }
 
 function Account({ session }: { session: Session | null }) {
