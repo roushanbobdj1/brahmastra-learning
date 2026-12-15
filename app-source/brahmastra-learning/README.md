@@ -79,3 +79,9 @@ Apply `20261215040000_application_writing.sql` and `20261215113145_application_w
 English and Hindi each have 50 separate levels. Learners can browse all study examples, then take a test for an unlocked level with only the new scenario visible. The function checks the submission against four criteria and updates the signed-in learner's language-specific progress at 90% or higher. Only progress and the last attempt timestamp are stored in the database. Learners should use fictional details in tests because submitted text is sent to Gemini for grading.
 
 Writing uses model-specific Gemini cooldowns for each configured key. It records grading usage under `application-writing`.
+
+## Levelled Daily Words
+
+The Daily Words route uses 20 levels for each English initial, with 10 word slots per level. The learner studies English words and Hindi meanings, then types the English words from Hindi prompts and English clues. Nine correct answers pass a level. Three test submissions are allowed per learner-local day across the course. Progress and attempt counts are stored in Supabase and enforced by authenticated database functions. Apply the four `2026121513000*_levelled_word_bank_*.sql` migrations followed by `20261215130100_word_course_progress.sql` before publishing the frontend.
+
+The word bank is adapted from the [Indic-English Dictionary](https://github.com/avikalpa/indic-english-dictionary), whose data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This version selects a single Hindi equivalent and clue for each entry and groups entries by initial and level. J, K, Q, X, Y and Z contain fewer than 200 distinct sourced entries, so some words recur across levels. The complete bank has 5,200 teaching slots.

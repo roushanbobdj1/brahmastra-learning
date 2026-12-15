@@ -6,7 +6,8 @@ import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
 import { NewSetup } from './NewSetup';
 import { QuizView } from './QuizView';
-import { DailyKnowledge, DailyWords } from './DailyContent';
+import { DailyKnowledge } from './DailyContent';
+import { WordCourse } from './WordCourse';
 import { Games } from './Games';
 import { Settings } from './Settings';
 import { WritingPractice } from './WritingPractice';
@@ -165,7 +166,7 @@ function Learner({ session }: { session: Session }) {
             <strong> {row.score == null ? 'In progress' : `${row.score}/${row.total} · ${row.passed ? 'Passed' : 'Retry'}`}</strong></div>) : <p>Start today’s practice to see your history.</p>}</section></div>}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
-      {section === 'words' && <DailyWords userId={userId} timezone={profile.timezone} reviews={reviews} vocabulary={vocabulary} refresh={reload}/>}
+      {section === 'words' && <WordCourse/>}
       {section === 'writing' && <WritingPractice userId={userId}/>}
       {section === 'games' && <Games plan={{...plan,start_level:overview.level === 'Complete' ? 'Master' : overview.level as Level}} words={vocabulary}/>}
       {section === 'leaderboard' && <Leaderboard opted={plan.leaderboard} settings={() => navigate('setup')}/>}
