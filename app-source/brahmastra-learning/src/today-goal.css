@@ -42,3 +42,8 @@
 @media(max-width:800px){.goal-card{padding:12px 14px 14px;gap:7px;border-radius:19px}.goal-main{grid-template-columns:minmax(0,1fr) 102px;min-height:72px}.goal-mascot{max-height:86px}.learning-dashboard .goal-card h2{font-size:1.28rem}}
 @media(max-width:350px){.goal-card{padding:12px 12px 14px}.goal-main{grid-template-columns:minmax(0,1fr) 82px;gap:4px}.goal-mascot{max-height:75px}.learning-dashboard .goal-card h2{font-size:1.12rem}.goal-progress-label{font-size:.69rem}.goal-chip{padding:4px 7px;font-size:.69rem}.goal-label{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){.goal-character,.goal-thrust,.goal-eyes,.goal-spark{animation:none!important}.learning-dashboard .goal-action,.goal-progress progress::-webkit-progress-value{transition:none}.learning-dashboard .goal-action:hover,.learning-dashboard .goal-action:active{transform:none}}
+
+/* Prevent the neighbouring streak panel from stretching this card. On wide screens share the footer row. */
+.goal-card{align-self:start;gap:6px;padding-block:12px 14px}.goal-mascot{height:82px;max-height:82px}.goal-main{min-height:68px}.goal-progress progress{display:block;margin:0}.goal-progress{gap:4px;padding-block:6px}.goal-head{min-height:26px}.goal-action{align-self:stretch}.goal-chip{line-height:1.2}.goal-progress-label{line-height:1.25}
+@media(min-width:801px){.goal-card{grid-template-columns:minmax(0,1fr) minmax(120px,40%);column-gap:9px}.goal-head,.goal-main{grid-column:1/-1}.goal-card .goal-action{font-size:.82rem}.goal-progress{align-content:center}}
+@media(max-width:350px){.goal-mascot{height:70px;max-height:70px}.goal-card{padding-block:10px 13px}}

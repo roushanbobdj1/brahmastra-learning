@@ -113,7 +113,7 @@ try{
     assert.equal(await goal.locator('progress').getAttribute('max'),'2');
     assert.equal(await goal.locator('.goal-rocket').count(),1);
     assert.equal(await goal.locator('.goal-character').evaluate(e=>getComputedStyle(e).animationName),'none','Respect reduced motion');
-    assert((await goal.boundingBox()).height<=260,'Compact goal card at '+width+'px');
+    const goalBounds=await goal.boundingBox();assert(goalBounds&&goalBounds.height<=260,'Compact goal card at '+width+'px: '+JSON.stringify(goalBounds));
     await page.emulateMedia({reducedMotion:'no-preference'});
     assert.equal(await goal.locator('.goal-character').evaluate(e=>getComputedStyle(e).animationName),'goal-float');
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -369,7 +369,7 @@ try{
     assert.equal(await goal.getAttribute('data-goal-state'),state==='done'?'done':'active');
     assert.equal(await goal.locator(state==='done'?'.goal-trophy':'.goal-rocket').count(),1);
     assert.equal(await goal.getByText('आज का लक्ष्य',{exact:true}).count(),1);
-    assert((await goal.boundingBox()).height<=260,'Compact Hindi goal at 320px');
+    const goalBounds=await goal.boundingBox();assert(goalBounds&&goalBounds.height<=260,'Compact Hindi goal at 320px: '+JSON.stringify(goalBounds));
     await fit(page,'Goal '+state+' Hindi');
     assert(!requested.includes('begin_practice'),'Goal rendering does not start a practice attempt');
     await context.close();
