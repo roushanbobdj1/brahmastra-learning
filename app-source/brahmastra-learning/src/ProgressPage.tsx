@@ -79,7 +79,7 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
         {overview.pace&&!completed&&<p>{overview.pace.passed_today}/{overview.pace.daily_steps} steps today · ~{overview.pace.estimated_days} successful study days remaining at your selected pace.</p>}
         <div className="progress-hero-meter"><span><strong>{passed}</strong> of {assignedTotal} assigned steps passed</span><strong>{percent}%</strong></div>
         <div className="progress-hero-track" role="progressbar" aria-label="Assigned practice steps passed" aria-valuenow={passed} aria-valuemin={0} aria-valuemax={assignedTotal}><i style={{ width: `${percent}%` }}/></div>
-        <button className="progress-hero-action" onClick={() => navigate('practice')}>{completed ? 'Review practice' : overview.attempt && !overview.attempt.finished ? 'Resume practice' : 'Continue practice'} <ArrowRight size={18} aria-hidden="true"/></button>
+        <button className="progress-hero-action" onClick={() => navigate('practice')}>{completed ? 'Open Master Hub' : overview.attempt && !overview.attempt.finished ? 'Resume practice' : 'Continue practice'} <ArrowRight size={18} aria-hidden="true"/></button>
       </div>
       <div className="progress-world-art" aria-hidden="true"><span className="progress-spark progress-spark-one">✦</span><span className="progress-spark progress-spark-two">✿</span>
         <div className="progress-mascot-halo"/><div className="progress-mascot-book"><span className="progress-mascot-spine"/><span className="progress-mascot-eye"/><span className="progress-mascot-eye"/><span className="progress-mascot-smile"/></div>

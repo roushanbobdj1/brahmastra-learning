@@ -65,15 +65,15 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
         <div className="learning-hero-copy">
           <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{complete ? 'Practice path' : 'Today’s goal'}</span>
           <h2 id="learning-goal">{complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}</h2>
-          <p>{complete ? 'You’ve completed your assigned practice path.'
+          <p>{complete ? 'You’ve completed your assigned practice path. Your certificate, daily Master practice and advanced challenges are waiting.'
             : finishedToday ? 'You completed today’s step goal. Your next one opens on your next study day.'
             : attempt?.started_on && attempt.started_on < today && !attempt.finished
               ? <>Resume your saved practice. Your learning day stays here until you pass.{answered > 0 && <> {answered} answered so far.</>}</>
               : <>{questions} questions in your next step.{answered > 0 && <> {answered} answered so far.</>} {pace?.next_mastery&&(!attempt||attempt.finished)&&'A level mastery check is next.'}</>}</p>
           {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}</span><span>Mixed exercises · Learning notes · 80% to pass</span></div>}
           {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} steps passed today</strong> · {pace.minutes} min plan</span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} study days left at your selected pace, if you pass every step.</span></div>}
-          <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
-            {complete ? 'View progress' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
+          <button className="button learning-start" onClick={() => navigate('practice')}>
+            {complete ? 'Open Master Hub' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
           </button>
         </div>
         <div className="learning-art" aria-hidden="true">
