@@ -23,7 +23,7 @@ const vocabulary=[
   {id:'d',en:'compare',hi:'तुलना',example:'Compare the two books.',level:'Foundation'},
   {id:'e',en:'evidence',hi:'प्रमाण',example:'Use reliable evidence.',level:'Foundation'},
 ];
-const overview={placed:true,step:2,level:'Beginner',today,last_advanced:today,learning_day:2,completed_days:1,placement:null,attempt:null};
+const overview={placed:true,step:2,level:'Beginner',today,last_advanced:'2026-12-15',learning_day:2,completed_days:1,placement:null,attempt:null,pace:{minutes:20,daily_steps:2,passed_today:0,remaining_steps:2,carry_minutes:0,next_mastery:false,locked:false,estimated_days:75}};
 const top=(kind)=>[
   {position:1,name:kind==='daily_quiz'?'Quiz Champion':'News Champion',score:10,total:10,seconds:50,mine:false},
   {position:2,name:'Second Learner',score:10,total:10,seconds:65,mine:false},
@@ -61,7 +61,8 @@ async function fixtureContext(width,height){
     else if(key==='word_reviews')payload=[];
     else if(key==='vocabulary')payload=vocabulary;
     else if(key==='practice_overview')payload=activeOverview;
-    else if(key==='begin_practice'){activeOverview={...activeOverview,attempt:{id:'test-practice',step:2,items:practiceItems,answers:{},score:null,passed:null,finished:false}};payload=activeOverview;}
+    else if(key==='begin_practice'){assert(activeOverview.pace.remaining_steps>0);activeOverview={...activeOverview,pace:{...activeOverview.pace,locked:true},attempt:{id:'test-practice-'+activeOverview.step,step:activeOverview.step,items:practiceItems,answers:{},score:null,passed:null,finished:false}};payload=activeOverview;}
+    else if(key==='finish_practice'){assert.equal(Object.keys(activeOverview.attempt.answers).length,practiceItems.length);activeOverview={...activeOverview,step:activeOverview.step+1,last_advanced:today,learning_day:activeOverview.learning_day+1,completed_days:activeOverview.completed_days+1,attempt:{...activeOverview.attempt,score:practiceItems.length,passed:true,finished:true},pace:{...activeOverview.pace,passed_today:activeOverview.pace.passed_today+1,remaining_steps:activeOverview.pace.remaining_steps-1}};payload=activeOverview;}
     else if(key==='answer_practice'){const args=req.postDataJSON();await pause(1050);payload={correct:true,solution:'go',explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
     else if(key==='get_current_affairs')payload={day:today,status:'ready',questions:newsQuestions.map(q=>newsAnswers[q.id]??q),timing:{startedAt:new Date().toISOString(),finishedAt:null}};
     else if(key==='answer_current_affair_delta'){const args=req.postDataJSON(),q=newsQuestions[args.question_id-1];newsAnswers[q.id]??={...q,answer:0,selected:args.selected_option,explanationEn:'Server graded news.',explanationHi:'Server graded news.'};payload={day:today,question:newsAnswers[q.id],answered_count:Object.keys(newsAnswers).length,timing:{startedAt:new Date().toISOString(),finishedAt:Object.keys(newsAnswers).length===10?new Date().toISOString():null}};}
@@ -90,7 +91,8 @@ try{
     const errors=[];page.on('pageerror',err=>errors.push(err.message));
     await page.goto(base);
     await waitVisible(page.getByRole('heading',{name:'Today’s missions'}));
-    await waitVisible(page.getByText('2/3 missions complete'));
+    await waitVisible(page.getByText('1/3 missions complete'));
+    await waitVisible(page.getByText('0/2 steps passed today',{exact:true}));
     await waitVisible(page.getByText('4/10 answered'));
     await fit(page,'Dashboard '+width);
     await page.locator('.word-mini-options button').first().click();
@@ -188,6 +190,16 @@ try{
     assert.equal(requested.filter(k=>k==='practice_history').length,historyBefore,'Answer must not reload history');
     await page.getByRole('button',{name:'Next question'}).click();
     await waitVisible(page.getByRole('heading',{name:'Choose another verb'}));
+    await page.locator('label.practice-option').filter({hasText:'run'}).click();
+    await page.getByRole('button',{name:'Check answer'}).click();
+    await waitVisible(page.getByText('Server graded answer.',{exact:true}));
+    await page.getByRole('button',{name:'Finish questions'}).click();
+    await page.getByRole('button',{name:'Submit practice'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Step passed'}));
+    await waitVisible(page.getByText('1/2 steps passed today · 1 remaining',{exact:true}));
+    await page.getByRole('button',{name:'Next step',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:'Choose the verb for this practice'}));
+    assert.equal(requested.filter(k=>k==='begin_practice').length,2,'Next step available within same day');
     await page.goto(base+'/#revision');
     await waitVisible(page.getByRole('heading',{name:'Mistake Revision Center'}));
     await waitVisible(page.getByText('Choose the verb',{exact:true}));
