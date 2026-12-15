@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(process.env.BROWSER_SMOKE_MODULE_ROOT + '/package.json');
-const { chromium } = require('playwright-core');
+const { chromium, webkit, devices } = require('playwright-core');
+const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const base = 'http://127.0.0.1:4173';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173','--strictPort'],{stdio:'inherit'});
 let browser;
@@ -35,7 +36,7 @@ async function fit(page,label){
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
 async function fixtureContext(width,height){
-  const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
+  const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
   let selfPractised=false;
@@ -83,8 +84,9 @@ async function fixtureContext(width,height){
 }
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
-  for(const [width,height] of [[1280,900],[390,844],[320,720]]){
+  browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+  for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1280,900],[390,844],[320,720]])){
+
     const {context,requested}=await fixtureContext(width,height);
     const page=await context.newPage();
     const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -154,11 +156,22 @@ try{
       await waitVisible(page.getByText(/Cloud feedback is disabled until/));
       assert.equal(await page.getByRole('button',{name:'Check with AI'}).count(),0);
     }
+    await page.getByRole('button',{name:'Device compatibility check'}).click();
+    await waitVisible(page.getByText('Browser capabilities (not a physical microphone test)'));
+    if(width<800){
+      // Force permission refusal in the browser, exercising actual app error handling.
+      await page.evaluate(()=>{if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>Promise.reject(new DOMException('Denied for test','NotAllowedError'))});});
+      await page.getByRole('button',{name:'Start recording'}).click();
+      await waitVisible(page.getByRole('alert'));
+      assert.match(await page.getByRole('alert').innerText(),/Microphone permission was denied|Microphone recording is unavailable/);
+      assert(!requested.includes('speaking-lab-audio'));
+    }
     await fit(page,'Speaking '+width);
     assert.deepEqual(errors,[],'Unexpected browser exceptions');
-    console.log('PASS browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, revision, achievements, speaking UI and layout');
+    console.log('PASS '+engine+' browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, revision, achievements, speaking UI and layout');
     await context.close();
   }
+  if(engine==='chromium'){
   const guest=await browser.newContext({viewport:{width:390,height:844}});
   const page=await guest.newPage();
   await page.goto(base);
@@ -181,6 +194,7 @@ try{
   await fit(page,'Offline writing');
   console.log('PASS browser offline: cached production shell, offline reload and IndexedDB draft persistence');
   await guest.close();
+  }
 }finally{
   await browser?.close();server.kill();
 }

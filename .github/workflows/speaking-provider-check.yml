@@ -1,0 +1,29 @@
+name: Approved Gemini synthetic audio check
+on:
+  workflow_dispatch:
+    inputs:
+      approved_project:
+        description: Confirm the dedicated key uses an approved paid project and synthetic-only test is authorized
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  provider:
+    if: inputs.approved_project
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - name: Validate live structured audio feedback (synthetic voices only)
+        working-directory: app-source/brahmastra-learning
+        env:
+          GEMINI_SPEAKING_ACADEMY_API_KEY: ${{ secrets.GEMINI_SPEAKING_ACADEMY_API_KEY }}
+          GEMINI_SPEAKING_MODEL: ${{ vars.GEMINI_SPEAKING_MODEL }}
+          SPEAKING_PROVIDER_TEST_APPROVED: 'true'
+        run: node scripts/test-speaking-provider.mjs

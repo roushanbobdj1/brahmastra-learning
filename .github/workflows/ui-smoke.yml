@@ -11,7 +11,11 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
     defaults:
       run:
         working-directory: app-source/brahmastra-learning
@@ -33,4 +37,9 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/brahmastra-browser" --no-audit --no-fund --no-package-lock playwright-core@1.51.1
           echo "BROWSER_SMOKE_MODULE_ROOT=$RUNNER_TEMP/brahmastra-browser" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Install WebKit browser engine
+        if: matrix.engine == 'webkit'
+        run: "$RUNNER_TEMP/brahmastra-browser/node_modules/.bin/playwright-core" install --with-deps webkit
       - run: node tests/ui-smoke.mjs
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}

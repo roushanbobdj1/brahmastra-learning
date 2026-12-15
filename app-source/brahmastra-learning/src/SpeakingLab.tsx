@@ -3,7 +3,7 @@ import { AudioLines,BookOpen,Check,CheckCircle2,ChevronRight,Headphones,History,
 import { speakingTopics,speakingLevels,validFeedback,type SpeakingLanguage,type SpeakingFeedback,type SpeakingState } from '../supabase/functions/_shared/speaking-lab-lessons';
 import { supabase } from './api';
 import { studyRpc } from './study';
-import { recordingToWav,wavBase64 } from './speakingAudio';
+import { recordingToWav,wavBase64,preferredRecorderMime,createAudioContext } from './speakingAudio';
 import './learning-extras.css';
 import './speaking-academy.css';
 
@@ -19,9 +19,10 @@ export function SpeakingLab(){
  const [phase,setPhase]=useState<Phase>('idle'),[seconds,setSeconds]=useState(0),[recording,setRecording]=useState<ArrayBuffer|null>(null),[url,setUrl]=useState('');
  const [feedback,setFeedback]=useState<SpeakingFeedback|null>(null),[issue,setIssue]=useState(''),[notice,setNotice]=useState('');
  const [overview,setOverview]=useState<Academy>(defaultOverview),[historyError,setHistoryError]=useState(''),[saving,setSaving]=useState(false);
- const [provider,setProvider]=useState<'checking'|'enabled'|'disabled'>('checking'),[adult,setAdult]=useState(false),[consent,setConsent]=useState(false);
+ const [provider,setProvider]=useState<'checking'|'enabled'|'disabled'>('checking'),[providerReason,setProviderReason]=useState('approval_required'),[adult,setAdult]=useState(false),[consent,setConsent]=useState(false);
  const [speed,setSpeed]=useState(.85),[meter,setMeter]=useState<number[]>(Array(18).fill(0)),[signal,setSignal]=useState('');
  const [showExample,setShowExample]=useState(true);
+ const [deviceDetails,setDeviceDetails]=useState(false);
  const rec=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),timer=useRef<number|undefined>(undefined),active=useRef(true);
  const analyserContext=useRef<AudioContext|null>(null),frame=useRef<number|undefined>(undefined),maxPeak=useRef(0);
  const selected=speakingTopics[topic],lesson=selected[lang],busy=phase!=='idle';
@@ -35,15 +36,22 @@ export function SpeakingLab(){
  }
  async function checkProvider(){
    setProvider('checking');
-   try{const {data,error}=await supabase!.functions.invoke('speaking-lab',{body:{mode:'status'}});if(active.current)setProvider(!error&&data?.enabled===true?'enabled':'disabled');}
-   catch{if(active.current)setProvider('disabled');}
+   try{const {data,error}=await supabase!.functions.invoke('speaking-lab',{body:{mode:'status'}});if(active.current){setProvider(!error&&data?.enabled===true?'enabled':'disabled');setProviderReason(error?'connection':data?.reason??'approval_required');}}
+   catch{if(active.current){setProvider('disabled');setProviderReason('connection');}}
  }
  function stopTracks(){
    stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;window.clearInterval(timer.current);
    if(frame.current!==undefined)cancelAnimationFrame(frame.current);frame.current=undefined;
    const ctx=analyserContext.current;analyserContext.current=null;if(ctx)void ctx.close().catch(()=>undefined);
  }
- useEffect(()=>{active.current=true;void refresh();void checkProvider();return()=>{active.current=false;if(rec.current?.state==='recording')rec.current.stop();stopTracks();if('speechSynthesis'in window)window.speechSynthesis.cancel();};},[]);
+ useEffect(()=>{
+   active.current=true;void refresh();void checkProvider();
+   // Mobile browsers can suspend tabs mid-recording; stop the microphone when hidden.
+   const stopOnHide=()=>{if(document.hidden&&rec.current?.state==='recording')stop();};
+   const pageHide=()=>{if(rec.current?.state==='recording')stop();else stopTracks();};
+   document.addEventListener('visibilitychange',stopOnHide);window.addEventListener('pagehide',pageHide);
+   return()=>{active.current=false;document.removeEventListener('visibilitychange',stopOnHide);window.removeEventListener('pagehide',pageHide);if(rec.current?.state==='recording')rec.current.stop();stopTracks();if('speechSynthesis'in window)window.speechSynthesis.cancel();};
+ },[]);
  useEffect(()=>{if(!recording){setUrl('');return;}const u=URL.createObjectURL(new Blob([recording],{type:'audio/wav'}));setUrl(u);return()=>URL.revokeObjectURL(u);},[recording]);
  function clear(){setRecording(null);setFeedback(null);setIssue('');setNotice('');setSeconds(0);setSignal('');setConsent(false);setAdult(false);setMeter(Array(18).fill(0));}
  function change(language:SpeakingLanguage,index:number){setLang(language);setTopic(index);clear();setShowExample(speakingTopics[index].mode!=='test');if('speechSynthesis'in window)window.speechSynthesis.cancel();}
@@ -55,7 +63,7 @@ export function SpeakingLab(){
  function stop(){if(rec.current?.state==='recording')rec.current.stop();stopTracks();}
  function monitor(media:MediaStream){
    try{
-     const ctx=new AudioContext();analyserContext.current=ctx;const analyser=ctx.createAnalyser();analyser.fftSize=512;
+     const ctx=createAudioContext();analyserContext.current=ctx;const analyser=ctx.createAnalyser();analyser.fftSize=512;
      ctx.createMediaStreamSource(media).connect(analyser);const data=new Float32Array(analyser.fftSize);
      void ctx.resume().catch(()=>undefined);
      let last=0;
@@ -75,8 +83,8 @@ export function SpeakingLab(){
    try{
      if('speechSynthesis'in window)window.speechSynthesis.cancel();
      const media=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
-     if(!active.current){media.getTracks().forEach(t=>t.stop());return;}
-     stream.current=media;const recorder=new MediaRecorder(media);rec.current=recorder;const chunks:Blob[]=[];
+     if(!active.current||document.hidden){media.getTracks().forEach(t=>t.stop());if(active.current){setPhase('idle');setIssue('Keep this tab open when starting the microphone.');}return;}
+     stream.current=media;const mime=preferredRecorderMime();const recorder=mime?new MediaRecorder(media,{mimeType:mime}):new MediaRecorder(media);rec.current=recorder;const chunks:Blob[]=[];
      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
      recorder.onerror=()=>{stopTracks();if(active.current){setPhase('idle');setIssue('Recording failed. Please try again.');}};
      recorder.onstop=async()=>{stopTracks();if(!active.current)return;setPhase('encoding');try{
@@ -97,7 +105,7 @@ export function SpeakingLab(){
    if(!recording||busy||!supabase||provider!=='enabled'||!adult||!consent||overview.used>=5)return;setPhase('checking');setIssue('');setFeedback(null);
    try{
      const {data,error}=await supabase.functions.invoke('speaking-lab',{body:{language:lang,topic:selected.id,audio:wavBase64(recording),adult:true,consent:true}});
-     if(error){let reason='';try{reason=(await error.context?.json())?.error??'';}catch{/* generic error */}if(reason==='approval_required')setProvider('disabled');throw new Error(reason==='wait'?'Wait 60 seconds between AI checks. Maximum five requests per 24 hours.':reason==='busy'?'AI quota is busy. You can still listen to your recording.':reason==='auth'?'Sign in again to request AI feedback.':reason==='approval_required'?'Cloud AI is not approved for audio processing yet.':'AI feedback is unavailable. Your local recording is still here.');}
+     if(error){let reason='';try{reason=(await error.context?.json())?.error??'';}catch{/* generic error */}if(reason==='approval_required'){setProvider('disabled');setProviderReason('approval_required');}throw new Error(reason==='wait'?'Wait 60 seconds between AI checks. Maximum five requests per 24 hours.':reason==='busy'?'AI quota is busy. You can still listen to your recording.':reason==='auth'?'Sign in again to request AI feedback.':reason==='approval_required'?'Cloud AI is not approved for audio processing yet.':'AI feedback is unavailable. Your local recording is still here.');}
      if(!validFeedback(data?.feedback))throw new Error('AI feedback is unavailable.');
      if(active.current){setFeedback(data.feedback);setConsent(false);await refresh();}
    }catch(e){if(active.current){setIssue(e instanceof Error?e.message:'AI feedback is unavailable.');await refresh();}}finally{if(active.current)setPhase('idle');}
@@ -117,7 +125,8 @@ export function SpeakingLab(){
    {url&&<audio controls src={url} aria-label="Your recording" preload="metadata"/>}
    {recording&&<button className="button outline" disabled={busy||saving||practiced.has(selected.id)} onClick={()=>void savePractice()}><Check size={18}/>{practiced.has(selected.id)?'Self-practice saved':saving?'Saving…':'Mark self-practised'}</button>}
    {notice&&<p role="status">{notice}</p>}{issue&&<p role="alert" className="inline-error">{issue}</p>}
-   <div className="academy-consent"><strong>Cloud AI feedback</strong>{provider==='enabled'?<><p>Available for eligible adults. Audio is sent to Google Gemini for analysis. The provider may retain data under its terms. Brahmastra saves only lesson progress and qualitative states, not audio or transcripts.</p><label><input type="checkbox" checked={adult} disabled={busy} onChange={e=>setAdult(e.target.checked)}/> I am 18 or older.</label><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I agree to send this recording to Gemini and have not included personal or sensitive information.</label><a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Provider terms</a><button className="button primary" disabled={!recording||busy||!adult||!consent||overview.used>=5} onClick={()=>void coach()}><Sparkles size={18}/>{phase==='checking'?'AI is listening…':'Check with AI'}</button></>:<><p>{provider==='checking'?'Checking cloud AI availability…':'Cloud feedback is disabled until the app operator confirms the provider’s audience eligibility and paid audio-data terms. You can still use all lessons, recording and self-practice.'}</p><button className="button outline compact" disabled={busy||provider==='checking'} onClick={()=>void checkProvider()}>Check availability</button></>}</div><small>AI feedback is approximate, not a certified pronunciation assessment. Regional accents are welcome.</small>
+   <div className="academy-consent"><strong>Cloud AI feedback</strong>{provider==='enabled'?<><p>Available for eligible adults. Audio is sent to Google Gemini for analysis. The provider may retain data under its terms. Brahmastra saves only lesson progress and qualitative states, not audio or transcripts.</p><label><input type="checkbox" checked={adult} disabled={busy} onChange={e=>setAdult(e.target.checked)}/> I am 18 or older.</label><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I agree to send this recording to Gemini and have not included personal or sensitive information.</label><a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Provider terms</a><button className="button primary" disabled={!recording||busy||!adult||!consent||overview.used>=5} onClick={()=>void coach()}><Sparkles size={18}/>{phase==='checking'?'AI is listening…':'Check with AI'}</button></>:<><p>{provider==='checking'?'Checking cloud AI availability…':providerReason==='connection'?'Could not check cloud availability. Reconnect and retry; local practice still works.':providerReason==='configuration_required'?'Cloud feedback is not configured with its dedicated approved project key. You can still use all lessons, recording and self-practice.':'Cloud feedback is disabled until the app operator confirms the provider’s audience eligibility and paid audio-data terms. You can still use all lessons, recording and self-practice.'}</p><button className="button outline compact" disabled={busy||provider==='checking'} onClick={()=>void checkProvider()}>Check availability</button></>}</div><small>AI feedback is approximate, not a certified pronunciation assessment. Regional accents are welcome.</small>
+   <div className="academy-device"><button type="button" className="button outline compact" aria-expanded={deviceDetails} onClick={()=>setDeviceDetails(v=>!v)}>{deviceDetails?'Hide device check':'Device compatibility check'}</button>{deviceDetails&&<div className="extra-feedback"><strong>Browser capabilities (not a physical microphone test)</strong><p>Secure page: {window.isSecureContext?'Available':'HTTPS required'} · Microphone API: {navigator.mediaDevices?.getUserMedia?'Available':'Unavailable'} · Recorder: {typeof MediaRecorder!=='undefined'?'Available':'Unavailable'}</p><p>Recording format: {preferredRecorderMime()||'Browser default'} · Read-aloud: {'speechSynthesis'in window?'Supported (voice availability varies)':'Unavailable'}</p><p>{recording?'A local WAV was created. Play it to check the actual sound.':'Record a short sentence, stop, then listen back to confirm sound quality.'}</p><small>This device check does not send audio or device information to Gemini.</small></div>}</div>
   </section>
   {feedback&&<section className="panel extra-panel" aria-live="polite"><h2><CheckCircle2 size={22}/> {feedback.understandable?'Your speaking feedback':'Try another recording'}</h2><div className="academy-correction"><div><small>What AI heard (approximate)</small><p lang={lang}>{feedback.transcript||'No clear transcript'}</p></div><div><small>Suggested correction</small><p lang={lang}>{feedback.corrected||feedback.example}</p></div></div><div className="extra-feedback"><strong>What worked</strong><p lang={lang}>{feedback.strength}</p><strong>Grammar · {stateLabel(feedback.grammarState)}</strong><p lang={lang}>{feedback.grammar}</p><strong>Clarity · {stateLabel(feedback.clarityState)}</strong><p lang={lang}>{feedback.clarity}</p><strong>Pronunciation observation</strong><p lang={lang}>{feedback.pronunciation}</p><strong>One improvement</strong><p lang={lang}>{feedback.improve}</p><strong>Try this example</strong><p lang={lang}>{feedback.example}</p><strong>Next exercise</strong><p lang={lang}>{feedback.practice}</p><strong>Follow-up question</strong><p lang={lang}>{feedback.nextQuestion}</p></div><div className="extra-actions"><button className="button outline" onClick={()=>listen(feedback.corrected||feedback.example)}><Headphones size={17}/> Hear correction</button><button className="button outline" onClick={clear}><RefreshCw size={17}/> Practise again</button></div></section>}
   <button className="button primary academy-next" disabled={busy||saving||topic===49} onClick={()=>change(lang,topic+1)}>Next lesson <ChevronRight size={18}/></button>
