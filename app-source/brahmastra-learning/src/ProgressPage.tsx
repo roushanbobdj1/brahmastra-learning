@@ -1,3 +1,4 @@
+import { UiText } from './learnerLanguage';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardCheck, Flame, Gamepad2, Lightbulb, LockKeyhole, PenLine, RefreshCw, Sparkles, Star, Target, Trophy } from 'lucide-react';
 import { addDays, streakDays, supabase } from './api';
@@ -73,13 +74,13 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
   return <div className="progress-world">
     <header className="progress-world-hero">
       <div className="progress-world-copy">
-        <span className="eyebrow"><Sparkles size={16} aria-hidden="true"/> Your learning journey</span>
-        <h1>Look how far you’ve come, {firstName}!</h1>
-        <p>{completed ? 'You finished your assigned practice path. Every step was earned.' : `You’re on ${overview.level} step ${overview.step}. Pass each step and the level mastery check to keep growing.`}</p>
-        {overview.pace&&!completed&&<p>{overview.pace.passed_today}/{overview.pace.daily_steps} steps today · ~{overview.pace.estimated_days} successful study days remaining at your selected pace.</p>}
+        <span className="eyebrow"><Sparkles size={16} aria-hidden="true"/> <UiText text={"Your learning journey"}/></span>
+        <h1><UiText text={"Look how far you’ve come,"}/> {firstName}!</h1>
+        <p>{<UiText text={completed ? 'You finished your assigned practice path. Every step was earned.' : `You’re on ${overview.level} step ${overview.step}. Pass each step and the level mastery check to keep growing.`}/>}</p>
+        {overview.pace&&!completed&&<p>{overview.pace.passed_today}/{overview.pace.daily_steps} <UiText text="steps today · ~"/>{overview.pace.estimated_days} <UiText text="successful study days remaining at your selected pace."/></p>}
         <div className="progress-hero-meter"><span><strong>{passed}</strong> of {assignedTotal} assigned steps passed</span><strong>{percent}%</strong></div>
         <div className="progress-hero-track" role="progressbar" aria-label="Assigned practice steps passed" aria-valuenow={passed} aria-valuemin={0} aria-valuemax={assignedTotal}><i style={{ width: `${percent}%` }}/></div>
-        <button className="progress-hero-action" onClick={() => navigate('practice')}>{completed ? 'Open Master Hub' : overview.attempt && !overview.attempt.finished ? 'Resume practice' : 'Continue practice'} <ArrowRight size={18} aria-hidden="true"/></button>
+        <button className="progress-hero-action" onClick={() => navigate('practice')}>{<UiText text={completed ? 'Open Master Hub' : overview.attempt && !overview.attempt.finished ? 'Resume practice' : 'Continue practice'}/>} <ArrowRight size={18} aria-hidden="true"/></button>
       </div>
       <div className="progress-world-art" aria-hidden="true"><span className="progress-spark progress-spark-one">✦</span><span className="progress-spark progress-spark-two">✿</span>
         <div className="progress-mascot-halo"/><div className="progress-mascot-book"><span className="progress-mascot-spine"/><span className="progress-mascot-eye"/><span className="progress-mascot-eye"/><span className="progress-mascot-smile"/></div>
@@ -87,13 +88,13 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
     </header>
 
     <section className="progress-snapshot" aria-label="Practice at a glance">
-      <div><span className="progress-snapshot-icon"><Trophy size={22}/></span><small>Current level</small><strong>{completed ? 'Master' : overview.level}</strong><span>{completed ? 'Path complete' : `Path step ${overview.learning_day ?? passed + 1}`}</span></div>
-      <div><span className="progress-snapshot-icon"><Flame size={22}/></span><small>Practice streak</small><strong>{streakLabel} <em>{streak === 1 ? 'day' : 'days'}</em></strong><span>{passedDays.has(overview.today) ? 'Today counts!' : 'Pass today’s step to grow it'}</span></div>
-      <div><span className="progress-snapshot-icon"><Target size={22}/></span><small>Latest practice</small><strong>{latest ? `${latest.score}/${latest.total}` : '—'}</strong><span>{latest ? latest.passed ? 'Step passed' : 'Ready for a retry' : 'Your first score is waiting'}</span></div>
-      <div><span className="progress-snapshot-icon"><Gamepad2 size={22}/></span><small>Games played</small><strong>{number(extra?.games)}</strong><span>Fun counts as practice</span></div>
+      <div><span className="progress-snapshot-icon"><Trophy size={22}/></span><small><UiText text={"Current level"}/></small><strong>{<UiText text={completed ? 'Master' : overview.level}/>}</strong><span>{<UiText text={completed ? 'Path complete' : `Path step ${overview.learning_day ?? passed + 1}`}/>}</span></div>
+      <div><span className="progress-snapshot-icon"><Flame size={22}/></span><small><UiText text={"Practice streak"}/></small><strong>{streakLabel} <em>{<UiText text={streak === 1 ? 'day' : 'days'}/>}</em></strong><span>{<UiText text={passedDays.has(overview.today) ? 'Today counts!' : 'Pass today’s step to grow it'}/>}</span></div>
+      <div><span className="progress-snapshot-icon"><Target size={22}/></span><small><UiText text={"Latest practice"}/></small><strong>{latest ? `${latest.score}/${latest.total}` : '—'}</strong><span>{<UiText text={latest ? latest.passed ? 'Step passed' : 'Ready for a retry' : 'Your first score is waiting'}/>}</span></div>
+      <div><span className="progress-snapshot-icon"><Gamepad2 size={22}/></span><small><UiText text={"Games played"}/></small><strong>{number(extra?.games)}</strong><span><UiText text={"Fun counts as practice"}/></span></div>
     </section>
 
-    <section className="progress-section" aria-labelledby="path-title"><div className="progress-section-heading"><div><span className="eyebrow">The big adventure</span><h2 id="path-title">Your level journey</h2></div><span>{passed} / {assignedTotal} steps</span></div>
+    <section className="progress-section" aria-labelledby="path-title"><div className="progress-section-heading"><div><span className="eyebrow"><UiText text={"The big adventure"}/></span><h2 id="path-title"><UiText text={"Your level journey"}/></h2></div><span>{passed} / {assignedTotal} steps</span></div>
       <div className="progress-levels">{tiers.map(tier => {
         const start = Math.max(tier.start, assignedStart);
         const skipped = tier.end < assignedStart;
@@ -102,8 +103,8 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
         const locked = !skipped && overview.step < start;
         return <article className={`progress-level progress-level-${tier.tone}`} key={tier.name}>
           <span className="progress-level-icon" aria-hidden="true">{skipped ? '↗' : locked ? <LockKeyhole size={22}/> : tier.icon}</span>
-          <div className="progress-level-content"><div className="progress-level-title"><h3>{tier.name}</h3><strong>{skipped ? 'Placed ahead' : `${done}/${total}`}</strong></div>
-            <p>{skipped ? 'Your level check placed you beyond this stage.' : locked ? 'Unlocks after the previous level.' : done === total ? 'Level complete! Amazing work.' : overview.step >= start && overview.step <= tier.end ? 'You’re growing here now.' : 'Keep your momentum going.'}</p>
+          <div className="progress-level-content"><div className="progress-level-title"><h3>{<UiText text={tier.name}/>}</h3><strong>{<UiText text={skipped ? 'Placed ahead' : `${done}/${total}`}/>}</strong></div>
+            <p>{<UiText text={skipped ? 'Your level check placed you beyond this stage.' : locked ? 'Unlocks after the previous level.' : done === total ? 'Level complete! Amazing work.' : overview.step >= start && overview.step <= tier.end ? 'You’re growing here now.' : 'Keep your momentum going.'}/>}</p>
             {!skipped && <div className="progress-level-meter" role="progressbar" aria-label={`${tier.name} steps passed`} aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}><i style={{width:`${Math.round(done / total * 100)}%`}}/></div>}
           </div><span className="progress-level-status" aria-hidden="true">{skipped ? <ArrowRight size={17}/> : done === total ? <Check size={18}/> : locked ? <LockKeyhole size={17}/> : <Sparkles size={18}/>}</span>
         </article>;
@@ -111,9 +112,9 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
       {assignedStart > 1 && <p className="progress-placement-note">Your level check placed you at {overview.placement?.result_level}. Earlier steps were not assigned.</p>}
     </section>
 
-    <section className="progress-section" aria-labelledby="all-title"><div className="progress-section-heading"><div><span className="eyebrow">Every effort adds up</span><h2 id="all-title">Across Brahmastra</h2></div><button className="progress-refresh" onClick={() => {setExtra(null);setRefresh(value => value + 1);}}><RefreshCw size={16}/> Refresh</button></div>
-      {!extra && <p className="progress-data-note" role="status">Syncing your saved activity…</p>}
-      {extra?.unavailable && <p className="progress-data-note" role="status">Some activity could not load. Use Refresh to try again.</p>}
+    <section className="progress-section" aria-labelledby="all-title"><div className="progress-section-heading"><div><span className="eyebrow">Every effort adds up</span><h2 id="all-title">Across Brahmastra</h2></div><button className="progress-refresh" onClick={() => {setExtra(null);setRefresh(value => value + 1);}}><RefreshCw size={16}/> <UiText text={"Refresh"}/></button></div>
+      {!extra && <p className="progress-data-note" role="status"><UiText text={"Syncing your saved activity…"}/></p>}
+      {extra?.unavailable && <p className="progress-data-note" role="status"><UiText text={"Some activity could not load. Use Refresh to try again."}/></p>}
       <div className="progress-module-grid">
         <Module icon={<BookOpen size={24}/>} tone="mint" title="Daily Words" value={extra?.wordLevels === undefined ? '—' : `${extra.wordLevels}/520`} detail="A–Z levels passed" percent={extra?.wordLevels === undefined ? undefined : extra.wordLevels / 520 * 100} action={() => navigate('words')}/>
         <Module icon={<PenLine size={24}/>} tone="lilac" title="Application Writing" value={extra?.writing ? `${extra.writing.en + extra.writing.hi}/100` : '—'} detail={extra?.writing ? `English ${extra.writing.en}/50 · Hindi ${extra.writing.hi}/50` : 'English and Hindi levels'} percent={extra?.writing ? (extra.writing.en + extra.writing.hi) : undefined} action={() => navigate('writing')}/>
@@ -125,15 +126,15 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
       <details className="progress-more"><summary>More learning activity <ChevronDown size={18} aria-hidden="true"/></summary><div><span>Earlier daily words learned</span><strong>{number(extra?.summary?.words)}</strong></div><div><span>Earlier word tests</span><strong>{number(extra?.summary?.word_tests)}</strong></div><div><span>Course lesson days finished</span><strong>{number(extra?.courseDays)}</strong></div></details>
     </section>
 
-    <div className="progress-bottom"><section className="progress-calendar-card" aria-labelledby="calendar-title"><div className="progress-section-heading"><div><span className="eyebrow">Little steps, big change</span><h2 id="calendar-title">Practice calendar</h2></div><CalendarDays size={23} aria-hidden="true"/></div>
-      <p>Days with a passed practice step in the last four weeks.</p><div className="progress-calendar-grid">{calendar.map(day => <div key={day} className="progress-calendar-day" data-passed={passedDays.has(day)} data-today={day === overview.today} title={`${prettyDay(day)}: ${passedDays.has(day) ? 'Step passed' : 'No passed step'}`} aria-label={`${weekday(day)}, ${prettyDay(day)}: ${passedDays.has(day) ? 'step passed' : 'no passed step'}`}><small aria-hidden="true">{weekday(day).slice(0,1)}</small><span aria-hidden="true">{passedDays.has(day) ? <Check size={15} strokeWidth={3}/> : new Date(`${day}T00:00:00Z`).getUTCDate()}</span></div>)}</div></section>
-      <section className="progress-recent-card" aria-labelledby="recent-title"><div className="progress-section-heading"><div><span className="eyebrow">Your story so far</span><h2 id="recent-title">Recent practice</h2></div><Trophy size={22} aria-hidden="true"/></div>
-        {history.length ? <div className="progress-recent-list">{history.slice(0,6).map((row,index) => <div key={row.id ?? `${row.day}-${row.step}-${row.attempt}-${index}`}><span className="progress-recent-mark" data-passed={row.passed}>{row.passed ? <Check size={18}/> : row.score === null ? <BookOpen size={18}/> : <RefreshCw size={18}/>}</span><span><strong>Step {row.step} · {row.score === null ? 'In progress' : row.passed ? 'Passed' : 'Try again'}</strong><small>{prettyDay(row.day)} · Attempt {row.attempt}</small></span><b>{row.score === null ? '—' : `${row.score}/${row.total}`}</b></div>)}</div>
-          : <p>Your practice story starts with the first step. You’ve got this!</p>}
+    <div className="progress-bottom"><section className="progress-calendar-card" aria-labelledby="calendar-title"><div className="progress-section-heading"><div><span className="eyebrow"><UiText text={"Little steps, big change"}/></span><h2 id="calendar-title"><UiText text={"Practice calendar"}/></h2></div><CalendarDays size={23} aria-hidden="true"/></div>
+      <p><UiText text={"Days with a passed practice step in the last four weeks."}/></p><div className="progress-calendar-grid">{calendar.map(day => <div key={day} className="progress-calendar-day" data-passed={passedDays.has(day)} data-today={day === overview.today} title={`${prettyDay(day)}: ${passedDays.has(day) ? 'Step passed' : 'No passed step'}`} aria-label={`${weekday(day)}, ${prettyDay(day)}: ${passedDays.has(day) ? 'step passed' : 'no passed step'}`}><small aria-hidden="true">{weekday(day).slice(0,1)}</small><span aria-hidden="true">{passedDays.has(day) ? <Check size={15} strokeWidth={3}/> : new Date(`${day}T00:00:00Z`).getUTCDate()}</span></div>)}</div></section>
+      <section className="progress-recent-card" aria-labelledby="recent-title"><div className="progress-section-heading"><div><span className="eyebrow">Your story so far</span><h2 id="recent-title"><UiText text={"Recent practice"}/></h2></div><Trophy size={22} aria-hidden="true"/></div>
+        {history.length ? <div className="progress-recent-list">{history.slice(0,6).map((row,index) => <div key={row.id ?? `${row.day}-${row.step}-${row.attempt}-${index}`}><span className="progress-recent-mark" data-passed={row.passed}>{row.passed ? <Check size={18}/> : row.score === null ? <BookOpen size={18}/> : <RefreshCw size={18}/>}</span><span><strong><UiText text={"Step"}/> {row.step} · {row.score === null ? 'In progress' : row.passed ? 'Passed' : 'Try again'}</strong><small>{prettyDay(row.day)} · Attempt {row.attempt}</small></span><b>{row.score === null ? '—' : `${row.score}/${row.total}`}</b></div>)}</div>
+          : <p><UiText text={"Your practice story starts with the first step. You’ve got this!"}/></p>}
       </section></div>
   </div>;
 }
 
 function Module({icon, tone, title, value, detail, percent, action}: { icon: ReactNode; tone: string; title: string; value: string; detail: string; percent?: number; action: () => void }) {
-  return <button className={`progress-module progress-module-${tone}`} onClick={action}><span className="progress-module-icon" aria-hidden="true">{icon}</span><span className="progress-module-body"><strong>{title}</strong><b>{value}</b><small>{detail}</small>{percent !== undefined && <span className="progress-module-meter" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,percent))}%`}}/></span>}</span><ArrowRight className="progress-module-arrow" size={18} aria-hidden="true"/></button>;
+  return <button className={`progress-module progress-module-${tone}`} onClick={action}><span className="progress-module-icon" aria-hidden="true">{icon}</span><span className="progress-module-body"><strong>{<UiText text={title}/>}</strong><b>{value}</b><small>{<UiText text={detail}/>}</small>{percent !== undefined && <span className="progress-module-meter" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,percent))}%`}}/></span>}</span><ArrowRight className="progress-module-arrow" size={18} aria-hidden="true"/></button>;
 }

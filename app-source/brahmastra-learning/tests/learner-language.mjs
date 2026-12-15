@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read=p=>readFile(new URL('../src/'+p,import.meta.url),'utf8');
+const [app,setup,practice,question,locale]=await Promise.all(['App.tsx','NewSetup.tsx','Practice.tsx','PracticeQuestion.tsx','learnerLanguage.tsx'].map(read));
+assert.match(locale,/if\(language!=='hi'\)return text/);
+assert.match(app,/UiLanguageProvider language=\{plan.language\}/);
+assert.match(setup,/saveJourney\(userId, next, schedule, timezone\)/);
+for(const language of ['en','hi','both'])assert.ok(setup.includes('<option value="'+language+'">'));
+assert.match(practice,/studyRpc<Feedback>\(placement\?'answer_placement':'answer_practice'/);
+assert.match(question,/\{item.prompt\}/);
+assert.match(question,/value=\{option\}/);
+assert.match(question,/\{feedback.explanation\}/);
+console.log('PASS display localization preserves practice question content and language selection.');

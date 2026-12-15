@@ -1,3 +1,4 @@
+import { UiText } from './learnerLanguage';
 import { useEffect, useState } from 'react';
 import { studyRpc } from './study';
 import { message } from './ui';
@@ -36,8 +37,8 @@ export function SkipOptionalActivity({ activity, edition }: { activity: Activity
     {status?.available && <button className="button outline compact" type="button" disabled={busy} onClick={() => void toggle()}>
       {status.skipped ? 'Undo skip' : 'Skip optional activity'}
     </button>}
-    {status?.skipped && <small role="status">Marked as skipped. You can still complete this activity.</small>}
+    {status?.skipped && <small role="status"><UiText text={"Marked as skipped. You can still complete this activity."}/></small>}
     {error && <><small role="alert" className="inline-error">{error}</small>
-      <button className="text-button" onClick={() => setAttempt(value => value + 1)}>Refresh skip status</button></>}
+      <button className="text-button" onClick={() => setAttempt(value => value + 1)}><UiText text={"Refresh skip status"}/></button></>}
   </div>;
 }

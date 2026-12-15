@@ -1,3 +1,4 @@
+import { UiText, useUiText } from './learnerLanguage';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { studyRpc } from './study';
@@ -26,6 +27,7 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
   overview: PracticeOverview; reload: () => Promise<void>; onAnswer?: (attemptId:string,questionId:string,feedback:Feedback)=>void;
   onAnswerActivity?: (delta:1|-1)=>void; placement?: boolean;
 }) {
+  const t=useUiText();
   const [busy, setBusy] = useState(false);
   // Ref locks the action synchronously, including two taps before React repaints.
   const actionInFlight = useRef(false);
@@ -66,27 +68,27 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
     }
   }
   if (!placement && overview.step > 150) return <PracticeStage
-    title="Practice path complete" description="You’ve passed all your assigned steps."/>;
-  if (!active) return <PracticeStage title={placement ? 'Level check' : mastery?'Level mastery check':'Today’s practice'}
-    description={placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
-      : `Step ${overview.step} · ${overview.level}. ${mastery?'Review the whole level. Score at least 80% in each selected language to advance.':'10 questions · 80% to pass.'} ${pace?`${pace.passed_today}/${pace.daily_steps} steps passed today.`:''} Your work stays saved until you pass.`} error={error}>
+    title={t('Practice path complete')} description={t('You’ve passed all your assigned steps.')}/>;
+  if (!active) return <PracticeStage title={t(placement ? 'Level check' : mastery?'Level mastery check':'Today’s practice')}
+    description={placement ? t('Answer 10 questions at your selected level. Your work is saved across devices.')
+      : `${t('Step')} ${overview.step} · ${t(overview.level)}. ${t(mastery?'Review the whole level. Score at least 80% in each selected language to advance.':'10 questions · 80% to pass.')} ${pace?`${pace.passed_today}/${pace.daily_steps} ${t('steps passed today')}.`:''} ${t('Your work stays saved until you pass.')}`} error={error}>
     {(placement||remaining>0)&&<button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'));}}>
-      {busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions'} <ArrowRight size={19} aria-hidden="true"/>
+      {t(busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions')} <ArrowRight size={19} aria-hidden="true"/>
     </button>}
-    {!placement&&remaining===0&&<p>Daily goal complete. Your next step opens on your next study day.</p>}
+    {!placement&&remaining===0&&<p><UiText text={"Daily goal complete. Your next step opens on your next study day."}/></p>}
   </PracticeStage>;
   if (!placement && 'finished' in active && active.finished) return <PracticeStage
-    title={active.passed ? (active.mastery?'Level mastered!':'Step passed') : (active.mastery?'Try the mastery check again':'Try this step again')}
-    description={`${active.score}/${active.items.length} correct · ${active.passed ? remaining>0?'Great work! Continue to your next step today.':'Daily goal complete. Your next step opens on your next study day.' : active.mastery?'At least 80% in each assigned language is required. Try a fresh level review.':'You can retry today with a fresh mix.'}`} error={error}>
-    {pace&&<p>{pace.passed_today}/{pace.daily_steps} steps passed today · {remaining} remaining</p>}
+    title={t(active.passed ? (active.mastery?'Level mastered!':'Step passed') : (active.mastery?'Try the mastery check again':'Try this step again'))}
+    description={`${active.score}/${active.items.length} ${t('correct')} · ${t(active.passed ? remaining>0?'Great work! Continue to your next step today.':'Daily goal complete. Your next step opens on your next study day.' : active.mastery?'At least 80% in each assigned language is required. Try a fresh level review.':'You can retry today with a fresh mix.')}`} error={error}>
+    {pace&&<p>{pace.passed_today}/{pace.daily_steps} <UiText text="steps passed today"/> · {remaining} <UiText text="remaining"/></p>}
     {remaining>0 && <button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc('begin_practice'));}}>
-      {active.passed?<><ArrowRight size={18} aria-hidden="true"/> {pace?.next_mastery?'Start mastery check':'Next step'}</>:<><RotateCcw size={18} aria-hidden="true"/> Retry {active.mastery?'mastery check':'step'}</>}
+      {active.passed?<><ArrowRight size={18} aria-hidden="true"/> {<UiText text={pace?.next_mastery?'Start mastery check':'Next step'}/>}</>:<><RotateCcw size={18} aria-hidden="true"/> <UiText text={"Retry"}/> {<UiText text={active.mastery?'mastery check':'step'}/>}</>}
     </button>}
   </PracticeStage>;
-  if (index >= items.length) return <PracticeStage title={placement ? 'Level check complete' : 'All questions answered'}
-    description={placement ? `${overview.placement?.score ?? 0}/10 correct · Starting at ${overview.placement?.result_level ?? overview.level}` : 'Submit to see your score.'} error={error}>
+  if (index >= items.length) return <PracticeStage title={t(placement ? 'Level check complete' : 'All questions answered')}
+    description={placement ? `${overview.placement?.score ?? 0}/10 ${t('correct')} · ${t('Starting at')} ${t(overview.placement?.result_level ?? overview.level)}` : t('Submit to see your score.')} error={error}>
     {!placement && <button className="button practice-start" disabled={busy} onClick={() => {sound('tap');void run(async()=>{const result=await studyRpc<PracticeOverview>('finish_practice',{attempt_id:overview.attempt?.id});sound(result.attempt?.passed?'pass':'retry');});}}>
-      {busy ? 'Submitting…' : 'Submit practice'} <Check size={19} aria-hidden="true"/>
+      {t(busy ? 'Submitting…' : 'Submit practice')} <Check size={19} aria-hidden="true"/>
     </button>}
   </PracticeStage>;
 
@@ -135,8 +137,8 @@ function PracticeStage({ title, description, error, children }: {
   return <section className="practice-flow practice-state" aria-labelledby="practice-state-title">
     <div className="practice-hero">
       <div className="practice-hero-copy">
-        <h1 id="practice-state-title" ref={heading} tabIndex={-1}>{title}</h1>
-        <p>{description}</p>
+        <h1 id="practice-state-title" ref={heading} tabIndex={-1}>{<UiText text={title}/>}</h1>
+        <p>{<UiText text={description}/>}</p>
         {children}
       </div>
       <PencilSticker/>

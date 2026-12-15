@@ -1,3 +1,4 @@
+import { UiText } from './learnerLanguage';
 import { useId } from 'react';
 
 export function StartupLoader({ message }: { message: string }) {
@@ -37,8 +38,8 @@ export function StartupLoader({ message }: { message: string }) {
     </div>
     <div className="startup-copy">
       <span className="startup-eyebrow">BRAHMASTRA</span>
-      <h1>Ready to learn something new?</h1>
-      <p>{message}</p>
+      <h1><UiText text={"Ready to learn something new?"}/></h1>
+      <p>{<UiText text={message}/>}</p>
       <span className="startup-dots" aria-hidden="true"><i/><i/><i/></span>
     </div>
   </main>;

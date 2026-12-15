@@ -1,3 +1,4 @@
+import { UiText } from './learnerLanguage';
 import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp, Trophy, RotateCcw, Medal } from 'lucide-react';
 import { addDays, streakDays } from './api';
 import type { PracticeOverview } from './Practice';
@@ -57,23 +58,23 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
   return <div className="learning-dashboard">
     <header className="learning-welcome">
       <time dateTime={today}><CalendarDays size={16} aria-hidden="true"/>{dateLabel.format(studyDate(today))}</time>
-      <h1>Hi, {name}!</h1>
+      <h1><UiText text={"Hi,"}/> {name}!</h1>
     </header>
 
     <div className="learning-feature">
       <section className="learning-hero" aria-labelledby="learning-goal">
         <div className="learning-hero-copy">
-          <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{complete ? 'Practice path' : 'Today’s goal'}</span>
-          <h2 id="learning-goal">{complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}</h2>
-          <p>{complete ? 'You’ve completed your assigned practice path. Your certificate, daily Master practice and advanced challenges are waiting.'
-            : finishedToday ? 'You completed today’s step goal. Your next one opens on your next study day.'
+          <span className="learning-goal-label"><Target size={15} aria-hidden="true"/>{<UiText text={complete ? 'Practice path' : 'Today’s goal'}/>}</span>
+          <h2 id="learning-goal">{<UiText text={complete ? 'You did it!' : finishedToday ? 'Goal complete!' : 'Ready to practise?'}/>}</h2>
+          <p>{complete ? <UiText text="You’ve completed your assigned practice path. Your certificate, daily Master practice and advanced challenges are waiting."/>
+            : finishedToday ? <UiText text="You completed today’s step goal. Your next one opens on your next study day."/>
             : attempt?.started_on && attempt.started_on < today && !attempt.finished
-              ? <>Resume your saved practice. Your learning day stays here until you pass.{answered > 0 && <> {answered} answered so far.</>}</>
-              : <>{questions} questions in your next step.{answered > 0 && <> {answered} answered so far.</>} {pace?.next_mastery&&(!attempt||attempt.finished)&&'A level mastery check is next.'}</>}</p>
-          {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}</span><span>Mixed exercises · Learning notes · 80% to pass</span></div>}
-          {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} steps passed today</strong> · {pace.minutes} min plan</span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} study days left at your selected pace, if you pass every step.</span></div>}
+              ? <><UiText text={"Resume your saved practice. Your learning day stays here until you pass."}/>{answered > 0 && <> {answered} <UiText text="answered so far."/></>}</>
+              : <>{questions} <UiText text="questions in your next step."/>{answered > 0 && <> {answered} <UiText text="answered so far."/></>} {pace?.next_mastery&&(!attempt||attempt.finished)&&<UiText text="A level mastery check is next."/>}</>}</p>
+          {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{<UiText text={attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}/>}</span><span><UiText text={"Mixed exercises · Learning notes · 80% to pass"}/></span></div>}
+          {pace&&!complete&&<div className="learning-practice-meta"><span><strong>{pace.passed_today}/{pace.daily_steps} <UiText text="steps passed today"/></strong> · {pace.minutes} <UiText text="min plan"/></span><progress aria-label="Daily practice steps passed" value={Math.min(pace.passed_today,pace.daily_steps)} max={pace.daily_steps}/><span>~{pace.estimated_days} <UiText text="study days left at your selected pace, if you pass every step."/></span></div>}
           <button className="button learning-start" onClick={() => navigate('practice')}>
-            {complete ? 'Open Master Hub' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
+            {<UiText text={complete ? 'Open Master Hub' : practiceLabel}/>}<ArrowRight size={18} aria-hidden="true"/>
           </button>
         </div>
         <div className="learning-art" aria-hidden="true">
@@ -91,11 +92,11 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
 
       <section className="learning-streak" aria-labelledby="learning-streak-title">
         <div className="learning-streak-header">
-          <h2 id="learning-streak-title">Practice streak</h2>
+          <h2 id="learning-streak-title"><UiText text={"Practice streak"}/></h2>
           <span className="learning-flame" aria-hidden="true"><Flame fill="currentColor" size={28}/></span>
         </div>
-        <div className="learning-streak-value"><strong>{streakValue}</strong> {streak === 1 ? 'day' : 'days'}</div>
-        <p>{passedDays.has(today) ? 'You added a day today!' : streak ? 'Pass a step today to keep it going.' : 'Pass a step to start your streak.'}</p>
+        <div className="learning-streak-value"><strong>{streakValue}</strong> {<UiText text={streak === 1 ? 'day' : 'days'}/>}</div>
+        <p>{<UiText text={passedDays.has(today) ? 'You added a day today!' : streak ? 'Pass a step today to keep it going.' : 'Pass a step to start your streak.'}/>}</p>
         <ul className="learning-streak-days" aria-label="Last seven study days">
           {recentDays.map(day => {
             const passed = passedDays.has(day);
@@ -113,28 +114,28 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
 
     <section className="learning-section" aria-labelledby="learning-progress">
       <div className="learning-section-heading">
-        <h2 id="learning-progress">Your progress</h2>
-        <button className="text-button" onClick={() => navigate('progress')}>View progress <ArrowRight size={16} aria-hidden="true"/></button>
+        <h2 id="learning-progress"><UiText text={"Your progress"}/></h2>
+        <button className="text-button" onClick={() => navigate('progress')}><UiText text={"View progress"}/> <ArrowRight size={16} aria-hidden="true"/></button>
       </div>
       <div className="learning-metrics">
         <article className="learning-metric">
           <span className="learning-metric-icon learning-lilac"><Mountain size={22} aria-hidden="true"/></span>
-          <h3>Current level</h3>
-          <strong>{complete ? 'Master' : level}</strong>
-          <p>{complete ? 'All assigned steps complete' : `Path step ${overview.learning_day ?? stepsPassed + 1} · Step ${inTier} of ${tierSize}`}</p>
+          <h3><UiText text={"Current level"}/></h3>
+          <strong>{<UiText text={complete ? 'Master' : level}/>}</strong>
+          <p>{<UiText text={complete ? 'All assigned steps complete' : `Path step ${overview.learning_day ?? stepsPassed + 1} · Step ${inTier} of ${tierSize}`}/>}</p>
         </article>
         <article className="learning-metric">
           <span className="learning-metric-icon learning-mint"><TrendingUp size={22} aria-hidden="true"/></span>
-          <h3>Steps passed</h3>
+          <h3><UiText text={"Steps passed"}/></h3>
           <strong>{stepsPassed}<small> / {assignedSteps}</small></strong>
           <progress aria-label="Assigned steps passed" value={stepsPassed} max={assignedSteps}/>
-          <p>{progressPercent}% of your practice path</p>
+          <p>{progressPercent}% <UiText text="of your practice path"/></p>
         </article>
         <article className="learning-metric">
           <span className="learning-metric-icon learning-peach"><Target size={22} aria-hidden="true"/></span>
-          <h3>Latest score</h3>
+          <h3><UiText text={"Latest score"}/></h3>
           <strong>{latestScore ? <>{latestScore.score}<small> / {latestScore.total}</small></> : '—'}</strong>
-          <p>{latestScore ? (latestScore.passed ? 'Step passed' : 'Practice attempt scored') : 'Finish a practice to see your score'}</p>
+          <p>{<UiText text={latestScore ? (latestScore.passed ? 'Step passed' : 'Practice attempt scored') : 'Finish a practice to see your score'}/>}</p>
         </article>
       </div>
     </section>
@@ -142,12 +143,12 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
     <DashboardWord vocabulary={vocabulary} today={today} onWords={()=>navigate('words')}/>
 
     <section className="learning-section" aria-labelledby="learning-explore">
-      <h2 id="learning-explore">Explore</h2>
+      <h2 id="learning-explore"><UiText text={"Explore"}/></h2>
       <div className="learning-shortcuts">
         {shortcuts.map(({ id, label, detail, icon: Icon }) =>
           <button className="learning-shortcut" key={id} onClick={() => navigate(id)}>
             <span className="learning-shortcut-icon"><Icon size={23} aria-hidden="true"/></span>
-            <span><strong>{label}</strong><small>{detail}</small></span>
+            <span><strong>{<UiText text={label}/>}</strong><small>{<UiText text={detail}/>}</small></span>
             <ArrowRight className="learning-shortcut-arrow" size={17} aria-hidden="true"/>
           </button>
         )}
