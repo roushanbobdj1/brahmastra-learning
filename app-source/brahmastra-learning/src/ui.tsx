@@ -1,28 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { playSpeech } from './speech';
-import { ArrowLeft, Volume2 } from 'lucide-react';
-
-export function SpeakButton({ text, lang = 'en', label = 'Listen', onComplete, rate }: {
-  text:string; lang?:string; label?:string; onComplete?:() => void; rate?:number;
-}) {
-  const [state,setState] = useState<'idle' | 'loading' | 'playing'>('idle');
-  const [error,setError] = useState('');
-  const cancel = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => { setError(''); return () => cancel.current?.(); },[text,lang,rate]);
-  function speak() {
-    if (state !== 'idle') { cancel.current?.(); return; }
-    setError(''); setState('loading');
-    cancel.current = playSpeech(text,lang,{
-      start: () => setState('playing'),
-      stop: () => setState('idle'), end: onComplete,
-      error: value => { setState('idle'); setError(value); },
-    },rate);
-  }
-  return <span className="speech-control"><button className="button outline compact speak-button" type="button"
-    disabled={!text.trim()} aria-pressed={state !== 'idle'} aria-label={state !== 'idle' ? `Stop ${label}` : label} onClick={speak}>
-    <Volume2 size={17}/><span>{state === 'playing' ? 'Stop' : state === 'loading' ? 'Preparing audio…' : label}</span>
-  </button>{error && <small role="alert" className="inline-error">{error} <button type="button" className="text-button" onClick={speak}>Try again</button></small>}</span>;
-}
+import { ArrowLeft } from 'lucide-react';
 
 export function message(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';

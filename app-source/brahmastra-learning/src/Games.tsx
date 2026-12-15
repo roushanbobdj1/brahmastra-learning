@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
-import { AudioLines, BookOpen, Brain, Check, Gamepad2, Keyboard, Sparkles, Star, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Brain, Check, Gamepad2, ListChecks, Sparkles, Star, Timer, Trophy } from 'lucide-react';
 import { supabase } from './api';
 import type { Word } from './journey';
 import { levels, type LearningPlan } from './types';
-import { message, SpeakButton } from './ui';
-import { playSpeech, stopSpeech } from './speech';
+import { message } from './ui';
 
 const games = [
   { id:'match', name:'Word Match', icon:Brain, description:'Match a word with its meaning.' },
   { id:'sentence', name:'Sentence Builder', icon:BookOpen, description:'Put the words in sentence order.' },
   { id:'speed', name:'Speed Quiz', icon:Timer, description:'Find the right meaning before time runs out.' },
   { id:'memory', name:'Memory Challenge', icon:Gamepad2, description:'Flip cards to find pairs.' },
-  { id:'spell', name:'Spelling Challenge', icon:Keyboard, description:'Listen and type the word you hear.' },
-  { id:'grammar', name:'Grammar Detective', icon:AudioLines, description:'Spot the original practice sentence.' },
+  { id:'grammar', name:'Grammar Detective', icon:ListChecks, description:'Spot the original practice sentence.' },
 ] as const;
 
 type Game = typeof games[number]['id'];
@@ -34,7 +32,6 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   const [game, setGame] = useState<Game | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('steady');
   const [language, setLanguage] = useState<'en'|'hi'>(plan.language==='hi'?'hi':'en');
-  const [sound, setSound] = useState(() => localStorage.getItem('brahmastra-arcade-sound')==='on');
   const [history, setHistory] = useState<GameResult[]>([]);
   const [historyError, setHistoryError] = useState('');
   const [best, setBest] = useState<Partial<Record<Game,number>>>({});
@@ -52,7 +49,6 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
   const range = levels.slice(levels.indexOf(plan.start_level));
   const selected = words.filter(word => range.includes(word.level));
   const sentences = words.map(word => word.example.trim()).filter(line => line.split(/\s+/).length>=4 && line.length<=140);
-  function toggleSound() { setSound(!sound); localStorage.setItem('brahmastra-arcade-sound',sound?'off':'on'); }
   async function save(score: number) {
     if (!supabase || !game) return;
     const { error } = await supabase.from('game_results').insert({ game,difficulty,score });
@@ -67,10 +63,10 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
     <div className="edition-filters"><label>Difficulty<select value={difficulty} onChange={event => setDifficulty(event.target.value as Difficulty)}>
       <option value="steady">Steady</option><option value="challenge">Challenge</option></select></label>
       {plan.language==='both' && <label>Practice language<select value={language} onChange={event => setLanguage(event.target.value as 'en'|'hi')}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>}
-      <button className="button outline" aria-pressed={sound} onClick={toggleSound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>} {sound?'Sound on':'Sound off'}</button></div>
+      </div>
     {active ? <><button className="text-button" onClick={() => setGame(null)}>All games</button>
       <section className="panel study-focus arcade-play illustrated-arcade-play"><h2>{active.name}</h2><p>{active.description}</p>
-        <GameSession key={`${game}-${difficulty}-${language}`} game={active.id} difficulty={difficulty} language={language} sound={sound} words={selected} sentences={sentences} save={save}/>
+        <GameSession key={`${game}-${difficulty}-${language}`} game={active.id} difficulty={difficulty} language={language} words={selected} sentences={sentences} save={save}/>
       </section></>
       : <div className="game-grid">{games.map(({ id,name,icon:Icon,description }) => <button className="panel arcade-card illustrated-arcade-card" key={id} onClick={() => setGame(id)}>
         <span className="arcade-icon arcade-sticker"><Icon size={26}/></span><strong>{name}</strong><span>{description}</span>
@@ -79,19 +75,18 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
     <section className="panel study-focus illustrated-game-history"><h2>Recent games</h2>
       {historyError && <p className="inline-error" role="alert">{historyError}</p>}
       {!history.length && !historyError && <p>Finish a game to start your history.</p>}
-      <div className="game-history">{history.map((item,index) => <div key={index}><span>{games.find(game => game.id===item.game)?.name} <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span>
+      <div className="game-history">{history.map((item,index) => <div key={index}><span>{games.find(game => game.id===item.game)?.name ?? 'Past game'} <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span>
         <strong>{item.score} pts</strong></div>)}</div>
     </section>
   </div>;
 }
 
-function GameSession({ game, difficulty, language, sound, words, sentences, save }: {
-  game: Game; difficulty: Difficulty; language: 'en'|'hi'; sound: boolean; words: Word[]; sentences: string[]; save: (score: number) => Promise<void>;
+function GameSession({ game, difficulty, language, words, sentences, save }: {
+  game: Game; difficulty: Difficulty; language: 'en'|'hi'; words: Word[]; sentences: string[]; save: (score: number) => Promise<void>;
 }) {
   const [seed] = useState(() => Math.floor(Math.random()*100000));
   const [round, setRound] = useState(0);
   const [score, setScore] = useState(0);
-  const [answer, setAnswer] = useState('');
   const [tiles, setTiles] = useState<number[]>([]);
   const [verdict, setVerdict] = useState<string | null>(null);
   const [remaining, setRemaining] = useState(difficulty==='challenge'?8:15);
@@ -112,8 +107,7 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
   const tokens = sentence?.split(/\s+/) ?? [];
   const visible = difficulty==='steady'?3:5;
   const options = word ? shuffle([word,...orderedWords.filter(other => other.id!==word.id).slice(0,visible-1)],seed+round) : [];
-  const listenWord = language==='en'?word?.en:word?.hi;
-  const target = game==='spell' ? listenWord : language==='en' ? word?.hi : word?.en;
+  const target = language==='en' ? word?.hi : word?.en;
   const reverse = language==='en'?word?.en:word?.hi;
 
   useEffect(() => {
@@ -141,19 +135,15 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
     if (!finished || persisted) return;
     void persist();
   }, [finished]);
-  useEffect(() => () => stopSpeech(), [round,game]);
-  useEffect(() => { if (!sound) stopSpeech(); },[sound]);
-  function say(value: string) { playSpeech(value,language); }
   function grade(value: string, expected: string) {
     if (verdict!==null) return;
     const correct = normalize(value)===normalize(expected);
     if (correct) setScore(score+(difficulty==='challenge'?150:100));
     setVerdict(correct?'Correct!':`Correct answer: ${expected}`);
-    if (sound) say(correct ? (language==='hi'?'सही':'Correct') : expected);
   }
   function advance() {
     if (round+1>=total) { setFinished(true); return; }
-    setRound(round+1); setVerdict(null);setTiles([]);setAnswer('');setRemaining(difficulty==='challenge'?8:15);
+    setRound(round+1); setVerdict(null);setTiles([]);setRemaining(difficulty==='challenge'?8:15);
   }
   async function persist() {
     setWorking(true);setError('');
@@ -192,11 +182,6 @@ function GameSession({ game, difficulty, language, sound, words, sentences, save
         <button className="button primary" disabled={tiles.length!==tokens.length||verdict!==null} onClick={() => grade(tiles.map(index => tokens[index]).join(' '),sentence)}>Check sentence</button></div></>}
     {game==='grammar' && <div className="game-options">{shuffle([sentence,wrongSentence],seed+round).map((option,index) =>
       <button key={index} disabled={verdict!==null} onClick={() => grade(option,sentence)}>{option}</button>)}</div>}
-    {game==='spell' && <form className="study-focus spell-form" onSubmit={event => {event.preventDefault();grade(answer,target!);}}>
-      <SpeakButton text={listenWord ?? ''} lang={language} label="Hear the word"/>
-      {language==='en' && <p lang="hi">Meaning · {word.hi}</p>}
-      <label>Type the word<input value={answer} onChange={event => setAnswer(event.target.value)} disabled={verdict!==null} lang={language}/></label>
-      <button className="button primary" disabled={!answer.trim()||verdict!==null}>Check spelling</button></form>}
     {verdict!==null && <><p className="game-feedback" role="status">{verdict}</p><button className="button primary" onClick={advance}>{round+1>=total?'Finish game':'Next round'}</button></>}
   </>;
 }

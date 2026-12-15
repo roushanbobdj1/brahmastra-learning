@@ -186,9 +186,6 @@
   font: 800 clamp(1rem, 2vw, 1.18rem) var(--heading);
 }
 .practice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.practice-option-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.practice-option-row .practice-option { flex: 1; min-width: 0; }
-.practice-option-row .speak-button { white-space: nowrap; }
 .practice-option {
   position: relative;
   display: grid;
