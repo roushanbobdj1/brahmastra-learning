@@ -1,7 +1,8 @@
 import { UiText } from './learnerLanguage';
 import { playSound } from './appSound';
 import { ChallengeBoard, ChallengeClock } from './ChallengeBoard';
-import { useEffect, useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
+import {useLiveData} from './liveSync';
 import { ArrowLeft, ArrowRight, Check, CircleHelp, ListChecks, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { loadQuiz, submitQuiz } from './api';
 import type { Profile, Quiz, QuizMode, Result } from './types';
@@ -26,13 +27,14 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
   const [reviewError, setReviewError] = useState('');
   const [generateWeekly, setGenerateWeekly] = useState(false);
   const [openDaily, setOpenDaily] = useState(false);
+  const {own,content}=useLiveData();const lastContent=useRef(content);
   useEffect(() => {
     if (!userId) return;
     let current = true;
     studyRpc<typeof history>('study_quiz_history', { weekly }).then(value => { if (current) setHistory(value); })
       .catch(failure => { if (current) setReviewError(message(failure)); });
     return () => { current = false; };
-  }, [userId, weekly, result]);
+  }, [userId, weekly, result,own]);
   async function viewReview(day: string) {
     setReviewError('');
     if (!day) { setReview(null); return; }
@@ -49,6 +51,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     return () => { current = false; };
   }, [ready, userId, period, mode, profile, reload, generateWeekly, openDaily]);
 
+  useEffect(()=>{if(lastContent.current===content)return;lastContent.current=content;if(!weekly&&openDaily&&!quiz&&!working&&error)setReload(v=>v+1);},[content,weekly,openDaily,quiz,working,error]);
   async function finish() {
     if (!quiz) return;
     setWorking(true);

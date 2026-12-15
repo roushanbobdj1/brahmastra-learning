@@ -1,3 +1,4 @@
+import {useRankingLive} from './liveSync';
 import { useUiLanguage } from './learnerLanguage';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Clock3, Crown, Medal, Newspaper, RefreshCw, Sparkles, Star, Trophy } from 'lucide-react';
@@ -17,6 +18,7 @@ function duration(seconds: number) {
 }
 
 export function ChallengeClock({ timing, completed = false, hindi: existingHindi = false }: { timing?: ChallengeTiming | null; completed?: boolean; hindi?: boolean }) {
+  const rankingVersion=useRankingLive();
   const displayLanguage=useUiLanguage();
   const hindi=displayLanguage==='both'?existingHindi:displayLanguage==='hi';
   const [now, setNow] = useState(Date.now);
@@ -77,7 +79,7 @@ export function ChallengeBoard({ kind, refreshKey, onSettings, hindi: existingHi
       .catch(failure => { if (live) setError(message(failure)); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [kind, refreshKey, version, expanded, page]);
+  }, [kind, refreshKey, version, expanded, page,rankingVersion]);
   useEffect(() => {
     const refresh = () => { if (!document.hidden && navigator.onLine) setVersion(v => v + 1); };
     document.addEventListener('visibilitychange', refresh);

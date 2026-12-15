@@ -1,3 +1,4 @@
+import {useLiveData} from './liveSync';
 import { UiText } from './learnerLanguage';
 import { useEffect,useMemo,useState } from 'react';
 import { ArrowRight,BookOpen,Check,ClipboardCheck,Newspaper,RefreshCw,Sparkles,Target,Trophy,X } from 'lucide-react';
@@ -13,6 +14,7 @@ export function DailyMissions({today,practiceDone,navigate}:{today:string;practi
   const [loading,setLoading]=useState(true);
   const [failed,setFailed]=useState(false);
   const [revision,setRevision]=useState(0);
+  const {own,content}=useLiveData();
   useEffect(()=>{
     let live=true;let request=0;
     async function load(){
@@ -24,7 +26,7 @@ export function DailyMissions({today,practiceDone,navigate}:{today:string;practi
     const visible=()=>{if(!document.hidden)void load();};
     void load();document.addEventListener('visibilitychange',visible);window.addEventListener('online',visible);
     return()=>{live=false;document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',visible);};
-  },[today,revision]);
+  },[today,revision,own,content]);
   const newsDone=!!status?.news_ready&&status.news_answered>=10;
   const complete=Number(practiceDone)+Number(!!status?.quiz_done)+Number(newsDone);
   const missions=[

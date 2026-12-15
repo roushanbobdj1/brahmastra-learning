@@ -14,6 +14,7 @@ import { message } from './ui';
 import { StartupLoader } from './StartupLoader';
 import { CartoonMobileTab } from './CartoonMobileTab';
 import { LoginPage } from './LoginPage';
+import {LiveDataProvider,LiveConnection,useLiveData,useLearnerPresence} from './liveSync';
 import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
 
 const NewSetup = lazy(() => import('./NewSetup').then(module => ({ default: module.NewSetup })));
@@ -79,9 +80,9 @@ function SignedIn({ session }: { session: Session }) {
   useEffect(() => { void checkAdmin().then(setAdmin).catch(failure => setError(message(failure))); }, []);
   if (error) return <OfflinePage key={session.user.id} owner={savedOfflineOwner()===session.user.id?session.user.id:guestOwner} standalone onBack={()=>location.reload()}/>;
   if (admin === null) return <StartupLoader message="Checking your account…"/>;
-  if (admin) return <div className="admin-shell"><header className="admin-topbar"><div className="admin-identity"><span className="brand-logo"><Zap size={23}/></span><span><strong>Brahmastra</strong><small>Administration console</small></span></div><div className="admin-account"><span className="admin-role"><ShieldCheck size={15}/> Administrator</span><button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><LogOut size={16}/><UiText text={"Sign out"}/></button></div></header>
-    <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div>;
-  return <Learner session={session}/>;
+  if (admin) return <LiveDataProvider userId={session.user.id} admin={true}><div className="admin-shell"><header className="admin-topbar"><div className="admin-identity"><span className="brand-logo"><Zap size={23}/></span><span><strong>Brahmastra</strong><small>Administration console</small></span></div><div className="admin-account"><LiveConnection/><span className="admin-role"><ShieldCheck size={15}/> Administrator</span><button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><LogOut size={16}/><UiText text={"Sign out"}/></button></div></header>
+    <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div></LiveDataProvider>;
+  return <LiveDataProvider userId={session.user.id} admin={false}><Learner session={session}/></LiveDataProvider>;
 }
 
 function Learner({ session }: { session: Session }) {
@@ -106,13 +107,16 @@ function Learner({ session }: { session: Session }) {
   const lastReload=useRef(0);
   const answerVersion=useRef(0);
   const answersInFlight=useRef(0);
+  const live=useLiveData();
+  const consumedLive=useRef({own:0,content:0});
+  useLearnerPresence(Boolean(plan));
   function trackAnswerActivity(delta:1|-1){answersInFlight.current=Math.max(0,answersInFlight.current+delta);}
-  function reload():Promise<void>{
+  function reload(silent=false):Promise<void>{
     // Share simultaneous automatic reloads; explicit actions always get a fresh read
     // after any outstanding request so successful writes cannot be hidden by stale data.
     const previous=reloadInFlight.current;
-    if(previous)return previous.then(()=>reload());
-    const task=load().finally(()=>{if(reloadInFlight.current===task)reloadInFlight.current=null;});
+    if(previous)return previous.then(()=>reload(silent));
+    const task=load(silent).finally(()=>{if(reloadInFlight.current===task)reloadInFlight.current=null;});
     reloadInFlight.current=task;return task;
   }
   function refreshIfNeeded(){
@@ -123,9 +127,9 @@ function Learner({ session }: { session: Session }) {
     answerVersion.current++;
     setOverview(current=>current?.attempt?.id===attemptId&&!current.attempt.finished?{...current,attempt:{...current.attempt,answers:{...current.attempt.answers,[questionId]:feedback}}}:current);
   }
-  async function load() {
+  async function load(silent=false) {
     const version=answerVersion.current;
-    setError('');
+    if(!silent)setError('');
     try {
       const [journey, profileResult, reminderResult] = await Promise.all([
         loadJourney(userId), supabase!.from('profiles').select('track,goal,timezone').maybeSingle(),
@@ -146,16 +150,21 @@ function Learner({ session }: { session: Session }) {
         }); setHistoryRows(nextHistory);
       } else { setOverview(null); setHistoryRows([]); }
       setDay(dayIn(profileResult.data?.timezone ?? initialProfile.timezone));lastReload.current=Date.now();
-    } catch (failure) { setError(message(failure)); }
+    } catch (failure) { if(!silent)setError(message(failure)); }
     finally { setReady(true); }
   }
   useEffect(() => { void reload(); }, []);
+  // Refresh read-only dashboards only. Never remount an active question or an editor.
+  useEffect(()=>{
+    if(!ready||!plan||!overview?.placed||account||!['home','progress','achievements','leaderboard'].includes(section)||answersInFlight.current>0)return;
+    if(consumedLive.current.own===live.own&&consumedLive.current.content===live.content)return;
+    consumedLive.current={own:live.own,content:live.content};
+    void reload(true);
+  },[live.own,live.content,section,ready,Boolean(plan),overview?.placed,account]);
   useEffect(() => {
     const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'quiz') setQuizMode('daily'); if (next === 'progress' || next === 'home') refreshIfNeeded(); };
-    const onVisible = () => { if (!document.hidden) refreshIfNeeded(); };
-    window.addEventListener('hashchange',onRoute); document.addEventListener('visibilitychange',onVisible);
-    window.addEventListener('online',onVisible);
-    return () => { window.removeEventListener('hashchange',onRoute); document.removeEventListener('visibilitychange',onVisible); window.removeEventListener('online',onVisible); };
+    window.addEventListener('hashchange',onRoute);
+    return () => { window.removeEventListener('hashchange',onRoute); };
   }, []);
   useEffect(() => { if (!mobileMenu) return; const close=(event: KeyboardEvent)=>{if(event.key==='Escape')setMobileMenu(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close); },[mobileMenu]);
   function navigate(next: Section) {
@@ -202,7 +211,7 @@ function Learner({ session }: { session: Session }) {
     </aside>
     <main className="workspace" id="workspace-main" tabIndex={-1}><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{t(navigation.find(item => item.id === section)?.label ?? 'Preferences')}</span></div>
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
-      <button className="account-avatar" onClick={() => setAccount(true)} aria-label={t("Your account")}>{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
+      <div className="learner-live-account"><LiveConnection/><button className="account-avatar" onClick={() => setAccount(true)} aria-label={t("Your account")}>{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></div></header>
       <Suspense fallback={<div className="panel" role="status"><p><UiText text={"Opening your learning activity…"}/></p></div>}>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}

@@ -1,3 +1,4 @@
+import {useRankingLive} from './liveSync';
 import { UiText } from './learnerLanguage';
 import { useEffect, useState } from 'react';
 import { Crown, Flame, Medal, Sparkles, Star, Trophy } from 'lucide-react';
@@ -6,6 +7,7 @@ import { message } from './ui';
 
 type RankEntry = { position: number; name: string; overall: number; weekly: number; streak: number; mine: boolean };
 export function Leaderboard({ opted, settings }: { opted: boolean; settings: () => void }) {
+  const rankingVersion=useRankingLive();
   const [category, setCategory] = useState<'weekly' | 'overall' | 'streak'>('weekly');
   const [data, setData] = useState<{ entries: RankEntry[]; my_rank: number | null } | null>(null);
   const [error, setError] = useState('');
@@ -16,7 +18,7 @@ export function Leaderboard({ opted, settings }: { opted: boolean; settings: () 
       .then(value => { if (live) setData(value); })
       .catch(failure => { if (live) setError(message(failure)); });
     return () => { live = false; };
-  }, [category]);
+  }, [category,rankingVersion]);
   const hours = (seconds: number) => (seconds / 3600).toFixed(2) + ' h';
   const top = data?.entries.slice(0, 3) ?? [];
   const rest = data?.entries.slice(3) ?? [];

@@ -1,3 +1,4 @@
+import {useOnlineLearnerCount} from './liveSync';
 import {Activity,ArrowRight,BookOpen,CalendarDays,CheckCircle2,Clock3,FileText,Layers3,ListChecks,Sparkles,Users} from 'lucide-react';
 import type {Overview} from './adminApi';
 export type StudioTab='overview'|'question'|'practice'|'article'|'automation'|'users';
@@ -15,16 +16,17 @@ function EditionCard({title,edition}:{title:string;edition:Edition|null|undefine
  <div className="console-edition-grid">{[{label:'Quiz questions',value:edition?.quiz,target:10},{label:'Words',value:edition?.words,target:10},{label:'GK & skills topics',value:edition?.knowledge,target:null}].map(x=><div key={x.label}><small>{x.label}</small><strong>{fmt(x.value)}{x.target!==null&&<small> / {x.target}</small>}</strong>{x.target!==null&&typeof x.value==='number'&&<progress aria-label={title+' '+x.label} value={Math.min(x.value,x.target)} max={x.target}/>}</div>)}</div></article>;
 }
 export function AdminDashboardOverview({overview,health,vocabularyCount,open}:{overview:Overview|null;health:StudyHealth|null;vocabularyCount:number|null;open:(tab:StudioTab,filter?:string)=>void}){
+ const online=useOnlineLearnerCount();
  const coverage=overview?.coverage??[], totals=new Map<string,number>();
  for(const c of coverage)totals.set(c.kind,(totals.get(c.kind)??0)+c.total);
  const subjects=[...totals].sort((a,b)=>b[1]-a[1]),highest=Math.max(1,...subjects.map(x=>x[1]));
  const topics=[...coverage].sort((a,b)=>b.total-a.total||a.topic.localeCompare(b.topic));
  const auto=overview?.settings,latest=overview?.runs.find(r=>r.scope==='scheduled'),retry=overview?.runs.find(r=>r.scope==='refill');
- const metrics=[{label:'Enrolled learners',value:health?.students,detail:'Saved learning plans',Icon:Users,tone:'violet'},{label:'Active learners',value:health?.active,detail:'Practice activity · last 7 days',Icon:Activity,tone:'mint'},{label:'Passed study days',value:health?.study_days,detail:'Distinct learner-days with a pass',Icon:CalendarDays,tone:'blue'},{label:'Estimated study hours',value:health?.study_hours,detail:'Estimated from answered questions',Icon:Clock3,tone:'gold'}];
+ const metrics=[{label:'Online learners',value:online,detail:'Unique learners seen in last 2 min · updates every 30s',Icon:Activity,tone:'mint'},{label:'Enrolled learners',value:health?.students,detail:'Saved learning plans',Icon:Users,tone:'violet'},{label:'Active learners',value:health?.active,detail:'Practice activity · last 7 days',Icon:Activity,tone:'mint'},{label:'Passed study days',value:health?.study_days,detail:'Distinct learner-days with a pass',Icon:CalendarDays,tone:'blue'},{label:'Estimated study hours',value:health?.study_hours,detail:'Estimated from answered questions',Icon:Clock3,tone:'gold'}];
  const resources=[{label:'Published quiz questions',value:overview?.questions,Icon:ListChecks,tab:'question' as const},{label:'Published content entries',value:overview?.published,Icon:FileText,tab:'article' as const},{label:'Published vocabulary',value:vocabularyCount,Icon:BookOpen,tab:null},{label:'Drafts awaiting review',value:overview?.drafts,Icon:Layers3,tab:null}];
  return <div className="console-overview">
  <section className="console-metric-section"><div className="console-heading"><div><h2>Learning activity</h2><p>Recorded practice activity, not a live online-user count.</p></div><span className="console-period"><CalendarDays size={14}/> 7-day activity · IST</span></div>
- <div className="console-kpi-grid">{metrics.map(({label,value,detail,Icon,tone})=><article className="console-kpi" key={label}><div><span className={'console-metric-icon tone-'+tone}><Icon size={19}/></span><span>{label}</span></div><strong>{fmt(value)}</strong><small>{detail}</small></article>)}</div></section>
+ <div className="console-kpi-grid">{metrics.map(({label,value,detail,Icon,tone})=><article className={'console-kpi'+(label==='Online learners'?' console-kpi-online':'')} key={label}><div><span className={'console-metric-icon tone-'+tone}><Icon size={19}/></span><span>{label}</span></div><strong>{fmt(value)}</strong><small>{detail}</small></article>)}</div></section>
  <div className="console-two-col">
  <section className="console-panel"><div className="console-heading"><div><h2>Content inventory</h2><p>Published material and review queue.</p></div><Layers3 size={20}/></div><div className="console-resources">{resources.map(({label,value,Icon,tab})=><div key={label}><span className="console-small-icon"><Icon size={17}/></span><span>{label}</span><strong>{fmt(value)}</strong>{tab&&<button className="console-icon-button" type="button" aria-label={'Open '+label} onClick={()=>open(tab)}><ArrowRight size={17}/></button>}</div>)}</div></section>
  <section className="console-panel"><div className="console-heading"><div><h2>Question coverage</h2><p>Published question counts by subject.</p></div><ListChecks size={20}/></div>

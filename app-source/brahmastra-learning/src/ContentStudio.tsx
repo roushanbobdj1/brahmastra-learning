@@ -1,3 +1,4 @@
+import {useLiveData} from './liveSync';
 import { SmartAIControl } from './SmartAIControl';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Archive, Users, Check, ChevronLeft, ChevronRight, Clock, FileText, LayoutDashboard, ListChecks, Plus, Search, Sparkles, RefreshCw, ArrowRight, Layers3, ShieldCheck } from 'lucide-react';
@@ -78,6 +79,10 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const {admin:liveVersion}=useLiveData();
+  const [snapshotLiveVersion,setSnapshotLiveVersion]=useState(0);
+  const safeLiveVersion=tab==='overview'?liveVersion:snapshotLiveVersion;
+  const listLiveVersion=!editor&&!selected.length&&!busy?liveVersion:0;
 
   useEffect(() => {
     let active=true;
@@ -93,10 +98,10 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
       if(a.status==='fulfilled')setHealth(a.value);else{setHealth(null);errors.push('Learning activity');}
       if(b.status==='fulfilled')setOverview(b.value);else{setOverview(null);errors.push('Editorial overview');}
       if(c.status==='fulfilled')setVocabularyCount(c.value);else{setVocabularyCount(null);errors.push('Vocabulary count');}
-      setOverviewErrors(errors);setOverviewLoading(false);setLastSnapshot(new Date().toISOString());
+      setOverviewErrors(errors);setOverviewLoading(false);setLastSnapshot(new Date().toISOString());setSnapshotLiveVersion(safeLiveVersion);
     });
     return()=>{active=false;};
-  },[revision]);
+  },[revision,safeLiveVersion]);
 
   useEffect(() => {
     if (tab === 'automation' || tab === 'users' || tab === 'overview' || tab === 'practice') return;
@@ -107,7 +112,7 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     }).catch(failure => { if (active) { setRows([]); setTotal(0); setError(message(failure)); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [tab, statusFilter, search, page, revision]);
+  }, [tab, statusFilter, search, page, revision,listLiveVersion]);
 
   function changeTab(next: StudioTab, initialStatus='') {
     setTab(next);
@@ -142,11 +147,12 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     <div className="console-body">
     <header className="console-page-head"><div className="console-page-copy"><span className="console-breadcrumb">Administration <ChevronRight size={14}/> {tabs.find(item=>item.id===tab)?.text}</span><h1>{tab==='overview'?'Admin overview':tabs.find(item=>item.id===tab)?.text}</h1><p>{descriptions[tab]}</p></div>
     <div className="console-refresh"><button type="button" className="button outline" disabled={overviewLoading} onClick={()=>refresh(v=>v+1)}><RefreshCw size={16}/>{overviewLoading?'Refreshing…':'Refresh data'}</button><small role="status">{overviewLoading?'Loading snapshot':lastSnapshot?(overviewErrors.length?'Last refresh attempt: ':'Refreshed: ')+timeLabel(lastSnapshot)+' IST':'No snapshot yet'}</small></div></header>
+    {tab!=='overview'&&tab!=='users'&&liveVersion>snapshotLiveVersion&&<div className="console-live-note">New server activity detected. Open Overview or use Refresh data to update the snapshot. Active editor and automation inputs are protected.</div>}
     {overviewErrors.length>0&&<div className="console-load-note" role="alert"><strong>Some overview data is unavailable.</strong> {overviewErrors.join(' · ')}. Unavailable values show dashes. Use Refresh data to retry.</div>}
     {tab==='overview'&&<div className="console-quick-grid" aria-label="Quick actions">{actions.map(({label,detail,Icon,target,filter})=><button type="button" className="console-quick" key={label} onClick={()=>changeTab(target,filter)}><Icon size={21}/><span><strong>{label}</strong><small>{detail}</small></span><ArrowRight size={15}/></button>)}</div>}
     {error && <p className="notice error" role="alert">{error}</p>}
     {notice && <p className="notice studio-success" role="status">{notice}</p>}
-    {tab === 'practice' ? <PracticeBankAdmin/> : tab === 'overview' ? <AdminDashboardOverview overview={overview} health={health} vocabularyCount={vocabularyCount} open={changeTab}/> : tab === 'users' ? <UsersPanel /> : tab === 'automation' ? <>
+    {tab === 'practice' ? <PracticeBankAdmin/> : tab === 'overview' ? <AdminDashboardOverview overview={overview} health={health} vocabularyCount={vocabularyCount} open={changeTab}/> : tab === 'users' ? <UsersPanel revision={revision+liveVersion}/> : tab === 'automation' ? <>
       {overview && <Automation key={JSON.stringify(overview.settings)} overview={overview} refresh={() => refresh(value => value + 1)} />}
       <SmartAIControl/>
       <GeminiUsage/>
@@ -380,7 +386,7 @@ function AdaptiveRun({ result, startedAt }: { result: AdaptiveResult; startedAt:
   </section>;
 }
 
-function UsersPanel() {
+function UsersPanel({revision}:{revision:number}) {
   const [list, setList] = useState<UserList | null>(null);
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
@@ -391,7 +397,7 @@ function UsersPanel() {
     getUsers(page, search).then(result => { if (active) { setList(result); setError(''); } })
       .catch(failure => { if (active) setError(message(failure)); });
     return () => { active = false; };
-  }, [page, search]);
+  }, [page, search,revision]);
   return <section className="studio-panel">
     <div className="studio-heading"><div><h2>Users & admins</h2><p>Accounts and learning activity. Only approved admins can open this view.</p></div>
       <strong>{list?.admins ?? '—'} admins · {list?.total ?? '—'} users</strong></div>

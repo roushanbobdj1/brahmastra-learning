@@ -1,6 +1,7 @@
 import { UiText, useUiLanguage } from './learnerLanguage';
 import { playSound } from './appSound';
-import { useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
+import {useLiveData} from './liveSync';
 import { ChallengeBoard, ChallengeClock, type ChallengeTiming } from './ChallengeBoard';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, CloudSun, ExternalLink, Newspaper, RefreshCw, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { studyRpc } from './study';
@@ -46,12 +47,14 @@ export function CurrentAffairs({ onSettings }: { onSettings: () => void }) {
   const [error,setError]=useState('');
   const [index,setIndex]=useState(0);
   const [opening,setOpening]=useState(false);
+  const {content}=useLiveData();const lastContent=useRef(content);
   async function refresh() {
     setError(''); setOpening(true);
     try { const updated=await studyRpc<Edition>('get_current_affairs'); setEdition(updated); setIndex(Math.max(0,updated.questions.findIndex(q=>q.selected===undefined))); }
     catch (failure) { setError(message(failure)); }
     finally { setOpening(false); }
   }
+  useEffect(()=>{if(lastContent.current===content)return;if(opening||busy!==null)return;lastContent.current=content;if(edition?.status==='preparing')void refresh();},[content,opening,busy,edition?.status]);
   async function answer(question:Question,selected:number) {
     if (!edition || question.selected!==undefined || busy!==null || opening) return;
     setBusy(question.id); setError('');

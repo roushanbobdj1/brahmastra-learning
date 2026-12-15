@@ -1,3 +1,4 @@
+import {useLiveData} from './liveSync';
 import { UiText } from './learnerLanguage';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardCheck, Flame, Gamepad2, Lightbulb, LockKeyhole, PenLine, RefreshCw, Sparkles, Star, Target, Trophy } from 'lucide-react';
@@ -28,6 +29,7 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
 }) {
   const [extra, setExtra] = useState<Extra | null>(null);
   const [refresh, setRefresh] = useState(0);
+  const {own,content}=useLiveData();
   useEffect(() => {
     let active = true;
     async function load() {
@@ -57,7 +59,7 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
     const onVisible = () => { if (!document.hidden) void load(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { active = false; document.removeEventListener('visibilitychange', onVisible); };
-  }, [refresh, overview.step]);
+  }, [refresh, overview.step,own,content]);
 
   const completed = overview.step > 150;
   const assignedTotal = 151 - assignedStart;

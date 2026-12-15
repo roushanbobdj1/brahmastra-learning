@@ -1,3 +1,4 @@
+import {useLiveData} from './liveSync';
 import { UiText } from './learnerLanguage';
 import { useEffect,useState } from 'react';
 import { ArrowRight,BookOpen,Check,ClipboardCheck,Flame,LockKeyhole,Medal,Newspaper,PenLine,RefreshCw,Sparkles,Star,Target,Trophy } from 'lucide-react';
@@ -47,8 +48,9 @@ const badges=[
  {key:'revision',goal:10,title:'Comeback kid',desc:'Review 10 different mistakes',icon:RefreshCw,tone:'mint'},
 ] as const;
 export function Achievements(){
+ const {own}=useLiveData();
  const [counts,setCounts]=useState<Counts|null>(null),[error,setError]=useState(''),[version,setVersion]=useState(0);
- useEffect(()=>{let live=true;setError('');setCounts(null);studyRpc<Counts>('study_achievement_counts').then(x=>{if(live)setCounts(x);}).catch(e=>{if(live)setError(message(e));});return()=>{live=false;};},[version]);
+ useEffect(()=>{let live=true;setError('');studyRpc<Counts>('study_achievement_counts').then(x=>{if(live)setCounts(x);}).catch(e=>{if(live)setError(message(e));});return()=>{live=false;};},[version,own]);
  const earned=counts?badges.filter(b=>counts[b.key]>=b.goal).length:null;
  return <div className="learning-extras"><header className="extra-hero extra-gold"><div><span className="extra-kicker"><Sparkles size={16}/> <UiText text={"CELEBRATE YOUR LEARNING"}/></span><h1><UiText text={"Achievement collection"}/></h1><p><UiText text={"Earn colourful badges by practising, revising and improving. Your achievements are personal, not leaderboard points."}/></p></div><span className="extra-mascot"><Trophy size={42}/></span></header><section className="panel extra-panel"><div className="extra-head"><div><h2>{<UiText text={earned===null?'Your badges':earned+' / '+badges.length+' badges earned'}/>}</h2><p><UiText text={"Every milestone matters."}/></p></div><button className="button outline compact" onClick={()=>setVersion(v=>v+1)}><RefreshCw size={17}/> <UiText text={"Refresh"}/></button></div>{error&&<p role="alert" className="inline-error">{error}</p>}{counts&&<><progress value={earned??0} max={badges.length} aria-label="Achievements earned"/><div className="achievement-grid">{badges.map(b=>{const count=counts[b.key],done=count>=b.goal,Icon=b.icon;return <article key={b.title} className={'achievement '+b.tone+(done?' earned':' locked')}><div className="achievement-icon"><Icon size={33} strokeWidth={2.5}/><span>{done?<Medal size={17}/>:<LockKeyhole size={15}/>}</span></div><h3><UiText text={b.title}/></h3><p><UiText text={b.desc}/></p><progress value={Math.min(count,b.goal)} max={b.goal} aria-label={b.title+' progress'}/><strong>{<UiText text={done?'Earned':count+'/'+b.goal}/>}</strong></article>;})}</div></>}<small><UiText text={"Badges reflect current saved progress. Revision badges count marked reviews, not verified test scores."}/></small></section></div>;
 }

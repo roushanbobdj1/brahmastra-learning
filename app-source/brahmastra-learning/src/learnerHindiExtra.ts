@@ -434,5 +434,8 @@ export const hindiExtra:Record<string,string>={
   "questions · 80% to pass": "प्रश्न · पास होने के लिए 80%",
   "steps earned": "चरण पूरे",
   "Daily practice steps passed": "आज पूरे हुए अभ्यास चरण",
-  "Assigned steps passed": "पूरे हुए निर्धारित चरण"
+  "Assigned steps passed": "पूरे हुए निर्धारित चरण",
+  "Live connection": "लाइव कनेक्शन",
+  "Connecting": "कनेक्ट हो रहा है",
+  "Reconnecting": "दोबारा कनेक्ट हो रहा है"
 };
