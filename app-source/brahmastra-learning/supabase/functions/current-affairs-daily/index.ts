@@ -52,7 +52,11 @@ Deno.serve(async request => {
     const response=await routedGeminiFetch('current-affairs-daily',model,
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(90000),
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:8192,temperature:0.35}}),
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',
+          responseJsonSchema:{type:'object',properties:{questions:{type:'array',minItems:10,maxItems:10,items:{type:'object',
+            properties:{evidence:{type:'integer'},en:{type:'object',properties:{question:{type:'string'},options:{type:'array',items:{type:'string'}},explanation:{type:'string'}},required:['question','options','explanation']},
+              hi:{type:'object',properties:{question:{type:'string'},options:{type:'array',items:{type:'string'}},explanation:{type:'string'}},required:['question','options','explanation']},answer:{type:'integer'}},required:['evidence','en','hi','answer']}}},required:['questions']},
+          maxOutputTokens:8192,temperature:0.2}}),
       });
     if (!response.ok) throw new Error(`gemini_http_${response.status}`);
     const result=await response.json();

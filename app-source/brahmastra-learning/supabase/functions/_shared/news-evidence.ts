@@ -49,7 +49,9 @@ export async function fetchNewsEvidence(day: string,fetcher: typeof fetch=fetch)
     return parseNewsFeed(await response.text(),day,publisher);
   }));
   const seen=new Set<string>();
-  return results.flatMap(r=>r.status==='fulfilled' ? r.value : []).filter(item=>{
+  const groups=results.map(r=>r.status==='fulfilled' ? r.value : []);
+  const mixed=Array.from({length:8},(_,index)=>groups.flatMap(group=>group[index] ? [group[index]] : [])).flat();
+  return mixed.filter(item=>{
     if (seen.has(item.url)) return false; seen.add(item.url); return true;
-  }).slice(0,48);
+  }).slice(0,30);
 }
