@@ -1,14 +1,17 @@
 /* Mobile-only floating dock; no raster assets, libraries or network requests. */
 @media (max-width:800px){
- .shell{--cartoon-dock-height:88px;--cartoon-dock-gap:8px;--cartoon-dock-bottom:calc(env(safe-area-inset-bottom,0px) + var(--cartoon-dock-gap));--cartoon-dock-surface:#fffdfd;--cartoon-dock-border:#e9e2f3;--cartoon-dock-muted:#655a78;--cartoon-dock-ink:#34274d}
- .shell .sidebar{inset:auto max(8px,env(safe-area-inset-right,0px)) var(--cartoon-dock-bottom) max(8px,env(safe-area-inset-left,0px));width:auto;min-height:var(--cartoon-dock-height);padding:5px;display:flex;justify-content:center;background:var(--cartoon-dock-surface);border:1px solid var(--cartoon-dock-border);border-radius:25px;box-shadow:0 10px 28px #2c1c5728,0 -3px 20px #33246d0c;overflow:visible}
+ .shell{--cartoon-dock-height:88px;--cartoon-dock-gap:8px;--cartoon-dock-bottom:calc(env(safe-area-inset-bottom,0px) + var(--cartoon-dock-gap));--cartoon-dock-tint:238,233,255;--cartoon-dock-selected:213,198,251;--cartoon-dock-shade:48,35,98;--cartoon-dock-accent:var(--theme-button,#6544e3);--cartoon-dock-surface:rgba(var(--cartoon-dock-tint),.82);--cartoon-dock-menu:rgba(var(--cartoon-dock-tint),.96);--cartoon-dock-border:rgba(var(--cartoon-dock-shade),.16);--cartoon-dock-muted:var(--theme-dark,#493479);--cartoon-dock-ink:var(--theme-dark,#34274d)}
+ /* Setup's saved theme, not the phone's dark/light preference, controls the dock. */
+ .shell[data-theme="ocean"]{--cartoon-dock-tint:225,240,251;--cartoon-dock-selected:185,219,243;--cartoon-dock-shade:18,56,85}
+ .shell[data-theme="sunset"]{--cartoon-dock-tint:255,231,228;--cartoon-dock-selected:255,201,194;--cartoon-dock-shade:89,35,61}
+ .shell[data-theme="forest"]{--cartoon-dock-tint:227,242,230;--cartoon-dock-selected:190,227,204;--cartoon-dock-shade:20,59,49}
+ .shell .sidebar{inset:auto max(8px,env(safe-area-inset-right,0px)) var(--cartoon-dock-bottom) max(8px,env(safe-area-inset-left,0px));width:auto;min-height:var(--cartoon-dock-height);padding:5px;display:flex;justify-content:center;background:transparent;border:1px solid var(--cartoon-dock-border);border-radius:25px;box-shadow:0 10px 28px rgba(var(--cartoon-dock-shade),.17),0 -3px 20px rgba(var(--cartoon-dock-shade),.05);overflow:visible;color-scheme:light}
+ /* Keep the blur on a pseudo-element: filtering the fixed sidebar itself
+    would change the containing block of its fixed More menu and backdrop. */
+ .shell .sidebar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0;pointer-events:none;background:var(--cartoon-dock-surface);-webkit-backdrop-filter:blur(14px) saturate(1.18);backdrop-filter:blur(14px) saturate(1.18)}
  .shell .sidebar .cartoon-navigation{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;align-items:stretch;isolation:isolate}
- .shell .cartoon-tab{--cartoon-accent:#6545bd;--cartoon-wash:#efe7ff;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;width:100%;min-width:0;min-height:76px;padding:1px 0 4px;background:transparent;border:1px solid transparent;border-radius:19px;color:var(--cartoon-dock-muted);font-size:.68rem;font-weight:750;line-height:1.2;isolation:isolate;touch-action:manipulation;transition:background .2s,color .2s,transform .15s,border-color .2s}
- .shell .cartoon-tab--practice{--cartoon-accent:#177452;--cartoon-wash:#e0f9ed}
- .shell .cartoon-tab--current-affairs{--cartoon-accent:#1e649e;--cartoon-wash:#e2f3ff}
- .shell .cartoon-tab--quiz{--cartoon-accent:#90600f;--cartoon-wash:#fff2d0}
- .shell .cartoon-tab--more{--cartoon-accent:#944b95;--cartoon-wash:#fceafa}
- .shell .cartoon-tab.active{color:var(--cartoon-accent);background:var(--cartoon-wash);border-color:color-mix(in srgb,var(--cartoon-accent) 13%,transparent)}
+ .shell .cartoon-tab{--cartoon-accent:var(--cartoon-dock-accent);--cartoon-wash:rgba(var(--cartoon-dock-selected),.78);position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;width:100%;min-width:0;min-height:76px;padding:1px 0 4px;background:transparent;border:1px solid transparent;border-radius:19px;color:var(--cartoon-dock-muted);font-size:.68rem;font-weight:750;line-height:1.2;isolation:isolate;touch-action:manipulation;transition:background .2s,color .2s,transform .15s,border-color .2s}
+ .shell .cartoon-tab.active{color:var(--cartoon-accent);background:var(--cartoon-wash);border-color:rgba(var(--cartoon-dock-shade),.13);box-shadow:inset 0 1px 0 #ffffff9c,0 3px 10px rgba(var(--cartoon-dock-shade),.08)}
  .shell .cartoon-tab::after{content:"";position:absolute;inset:2px;border-radius:inherit;opacity:0;border:2px solid var(--cartoon-accent);pointer-events:none;z-index:-1}
  .shell .cartoon-tab:active{transform:scale(.94)}
  .shell .cartoon-tab:focus-visible{outline:3px solid var(--cartoon-accent);outline-offset:2px;z-index:4}
@@ -32,9 +35,12 @@
  .cartoon-tab.active .cartoon-news,.cartoon-replay .cartoon-news{animation:cartoon-nav-news .65s ease-out both}
  .cartoon-tab.active .cartoon-trophy,.cartoon-replay .cartoon-trophy{animation:cartoon-nav-trophy .68s cubic-bezier(.18,.8,.28,1) both}
  .cartoon-tab.active .cartoon-blocks,.cartoon-replay .cartoon-blocks{animation:cartoon-nav-blocks .65s cubic-bezier(.18,.8,.25,1) both}
- .shell .mobile-more{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 8px);max-height:calc(100dvh - var(--cartoon-dock-bottom) - var(--cartoon-dock-height) - max(20px,env(safe-area-inset-top,0px)));overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--cartoon-dock-border);border-radius:24px;background:var(--cartoon-dock-surface);color:var(--cartoon-dock-ink);animation:cartoon-menu-rise .25s ease-out both}
+ .shell .mobile-more{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 8px);max-height:calc(100dvh - var(--cartoon-dock-bottom) - var(--cartoon-dock-height) - max(20px,env(safe-area-inset-top,0px)));overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--cartoon-dock-border);border-radius:24px;background:var(--cartoon-dock-menu);color:var(--cartoon-dock-ink);-webkit-backdrop-filter:blur(14px) saturate(1.12);backdrop-filter:blur(14px) saturate(1.12);animation:cartoon-menu-rise .25s ease-out both}
+ .shell .mobile-menu-shade{background:rgba(var(--cartoon-dock-shade),.24)}
  .shell .mobile-more>button{color:var(--cartoon-dock-ink)}
- .shell .mobile-more-heading{position:sticky;top:-12px;background:var(--cartoon-dock-surface);z-index:1}
+ .shell .mobile-more>button:hover,.shell .mobile-more>button[aria-current=page]{background:rgba(var(--cartoon-dock-selected),.78)}
+ .shell .mobile-more>button svg:first-child{color:var(--cartoon-dock-accent)}
+ .shell .mobile-more-heading{position:sticky;top:-12px;background:rgb(var(--cartoon-dock-tint));z-index:1}
  .shell .container{padding-bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 22px)}
  .shell .toast{bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 12px)}
 }
@@ -43,16 +49,6 @@
  .shell .sidebar{padding:3px;border-radius:21px}
  .shell .sidebar .cartoon-navigation{gap:1px}
  .shell .cartoon-tab{min-height:72px;font-size:.61rem;border-radius:15px}
-}
-@media (max-width:800px) and (prefers-color-scheme:dark){
- .shell{--cartoon-dock-surface:#252037;--cartoon-dock-border:#493b60;--cartoon-dock-muted:#ded5ee;--cartoon-dock-ink:#f5ecff}
- .shell .cartoon-tab{--cartoon-accent:#e2cfff;--cartoon-wash:#453363}
- .shell .cartoon-tab--practice{--cartoon-accent:#99efc8;--cartoon-wash:#214b3e}
- .shell .cartoon-tab--current-affairs{--cartoon-accent:#a8ddff;--cartoon-wash:#233f59}
- .shell .cartoon-tab--quiz{--cartoon-accent:#ffe39c;--cartoon-wash:#52401e}
- .shell .cartoon-tab--more{--cartoon-accent:#ffc7e9;--cartoon-wash:#50304c}
- .shell .mobile-more>button:hover,.shell .mobile-more>button[aria-current=page]{background:#453363}
- .shell .mobile-more>button svg:first-child{color:#d4baff}
 }
 @keyframes cartoon-nav-hop{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-6px) rotate(-6deg) scale(1.02)}48%{transform:translateY(1px) rotate(4deg) scale(1.06,.93)}72%{transform:translateY(-2px) rotate(-2deg)}}
 @keyframes cartoon-nav-stars{0%{opacity:0;transform:scale(.55)}27%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
