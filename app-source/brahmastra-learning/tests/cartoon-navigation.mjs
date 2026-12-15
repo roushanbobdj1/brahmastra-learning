@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const load=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+const [app,nav,css,main]=await Promise.all(['src/App.tsx','src/CartoonMobileTab.tsx','src/cartoon-navigation.css','src/main.tsx'].map(load));
+assert.match(app,/mobilePrimary: Section\[\] = \['home', 'practice', 'current-affairs', 'quiz'\]/);
+assert.match(app,/className="desktop-nav"/);
+assert.match(app,/kind="more".*active=/);
+assert.match(app,/controls="mobile-more-menu"/);
+assert.match(app,/navigation\.filter\(item => !mobilePrimary\.includes\(item\.id\)\)/);
+for(const key of ['home','practice','current-affairs','quiz'])assert.ok(nav.includes("case '"+key+"'"));
+for(const cls of ['cartoon-door','cartoon-page','cartoon-pencil','cartoon-continents','cartoon-trophy','cartoon-blocks'])assert.ok(css.includes(cls));
+assert.match(nav,/aria-current=\{current/);assert.match(nav,/aria-expanded=\{expanded/);assert.match(nav,/aria-hidden="true"/);
+assert.match(nav,/data-sound="off"/);assert.match(nav,/playSound\('nav'\)/);
+assert.match(css,/max-width:800px/);assert.match(css,/max-width:360px/);
+assert.match(css,/safe-area-inset-bottom/);assert.match(css,/prefers-reduced-motion/);assert.match(css,/prefers-color-scheme:dark/);
+assert.match(css,/\.shell \.container\{padding-bottom:calc\(var\(--cartoon-dock-bottom\)/);
+assert.match(css,/overflow-y:auto/);assert.match(main,/import '\.\/cartoon-navigation\.css'/);
+console.log('PASS cartoon navigation structure: original routes, more menu, SVG characters, safe areas, accessibility and shared sound.');
