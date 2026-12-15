@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X, Newspaper, CloudDownload } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X, Newspaper, CloudDownload, Mic, RotateCcw, Medal } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
@@ -24,6 +24,9 @@ const WritingPractice = lazy(() => import('./WritingPractice').then(module => ({
 const Leaderboard = lazy(() => import('./Leaderboard').then(module => ({ default: module.Leaderboard })));
 const ProgressPage = lazy(() => import('./ProgressPage').then(module => ({ default: module.ProgressPage })));
 const OfflinePage = lazy(() => import('./OfflinePage').then(module => ({ default: module.OfflinePage })));
+const SpeakingLab = lazy(() => import('./SpeakingLab').then(module => ({default:module.SpeakingLab})));
+const MistakeCenter = lazy(() => import('./LearningExtras').then(module => ({default:module.MistakeCenter})));
+const Achievements = lazy(() => import('./LearningExtras').then(module => ({default:module.Achievements})));
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
@@ -33,6 +36,9 @@ const navigation = [
   { id: 'knowledge', label: 'GK & Skills', icon: Lightbulb },
   { id: 'words', label: 'Daily Words', icon: Sparkles },
   { id: 'writing', label: 'Application Writing', icon: PenLine },
+  { id: 'speaking', label: 'Speaking Lab', icon: Mic },
+  { id: 'revision', label: 'Mistake Center', icon: RotateCcw },
+  { id: 'achievements', label: 'Achievements', icon: Medal },
   { id: 'games', label: 'Games', icon: Gamepad2 },
   { id: 'progress', label: 'Progress', icon: Trophy },
   { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
@@ -178,6 +184,9 @@ function Learner({ session }: { session: Session }) {
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <WordCourse/>}
       {section === 'writing' && <WritingPractice userId={userId}/>}
+      {section === 'speaking' && <SpeakingLab/>}
+      {section === 'revision' && <MistakeCenter/>}
+      {section === 'achievements' && <Achievements/>}
       {section === 'games' && <Games plan={{...plan,start_level:overview.level === 'Complete' ? 'Master' : overview.level as Level}} words={vocabulary}/>}
       {section === 'leaderboard' && <Leaderboard opted={plan.leaderboard} settings={() => navigate('setup')}/>}
       {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}

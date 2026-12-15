@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import { geminiFetch } from './gemini-usage.ts';
 
 const env = (name: string) => Deno.env.get(name) || '';
-const accountFor = (feature: string) => ['current-affairs-daily','editorial-ai','application-writing','practice-review'].includes(feature) ? 'learning' : 'content';
+const accountFor = (feature: string) => ['current-affairs-daily','editorial-ai','application-writing','practice-review','speaking-coach'].includes(feature) ? 'learning' : 'content';
 const keyFor = (feature: string) => accountFor(feature)==='learning'
   ? env('GEMINI_LEARNING_API_KEY') || env('GEMINI_VOICE_API_KEY')
   : env('GEMINI_QUESTION_API_KEY') || env('GEMINI_API_KEY');
@@ -11,14 +11,14 @@ export const hasGeminiKey = (feature = '') => Boolean(keyFor(feature));
 const client = () => createClient(env('SUPABASE_URL'),env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false}});
 const limited = (reason: string, retryAt?: string) => Response.json({error:reason,retryAt}, {status:429});
 
-export async function routedGeminiFetch(feature: string, model: string, url: string, init: RequestInit) {
+export async function routedGeminiFetch(feature: string, model: string, url: string, init: RequestInit, audioEstimate?: number) {
   const account=accountFor(feature),key=keyFor(feature);
   if (!key) return Response.json({error:'Gemini workload key is unavailable'}, {status:503});
   // Do not infer different project quotas from different keys or accounts.
   // No quota-driven key rotation or model hopping.
   const pool=env('GEMINI_SEPARATE_PROJECTS_CONFIRMED')==='true' ? account : 'shared';
   const priority=['application-writing','current-affairs-daily'].includes(feature);
-  const estimated=typeof init.body==='string' ? new TextEncoder().encode(init.body).length+1024 : 4096;
+  const estimated=feature==='speaking-coach'&&Number.isSafeInteger(audioEstimate)&&audioEstimate!>0 ? Math.max(4000,audioEstimate!) : typeof init.body==='string' ? new TextEncoder().encode(init.body).length+1024 : 4096;
   const db=client();
   let reservation;
   try {
