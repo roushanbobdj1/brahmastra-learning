@@ -39,6 +39,10 @@ async function fixtureContext(width,height){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
+  let activeOverview=structuredClone(overview);
+  const practiceItems=[{id:'perf-a',type:'mcq',language:'en',prompt:'Choose the verb for this practice',options:['go','book','sun','table']},{id:'perf-b',type:'mcq',language:'en',prompt:'Choose another verb',options:['run','book','sun','table']}];
+  let newsAnswers={};
+  const newsQuestions=Array.from({length:10},(_,i)=>({id:i+1,en:{question:'Sample news '+(i+1),options:['A','B','C','D']},hi:{question:'Sample news '+(i+1),options:['A','B','C','D']},sourceUrl:'https://example.test',sourceTitle:'Fixture',sourcePublishedOn:today}));
   await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
   await context.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
@@ -56,7 +60,11 @@ async function fixtureContext(width,height){
     else if(key==='reminders')payload=[{enabled:false,local_time:'19:30',weekdays:[0,1,2,3,4,5,6],timezone:'Asia/Kolkata'}];
     else if(key==='word_reviews')payload=[];
     else if(key==='vocabulary')payload=vocabulary;
-    else if(key==='practice_overview')payload=overview;
+    else if(key==='practice_overview')payload=activeOverview;
+    else if(key==='begin_practice'){activeOverview={...activeOverview,attempt:{id:'test-practice',step:2,items:practiceItems,answers:{},score:null,passed:null,finished:false}};payload=activeOverview;}
+    else if(key==='answer_practice'){const args=req.postDataJSON();payload={correct:true,solution:'go',explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
+    else if(key==='get_current_affairs')payload={day:today,status:'ready',questions:newsQuestions.map(q=>newsAnswers[q.id]??q),timing:{startedAt:new Date().toISOString(),finishedAt:null}};
+    else if(key==='answer_current_affair_delta'){const args=req.postDataJSON(),q=newsQuestions[args.question_id-1];newsAnswers[q.id]??={...q,answer:0,selected:args.selected_option,explanationEn:'Server graded news.',explanationHi:'Server graded news.'};payload={day:today,question:newsAnswers[q.id],answered_count:Object.keys(newsAnswers).length,timing:{startedAt:new Date().toISOString(),finishedAt:Object.keys(newsAnswers).length===10?new Date().toISOString():null}};}
     else if(key==='practice_history')payload=[{day:today,step:1,score:18,total:20,passed:true,attempt:1}];
     else if(key==='study_daily_missions')payload={day:today,quiz_done:true,quiz_ready:true,news_ready:true,news_answered:4};
     else if(key==='study_revision_items')payload=[{key:'a'.repeat(32),source:'quiz',day:'2026-12-15',prompt:'Choose the verb',language:'en',options:['go','book','sun','table'],solution:'go',explanation:'Go is a verb.',tip:'',reviewed}];
@@ -143,6 +151,27 @@ try{
     await waitVisible(page.getByText('News Champion',{exact:true}));
     await fit(page,'News board '+width);
     assert(!requested.includes('get_daily_quiz')&&!requested.includes('get_current_affairs'),'Leaderboard viewing must not start a timer');
+    const boardsBefore=requested.filter(k=>k==='get_challenge_leaderboard_page').length;
+    await page.getByRole('button',{name:'English',exact:true}).click();
+    await page.getByRole('button',{name:'Start / resume'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Sample news 1'}));
+    await page.locator('.current-options button').first().click();
+    await waitVisible(page.getByText('Server graded news.',{exact:true}));
+    assert.equal(requested.filter(k=>k==='get_challenge_leaderboard_page').length,boardsBefore,'Incomplete news answer never reranks entire board');
+    assert.equal(requested.filter(k=>k==='get_current_affairs').length,1,'News answer uses delta rather than reloading entire edition');
+    await page.goto(base+'/#practice');
+    await waitVisible(page.getByRole('button',{name:'Start questions'}));
+    await page.getByRole('button',{name:'Start questions'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Choose the verb for this practice'}));
+    const overviewBefore=requested.filter(k=>k==='practice_overview').length;
+    const historyBefore=requested.filter(k=>k==='practice_history').length;
+    await page.getByRole('radio',{name:/go/}).check();
+    await page.getByRole('button',{name:'Check answer'}).click();
+    await waitVisible(page.getByText('Server graded answer.',{exact:true}));
+    assert.equal(requested.filter(k=>k==='practice_overview').length,overviewBefore,'Answer must not reload practice overview');
+    assert.equal(requested.filter(k=>k==='practice_history').length,historyBefore,'Answer must not reload history');
+    await page.getByRole('button',{name:'Next question'}).click();
+    await waitVisible(page.getByRole('heading',{name:'Choose another verb'}));
     await page.goto(base+'/#revision');
     await waitVisible(page.getByRole('heading',{name:'Mistake Revision Center'}));
     await waitVisible(page.getByText('Choose the verb',{exact:true}));

@@ -9,6 +9,7 @@ type Question = { id:number; en:{question:string;options:string[]}; hi:{question
   answer?:number; selected?:number; explanationEn?:string; explanationHi?:string;
   sourceUrl:string; sourceTitle:string; sourcePublishedOn:string };
 type Edition = { day:string; status:'ready'|'preparing'; questions:Question[]; timing?:ChallengeTiming|null };
+type AnswerDelta={day:string;question:Question;answered_count:number;timing?:ChallengeTiming|null};
 
 function NewsBuddy({ mood='happy' }: { mood?: 'happy'|'thinking'|'wow' }) {
   return <svg className={`news-buddy news-buddy-${mood}`} viewBox="0 0 188 196" fill="none" role="img" aria-label="Smiling cartoon newspaper mascot">
@@ -49,11 +50,16 @@ export function CurrentAffairs({ onSettings }: { onSettings: () => void }) {
     finally { setOpening(false); }
   }
   async function answer(question:Question,selected:number) {
-    if (!edition || question.selected!==undefined || busy!==null) return;
+    if (!edition || question.selected!==undefined || busy!==null || opening) return;
     setBusy(question.id); setError('');
     try {
-      const updated = await studyRpc<Edition>('answer_current_affair_for_day',{edition_day:edition.day,question_id:question.id,selected_option:selected});
+      const delta=await studyRpc<AnswerDelta>('answer_current_affair_delta',{edition_day:edition.day,question_id:question.id,selected_option:selected});
+      let updated:Edition={...edition,timing:delta.timing,questions:edition.questions.map(q=>q.id===delta.question.id?delta.question:q)};
+      // Keep the server-confirmed answer even if a second device changed other answers.
       setEdition(updated);
+      if(updated.questions.filter(q=>q.selected!==undefined).length!==delta.answered_count){
+        updated=await studyRpc<Edition>('get_current_affairs');setEdition(updated);
+      }
       const graded = updated.questions.find(item => item.id === question.id);
       if (graded?.answer !== undefined && graded.selected !== undefined) {
         playSound(updated.questions.length === 10 && updated.questions.every(item => item.selected !== undefined) ? 'finish' : graded.selected === graded.answer ? 'correct' : 'wrong');
@@ -103,7 +109,7 @@ export function CurrentAffairs({ onSettings }: { onSettings: () => void }) {
           <div className="current-question-top"><span className="current-question-sticker"><Newspaper size={18}/>{language==='hi'?'खबर चुनौती':'NEWS CHALLENGE'}</span><span>{String(index+1).padStart(2,'0')} / 10</span></div>
           <h2>{current[language].question}</h2>
           <div className="current-options">{current[language].options.map((option,i)=><button key={i}
-            disabled={busy!==null || current.selected!==undefined} onClick={()=>void answer(current,i)}
+            disabled={opening || busy!==null || current.selected!==undefined} onClick={()=>void answer(current,i)}
             className={current.answer===i?'correct':current.selected===i?'incorrect':''}>
             <span className="current-option-letter">{String.fromCharCode(65+i)}</span><span className="current-option-text">{option}</span>
             {current.selected!==undefined && current.answer===i && <Check size={20} strokeWidth={3}/>}

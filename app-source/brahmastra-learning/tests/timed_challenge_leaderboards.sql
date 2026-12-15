@@ -16,9 +16,14 @@ begin
  second_open:=public.get_current_affairs();
  if first_open#>>'{timing,startedAt}' is null or first_open#>>'{timing,startedAt}' is distinct from second_open#>>'{timing,startedAt}' then raise exception 'Timer missing or reset on reopen'; end if;
  if first_open#>'{questions,0,answer}' is not null then raise exception 'Answer leaked before selection'; end if;
+ if has_function_privilege('anon','public.answer_current_affair_delta(date,integer,integer)','execute') then raise exception 'Anonymous delta access';end if;
+ begin perform public.answer_current_affair_delta(today-1,1,0);raise exception 'Stale day accepted';exception when raise_exception then if sqlerrm='Stale day accepted' then raise;end if;end;
  for i in 1..10 loop
-   result:=public.answer_current_affair_for_day(today,i,case when i<=9 then 0 else 1 end);
+   result:=public.answer_current_affair_delta(today,i,case when i<=9 then 0 else 1 end);
+   if result ? 'questions' or (result->>'answered_count')::integer<>i or (result#>>'{question,id}')::integer<>i then raise exception 'Delta response is incorrect';end if;
  end loop;
+ result:=public.answer_current_affair_delta(today,10,0);
+ if result#>>'{question,selected}'<>'1' or result->>'answered_count'<>'10' then raise exception 'Retry changed first answer';end if;
  if result#>>'{timing,finishedAt}' is null then raise exception 'Completion timer missing'; end if;
  if (select score from learning_private.timed_challenge_attempts where user_id=auth.uid() and day=today and kind='current_affairs') is distinct from 9 then raise exception 'Server score incorrect'; end if;
  insert into learning_private.timed_challenge_attempts(user_id,kind,day,started_at,finished_at,score,total) values
