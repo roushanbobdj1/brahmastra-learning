@@ -1,105 +1,321 @@
-import { useState } from 'react';
-import { BookOpen, Feather, Mail, PencilLine, Search, Sparkles, Star } from 'lucide-react';
-import { writingCategories, writingGuides, writingOpenings, writingTopics, type WritingLanguage } from './writingTopics';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardCheck, Copy, FilePenLine, Lock } from 'lucide-react';
+import {
+  applicationCount, applicationLesson, maximumDraftLength, passScore, rubric, rubricKeys,
+  type ApplicationLanguage, type ApplicationResult,
+} from '../supabase/functions/_shared/application-course';
+import { supabase } from './api';
 import './writing-practice.css';
 
 const copy = {
   en: {
-    title: 'Letter & Application Practice', intro: 'Pick a situation, follow the format and write your own draft.',
-    language: 'Writing language', category: 'Category', all: 'All formats', search: 'Find a topic', format: 'Format',
-    tips: 'Writing tips', opening: 'Start your letter', example: 'Read a sample letter', draft: 'Your draft', placeholder: 'Start writing here…',
-    saved: 'Draft saved on this device', storageError: 'Draft could not be saved on this device.',
-    noTopics: 'No topics match your search.', choose: 'Choose a topic to start writing.',
-    formalSample: '24 Park Road, Jaipur\n14 December 2026\nThe Principal, Green Valley School\n\nSubject: Application for sick leave\n\nDear Principal,\nI am unwell and request leave on 14 and 15 December. I will ask a classmate for notes and submit the missed work when I return.\n\nThank you for considering my request.\nYours faithfully,\nAarav, Class 8',
-    personalSample: '24 Park Road, Jaipur\n14 December 2026\n\nDear Riya,\nThank you for helping me revise before the test. Your practice questions helped me understand the topic. I hope we can study together again soon.\n\nWith love,\nAarav',
+    title: 'Application Writing', intro: 'Learn to write professional applications for school, work and everyday needs.',
+    language: 'Course language', level: 'Level', pickLevel: 'Choose an application', format: 'How to write it',
+    sample: 'Professional example', sampleHint: 'Replace names, dates, references and attachments with your own details. Check whether the recipient requires an official form.',
+    copy: 'Copy example', copied: 'Copied', copyError: 'Select the example text to copy it.',
+    nextTest: 'Start writing test', practiceAgain: 'Retake test', lock: 'Pass the previous level to unlock this test.',
+    progress: (passed: number) => `${passed} of ${applicationCount} levels passed`,
+    passRule: `Score ${passScore}% or higher to unlock the next level.`,
+    loading: 'Loading your progress…', loadError: 'Progress could not be loaded.', reload: 'Reload progress',
+    test: 'Writing test', back: 'Back to lesson', answer: 'Write your application',
+    testHint: 'Write the complete application from memory. Use fictional names and references for this test.',
+    check: 'Check with AI', checking: 'AI is reviewing your application…', retry: 'Revise and retry',
+    pass: 'Passed', fail: 'Needs revision', next: 'Next level', complete: 'Course complete. You passed all 50 levels.',
+    sections: ['Recipient and date', 'Subject and greeting', 'Request and supporting details', 'Closing and signature'],
+    recipient: (name: string) => `Address the application to ${name}. Add the organisation or branch and the date.`,
+    subject: 'Write a short subject stating the action you need. Follow it with a respectful greeting.',
+    closing: (identifier: string) => `End with a courteous closing, your name and the relevant reference: ${identifier.toLowerCase()}.`,
+    criteria: { format: 'Format', content: 'Task and details', language: 'Language and clarity', tone: 'Professional tone' },
+    errors: {
+      wait: 'Wait 30 seconds between submissions, then try again.',
+      busy: 'The AI checker is busy. Try again shortly.',
+      locked: 'Pass the previous level to unlock this test.',
+      auth: 'Sign in again to submit your test.',
+      unavailable: 'The AI checker is temporarily unavailable. Your answer is still here.',
+    },
   },
   hi: {
-    title: 'पत्र और आवेदन अभ्यास', intro: 'एक विषय चुनें, प्रारूप देखें और अपना पत्र लिखें।',
-    language: 'लेखन की भाषा', category: 'श्रेणी', all: 'सभी प्रारूप', search: 'विषय खोजें', format: 'प्रारूप',
-    tips: 'लेखन के सुझाव', opening: 'पत्र की शुरुआत', example: 'उदाहरण पत्र पढ़ें', draft: 'आपका मसौदा', placeholder: 'यहाँ लिखना शुरू करें…',
-    saved: 'मसौदा इस डिवाइस पर सहेजा गया', storageError: 'मसौदा इस डिवाइस पर सहेजा नहीं जा सका।',
-    noTopics: 'इस खोज से कोई विषय नहीं मिला।', choose: 'लेखन शुरू करने के लिए विषय चुनें।',
-    formalSample: '२४ पार्क रोड, जयपुर\n१४ दिसंबर २०२६\nसेवा में,\nप्रधानाचार्य, ग्रीन वैली विद्यालय\n\nविषय: बीमारी के कारण छुट्टी का आवेदन\n\nमहोदय/महोदया,\nअस्वस्थ होने के कारण मैं १४ और १५ दिसंबर को विद्यालय नहीं आ सकूँगा। कृपया इन दो दिनों का अवकाश दें। लौटने पर मैं छूटा हुआ कार्य पूरा करूँगा।\n\nधन्यवाद।\nआपका आज्ञाकारी विद्यार्थी,\nआरव, कक्षा ८',
-    personalSample: '२४ पार्क रोड, जयपुर\n१४ दिसंबर २०२६\n\nप्रिय रिया,\nपरीक्षा की तैयारी में मेरी मदद करने के लिए धन्यवाद। तुम्हारे अभ्यास प्रश्नों से मुझे विषय समझ आया। उम्मीद है कि हम जल्द फिर साथ पढ़ेंगे।\n\nस्नेह सहित,\nआरव',
+    title: 'आवेदन लेखन', intro: 'विद्यालय, कार्यस्थल और रोज़मर्रा की ज़रूरतों के लिए औपचारिक आवेदन लिखना सीखें।',
+    language: 'पाठ्यक्रम की भाषा', level: 'स्तर', pickLevel: 'आवेदन का प्रकार चुनें', format: 'लिखने का तरीका',
+    sample: 'व्यावसायिक उदाहरण', sampleHint: 'अपने नाम, तारीख, संदर्भ और वास्तविक संलग्नक भरें। यदि संस्था का निर्धारित प्रपत्र है, तो उसकी जानकारी लें।',
+    copy: 'उदाहरण कॉपी करें', copied: 'कॉपी किया गया', copyError: 'कॉपी करने के लिए उदाहरण का पाठ चुनें।',
+    nextTest: 'लेखन परीक्षा शुरू करें', practiceAgain: 'फिर से परीक्षा दें', lock: 'इस परीक्षा के लिए पिछला स्तर पास करें।',
+    progress: (passed: number) => `${applicationCount} में से ${passed} स्तर उत्तीर्ण`,
+    passRule: `अगला स्तर खोलने के लिए कम से कम ${passScore}% अंक प्राप्त करें।`,
+    loading: 'आपकी प्रगति लोड हो रही है…', loadError: 'प्रगति लोड नहीं हो सकी।', reload: 'प्रगति फिर लोड करें',
+    test: 'लेखन परीक्षा', back: 'पाठ पर लौटें', answer: 'अपना आवेदन लिखें',
+    testHint: 'याद से पूरा आवेदन लिखें। परीक्षा में काल्पनिक नाम और संदर्भ दें।',
+    check: 'एआई से जाँचें', checking: 'एआई आपके आवेदन की जाँच कर रहा है…', retry: 'सुधारकर दोबारा जाँचें',
+    pass: 'उत्तीर्ण', fail: 'सुधार आवश्यक', next: 'अगला स्तर', complete: 'पाठ्यक्रम पूरा हुआ। आपने सभी 50 स्तर पास कर लिए।',
+    sections: ['प्राप्तकर्ता और दिनांक', 'विषय और संबोधन', 'अनुरोध और सहायक विवरण', 'समापन और हस्ताक्षर'],
+    recipient: (name: string) => `${name} को संबोधित करें। संस्था या शाखा और दिनांक लिखें।`,
+    subject: 'विषय में अपेक्षित कार्रवाई संक्षेप में लिखें। फिर आदरपूर्ण संबोधन दें।',
+    closing: (identifier: string) => `विनम्र समापन के बाद अपना नाम और संबंधित जानकारी दें। यहाँ अपेक्षित जानकारी है ${identifier}।`,
+    criteria: { format: 'प्रारूप', content: 'अनुरोध और विवरण', language: 'भाषा और स्पष्टता', tone: 'औपचारिक शैली' },
+    errors: {
+      wait: 'दो प्रयासों के बीच 30 सेकंड रुकें और फिर कोशिश करें।',
+      busy: 'एआई जाँच सेवा व्यस्त है। थोड़ी देर बाद कोशिश करें।',
+      locked: 'इस परीक्षा के लिए पिछला स्तर पास करें।',
+      auth: 'परीक्षा जमा करने के लिए फिर से साइन इन करें।',
+      unavailable: 'एआई जाँच अभी उपलब्ध नहीं है। आपका उत्तर यहीं है।',
+    },
   },
 };
 
+type TrackProgress = Record<ApplicationLanguage, number>;
+type Lesson = NonNullable<ReturnType<typeof applicationLesson>>;
+const emptyProgress: TrackProgress = { en: 0, hi: 0 };
+const catalog = Array.from({ length: applicationCount }, (_, index) => index + 1);
+
+function sampleFor(lesson: Lesson, language: ApplicationLanguage) {
+  if (language === 'hi') {
+    return `सेवा में,
+${lesson.recipient}
+[संस्था या शाखा का नाम, शहर]
+दिनांक: [दिनांक]
+
+विषय: ${lesson.title}
+
+महोदय/महोदया,
+
+${lesson.body}
+
+धन्यवाद।
+सादर,
+[आपका नाम]
+[${lesson.identifier}]`;
+  }
+  return `Date: [Date]
+
+To
+${lesson.recipient}
+[Organisation or branch, city]
+
+Subject: ${lesson.title}
+
+Dear Sir or Madam,
+
+${lesson.body}
+
+Thank you for your consideration.
+
+Yours faithfully,
+[Your name]
+[${lesson.identifier}]`;
+}
+
 export function WritingPractice({ userId }: { userId: string }) {
-  const [language, setLanguage] = useState<WritingLanguage>('en');
-  const [category, setCategory] = useState('');
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(writingTopics[0].id);
+  const [language, setLanguage] = useState<ApplicationLanguage>('en');
+  const [selection, setSelection] = useState<Partial<TrackProgress>>({});
+  const [progress, setProgress] = useState<TrackProgress>(emptyProgress);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [testing, setTesting] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
+  const lessonHeading = useRef<HTMLHeadingElement>(null);
   const labels = copy[language];
-  const search = query.trim().toLocaleLowerCase();
-  const available = writingTopics.filter(topic => (!category || topic.category === category) &&
-    Object.values(topic.title).some(title => title.toLocaleLowerCase().includes(search)));
-  const topic = available.find(item => item.id === selected) ?? available[0];
-  const guide = writingGuides[language];
-  const personal = topic?.category === 'personal';
+  const passed = progress[language];
+  const level = selection[language] ?? Math.min(passed + 1, applicationCount);
+  const lesson = applicationLesson(level, language)!;
+  const sample = sampleFor(lesson, language);
+  const locked = level > passed + 1;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadProgress() {
+      try {
+        if (!supabase) throw new Error();
+        const { data, error } = await supabase.from('application_writing_progress')
+          .select('language,passed_levels').eq('user_id', userId).abortSignal(controller.signal);
+        if (error) throw error;
+        if (controller.signal.aborted) return;
+        const loaded = { ...emptyProgress };
+        for (const row of data) {
+          if (row.language === 'en' || row.language === 'hi') loaded[row.language as ApplicationLanguage] = row.passed_levels;
+        }
+        setProgress(loaded);
+        setLoadState('ready');
+      } catch {
+        if (!controller.signal.aborted) setLoadState('error');
+      }
+    }
+    void loadProgress();
+    return () => controller.abort();
+  }, [userId, reloadKey]);
+
+  function returnToLesson(next?: number) {
+    if (next !== undefined) setSelection(previous => ({ ...previous, [language]: next }));
+    setTesting(false);
+    requestAnimationFrame(() => lessonHeading.current?.focus());
+  }
+
+  async function copyExample() {
+    try {
+      await navigator.clipboard.writeText(sample);
+      setCopyStatus(labels.copied);
+    } catch {
+      setCopyStatus(labels.copyError);
+    }
+  }
+
+  if (testing) return <ApplicationTest language={language} lesson={lesson} goBack={returnToLesson}
+    onGraded={passedLevels => setProgress(previous => ({ ...previous, [language]: Math.max(previous[language], passedLevels) }))}/>;
+
+  const formatDetails = [
+    labels.recipient(lesson.recipient), labels.subject,
+    lesson.guidance,
+    labels.closing(lesson.identifier),
+  ];
 
   return <section className="writing-page" lang={language}>
     <header className="writing-hero">
       <div><h1>{labels.title}</h1><p>{labels.intro}</p></div>
-      <div className="writing-art" aria-hidden="true">
-        <Star className="writing-star" size={22} fill="currentColor"/>
-        <span className="writing-envelope"><Mail size={48} strokeWidth={1.6}/><i/><i/></span>
-        <span className="writing-feather"><Feather size={26}/></span>
-        <Sparkles className="writing-spark" size={24}/>
-      </div>
+      <FilePenLine size={64} strokeWidth={1.3} aria-hidden="true"/>
     </header>
-    <div className="writing-controls">
-      <div className="segments" role="group" aria-label={labels.language}>
-        <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>English</button>
-        <button type="button" lang="hi" aria-pressed={language === 'hi'} onClick={() => setLanguage('hi')}>हिन्दी</button>
-      </div>
-      <label>{labels.category}<select value={category} onChange={event => setCategory(event.target.value)}>
-        <option value="">{labels.all}</option>
-        {Object.entries(writingCategories).map(([key, names]) =>
-          <option key={key} value={key}>{names[language === 'en' ? 0 : 1]}</option>
-        )}
-      </select></label>
-      <label>{labels.search}<span className="writing-search"><Search size={17} aria-hidden="true"/>
-        <input type="search" value={query} onChange={event => setQuery(event.target.value)}/>
-      </span></label>
-    </div>
-    {topic ? <>
-      <label className="writing-topic-picker">{labels.choose}<select value={topic.id} onChange={event => setSelected(event.target.value)}>
-        {available.map(item => <option key={item.id} value={item.id}>{item.title[language]}</option>)}
-      </select></label>
-      <article className="writing-workspace">
-        <h2>{topic.title[language]}</h2><p>{topic.task[language]}</p>
-        <div className="writing-resources">
-          <section><h3><BookOpen size={18} aria-hidden="true"/>{labels.format}</h3>
-            <ol>{guide[personal ? 'personal' : 'formal'].map(step => <li key={step}>{step}</li>)}</ol>
-          </section>
-          <section><h3><Sparkles size={18} aria-hidden="true"/>{labels.tips}</h3>
-            <ul>{guide.tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
-          </section>
+
+    <div className="writing-course">
+      <div className="writing-toolbar">
+        <div className="segments" role="group" aria-label={labels.language}>
+          <button type="button" aria-pressed={language === 'en'} onClick={() => { setLanguage('en'); setCopyStatus(''); }}>English</button>
+          <button type="button" lang="hi" aria-pressed={language === 'hi'} onClick={() => { setLanguage('hi'); setCopyStatus(''); }}>हिन्दी</button>
         </div>
-        <div className="writing-opening"><h3>{labels.opening}</h3><p>{writingOpenings[topic.id][language === 'en' ? 0 : 1]}</p></div>
-        <details className="writing-example"><summary>{labels.example}</summary>
-          <p>{personal ? labels.personalSample : labels.formalSample}</p>
-        </details>
-        <WritingDraft key={`${userId}:${language}:${topic.id}`} storageKey={`brahmastra-writing:${userId}:${language}:${topic.id}`} labels={labels}/>
-      </article>
-    </> : <p role="status">{labels.noTopics}</p>}
+        <label className="writing-picker">{labels.pickLevel}
+          <select value={level} onChange={event => {
+            setSelection({ ...selection, [language]: Number(event.target.value) });
+            setCopyStatus('');
+          }}>
+            {catalog.map(number => <option key={number} value={number}>
+              {number}. {applicationLesson(number, language)?.title}
+            </option>)}
+          </select>
+        </label>
+      </div>
+      {loadState === 'loading' && <p role="status">{labels.loading}</p>}
+      {loadState === 'error' && <div className="writing-actions">
+        <p role="alert">{labels.loadError}</p>
+        <button type="button" className="button outline" onClick={() => { setLoadState('loading'); setReloadKey(key => key + 1); }}>{labels.reload}</button>
+      </div>}
+      {loadState === 'ready' && <div className="writing-progress">
+        <span>{passed === applicationCount ? labels.complete : labels.progress(passed)}</span>
+        <progress aria-label={labels.progress(passed)} value={passed} max={applicationCount}/>
+      </div>}
+    </div>
+
+    <article className="writing-workspace">
+      <header className="writing-lesson-heading">
+        <p>{labels.level} {level} / {applicationCount} · {lesson.category}</p>
+        <h2 tabIndex={-1} ref={lessonHeading}>{lesson.title}</h2>
+      </header>
+      <section className="writing-format">
+        <h3><BookOpen size={18} aria-hidden="true"/>{labels.format}</h3>
+        <ol>{labels.sections.map((title, index) => <li key={title}><strong>{title}</strong><p>{formatDetails[index]}</p></li>)}</ol>
+      </section>
+      <section className="writing-example">
+        <div className="writing-actions">
+          <h3>{labels.sample}</h3>
+          <button type="button" className="button outline" onClick={() => void copyExample()}><Copy size={16} aria-hidden="true"/>{labels.copy}</button>
+        </div>
+        <p>{labels.sampleHint}</p>
+        <pre>{sample}</pre>
+        {copyStatus && <p role="status">{copyStatus}</p>}
+      </section>
+      <footer className="writing-test-entry">
+        <p>{loadState === 'ready' && locked ? labels.lock : labels.passRule}</p>
+        <button type="button" className="button primary" disabled={locked || loadState !== 'ready'} onClick={() => {
+          setSelection({ ...selection, [language]: level });
+          setCopyStatus('');
+          setTesting(true);
+        }}>
+          {locked ? <Lock size={17} aria-hidden="true"/> : <ClipboardCheck size={17} aria-hidden="true"/>}
+          {level <= passed ? labels.practiceAgain : labels.nextTest}
+        </button>
+      </footer>
+    </article>
   </section>;
 }
 
-function WritingDraft({ storageKey, labels }: { storageKey: string; labels: typeof copy[WritingLanguage] }) {
-  const [draft, setDraft] = useState(() => {
-    try { return localStorage.getItem(storageKey) ?? ''; }
-    catch { return ''; }
-  });
-  const [saveError, setSaveError] = useState(false);
-  return <label className="writing-draft">
-    <span><PencilLine size={18} aria-hidden="true"/>{labels.draft}</span>
-    <textarea rows={10} value={draft} placeholder={labels.placeholder} onChange={event => {
-      const value = event.target.value;
-      setDraft(value);
-      try { localStorage.setItem(storageKey, value); setSaveError(false); }
-      catch { setSaveError(true); }
-    }}/>
-    <small role="status">{saveError ? labels.storageError : draft ? labels.saved : ''}</small>
-  </label>;
+function ApplicationTest({ language, lesson, goBack, onGraded }: {
+  language: ApplicationLanguage;
+  lesson: Lesson;
+  goBack: (next?: number) => void;
+  onGraded: (passedLevels: number) => void;
+}) {
+  const [draft, setDraft] = useState('');
+  const [result, setResult] = useState<ApplicationResult>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const answerField = useRef<HTMLTextAreaElement>(null);
+  const labels = copy[language];
+
+  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => { if (result) resultHeading.current?.focus(); }, [result]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || pending || !draft.trim()) return;
+    setPending(true);
+    setError('');
+    try {
+      const { data, error: failure } = await supabase.functions.invoke<ApplicationResult>('application-writing', {
+        body: { language, level: lesson.level, draft: draft.trim() },
+      });
+      if (failure || !data) {
+        const payload = await failure?.context?.json?.().catch(() => null);
+        const code = payload?.error;
+        setError(typeof code === 'string' && Object.hasOwn(labels.errors, code)
+          ? labels.errors[code as keyof typeof labels.errors] : labels.errors.unavailable);
+        return;
+      }
+      onGraded(data.passedLevels);
+      setResult(data);
+    } catch {
+      setError(labels.errors.unavailable);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const passed = result !== undefined && result.score >= passScore;
+  return <section className="writing-page" lang={language}>
+    <div><button type="button" className="button outline" disabled={pending} onClick={() => goBack()}>
+      <ArrowLeft size={17} aria-hidden="true"/>{labels.back}
+    </button></div>
+    <article className="writing-workspace">
+      <header className="writing-lesson-heading">
+        <p>{labels.test} · {labels.level} {lesson.level}/{applicationCount}</p>
+        <h1 tabIndex={-1} ref={heading}>{lesson.title}</h1>
+      </header>
+      <p className="writing-scenario">{lesson.scenario}</p>
+      <form className="writing-test-form" onSubmit={submit}>
+        <label className="writing-draft">{labels.answer}
+          <textarea ref={answerField} rows={12} required maxLength={maximumDraftLength} readOnly={pending || !!result}
+            aria-describedby="writing-test-hint" value={draft} onChange={event => setDraft(event.target.value)}/>
+        </label>
+        <p id="writing-test-hint">{labels.testHint} {labels.passRule}</p>
+        {!result && <button type="submit" className="button primary" disabled={pending || !draft.trim()}>
+          <ClipboardCheck size={17} aria-hidden="true"/>{labels.check}
+        </button>}
+        {pending && <p role="status">{labels.checking}</p>}
+        {error && <p role="alert">{error}</p>}
+      </form>
+      {result && <section className="writing-result">
+        <h2 tabIndex={-1} ref={resultHeading}>{passed && <Check size={21} aria-hidden="true"/>}{result.score}% · {passed ? labels.pass : labels.fail}</h2>
+        <dl>{rubricKeys.map(key => <div key={key}>
+          <dt>{labels.criteria[key]} <strong>{result.marks[key]}/{rubric[key]}</strong></dt>
+          <dd>{result.feedback[key]}</dd>
+        </div>)}</dl>
+        {passed && lesson.level === applicationCount && <p>{labels.complete}</p>}
+        <div className="writing-actions">
+          {!passed && <button type="button" className="button primary" onClick={() => {
+            setResult(undefined);
+            requestAnimationFrame(() => answerField.current?.focus());
+          }}>{labels.retry}</button>}
+          {passed && lesson.level < applicationCount && <button type="button" className="button primary"
+            onClick={() => goBack(lesson.level + 1)}>{labels.next}<ArrowRight size={17} aria-hidden="true"/></button>}
+        </div>
+      </section>}
+    </article>
+  </section>;
 }

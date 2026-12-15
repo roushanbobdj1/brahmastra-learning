@@ -24,7 +24,7 @@ const navigation = [
   { id: 'quiz', label: 'Daily Quiz', icon: ListChecks },
   { id: 'knowledge', label: 'GK & Skills', icon: Lightbulb },
   { id: 'words', label: 'Daily Words', icon: Sparkles },
-  { id: 'writing', label: 'Letter Writing', icon: PenLine },
+  { id: 'writing', label: 'Application Writing', icon: PenLine },
   { id: 'games', label: 'Games', icon: Gamepad2 },
   { id: 'progress', label: 'Progress', icon: Target },
   { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },

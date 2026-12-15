@@ -71,3 +71,11 @@ Questions prefer the question account and voice prefers the voice account. An HT
 Apply `20261215030000_course_voice_delivery.sql` and deploy `lesson-voice`. The migration restores the 300-text, two-voice queue to source control without replacing completed jobs, schedules `course-voice-warm` every five minutes while work is eligible, and clears the stale pause recorded against the previous single-key account. Provider quota pauses and per-job retry limits still apply. The lesson voice endpoint checks finished course clips after authentication and serves them without a new Gemini call or new-audio quota charge. Other passages continue through the normal on-demand voice path.
 
 Scheduled current affairs prefer the dated publisher feeds first, with Search grounding as a fallback when those feeds cannot supply evidence. The structured news request uses at most six evidence snippets, a minimal thinking budget on Flash-Lite and a 40-second response window; ordinary content retains its shorter request budget. This avoids relying on a separately exhausted Search quota and accommodates live news-generation latency.
+
+### Application Writing
+
+Apply `20261215040000_application_writing.sql` and `20261215113145_application_writing_gemini_routing.sql`, then deploy the `application-writing` Edge Function before publishing the frontend. It uses the project's existing `APP_ORIGIN` and Gemini keys. The optional `GEMINI_WRITING_MODEL` overrides the default practice model for grading.
+
+English and Hindi each have 50 separate levels. Learners can browse all study examples, then take a test for an unlocked level with only the new scenario visible. The function checks the submission against four criteria and updates the signed-in learner's language-specific progress at 90% or higher. Only progress and the last attempt timestamp are stored in the database. Learners should use fictional details in tests because submitted text is sent to Gemini for grading.
+
+Writing uses model-specific Gemini cooldowns for each configured key. It records grading usage under `application-writing`.

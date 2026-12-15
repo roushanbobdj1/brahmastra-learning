@@ -10,7 +10,7 @@ const shortcuts = [
   { id: 'quiz', label: 'Daily Quiz', detail: 'Test yourself', icon: ClipboardCheck },
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
   { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
-  { id: 'writing', label: 'Letter Writing', detail: 'Practise letters and applications', icon: PenLine },
+  { id: 'writing', label: 'Application Writing', detail: 'Learn formats and take writing tests', icon: PenLine },
   { id: 'games', label: 'Games', detail: 'Play and practise', icon: Gamepad2 },
 ] as const;
 
