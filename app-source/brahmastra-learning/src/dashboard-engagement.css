@@ -10,4 +10,4 @@
 @media(max-width:360px){.mission-card{grid-template-columns:auto minmax(0,1fr);gap:7px}.mission-action{grid-column:2}.learning-dashboard .learning-shortcut{grid-template-columns:1fr}.learning-dashboard .learning-shortcut-icon{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.mission-card:hover,.mission-card:active,.mission-icon,.spotlight-word>span{transform:none}}
 
-.learning-dashboard .learning-shortcut:nth-child(7) .learning-shortcut-icon{background:#f7e9ff;color:#733fa3}.learning-dashboard .learning-shortcut:nth-child(8) .learning-shortcut-icon{background:#e2f6ed;color:#246b4d}.learning-dashboard .learning-shortcut:nth-child(9) .learning-shortcut-icon{background:#fff2cd;color:#89611d}
+.learning-dashboard .learning-shortcut:nth-child(7) .learning-shortcut-icon{background:#f7e9ff;color:#733fa3}.learning-dashboard .learning-shortcut:nth-child(8) .learning-shortcut-icon{background:#e2f6ed;color:#246b4d}

@@ -39,7 +39,6 @@ async function fixtureContext(width,height){
   const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let reviewed=false;
-  let selfPractised=false;
   await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
   await context.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
@@ -62,16 +61,7 @@ async function fixtureContext(width,height){
     else if(key==='study_daily_missions')payload={day:today,quiz_done:true,quiz_ready:true,news_ready:true,news_answered:4};
     else if(key==='study_revision_items')payload=[{key:'a'.repeat(32),source:'quiz',day:'2026-12-15',prompt:'Choose the verb',language:'en',options:['go','book','sun','table'],solution:'go',explanation:'Go is a verb.',tip:'',reviewed}];
     else if(key==='study_mark_revision'){reviewed=req.postDataJSON().reviewed;payload=null;}
-    else if(key==='study_achievement_counts')payload={practice:1,perfect_quiz:1,news:0,words:2,writing:0,revision:reviewed?1:0,speaking:0};
-    else if(key==='study_speaking_academy')payload={practiced:selfPractised?[{language:'hi',topic:'routine',date:today}]:[],coached:[],history:[],used:0};
-    else if(key==='study_mark_speaking_practice'){selfPractised=true;payload=null;}
-    else if(key==='speaking-lab'&&req.postDataJSON()?.mode==='status')payload={enabled:width===1280};
-    else if(key==='speaking-lab'){
-      requested.push('speaking-lab-audio');
-      const args=req.postDataJSON(),wav=Buffer.from(args.audio,'base64');
-      assert.equal(args.language,'hi');assert.equal(args.topic,'routine');assert.equal(args.adult,true);assert.equal(args.consent,true);assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.toString('ascii',8,12),'WAVE');assert.equal(wav.readUInt32LE(24),16000);assert.equal(wav.readUInt16LE(22),1);assert(wav.length>=32044&&wav.length<=960044);
-      payload={feedback:{understandable:true,strength:'Good effort.',improve:'Speak slowly.',example:'मैं सुबह उठता हूँ।',practice:'Repeat the sentence.',transcript:'मैं सुबह उठता हूँ।',corrected:'मैं सुबह उठता हूँ।',grammar:'Good sentence.',clarity:'Clear.',pronunciation:'No clear error.',nextQuestion:'फिर आप क्या करते हैं?',grammarState:'good',clarityState:'good',taskState:'good'}};
-    }
+    else if(key==='study_achievement_counts')payload={practice:1,perfect_quiz:1,news:0,words:2,writing:0,revision:reviewed?1:0};
     else if(key==='study_quiz_history')payload=[];
     else if(key==='get_challenge_leaderboard_page'){
       const args=req.postDataJSON();const entries=[...top(args.challenge),myEntry];
@@ -84,7 +74,7 @@ async function fixtureContext(width,height){
 }
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
-  browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+  browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
   for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1280,900],[390,844],[320,720]])){
 
     const {context,requested}=await fixtureContext(width,height);
@@ -156,49 +146,24 @@ try{
     await waitVisible(page.getByText('You’re all caught up!'));
     await fit(page,'Revision '+width);
     await page.goto(base+'/#achievements');
-    await waitVisible(page.getByText('2 / 9 badges earned'));
+    await waitVisible(page.getByText('2 / 8 badges earned'));
     assert.equal(await page.locator('.achievement.earned').count(),2);
     await fit(page,'Achievements '+width);
+    assert.equal(await page.getByText('Brave voice',{exact:true}).count(),0,'Retired badge is absent');
+    assert.equal(await page.locator('.achievement').count(),8);
     await page.goto(base+'/#speaking');
-    await waitVisible(page.getByRole('heading',{name:'AI Speaking Academy'}));
-    await page.getByRole('button',{name:'हिन्दी',exact:true}).click();
-    await page.getByLabel('Choose a topic').selectOption('1');
-    assert.equal(await page.getByLabel('Choose a topic').locator('option').count(),50);
-    await waitVisible(page.getByRole('heading',{name:'मेरी दिनचर्या'}));
-    if(width===1280){
-      await page.getByRole('button',{name:'Start recording'}).click();
-      await waitVisible(page.getByRole('button',{name:'Stop recording'}));
-      await pause(1800);
-      await page.getByRole('button',{name:'Stop recording'}).click();
-      await waitVisible(page.getByRole('button',{name:'Check with AI'}));
-      assert.equal(await page.getByRole('button',{name:'Check with AI'}).isDisabled(),true);
-      assert(!requested.includes('speaking-lab-audio'),'Recording must never upload before consent');
-      await page.getByRole('button',{name:'Mark self-practised'}).click();
-      await waitVisible(page.getByText('Self-practice saved. This is not an AI assessment.'));
-      await page.getByLabel('I am 18 or older.').check();
-      await page.getByLabel(/I agree to send this recording/).check();
-      await page.getByRole('button',{name:'Check with AI'}).click();
-      await waitVisible(page.getByRole('heading',{name:'Your speaking feedback'}));
-      await waitVisible(page.getByText('Speak slowly.',{exact:true}));
-      await waitVisible(page.getByText('What AI heard (approximate)'));
-      assert.equal(requested.filter(k=>k==='speaking-lab-audio').length,1);
-    }else{
-      await waitVisible(page.getByText(/Cloud feedback is disabled until/));
-      assert.equal(await page.getByRole('button',{name:'Check with AI'}).count(),0);
-    }
-    await page.getByRole('button',{name:'Device compatibility check'}).click();
-    await waitVisible(page.getByText('Browser capabilities (not a physical microphone test)'));
+    await waitVisible(page.getByRole('heading',{name:'Today’s missions'}));
+    assert.equal(await page.getByText('Speaking Academy',{exact:true}).count(),0,'Old bookmark returns Home; retired module absent');
+    assert.equal(await page.getByRole('heading',{name:'AI Speaking Academy'}).count(),0);
     if(width<800){
-      // Force permission refusal in the browser, exercising actual app error handling.
-      await page.evaluate(()=>{if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>Promise.reject(new DOMException('Denied for test','NotAllowedError'))});});
-      await page.getByRole('button',{name:'Start recording'}).click();
-      await waitVisible(page.getByRole('alert'));
-      assert.match(await page.getByRole('alert').innerText(),/Microphone permission was denied|Microphone recording is unavailable/);
-      assert(!requested.includes('speaking-lab-audio'));
+      await page.getByRole('button',{name:'More sections'}).click();
+      assert.equal(await page.getByRole('group',{name:'More sections'}).getByRole('button',{name:'Speaking Academy'}).count(),0);
+      await page.keyboard.press('Escape');
     }
-    await fit(page,'Speaking '+width);
+    assert(!requested.some(k=>/speaking-lab|study_speaking_academy|study_mark_speaking_practice/.test(k)),'Retired APIs are never called');
+    await fit(page,'Home after retired route '+width);
     assert.deepEqual(errors,[],'Unexpected browser exceptions');
-    console.log('PASS '+engine+' browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, revision, achievements, speaking UI and layout');
+    console.log('PASS '+engine+' browser fixture: '+width+'px dashboard, daily missions, word feedback, separate leaderboards, revision, achievements, retired speaking route and layout');
     await context.close();
   }
   if(engine==='chromium'){

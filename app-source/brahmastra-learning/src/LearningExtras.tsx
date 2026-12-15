@@ -1,5 +1,5 @@
 import { useEffect,useState } from 'react';
-import { ArrowRight,BookOpen,Check,ClipboardCheck,Flame,LockKeyhole,Medal,Mic,Newspaper,PenLine,RefreshCw,Sparkles,Star,Target,Trophy } from 'lucide-react';
+import { ArrowRight,BookOpen,Check,ClipboardCheck,Flame,LockKeyhole,Medal,Newspaper,PenLine,RefreshCw,Sparkles,Star,Target,Trophy } from 'lucide-react';
 import { studyRpc } from './study';
 import { playSound } from './appSound';
 import { message } from './ui';
@@ -34,7 +34,7 @@ function RevisionCard({item,expanded,toggle,update}:{item:Revision;expanded:bool
  {reveal&&<><div className="extra-feedback"><strong>{chosen===null?'Correct answer':chosen===answer?'Nice recall!':'Correct answer'}</strong><p className="revision-answer" lang={item.language}>{answer}</p><p>{item.explanation}</p>{item.tip&&<small>{item.tip}</small>}</div><button className="button primary" disabled={busy} onClick={()=>void mark(true)}><Check size={17}/> {item.reviewed?'Reviewed':'Mark reviewed'}</button></>}
  {item.reviewed&&<button className="text-button" disabled={busy} onClick={()=>void mark(false)}>Review again later</button>}{error&&<small role="alert" className="inline-error">{error}</small>}</div>}</article>;
 }
-type Counts={practice:number;perfect_quiz:number;news:number;words:number;writing:number;revision:number;speaking:number};
+type Counts={practice:number;perfect_quiz:number;news:number;words:number;writing:number;revision:number};
 const badges=[
  {key:'practice',goal:1,title:'First step',desc:'Pass your first practice step',icon:Target,tone:'purple'},
  {key:'practice',goal:10,title:'Path explorer',desc:'Pass 10 different steps',icon:Flame,tone:'peach'},
@@ -44,7 +44,6 @@ const badges=[
  {key:'words',goal:10,title:'Word wizard',desc:'Pass 10 word course levels',icon:BookOpen,tone:'purple'},
  {key:'writing',goal:5,title:'Writing star',desc:'Pass 5 writing levels',icon:PenLine,tone:'peach'},
  {key:'revision',goal:10,title:'Comeback kid',desc:'Review 10 different mistakes',icon:RefreshCw,tone:'mint'},
- {key:'speaking',goal:1,title:'Brave voice',desc:'Get your first successful speaking feedback',icon:Mic,tone:'blue'},
 ] as const;
 export function Achievements(){
  const [counts,setCounts]=useState<Counts|null>(null),[error,setError]=useState(''),[version,setVersion]=useState(0);

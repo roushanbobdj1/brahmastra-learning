@@ -2,8 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import { geminiFetch } from './gemini-usage.ts';
 
 const env = (name: string) => Deno.env.get(name) || '';
-const accountFor = (feature: string) => ['current-affairs-daily','editorial-ai','application-writing','practice-review','speaking-coach','speaking-academy'].includes(feature) ? 'learning' : 'content';
-const keyFor = (feature: string) => feature==='speaking-academy' ? env('GEMINI_SPEAKING_ACADEMY_API_KEY') : accountFor(feature)==='learning'
+const accountFor = (feature: string) => ['current-affairs-daily','editorial-ai','application-writing','practice-review','speaking-coach'].includes(feature) ? 'learning' : 'content';
+const keyFor = (feature: string) => accountFor(feature)==='learning'
   ? env('GEMINI_LEARNING_API_KEY') || env('GEMINI_VOICE_API_KEY')
   : env('GEMINI_QUESTION_API_KEY') || env('GEMINI_API_KEY');
 export const hasGeminiKey = (feature = '') => Boolean(keyFor(feature));
@@ -18,7 +18,7 @@ export async function routedGeminiFetch(feature: string, model: string, url: str
   // No quota-driven key rotation or model hopping.
   const pool=env('GEMINI_SEPARATE_PROJECTS_CONFIRMED')==='true' ? account : 'shared';
   const priority=['application-writing','current-affairs-daily'].includes(feature);
-  const estimated=['speaking-coach','speaking-academy'].includes(feature)&&Number.isSafeInteger(audioEstimate)&&audioEstimate!>0 ? Math.max(4000,audioEstimate!) : typeof init.body==='string' ? new TextEncoder().encode(init.body).length+1024 : 4096;
+  const estimated=feature==='speaking-coach'&&Number.isSafeInteger(audioEstimate)&&audioEstimate!>0 ? Math.max(4000,audioEstimate!) : typeof init.body==='string' ? new TextEncoder().encode(init.body).length+1024 : 4096;
   const db=client();
   let reservation;
   try {

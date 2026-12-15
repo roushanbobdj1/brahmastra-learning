@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp, Trophy, Mic, RotateCcw, Medal } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Sparkles, Star, Target, TrendingUp, Trophy, RotateCcw, Medal } from 'lucide-react';
 import { addDays, streakDays } from './api';
 import type { PracticeOverview } from './Practice';
 import type { LearningPlan } from './types';
@@ -13,7 +13,6 @@ const shortcuts = [
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
   { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
   { id: 'writing', label: 'Application Writing', detail: 'Learn formats and take writing tests', icon: PenLine },
-  { id: 'speaking', label: 'Speaking Academy', detail: '50 speaking lessons per language', icon: Mic },
   { id: 'revision', label: 'Mistake Center', detail: 'Learn from your wrong answers', icon: RotateCcw },
   { id: 'achievements', label: 'Achievements', detail: 'Collect your learning badges', icon: Medal },
   { id: 'games', label: 'Games', detail: 'Play and practise', icon: Gamepad2 },
