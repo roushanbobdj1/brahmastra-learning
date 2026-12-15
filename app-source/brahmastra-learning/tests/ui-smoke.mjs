@@ -66,6 +66,7 @@ async function fixtureContext(width,height){
     else if(key==='study_mark_speaking_practice'){selfPractised=true;payload=null;}
     else if(key==='speaking-lab'&&req.postDataJSON()?.mode==='status')payload={enabled:width===1280};
     else if(key==='speaking-lab'){
+      requested.push('speaking-lab-audio');
       const args=req.postDataJSON(),wav=Buffer.from(args.audio,'base64');
       assert.equal(args.language,'hi');assert.equal(args.topic,'routine');assert.equal(args.adult,true);assert.equal(args.consent,true);assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.toString('ascii',8,12),'WAVE');assert.equal(wav.readUInt32LE(24),16000);assert.equal(wav.readUInt16LE(22),1);assert(wav.length>=32044&&wav.length<=960044);
       payload={feedback:{understandable:true,strength:'Good effort.',improve:'Speak slowly.',example:'मैं सुबह उठता हूँ।',practice:'Repeat the sentence.',transcript:'मैं सुबह उठता हूँ।',corrected:'मैं सुबह उठता हूँ।',grammar:'Good sentence.',clarity:'Clear.',pronunciation:'No clear error.',nextQuestion:'फिर आप क्या करते हैं?',grammarState:'good',clarityState:'good',taskState:'good'}};
@@ -139,6 +140,7 @@ try{
       await page.getByRole('button',{name:'Stop recording'}).click();
       await waitVisible(page.getByRole('button',{name:'Check with AI'}));
       assert.equal(await page.getByRole('button',{name:'Check with AI'}).isDisabled(),true);
+      assert(!requested.includes('speaking-lab-audio'),'Recording must never upload before consent');
       await page.getByRole('button',{name:'Mark self-practised'}).click();
       await waitVisible(page.getByText('Self-practice saved. This is not an AI assessment.'));
       await page.getByLabel('I am 18 or older.').check();
@@ -147,6 +149,7 @@ try{
       await waitVisible(page.getByRole('heading',{name:'Your speaking feedback'}));
       await waitVisible(page.getByText('Speak slowly.',{exact:true}));
       await waitVisible(page.getByText('What AI heard (approximate)'));
+      assert.equal(requested.filter(k=>k==='speaking-lab-audio').length,1);
     }else{
       await waitVisible(page.getByText(/Cloud feedback is disabled until/));
       assert.equal(await page.getByRole('button',{name:'Check with AI'}).count(),0);

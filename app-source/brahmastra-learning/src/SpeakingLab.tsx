@@ -47,7 +47,7 @@ export function SpeakingLab(){
  useEffect(()=>{if(!recording){setUrl('');return;}const u=URL.createObjectURL(new Blob([recording],{type:'audio/wav'}));setUrl(u);return()=>URL.revokeObjectURL(u);},[recording]);
  function clear(){setRecording(null);setFeedback(null);setIssue('');setNotice('');setSeconds(0);setSignal('');setConsent(false);setAdult(false);setMeter(Array(18).fill(0));}
  function change(language:SpeakingLanguage,index:number){setLang(language);setTopic(index);clear();setShowExample(speakingTopics[index].mode!=='test');if('speechSynthesis'in window)window.speechSynthesis.cancel();}
- function listen(text=lesson.example){
+ function listen(text:string=lesson.example){
    if(!('speechSynthesis'in window)){setIssue('Read-aloud is not available on this browser.');return;}
    window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.rate=speed;
    u.onerror=e=>{if(active.current&&e.error!=='interrupted'&&e.error!=='canceled')setIssue('The requested voice is not available on this device.');};window.speechSynthesis.speak(u);
