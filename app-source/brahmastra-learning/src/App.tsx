@@ -36,7 +36,7 @@ const navigation = [
   { id: 'knowledge', label: 'GK & Skills', icon: Lightbulb },
   { id: 'words', label: 'Daily Words', icon: Sparkles },
   { id: 'writing', label: 'Application Writing', icon: PenLine },
-  { id: 'speaking', label: 'Speaking Lab', icon: Mic },
+  { id: 'speaking', label: 'Speaking Academy', icon: Mic },
   { id: 'revision', label: 'Mistake Center', icon: RotateCcw },
   { id: 'achievements', label: 'Achievements', icon: Medal },
   { id: 'games', label: 'Games', icon: Gamepad2 },

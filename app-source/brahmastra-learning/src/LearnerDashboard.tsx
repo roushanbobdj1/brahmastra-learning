@@ -13,7 +13,7 @@ const shortcuts = [
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
   { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
   { id: 'writing', label: 'Application Writing', detail: 'Learn formats and take writing tests', icon: PenLine },
-  { id: 'speaking', label: 'Speaking Lab', detail: 'Listen, record and get AI feedback', icon: Mic },
+  { id: 'speaking', label: 'Speaking Academy', detail: '50 speaking lessons per language', icon: Mic },
   { id: 'revision', label: 'Mistake Center', detail: 'Learn from your wrong answers', icon: RotateCcw },
   { id: 'achievements', label: 'Achievements', detail: 'Collect your learning badges', icon: Medal },
   { id: 'games', label: 'Games', detail: 'Play and practise', icon: Gamepad2 },
