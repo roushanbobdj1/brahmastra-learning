@@ -90,14 +90,14 @@ try{
       await page.getByRole('group',{name:'More sections'}).waitFor({state:'hidden'});
     }
     await page.locator('.mission-card').filter({hasText:'Daily Quiz'}).click();
-    await waitVisible(page.getByText('Quiz Champion'));
+    await waitVisible(page.getByText('Quiz Champion',{exact:true}));
     await waitVisible(page.getByText('Your rank',{exact:true}));
     await page.getByRole('button',{name:'View More Rankings'}).click();
     await waitVisible(page.locator('.challenge-rows .mine'));
     assert.equal(await page.locator('.challenge-rows .mine').count(),1);
     await fit(page,'Quiz board '+width);
     await page.goto(base+'/#current-affairs');
-    await waitVisible(page.getByText('News Champion'));
+    await waitVisible(page.getByText('News Champion',{exact:true}));
     await fit(page,'News board '+width);
     assert(!requested.includes('get_daily_quiz')&&!requested.includes('get_current_affairs'),'Leaderboard viewing must not start a timer');
     assert.deepEqual(errors,[],'Unexpected browser exceptions');
@@ -108,7 +108,7 @@ try{
   const page=await guest.newPage();
   await page.goto(base);
   await waitVisible(page.getByRole('button',{name:'Offline starter lessons'}));
-  await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));});
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:25000});
   await page.getByRole('button',{name:'Offline starter lessons'}).click();
   await waitVisible(page.getByRole('heading',{name:'Offline Learning Hub'}));
   await guest.setOffline(true);
@@ -121,6 +121,7 @@ try{
   await page.reload();
   await waitVisible(page.getByRole('heading',{name:'Offline Learning Hub'}));
   await page.getByRole('button',{name:'Writing',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('textarea')?.value==='Offline browser smoke test draft.');
   assert.equal(await page.locator('textarea').inputValue(),'Offline browser smoke test draft.');
   await fit(page,'Offline writing');
   console.log('PASS browser offline: cached production shell, offline reload and IndexedDB draft persistence');

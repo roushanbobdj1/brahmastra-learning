@@ -7,12 +7,8 @@ import { message } from './ui';
 import { cloudActivity, downloadOfflinePack, forgetOfflineOwner, guestOwner, makeActivity, readOffline, removePack, saveActivity, saveDraft, syncOffline, type Activity, type Exercise, type OfflineKind, type OfflinePack } from './offlineStore';
 import { grammarExercises, grammarRound, vocabularyExercises } from './offlineExercises';
 import './offline.css';
+import { useOnline } from './useOnline';
 
-export function useOnline() {
-  const [online,setOnline]=useState(()=>navigator.onLine);
-  useEffect(()=>{const change=()=>setOnline(navigator.onLine);window.addEventListener('online',change);window.addEventListener('offline',change);return()=>{window.removeEventListener('online',change);window.removeEventListener('offline',change);};},[]);
-  return online;
-}
 type Round = {key:string;title:string;kind:OfflineKind;items:Exercise[]};
 function roundKey(){return crypto.randomUUID();}
 export function OfflinePage({ owner, vocabulary=[], onBack, allowDownload=false, standalone=false }: {owner:string;vocabulary?:Word[];onBack:()=>void;allowDownload?:boolean;standalone?:boolean}) {

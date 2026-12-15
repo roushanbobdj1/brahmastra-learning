@@ -4,25 +4,26 @@ import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, S
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
-import { NewSetup } from './NewSetup';
-import { QuizView } from './QuizView';
-import { CurrentAffairs } from './CurrentAffairs';
-import { DailyKnowledge } from './DailyContent';
-import { WordCourse } from './WordCourse';
-import { Games } from './Games';
-import { Settings } from './Settings';
-import { OfflinePage, useOnline } from './OfflinePage';
+import { useOnline } from './useOnline';
 import { forgetOfflineOwner, guestOwner, savedOfflineOwner, syncOffline } from './offlineStore';
-import { WritingPractice } from './WritingPractice';
-import { Leaderboard } from './Leaderboard';
 import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
-import { ProgressPage } from './ProgressPage';
 import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { message } from './ui';
 import { StartupLoader } from './StartupLoader';
 import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
 
+const NewSetup = lazy(() => import('./NewSetup').then(module => ({ default: module.NewSetup })));
+const QuizView = lazy(() => import('./QuizView').then(module => ({ default: module.QuizView })));
+const CurrentAffairs = lazy(() => import('./CurrentAffairs').then(module => ({ default: module.CurrentAffairs })));
+const DailyKnowledge = lazy(() => import('./DailyContent').then(module => ({ default: module.DailyKnowledge })));
+const WordCourse = lazy(() => import('./WordCourse').then(module => ({ default: module.WordCourse })));
+const Games = lazy(() => import('./Games').then(module => ({ default: module.Games })));
+const Settings = lazy(() => import('./Settings').then(module => ({ default: module.Settings })));
+const WritingPractice = lazy(() => import('./WritingPractice').then(module => ({ default: module.WritingPractice })));
+const Leaderboard = lazy(() => import('./Leaderboard').then(module => ({ default: module.Leaderboard })));
+const ProgressPage = lazy(() => import('./ProgressPage').then(module => ({ default: module.ProgressPage })));
+const OfflinePage = lazy(() => import('./OfflinePage').then(module => ({ default: module.OfflinePage })));
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
@@ -166,6 +167,7 @@ function Learner({ session }: { session: Session }) {
     <main className="workspace" id="workspace-main" tabIndex={-1}><div className="container"><header className="topbar"><div className="top-location"><Target size={18}/><span>{navigation.find(item => item.id === section)?.label ?? 'Preferences'}</span></div>
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
       <button className="account-avatar" onClick={() => setAccount(true)} aria-label="Your account">{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></header>
+      <Suspense fallback={<div className="panel" role="status"><p>Opening your learning activity…</p></div>}>
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
       {section === 'practice' && <Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload}/>}
@@ -183,6 +185,7 @@ function Learner({ session }: { session: Session }) {
       {section === 'offline' && <OfflinePage key={userId} owner={userId} vocabulary={vocabulary} allowDownload onBack={()=>navigate('home')}/>}
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
+      </Suspense>
       <footer className="footer">Brahmastra Learning Studio</footer></div></main>
       {notice && <div className="toast" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>Close</button></div>}
       {account && <AccountDialog session={session} onClose={() => setAccount(false)}/>}

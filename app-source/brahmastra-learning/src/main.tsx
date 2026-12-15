@@ -1,4 +1,6 @@
 import { createRoot } from 'react-dom/client';
+import { Suspense } from 'react';
+import { StartupLoader } from './StartupLoader';
 import { App } from './App';
 import { installGlobalSound } from './appSound';
 import '@fontsource-variable/dm-sans/wght.css';
@@ -9,7 +11,7 @@ import '@fontsource/noto-sans-devanagari/devanagari-700.css';
 import './styles.css';
 
 installGlobalSound();
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<Suspense fallback={<StartupLoader message="Opening Brahmastra…"/>}><App /></Suspense>);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
