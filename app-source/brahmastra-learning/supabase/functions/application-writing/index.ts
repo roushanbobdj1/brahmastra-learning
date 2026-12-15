@@ -35,7 +35,7 @@ Deno.serve(async request => {
   const url = env('SUPABASE_URL');
   const key = env('SUPABASE_SERVICE_ROLE_KEY');
   const model = env('GEMINI_WRITING_MODEL') || env('GEMINI_PRACTICE_MODEL') || 'gemini-3.1-flash-lite';
-  if (!url || !key || !hasGeminiKey() || !/^gemini-[\w.-]+$/.test(model)) {
+  if (!url || !key || !hasGeminiKey() || !/^gemini-[\w.-]{1,72}$/.test(model)) {
     return respond({ error: 'unavailable' }, 503);
   }
 

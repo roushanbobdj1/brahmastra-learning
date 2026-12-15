@@ -43,5 +43,15 @@ try {
   state.clear(); calls.length = 0;
   assert.equal((await invoke('voice')).status, 429);
   assert.deepEqual(calls, ['questions'], 'The same project key is never retried twice');
+  env.GEMINI_VOICE_API_KEY = 'voice';
+  state.set('voice', new Date(now + 60000).toISOString());
+  calls.length = 0;
+  const grade = model => exports.routedGeminiFetch('application-writing', model, 'https://test.invalid', {}, 'question');
+  assert.equal((await grade('gemini-writing')).status, 200);
+  assert.deepEqual(calls, ['questions', 'voice'], 'Shared cooldowns for other work do not block grading');
+  assert.ok(state.has('writing:question:gemini-writing'));
+  calls.length = 0;
+  assert.equal((await grade('gemini-writing')).status, 200);
+  assert.deepEqual(calls, ['voice'], 'A writing-model 429 still pauses that key for that model');
   console.log('PASS dual Gemini routing: distinct primary roles, failover, cooldown recovery, and duplicate-key safety.');
 } finally { Date.now = realNow; }

@@ -74,6 +74,8 @@ Scheduled current affairs prefer the dated publisher feeds first, with Search gr
 
 ### Application Writing
 
-Apply `20261215040000_application_writing.sql` and deploy the `application-writing` Edge Function before publishing the frontend. It uses the project's existing `APP_ORIGIN` and Gemini keys. The optional `GEMINI_WRITING_MODEL` overrides the default practice model for grading.
+Apply `20261215040000_application_writing.sql` and `20261215113145_application_writing_gemini_routing.sql`, then deploy the `application-writing` Edge Function before publishing the frontend. It uses the project's existing `APP_ORIGIN` and Gemini keys. The optional `GEMINI_WRITING_MODEL` overrides the default practice model for grading.
 
 English and Hindi each have 50 separate levels. Learners can browse all study examples, then take a test for an unlocked level with only the new scenario visible. The function checks the submission against four criteria and updates the signed-in learner's language-specific progress at 90% or higher. Only progress and the last attempt timestamp are stored in the database. Learners should use fictional details in tests because submitted text is sent to Gemini for grading.
+
+Writing uses model-specific Gemini cooldowns for each configured key. It records grading usage under `application-writing`.
