@@ -347,3 +347,21 @@
 @media (prefers-reduced-motion: reduce) {
   .practice-hero, .practice-pencil, .practice-art-spark, .practice-answers, .practice-feedback { animation: none; }
 }
+
+.practice-sound{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0;color:var(--muted,#697386)}
+.practice-sound label{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600}
+.practice-sound input[type=range]{width:92px;accent-color:var(--primary,#7658cf);cursor:pointer}
+.practice-sound button{display:grid;place-items:center;min-width:36px;min-height:36px}
+.practice-learning-note{border:1px solid color-mix(in srgb,var(--primary,#7658cf) 24%,transparent);border-radius:16px;background:color-mix(in srgb,var(--primary,#7658cf) 7%,transparent);padding:12px 15px;margin:0 0 14px}
+.practice-learning-note summary{display:flex;align-items:center;gap:9px;font-weight:700;cursor:pointer;list-style:none}
+.practice-learning-note summary::-webkit-details-marker{display:none}
+.practice-learning-note summary span{margin-left:auto;font-size:.78rem;font-weight:500;opacity:.8}
+.practice-learning-note div{padding-top:9px;line-height:1.55}
+.practice-learning-note p{margin:0 0 6px}
+.practice-learning-note small{display:block;line-height:1.4}
+.practice-hero h1,.practice-option span:not(.practice-option-letter),.practice-feedback p,.practice-feedback small{white-space:pre-line;overflow-wrap:anywhere}
+.practice-feedback[data-correct=true]{animation:practice-feedback-pop .25s ease-out}
+.learning-practice-meta{display:flex;flex-direction:column;gap:4px;margin:8px 0 15px;font-size:.8rem;line-height:1.4}
+.learning-practice-meta span:first-child{font-weight:700}
+@keyframes practice-feedback-pop{from{transform:scale(.98)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.practice-feedback[data-correct=true]{animation:none}}

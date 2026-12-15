@@ -62,6 +62,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
             : attempt?.started_on && attempt.started_on < today && !attempt.finished
               ? <>Resume your saved practice. Your learning day stays here until you pass.{answered > 0 && <> {answered} answered so far.</>}</>
               : <>{questions} questions at your own pace.{answered > 0 && <> {answered} answered so far.</>}</>}</p>
+          {!complete&&!finishedToday&&<div className="learning-practice-meta"><span>{attempt&&!attempt.finished?`${attempt.items.filter(item=>item.language==='en').length} English · ${attempt.items.filter(item=>item.language==='hi').length} Hindi`:plan.language==='both'?`${Math.floor(questions/2)} English · ${Math.ceil(questions/2)} Hindi`:plan.language==='hi'?'Hindi practice':'English practice'}</span><span>Mixed exercises · Learning notes · 80% to pass</span></div>}
           <button className="button learning-start" onClick={() => navigate(complete ? 'progress' : 'practice')}>
             {complete ? 'View progress' : practiceLabel}<ArrowRight size={18} aria-hidden="true"/>
           </button>

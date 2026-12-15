@@ -4,10 +4,12 @@ import { studyRpc } from './study';
 import { message } from './ui';
 import { PencilSticker, PracticeQuestion, type PracticeResponse } from './PracticeQuestion';
 import './practice.css';
+import { playPracticeSound,readPracticeVolume,savePracticeVolume,type PracticeCue } from './practiceSound';
+import { Volume2,VolumeX } from 'lucide-react';
 
 export type PracticeItem = {
   id: string; type: 'mcq' | 'fill' | 'matching' | 'arrangement' | 'translation' | 'meaning';
-  language: 'en' | 'hi'; prompt: string; options?: string[];
+  language: 'en' | 'hi'; prompt: string; options?: string[]; learning_note?: string; skill?:string; format?:string;
   left?: string[]; right?: string[]; tiles?: string[];
 };
 export type Feedback = { correct: boolean; solution?: unknown; explanation: string; revision: string };
@@ -23,6 +25,10 @@ export function Practice({ overview, reload, placement = false }: {
   overview: PracticeOverview; reload: () => Promise<void>; placement?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  const [volume,setVolume]=useState(readPracticeVolume);
+  const sounded=useRef(new Set<string>());
+  const sound=(cue:PracticeCue)=>playPracticeSound(cue,volume);
+  const soundControl=<div className="practice-sound"><button type="button" className="text-button" aria-label={volume?'Mute practice sounds':'Unmute practice sounds'} onClick={()=>{const v=volume?0:.8;setVolume(v);savePracticeVolume(v);playPracticeSound('tap',v);}}>{volume?<Volume2 size={19}/>:<VolumeX size={19}/>}</button><label>Sound <input aria-label="Practice sound volume" type="range" min={0} max={1} step={.1} value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);savePracticeVolume(v);}}/></label></div>;
   const [error, setError] = useState('');
   const active = placement ? overview.placement : overview.attempt;
   const items = active?.items ?? [];
@@ -52,34 +58,44 @@ export function Practice({ overview, reload, placement = false }: {
   if (!active) return <PracticeStage title={placement ? 'Level check' : 'Today’s practice'}
     description={placement ? 'Answer 10 questions at your selected level. Your work is saved across devices.'
       : `Step ${overview.step} · ${overview.level}. Take each question at your own pace. Your step stays open until you pass it.`} error={error}>
-    <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'))}>
+    {soundControl}<button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc(placement ? 'begin_placement' : 'begin_practice'));}}>
       {busy ? 'Preparing…' : placement ? 'Start level check' : 'Start questions'} <ArrowRight size={19} aria-hidden="true"/>
     </button>
   </PracticeStage>;
   if (!placement && 'finished' in active && active.finished) return <PracticeStage
     title={active.passed ? 'Step passed' : 'Try this step again'}
     description={`${active.score}/${active.items.length} correct · ${active.passed ? 'Your next step appears on your next study day.' : 'You can retry today with a fresh mix.'}`} error={error}>
-    {!active.passed && <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc('begin_practice'))}>
+    {soundControl}{!active.passed && <button className="button practice-start" disabled={busy} onClick={() => {sound('start');void run(() => studyRpc('begin_practice'));}}>
       <RotateCcw size={18} aria-hidden="true"/> Retry step
     </button>}
   </PracticeStage>;
   if (index >= items.length) return <PracticeStage title={placement ? 'Level check complete' : 'All questions answered'}
     description={placement ? `${overview.placement?.score ?? 0}/10 correct · Starting at ${overview.placement?.result_level ?? overview.level}` : 'Submit to see your score.'} error={error}>
-    {!placement && <button className="button practice-start" disabled={busy} onClick={() => void run(() => studyRpc('finish_practice', { attempt_id: overview.attempt?.id }))}>
+    {!placement && <button className="button practice-start" disabled={busy} onClick={() => {sound('tap');void run(async()=>{const result=await studyRpc<PracticeOverview>('finish_practice',{attempt_id:overview.attempt?.id});sound(result.attempt?.passed?'pass':'retry');});}}>
       {busy ? 'Submitting…' : 'Submit practice'} <Check size={19} aria-hidden="true"/>
     </button>}
   </PracticeStage>;
 
   function submit(value: PracticeResponse) {
     if (!current) return;
-    void run(() => studyRpc(placement ? 'answer_placement' : 'answer_practice', placement
-      ? { question_id: current.id, response: { value } }
-      : { attempt_id: overview.attempt?.id, question_id: current.id, response: { value } }));
+    if(busy)return;
+    sound('tap');
+    void run(async()=>{
+      const result=await studyRpc<Feedback>(placement?'answer_placement':'answer_practice',placement
+        ?{question_id:current.id,response:{value}}:{attempt_id:overview.attempt?.id,question_id:current.id,response:{value}});
+      const id=sessionKey+':'+current.id;
+      if(!sounded.current.has(id)){
+        sounded.current.add(id);
+        let consecutive=1;
+        for(let i=index-1;i>=0&&answers[items[i].id]?.correct;i--)consecutive++;
+        sound(result.correct?(consecutive%3===0?'combo':'correct'):'wrong');
+      }
+    });
   }
 
   return <PracticeQuestion key={current.id} item={current} index={index} total={items.length}
     answered={Object.keys(answers).length} context={placement ? 'Level check' : `Practice · Step ${overview.attempt?.step ?? overview.step}`}
-    feedback={feedback} busy={busy} error={error} check={submit} next={() => setPosition(index + 1)}/>;
+    feedback={feedback} busy={busy} error={error} check={submit} soundControl={soundControl} tap={()=>sound('tap')} next={() => {sound('next');setPosition(index + 1);}}/>;
 }
 
 function PracticeStage({ title, description, error, children }: {
