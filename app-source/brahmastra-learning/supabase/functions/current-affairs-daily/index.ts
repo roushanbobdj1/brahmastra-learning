@@ -36,7 +36,7 @@ function validate(raw: unknown, evidence: Awaited<ReturnType<typeof fetchNewsEvi
 Deno.serve(async request => {
   if (request.method!=='POST') return json({error:'Method not allowed'},405);
   if (!env('EDITORIAL_CRON_SECRET') || request.headers.get('x-editorial-cron')!==env('EDITORIAL_CRON_SECRET')) return json({error:'Unauthorized'},401);
-  if (!hasGeminiKey('current-affairs-daily')) return json({status:'unavailable',reason:'GEMINI_VOICE_API_KEY missing'},503);
+  if (!hasGeminiKey('current-affairs-daily')) return json({status:'unavailable',reason:'GEMINI_LEARNING_API_KEY / legacy GEMINI_VOICE_API_KEY missing'},503);
   const db=client();
   const {data:claim,error:claimError}=await db.rpc('claim_current_affairs');
   if (claimError) return json({error:'Claim failed'},500);

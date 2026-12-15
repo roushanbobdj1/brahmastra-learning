@@ -68,7 +68,7 @@ async function generate(prompt: string, output?: object, background = false, com
           body:JSON.stringify(payload),signal:AbortSignal.timeout(output ? (compact ? 40000 : 18000) : 24000),
         });
     } catch (error) { if (index+1<models.length) continue; throw error; }
-    if ((response.status===429 || response.status>=500) && index+1<models.length) continue;
+    if (response.status>=500 && index+1<models.length) continue;
     if (response.status===429) throw new GeminiRateLimitError();
     if (!response.ok) throw new Error(`Gemini request failed (HTTP ${response.status})`);
     const result=await response.json(); const candidate=result.candidates?.[0];
@@ -278,7 +278,7 @@ Deno.serve(async request => {
     const { data: isAdmin } = await client.rpc('is_content_admin');
     if (!isAdmin) return response({ error: 'Content admin access required' }, 403);
   }
-  if (!hasGeminiKey()) return response({ error: 'Set GEMINI_API_KEY in Supabase Function Secrets' }, 503);
+  if (!hasGeminiKey('editorial-ai')) return response({ error: 'Configure the learning workload key in Supabase Function Secrets' }, 503);
   let params: { type?: ContentType; category?: Category; topic?: string; level?: string; count?: number; refill?: boolean; dailyRetry?: boolean };
   try { params = await request.json(); }
   catch { return response({ error: 'Invalid request' }, 400); }
