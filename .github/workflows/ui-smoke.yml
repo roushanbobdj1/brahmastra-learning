@@ -1,0 +1,36 @@
+name: Brahmastra browser smoke tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app-source/brahmastra-learning/**'
+      - '.github/workflows/ui-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app-source/brahmastra-learning
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-source/brahmastra-learning/package-lock.json
+      - run: npm ci
+      - name: Build test-only app
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://smoke-test.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: smoke-test-publishable-key
+      - name: Install isolated browser test driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/brahmastra-browser" --no-audit --no-fund --no-package-lock playwright-core@1.51.1
+          echo "BROWSER_SMOKE_MODULE_ROOT=$RUNNER_TEMP/brahmastra-browser" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tests/ui-smoke.mjs
