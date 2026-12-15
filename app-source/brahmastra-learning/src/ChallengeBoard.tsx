@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Clock3, Crown, Medal, RefreshCw, Sparkles, Star, Trophy, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Clock3, Crown, Medal, Newspaper, RefreshCw, Sparkles, Star, Trophy } from 'lucide-react';
 import { studyRpc } from './study';
 import { message } from './ui';
 import './challenge-board.css';
@@ -7,7 +7,8 @@ import './challenge-board.css';
 export type ChallengeTiming = { startedAt: string; finishedAt: string | null };
 type Challenge = 'current_affairs' | 'daily_quiz';
 type Entry = { position: number; name: string; score: number; total: number; seconds: number; mine: boolean };
-type Board = { day: string; opted: boolean; entries: Entry[]; my_entry: Entry | null };
+type Board = { day: string; opted: boolean; top: Entry[]; entries: Entry[]; total_count: number; my_entry: Entry | null; my_row: number | null };
+const pageSize = 25;
 
 function duration(seconds: number) {
   const s = Math.max(0, Math.floor(seconds));
@@ -41,43 +42,90 @@ function TrophyBuddy() {
   </svg>;
 }
 
+function RankCard({ entry, slot, hindi }: { entry?: Entry; slot: number; hindi: boolean }) {
+  return <article className={'challenge-winner place-' + slot + (entry?.mine ? ' mine' : '') + (!entry ? ' empty-slot' : '')} aria-label={entry ? '#' + entry.position + ' ' + entry.name : (hindi ? 'खाली स्थान ' : 'Open podium spot ') + slot}>
+    <span className="challenge-place">{slot === 1 ? <Crown size={19}/> : <Medal size={18}/>} #{entry?.position ?? slot}</span>
+    <span className="winner-avatar challenge-avatar" aria-hidden="true">{entry ? entry.name.trim().charAt(0).toLocaleUpperCase() || '★' : <Star size={21}/>}</span>
+    <strong>{entry ? entry.name : (hindi ? 'खाली स्थान' : 'Open spot')}</strong>
+    {entry?.mine && <span className="challenge-you">{hindi ? 'आप' : 'YOU'}</span>}
+    <b>{entry ? entry.score + '/' + entry.total : '—'}</b>
+    <small>{entry ? <><Clock3 size={13}/>{duration(entry.seconds)}</> : (hindi ? 'अभी कोई नहीं' : 'Awaiting a finish')}</small>
+  </article>;
+}
+
 export function ChallengeBoard({ kind, refreshKey, onSettings, hindi = false }: { kind: Challenge; refreshKey: number; onSettings: () => void; hindi?: boolean }) {
   const [data, setData] = useState<Board | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [page, setPage] = useState(0);
   useEffect(() => {
     let live = true;
     setLoading(true); setError('');
-    studyRpc<Board>('get_challenge_leaderboard', { challenge: kind })
-      .then(value => { if (live) setData(value); })
+    studyRpc<Board>('get_challenge_leaderboard_page', { challenge: kind, page_offset: expanded ? page * pageSize : 0, page_size: expanded ? pageSize : 0 })
+      .then(value => {
+        if (!live) return;
+        setData(value);
+        if (expanded && page > 0 && page * pageSize >= value.total_count) setPage(0);
+      })
       .catch(failure => { if (live) setError(message(failure)); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [kind, refreshKey, version]);
-  const top = data?.entries.slice(0, 3) ?? [];
-  const rest = data?.entries.slice(3) ?? [];
-  const title = kind === 'current_affairs' ? (hindi ? 'आज के न्यूज़ चैंपियन' : 'News champions') : 'Daily Quiz champions';
-  return <section id={kind + '-leaderboard'} className="challenge-board" data-challenge={kind} aria-label={title}>
+  }, [kind, refreshKey, version, expanded, page]);
+  useEffect(() => {
+    const refresh = () => { if (!document.hidden && navigator.onLine) setVersion(v => v + 1); };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('online', refresh);
+    return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); };
+  }, []);
+  const top = data?.top ?? [];
+  const total = data?.total_count ?? 0;
+  const mine = data?.my_entry;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const title = kind === 'current_affairs' ? (hindi ? 'आज के न्यूज़ चैंपियन' : 'Current Affairs champions') : 'Daily Quiz champions';
+  const listId = kind + '-full-rankings';
+  const toggle = () => { setExpanded(v => !v); setPage(0); };
+  function findMe() {
+    if (!data?.my_row) return;
+    setPage(Math.floor((data.my_row - 1) / pageSize));
+    setExpanded(true);
+  }
+  return <section className="challenge-board" data-challenge={kind} aria-label={title}>
     <header className="challenge-banner"><div>
-      <span className="challenge-kicker"><Sparkles size={15}/> {hindi ? 'आज की लीडरबोर्ड' : 'DAILY LEADERBOARD'}</span>
-      <h2>{title}</h2><p>{hindi ? 'पहले सबसे ज़्यादा सही जवाब, फिर सबसे कम समय।' : 'Most correct answers first. Fastest time breaks ties.'}</p>
+      <span className="challenge-kicker">{kind === 'current_affairs' ? <Newspaper size={15}/> : <Sparkles size={15}/>} {hindi ? 'दैनिक न्यूज़ रैंकिंग' : 'DAILY CHAMPIONS'}</span>
+      <h2>{title}</h2>
+      <p>{hindi ? 'सही जवाब पहले, फिर सबसे कम समय।' : 'Most correct answers first. Fastest time breaks ties.'}</p>
       <span className="challenge-date"><Star size={14} fill="currentColor"/> {data?.day ?? (hindi ? 'आज' : 'Today')} · IST</span>
     </div><TrophyBuddy/></header>
     <div className="challenge-board-body">
-      <div className="challenge-rules"><span><CheckCircle2 size={17}/>{hindi ? '10 सवाल पूरे करें' : 'Complete all 10'}</span><span><Zap size={17}/>{hindi ? 'एक प्रयास' : 'One attempt'}</span><span><Clock3 size={17}/>{hindi ? 'रोज़ नई रैंक' : 'Resets daily'}</span><button type="button" className="challenge-refresh" aria-label={hindi ? 'रैंक अपडेट करें' : 'Refresh leaderboard'} disabled={loading} onClick={() => setVersion(v => v + 1)}><RefreshCw size={17}/></button></div>
+      <div className="challenge-summary"><span>{data ? (hindi ? total + ' प्रतिभागी' : total + ' ranked learner' + (total === 1 ? '' : 's')) : (hindi ? 'रैंकिंग' : 'Today’s rankings')}</span><button type="button" className="challenge-refresh" aria-label={hindi ? 'रैंक अपडेट करें' : 'Refresh rankings'} disabled={loading} onClick={() => setVersion(v => v + 1)}><RefreshCw size={17}/></button></div>
       {error && <p role="alert" className="inline-error">{error}</p>}
       {loading && !data && <p role="status">{hindi ? 'रैंक लोड हो रही है…' : 'Loading ranks…'}</p>}
-      {data && !data.opted && <button className="button outline challenge-join" onClick={onSettings}>{hindi ? 'प्रोफ़ाइल से जुड़ें' : 'Join leaderboard from Profile'} <ArrowRight size={17}/></button>}
-      {data?.opted && <div className="challenge-own-rank"><Medal size={24}/><div><strong>{hindi ? 'आपकी रैंक' : 'Your rank'} {data.my_entry ? '#' + data.my_entry.position : '—'}</strong><small>{data.my_entry ? data.my_entry.score + '/' + data.my_entry.total + ' · ' + duration(data.my_entry.seconds) : (hindi ? 'चुनौती पूरी करने पर रैंक मिलेगी।' : 'Finish today’s challenge to earn a rank.')}</small></div></div>}
-      {data && top.length > 0 && <><div className="challenge-podium" aria-label={hindi ? 'शीर्ष खिलाड़ी' : 'Top learners'}>{top.map((entry, i) => <article key={i} className={'challenge-winner place-' + (i + 1) + (entry.mine ? ' mine' : '')}>
-        <span className="challenge-place">{entry.position === 1 ? <Crown size={18}/> : <Medal size={18}/>} #{entry.position}</span>
-        <span className="challenge-avatar" aria-hidden="true">{entry.name.trim().charAt(0).toLocaleUpperCase() || '★'}</span>
-        <strong>{entry.name}{entry.mine ? (hindi ? ' · आप' : ' · You') : ''}</strong><b>{entry.score}/{entry.total}</b><small><Clock3 size={13}/>{duration(entry.seconds)}</small>
-      </article>)}</div>
-      {rest.length > 0 && <div className="challenge-rows">{rest.map((entry, i) => <div key={i} className={entry.mine ? 'mine' : ''}><strong>#{entry.position}</strong><span className="challenge-list-name">{entry.name}{entry.mine ? (hindi ? ' · आप' : ' · You') : ''}</span><b>{entry.score}/{entry.total}</b><span className="challenge-list-time"><Clock3 size={14}/>{duration(entry.seconds)}</span></div>)}</div>}</>}
-      {data && !top.length && <div className="challenge-empty"><Trophy size={36}/><strong>{hindi ? 'पहले चैंपियन बनें!' : 'Be the first champion!'}</strong><p>{hindi ? 'अभी किसी ने समय के साथ चुनौती पूरी नहीं की है।' : 'No timed finishes yet. Complete the challenge to claim your spot.'}</p></div>}
-      <p className="challenge-footer">{hindi ? 'समय सवाल खोलने से लेकर अंतिम जवाब तक गिना जाता है। बराबर स्कोर और समय पर समान रैंक।' : 'Time runs from first opening to final submission, including breaks. Equal scores and times share a rank.'}</p>
+      {data && <div className="challenge-podium" aria-label={hindi ? 'शीर्ष तीन खिलाड़ी' : 'Top three learners'}>
+        {[1,2,3].map(slot => <RankCard key={slot} slot={slot} entry={top[slot-1]} hindi={hindi}/>)}
+      </div>}
+      {data && !data.opted && <button className="button outline challenge-join" onClick={onSettings}>{hindi ? 'प्रोफ़ाइल से जुड़ें' : 'Join from Profile'} <ArrowRight size={17}/></button>}
+      {data?.opted && <div className={'challenge-own-rank' + (mine ? ' ranked' : '')}>
+        <span className="challenge-own-badge">{mine ? '#' + mine.position : <Medal size={23}/>}</span>
+        <div><strong>{hindi ? 'आपकी रैंक' : 'Your rank'}</strong><small>{mine ? mine.name + (hindi ? ' · आप' : ' · You') : (hindi ? '10 सवाल पूरे करें और रैंक पाएं।' : 'Complete all 10 questions to earn a rank.')}</small></div>
+        {mine && <div className="challenge-own-score"><b>{mine.score}/{mine.total}</b><small><Clock3 size={13}/> {duration(mine.seconds)}</small></div>}
+        {mine && data.my_row && data.my_row > 3 && <button type="button" className="challenge-find-me" onClick={findMe}>{hindi ? 'मेरी जगह' : 'Find me'}</button>}
+      </div>}
+      {data && total === 0 && <p className="challenge-empty-note">{hindi ? 'पहले चैंपियन बनें! अभी कोई रैंक नहीं है।' : 'Be the first champion! No timed finishes yet.'}</p>}
+      {data && <button type="button" className="challenge-view-more" aria-expanded={expanded} aria-controls={listId} onClick={toggle}>
+        {expanded ? (hindi ? 'कम दिखाएँ' : 'View Less') : (hindi ? 'सभी रैंक देखें' : 'View More Rankings')}{expanded ? <ChevronUp size={18}/> : <ChevronDown size={18}/>}
+      </button>}
+      {expanded && <div id={listId} className="challenge-full-list" aria-busy={loading}>
+        <div className="challenge-list-heading"><strong>{hindi ? 'सभी खिलाड़ी' : 'All rankings'}</strong>{data && total > 0 && <small>{page * pageSize + 1}–{Math.min((page + 1) * pageSize,total)} / {total}</small>}</div>
+        {loading ? <p role="status">{hindi ? 'लोड हो रहा है…' : 'Loading rankings…'}</p> : !error && data?.entries.length ? <div className="challenge-rows">
+          {data.entries.map((entry,i) => <div key={page * pageSize + i} className={entry.mine ? 'mine' : ''} aria-current={entry.mine ? 'true' : undefined}>
+            <strong>#{entry.position}</strong><span className="challenge-list-name">{entry.name}{entry.mine && <span className="challenge-you">{hindi ? 'आप' : 'YOU'}</span>}</span><b>{entry.score}/{entry.total}</b><span className="challenge-list-time"><Clock3 size={14}/>{duration(entry.seconds)}</span>
+          </div>)}
+        </div> : !error && <p>{hindi ? 'अभी कोई रैंक नहीं है।' : 'No ranked learners yet.'}</p>}
+        {pages > 1 && <nav className="challenge-pagination" aria-label={hindi ? 'रैंक के पृष्ठ' : 'Ranking pages'}><button type="button" className="button outline compact" disabled={loading || page===0} onClick={()=>setPage(p=>p-1)}><ArrowLeft size={16}/>{hindi ? 'पिछला' : 'Previous'}</button><small>{page+1} / {pages}</small><button type="button" className="button outline compact" disabled={loading || page+1>=pages} onClick={()=>setPage(p=>p+1)}>{hindi ? 'अगला' : 'Next'}<ArrowRight size={16}/></button></nav>}
+      </div>}
+      <p className="challenge-footer">{hindi ? 'यह सिर्फ़ आज की न्यूज़ चुनौती की रैंकिंग है। बराबर स्कोर और समय पर समान रैंक।' : kind === 'daily_quiz' ? 'Only today’s Daily Quiz counts. Equal scores and times share a rank.' : 'Only today’s Current Affairs challenge counts. Equal scores and times share a rank.'}</p>
     </div>
   </section>;
 }

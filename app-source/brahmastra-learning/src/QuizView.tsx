@@ -76,7 +76,7 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
     {userId && history.length > 0 && <label className="edition-select">History<select value={review?.day ?? ''} onChange={event => void viewReview(event.target.value)}>
       <option value="">Current {weekly ? 'week' : 'day'}</option>{history.map(item => <option key={item.day} value={item.day}>{item.day} · {item.total==null ? 'Revision' : `${item.score}/${item.total}`}</option>)}
     </select></label>}
-    {!weekly && <a className="challenge-quick-link" href="#daily_quiz-leaderboard"><Trophy size={17}/> Today’s leaderboard</a>}
+    {!weekly && <ChallengeBoard kind="daily_quiz" refreshKey={finalScore ? 1 : 0} onSettings={onSettings}/>}
     {!weekly && !openDaily && !review && <div className="challenge-start"><div><strong>Ready for today’s quiz challenge?</strong><p>Your timer starts when the questions open. Finish all ten to rank.</p></div><button className="button primary" onClick={() => setOpenDaily(true)}>Start / resume <ArrowRight size={17}/></button></div>}
     {userId && !review && !finalScore && (weekly || quiz) && <SkipOptionalActivity
       key={weekly ? period : quiz?.day} activity={weekly ? 'weekly_test' : 'daily_quiz'} edition={weekly ? period : quiz?.day}/>}
@@ -118,6 +118,5 @@ export function QuizView({ period, mode, changeMode, profile, existing, userId, 
           : <button className="button primary" disabled={working || Object.keys(choices).length !== quiz.questions.length} onClick={finish}>{working ? 'Submitting…' : weekly ? 'Submit test' : 'Submit quiz'} <Check size={18} /></button>}
       </div>
     </section>}
-    {!weekly && <ChallengeBoard kind="daily_quiz" refreshKey={finalScore ? 1 : 0} onSettings={onSettings}/>}
   </div>;
 }
