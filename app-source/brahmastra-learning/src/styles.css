@@ -1212,7 +1212,7 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 .arcade-page .games-hero { min-height: 215px; background: radial-gradient(circle at 77% 20%, #765bd7 0, #463094 48%, #261d60 100%); }
 .arcade-page .games-hero h1 { max-width: 650px; }
 .arcade-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.arcade-toolbar .edition-filters { margin: 0; }
+.arcade-toolbar .edition-filters { flex: 1; min-width: min(100%, 400px); margin: 0; }
 .arcade-sound-toggle { min-height: 43px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid #dcd5ee; border-radius: 12px; background: #fff; color: #4c397a; font-weight: 750; }
 .arcade-sound-toggle:hover { background: #f1eafe; }
 .arcade-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
