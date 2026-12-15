@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "seed:sql": "node scripts/seed.mjs",
     "seed:practice": "node scripts/seed-practice.mjs",
-    "test:practice": "node scripts/test-practice.mjs && node tests/generation-worker.mjs && node tests/news-evidence.mjs && node tests/gemini-router.mjs && node tests/voice-delivery.mjs && node tests/application-writing.mjs"
+    "test:practice": "node scripts/test-practice.mjs && node tests/generation-worker.mjs && node tests/news-evidence.mjs && node tests/gemini-router.mjs && node tests/voice-delivery.mjs && node tests/application-writing.mjs && node tests/practice-voice.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
