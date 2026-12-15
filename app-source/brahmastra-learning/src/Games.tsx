@@ -70,12 +70,12 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
         <option value="steady"><UiText text={"Steady · take your time"}/></option><option value="challenge"><UiText text={"Challenge · extra points"}/></option></select></label>
         {plan.language === 'both' && <label><UiText text={"Word language"}/><select value={language} onChange={event => { setLanguage(event.target.value as GameLanguage); setSessionVersion(value => value + 1); }}>
           <option value="en"><UiText text={"English → हिन्दी"}/></option><option value="hi"><UiText text={"हिन्दी → English"}/></option></select></label>}</div>
-      <button className="arcade-sound-toggle" type="button" data-sound="off" aria-label="Toggle app sound effects" aria-pressed={sound} onClick={toggleSound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>} App sound {sound ? 'on' : 'off'}</button>
+      <button className="arcade-sound-toggle" type="button" data-sound="off" aria-label="Toggle app sound effects" aria-pressed={sound} onClick={toggleSound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>} <UiText text="App sound"/> <UiText text={sound ? 'on' : 'off'}/></button>
     </div>
     {active ? <><button className="text-button arcade-back" onClick={() => setGame(null)}><ArrowLeft size={17}/> <UiText text={"All games"}/></button>
       <section className="panel study-focus arcade-play illustrated-arcade-play arcade-stage" data-tone={active.tone}>
         <div className="arcade-stage-heading"><span className="arcade-stage-icon"><active.icon size={27}/></span><div><span className="arcade-kicker">{<UiText text={review ? 'Revision round' : 'Fresh round'}/>}</span>
-          <h2>{<UiText text={active.name}/>}</h2><p>{active.prompt}</p></div><button className="icon-button arcade-close" aria-label="Close game" onClick={() => setGame(null)}><X size={21}/></button></div>
+          <h2>{<UiText text={active.name}/>}</h2><p>{<UiText text={active.prompt}/>}</p></div><button className="icon-button arcade-close" aria-label="Close game" onClick={() => setGame(null)}><X size={21}/></button></div>
         <GameSession key={`${game}-${difficulty}-${language}-${review}-${sessionVersion}`} game={active.id} difficulty={difficulty}
           language={language} currentLevel={plan.start_level} words={selected} review={review} save={save}
           again={() => setSessionVersion(value => value + 1)} revision={() => { setReview(true); setSessionVersion(value => value + 1); }}/>
@@ -84,14 +84,14 @@ export function Games({ plan, words }: { plan: LearningPlan; words: Word[] }) {
         <div className="game-grid">{games.map(({ id, name, icon:Icon, description, tone }, index) =>
           <button className="panel arcade-card illustrated-arcade-card" data-tone={tone} key={id} onClick={() => start(id)}>
             <span className="arcade-card-number">0{index + 1} / 05</span><span className="arcade-icon arcade-sticker"><Icon size={27}/></span>
-            <strong>{name}</strong><span>{description}</span><span className="arcade-card-foot">
+            <strong>{<UiText text={name}/>}</strong><span>{<UiText text={description}/>}</span><span className="arcade-card-foot">
               <small>{best[id] ? <><Trophy size={14}/> <UiText text={"Best"}/> {best[id]} pts</> : 'Ready for your first round'}</small><ArrowRight size={19}/></span>
           </button>)}</div></>}
     <section className="panel study-focus illustrated-game-history arcade-history"><div className="arcade-section-heading"><div><span className="arcade-kicker"><UiText text={"Your journey"}/></span><h2><UiText text={"Recent games"}/></h2></div></div>
       {historyError && <p className="inline-error" role="alert">{historyError}</p>}
       {!history.length && !historyError && <p><UiText text={"Finish a game to start your history."}/></p>}
       <div className="game-history">{history.map((item, index) => <div key={index}><span>{<UiText text={games.find(entry => entry.id === item.game)?.name ?? 'Past game'}/>}
-        <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span><strong>{item.score} pts</strong></div>)}</div>
+        <small>{new Date(item.created_at).toLocaleDateString()} · {item.difficulty}</small></span><strong>{item.score} <UiText text="pts"/></strong></div>)}</div>
     </section>
   </div>;
 }
@@ -202,7 +202,7 @@ function GameSession({ game, difficulty, language, currentLevel, words, review, 
     <p>{<UiText text={words.length ? 'New questions will appear as the word bank grows. You can also revisit past questions.' : 'Try another game or level for now.'}/>}</p>
     {words.length > 0 && !review && <button className="button primary" onClick={revision}><RotateCcw size={17}/> <UiText text={"Play revision round"}/></button>}</div>;
   if (finished) return <div className="game-finish arcade-finish"><div className="arcade-confetti" aria-hidden="true">✦ ✦ ✦</div><Trophy size={43}/>
-    <span className="arcade-kicker"><UiText text={"Round complete"}/></span><h3>{score} points</h3><p>{<UiText text={review ? 'Great revision! Your memory is getting stronger.' : 'Fresh questions played. Keep the streak going!'}/>}</p>
+    <span className="arcade-kicker"><UiText text={"Round complete"}/></span><h3>{score} <UiText text="points"/></h3><p>{<UiText text={review ? 'Great revision! Your memory is getting stronger.' : 'Fresh questions played. Keep the streak going!'}/>}</p>
     {score >= 300 && <span className="study-state complete"><Check size={16}/> <UiText text={"Arcade milestone"}/></span>}
     {working && <p role="status"><UiText text={"Saving score…"}/></p>}{persisted && <p><UiText text={"Score saved to your game history."}/></p>}
     {saveError && <p role="alert">{saveError} <button className="text-button" onClick={() => void persist()}><UiText text={"Save again"}/></button></p>}

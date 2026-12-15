@@ -15,6 +15,9 @@ export function translateUi(language:DisplayLanguage|undefined,text:string):stri
  if((m=text.match(/^Path step (\d+) · Step (\d+) of (\d+)$/)))return 'अभ्यास पथ '+m[1]+' · चरण '+m[2]+'/'+m[3];
  if((m=text.match(/^Path step (\d+)$/)))return 'अभ्यास पथ '+m[1];
  if((m=text.match(/^(Practice|Mastery check) · Step (\d+)$/)))return translateUi(language,m[1])+' · चरण '+m[2];
+ if((m=text.match(/^([A-Z]) · Level (\d+) of 20$/)))return m[1]+' · स्तर '+m[2]+'/20';
+ if((m=text.match(/^(\d+) left today$/)))return 'आज '+m[1]+' शेष';
+ if((m=text.match(/^You’re on (.+) step (\d+)\. Pass each step and the level mastery check to keep growing\.$/)))return 'आप '+translateUi(language,m[1])+' स्तर के चरण '+m[2]+' पर हैं। आगे बढ़ने के लिए हर चरण और दक्षता परीक्षा पास करें।';
  return text;
 }
 export function UiLanguageProvider({language,children}:{language:DisplayLanguage;children:ReactNode}){

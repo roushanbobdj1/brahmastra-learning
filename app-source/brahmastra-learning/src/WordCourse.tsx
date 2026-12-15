@@ -81,7 +81,7 @@ export function WordCourse() {
 
       <section className="word-map" aria-label="A to Z course progress"><div className="word-section-heading">
         <div><span className="word-small-label"><UiText text={"THE ALPHABET TRAIL"}/></span><h2><UiText text={"Find your place"}/></h2></div>
-        <span className="word-map-count">{Math.min(26, Math.floor(completed / 20))}/26 letters</span>
+        <span className="word-map-count">{Math.min(26, Math.floor(completed / 20))}/26 <UiText text="letters"/></span>
       </div><div className="word-alphabet" role="list">
         {Array.from(alphabet, (item,index) => <div role="listitem" key={item}
           className={`word-letter ${index < Math.floor(completed / 20) ? 'done' : index === letterIndex && completed < 520 ? 'current' : 'locked'}`}
@@ -119,7 +119,7 @@ export function WordCourse() {
 
         {phase === 'test' && <form className="word-test" onSubmit={submit}><div className="word-section-heading">
           <div><span className="word-small-label"><UiText text={"STEP 2 · RECALL"}/></span><h2>{letter} · Level {level} test</h2></div>
-          <span className="word-sticker">{answered}/10 answered</span></div>
+          <span className="word-sticker">{answered}/10 <UiText text="answered"/></span></div>
           <p className="word-test-intro"><UiText text={"The English words are hidden. Write the word that matches each Hindi meaning and clue."}/></p>
           <div className="word-test-progress" role="progressbar" aria-label="Answers entered" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answered}><i style={{ width: `${answered * 10}%` }}/></div>
           <div className="word-questions">{state.words.map((word,index) => <label className="word-question" key={word.position}>
@@ -135,7 +135,7 @@ export function WordCourse() {
         {phase === 'result' && result && <section className={`word-result ${result.passed ? 'passed' : 'retry'}`}>
           <div className="word-result-top"><span className="word-result-icon">{result.passed ? <Star size={32} fill="currentColor"/> : <RotateCcw size={30}/>}</span>
             <div><span className="word-small-label">{<UiText text={result.passed ? 'LEVEL COMPLETE' : 'KEEP PRACTISING'}/>}</span>
-              <h2>{result.score}/10 correct</h2><p>{<UiText text={result.passed ? 'The next level is unlocked!' : 'Review the words and try again when you’re ready.'}/>}</p></div></div>
+              <h2>{result.score}/10 <UiText text="correct"/></h2><p>{<UiText text={result.passed ? 'The next level is unlocked!' : 'Review the words and try again when you’re ready.'}/>}</p></div></div>
           <div className="word-result-list">{result.answers.map(item => <div key={item.position} className={item.correct ? 'correct' : 'incorrect'}>
             {item.correct ? <CheckCircle2 size={18}/> : <X size={18}/>}<span>{String(item.position).padStart(2,'0')}</span>
             <strong>{item.correct ? 'Correct' : item.word}</strong></div>)}</div>
