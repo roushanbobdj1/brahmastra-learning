@@ -1,0 +1,25 @@
+import {createContext,useContext,type ReactNode} from 'react';
+import {hindiCore} from './learnerHindi';
+import {hindiExtra} from './learnerHindiExtra';
+export type DisplayLanguage='en'|'hi'|'both';
+const context=createContext<DisplayLanguage>('both');
+const hindi:Record<string,string>={...hindiExtra,...hindiCore};
+// Translate only UI labels explicitly passed by the view. Never transform course data or RPC payloads.
+export function translateUi(language:DisplayLanguage|undefined,text:string):string{
+ if(language!=='hi')return text;
+ if(Object.prototype.hasOwnProperty.call(hindi,text))return hindi[text];
+ let m:RegExpMatchArray|null;
+ if((m=text.match(/^(\d+\/\d+) missions complete$/)))return m[1]+' लक्ष्य पूरे';
+ if((m=text.match(/^(\d+\/\d+) answered$/)))return m[1]+' प्रश्न पूरे';
+ if((m=text.match(/^(\d+) English · (\d+) Hindi$/)))return m[1]+' अंग्रेज़ी · '+m[2]+' हिन्दी';
+ if((m=text.match(/^Path step (\d+) · Step (\d+) of (\d+)$/)))return 'अभ्यास पथ '+m[1]+' · चरण '+m[2]+'/'+m[3];
+ if((m=text.match(/^Path step (\d+)$/)))return 'अभ्यास पथ '+m[1];
+ if((m=text.match(/^(Practice|Mastery check) · Step (\d+)$/)))return translateUi(language,m[1])+' · चरण '+m[2];
+ return text;
+}
+export function UiLanguageProvider({language,children}:{language:DisplayLanguage;children:ReactNode}){
+ return <context.Provider value={language}>{children}</context.Provider>;
+}
+export function useUiLanguage(){return useContext(context);}
+export function useUiText(){const language=useUiLanguage();return (text:string)=>translateUi(language,text);}
+export function UiText({text}:{text:string}){return useUiText()(text);}
