@@ -24,10 +24,10 @@ begin
  if jsonb_array_length(state#>'{attempt,items}')<>30 then raise exception 'Practice count changed'; end if;
  select learning_private.public_item(question)||jsonb_build_object('id',id) into old
  from learning_private.practice_bank where id like 'starter-1-en-b-1-%' and not published and question->>'type'='mcq' order by id limit 1;
- update learning_private.practice_attempts set items=jsonb_set(items,'{0}',old) where id=a;
+ update learning_private.practice_attempts set items=jsonb_set(practice_attempts.items,'{0}',old) where id=a;
  perform public.answer_practice(a,old->>'id',jsonb_build_object('value',(select solution->'value' from learning_private.practice_bank where id=old->>'id')));
  select answers into before_answers from learning_private.practice_attempts where id=a;
- update learning_private.practice_attempts set items=jsonb_set(items,'{2}',(select learning_private.public_item(question)||jsonb_build_object('id',id)
+ update learning_private.practice_attempts set items=jsonb_set(practice_attempts.items,'{2}',(select learning_private.public_item(question)||jsonb_build_object('id',id)
  from learning_private.practice_bank where id like 'starter-1-en-b-1-%' and not published and question->>'type'='mcq' and id<>old->>'id' order by id limit 1)) where id=a;
  state:=public.practice_overview();items:=state#>'{attempt,items}';
  if items->0 is distinct from old or state#>'{attempt,answers}' is distinct from before_answers then raise exception 'Answered history changed'; end if;
