@@ -1,0 +1,68 @@
+/* Mobile-only floating dock; no raster assets, libraries or network requests. */
+@media (max-width:800px){
+ .shell{--cartoon-dock-height:88px;--cartoon-dock-gap:8px;--cartoon-dock-bottom:calc(env(safe-area-inset-bottom,0px) + var(--cartoon-dock-gap));--cartoon-dock-surface:#fffdfd;--cartoon-dock-border:#e9e2f3;--cartoon-dock-muted:#655a78;--cartoon-dock-ink:#34274d}
+ .shell .sidebar{inset:auto max(8px,env(safe-area-inset-right,0px)) var(--cartoon-dock-bottom) max(8px,env(safe-area-inset-left,0px));width:auto;min-height:var(--cartoon-dock-height);padding:5px;display:flex;justify-content:center;background:var(--cartoon-dock-surface);border:1px solid var(--cartoon-dock-border);border-radius:25px;box-shadow:0 10px 28px #2c1c5728,0 -3px 20px #33246d0c;overflow:visible}
+ .shell .sidebar .cartoon-navigation{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;align-items:stretch;isolation:isolate}
+ .shell .cartoon-tab{--cartoon-accent:#6545bd;--cartoon-wash:#efe7ff;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;width:100%;min-width:0;min-height:76px;padding:1px 0 4px;background:transparent;border:1px solid transparent;border-radius:19px;color:var(--cartoon-dock-muted);font-size:.68rem;font-weight:750;line-height:1.2;isolation:isolate;touch-action:manipulation;transition:background .2s,color .2s,transform .15s,border-color .2s}
+ .shell .cartoon-tab--practice{--cartoon-accent:#177452;--cartoon-wash:#e0f9ed}
+ .shell .cartoon-tab--current-affairs{--cartoon-accent:#1e649e;--cartoon-wash:#e2f3ff}
+ .shell .cartoon-tab--quiz{--cartoon-accent:#90600f;--cartoon-wash:#fff2d0}
+ .shell .cartoon-tab--more{--cartoon-accent:#944b95;--cartoon-wash:#fceafa}
+ .shell .cartoon-tab.active{color:var(--cartoon-accent);background:var(--cartoon-wash);border-color:color-mix(in srgb,var(--cartoon-accent) 13%,transparent)}
+ .shell .cartoon-tab::after{content:"";position:absolute;inset:2px;border-radius:inherit;opacity:0;border:2px solid var(--cartoon-accent);pointer-events:none;z-index:-1}
+ .shell .cartoon-tab:active{transform:scale(.94)}
+ .shell .cartoon-tab:focus-visible{outline:3px solid var(--cartoon-accent);outline-offset:2px;z-index:4}
+ .shell .cartoon-tab .cartoon-nav-stage{display:grid;place-items:center;width:clamp(39px,12vw,52px);height:clamp(39px,12vw,52px);max-width:none;overflow:visible;transform:translateY(1px);color:var(--cartoon-accent);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+ .shell .cartoon-tab.active .cartoon-nav-stage{transform:translateY(-5px) scale(1.11)}
+ .cartoon-nav-art{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 2px 2px #392d5930)}
+ .cartoon-nav-art :is(.cartoon-character,.cartoon-door,.cartoon-page,.cartoon-pencil,.cartoon-continents,.cartoon-news,.cartoon-blocks,.cartoon-eyes,.cartoon-sparkles,.cartoon-ground){transform-box:fill-box;transform-origin:center}
+ .cartoon-nav-art .cartoon-door,.cartoon-nav-art .cartoon-page{transform-origin:left center}
+ .cartoon-nav-art .cartoon-page{opacity:0}
+ .cartoon-nav-art .cartoon-sparkles{opacity:0}
+ .shell .cartoon-tab .cartoon-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.025em;padding:0 2px}
+ .shell .cartoon-tab .cartoon-nav-indicator{display:block;width:0;height:3px;min-height:3px;border-radius:8px;margin-top:4px;background:var(--cartoon-accent);opacity:0;transition:width .25s,opacity .2s}
+ .shell .cartoon-tab.active .cartoon-nav-indicator{width:17px;opacity:1}
+ .cartoon-tab.active .cartoon-character,.cartoon-replay .cartoon-character{animation:cartoon-nav-hop .58s cubic-bezier(.16,.8,.25,1) both}
+ .cartoon-tab.active .cartoon-sparkles,.cartoon-replay .cartoon-sparkles{animation:cartoon-nav-stars .75s ease-out both}
+ .cartoon-tab.active .cartoon-eyes,.cartoon-replay .cartoon-eyes{animation:cartoon-nav-blink .75s ease-in-out both}
+ .cartoon-tab.active .cartoon-door,.cartoon-replay .cartoon-door{animation:cartoon-nav-door .65s ease-in-out both}
+ .cartoon-tab.active .cartoon-page,.cartoon-replay .cartoon-page{animation:cartoon-nav-page .7s ease-in-out both}
+ .cartoon-tab.active .cartoon-pencil,.cartoon-replay .cartoon-pencil{animation:cartoon-nav-pencil .62s ease-in-out both}
+ .cartoon-tab.active .cartoon-continents,.cartoon-replay .cartoon-continents{animation:cartoon-nav-globe .65s ease-in-out both}
+ .cartoon-tab.active .cartoon-news,.cartoon-replay .cartoon-news{animation:cartoon-nav-news .65s ease-out both}
+ .cartoon-tab.active .cartoon-trophy,.cartoon-replay .cartoon-trophy{animation:cartoon-nav-trophy .68s cubic-bezier(.18,.8,.28,1) both}
+ .cartoon-tab.active .cartoon-blocks,.cartoon-replay .cartoon-blocks{animation:cartoon-nav-blocks .65s cubic-bezier(.18,.8,.25,1) both}
+ .shell .mobile-more{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 8px);max-height:calc(100dvh - var(--cartoon-dock-bottom) - var(--cartoon-dock-height) - max(20px,env(safe-area-inset-top,0px)));overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--cartoon-dock-border);border-radius:24px;background:var(--cartoon-dock-surface);color:var(--cartoon-dock-ink);animation:cartoon-menu-rise .25s ease-out both}
+ .shell .mobile-more>button{color:var(--cartoon-dock-ink)}
+ .shell .mobile-more-heading{position:sticky;top:-12px;background:var(--cartoon-dock-surface);z-index:1}
+ .shell .container{padding-bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 22px)}
+ .shell .toast{bottom:calc(var(--cartoon-dock-bottom) + var(--cartoon-dock-height) + 12px)}
+}
+@media (max-width:360px){
+ .shell{--cartoon-dock-height:80px;--cartoon-dock-gap:6px}
+ .shell .sidebar{padding:3px;border-radius:21px}
+ .shell .sidebar .cartoon-navigation{gap:1px}
+ .shell .cartoon-tab{min-height:72px;font-size:.61rem;border-radius:15px}
+}
+@media (max-width:800px) and (prefers-color-scheme:dark){
+ .shell{--cartoon-dock-surface:#252037;--cartoon-dock-border:#493b60;--cartoon-dock-muted:#ded5ee;--cartoon-dock-ink:#f5ecff}
+ .shell .cartoon-tab{--cartoon-accent:#e2cfff;--cartoon-wash:#453363}
+ .shell .cartoon-tab--practice{--cartoon-accent:#99efc8;--cartoon-wash:#214b3e}
+ .shell .cartoon-tab--current-affairs{--cartoon-accent:#a8ddff;--cartoon-wash:#233f59}
+ .shell .cartoon-tab--quiz{--cartoon-accent:#ffe39c;--cartoon-wash:#52401e}
+ .shell .cartoon-tab--more{--cartoon-accent:#ffc7e9;--cartoon-wash:#50304c}
+ .shell .mobile-more>button:hover,.shell .mobile-more>button[aria-current=page]{background:#453363}
+ .shell .mobile-more>button svg:first-child{color:#d4baff}
+}
+@keyframes cartoon-nav-hop{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-6px) rotate(-6deg) scale(1.02)}48%{transform:translateY(1px) rotate(4deg) scale(1.06,.93)}72%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes cartoon-nav-stars{0%{opacity:0;transform:scale(.55)}27%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes cartoon-nav-blink{0%,45%,65%,100%{transform:scaleY(1)}55%{transform:scaleY(.12)}}
+@keyframes cartoon-nav-door{0%,100%{transform:scaleX(1)}42%,63%{transform:scaleX(.23)}}
+@keyframes cartoon-nav-page{0%,100%{opacity:0;transform:scaleX(.03)}25%,55%{opacity:1;transform:scaleX(1)}75%{opacity:1;transform:scaleX(.1)}}
+@keyframes cartoon-nav-pencil{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-19deg) translateY(-3px)}65%{transform:rotate(9deg) translateY(1px)}}
+@keyframes cartoon-nav-globe{0%,100%{transform:rotate(0)}50%{transform:rotate(30deg)}}
+@keyframes cartoon-nav-news{0%,100%{transform:rotate(0)}45%{transform:rotate(20deg) translateY(-4px)}}
+@keyframes cartoon-nav-trophy{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(8deg)}50%{transform:translateY(1px) scale(1.08,.93) rotate(-5deg)}75%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes cartoon-nav-blocks{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(15deg) scale(.92)}65%{transform:rotate(-9deg) scale(1.04)}}
+@keyframes cartoon-menu-rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.cartoon-navigation *,.cartoon-tab,.mobile-more{animation:none!important;transition:none!important}.cartoon-tab.active .cartoon-nav-stage{transform:none}}

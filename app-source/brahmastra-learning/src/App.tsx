@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, Menu, X, Newspaper, CloudDownload, Mic, RotateCcw, Medal } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, Mic, RotateCcw, Medal } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, words as starterWords, type Word } from './journey';
 import { Practice, type PracticeOverview } from './Practice';
@@ -11,6 +11,7 @@ import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { message } from './ui';
 import { StartupLoader } from './StartupLoader';
+import { CartoonMobileTab } from './CartoonMobileTab';
 import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
 
 const NewSetup = lazy(() => import('./NewSetup').then(module => ({ default: module.NewSetup })));
@@ -159,10 +160,13 @@ function Learner({ session }: { session: Session }) {
     <button className="skip-to-content" onClick={()=>document.getElementById('workspace-main')?.focus()}>Skip to content</button>
     <aside className="sidebar"><button className="brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={24}/></span><strong>Brahmastra</strong></button>
       <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
-      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label,icon:Icon}) =>
-        <button key={id} className={section === id ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21}/><span>{label === 'Daily Quiz' ? 'Quiz' : label === 'Current Affairs' ? 'Current' : label}</span></button>)}
-        <button className={mobileMenu || !mobilePrimary.includes(section) ? 'mobile-nav-item active' : 'mobile-nav-item'} aria-label="More sections" aria-expanded={mobileMenu}
-          aria-controls="mobile-more-menu" onClick={() => setMobileMenu(value => !value)}><Menu size={21}/><span>More</span></button></nav>
+      <nav className="mobile-nav cartoon-navigation" aria-label="Mobile navigation">{navigation.filter(item => mobilePrimary.includes(item.id)).map(({id,label}) =>
+        <CartoonMobileTab key={id} kind={id} active={!mobileMenu && section===id} current={section===id}
+          label={label === 'Daily Quiz' ? 'Quiz' : label === 'Current Affairs' ? 'Current' : label}
+          accessibleLabel={label} onSelect={()=>navigate(id)}/>)}
+        <CartoonMobileTab kind="more" label="More" active={mobileMenu || !mobilePrimary.includes(section)}
+          current={!mobilePrimary.includes(section)} accessibleLabel="More sections" expanded={mobileMenu}
+          controls="mobile-more-menu" onSelect={()=>setMobileMenu(value=>!value)}/></nav>
       {mobileMenu && <><button className="mobile-menu-shade" aria-label="Close more sections" onClick={() => setMobileMenu(false)}/>
         <div className="mobile-more" id="mobile-more-menu" role="group" aria-label="More sections">
           <div className="mobile-more-heading"><strong>Explore more</strong><button onClick={() => setMobileMenu(false)} aria-label="Close menu"><X size={19}/></button></div>

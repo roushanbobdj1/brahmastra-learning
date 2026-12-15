@@ -1,7 +1,8 @@
 // Shared UI sound preferences and Web Audio engine. Speech/recording are independent.
-export type SoundCue = 'start' | 'tap' | 'correct' | 'wrong' | 'combo' | 'next' | 'pass' | 'retry' | 'finish';
+export type SoundCue = 'start' | 'tap' | 'correct' | 'wrong' | 'combo' | 'next' | 'pass' | 'retry' | 'finish' | 'nav';
 type Cue = { notes: number[]; duration: number; type: OscillatorType; peak: number; spacing: number };
 const cues: Record<SoundCue, Cue> = {
+  nav: { notes: [587,880], duration: .095, type: 'sine', peak: .37, spacing: .055 },
   start: { notes: [392,523,659,784], duration: .17, type: 'triangle', peak: .46, spacing: .10 },
   tap: { notes: [650], duration: .09, type: 'triangle', peak: .40, spacing: .06 },
   correct: { notes: [659,880,1047], duration: .17, type: 'triangle', peak: .55, spacing: .085 },
