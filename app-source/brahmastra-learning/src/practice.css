@@ -361,3 +361,13 @@
 .learning-practice-meta span:first-child{font-weight:700}
 @keyframes practice-feedback-pop{from{transform:scale(.98)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.practice-feedback[data-correct=true]{animation:none}}
+
+/* A tap feels immediate without predicting the server's grade. */
+.practice-flow .practice-action[data-checking=true]{background:var(--practice-accent);color:white;cursor:progress;opacity:.9;box-shadow:inset 0 0 0 1px #ffffff42}
+.practice-check-spinner{animation:practice-check-spin .65s linear infinite}
+.practice-check-status:not(.sr-only){font-size:.8rem;color:var(--muted);text-align:right}
+.practice-check-status.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.practice-feedback{animation:practice-confirm .16s ease-out both}
+@keyframes practice-check-spin{to{transform:rotate(360deg)}}
+@keyframes practice-confirm{from{transform:translateY(3px)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.practice-check-spinner,.practice-feedback{animation:none!important}}

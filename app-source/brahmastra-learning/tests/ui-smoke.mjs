@@ -62,7 +62,7 @@ async function fixtureContext(width,height){
     else if(key==='vocabulary')payload=vocabulary;
     else if(key==='practice_overview')payload=activeOverview;
     else if(key==='begin_practice'){activeOverview={...activeOverview,attempt:{id:'test-practice',step:2,items:practiceItems,answers:{},score:null,passed:null,finished:false}};payload=activeOverview;}
-    else if(key==='answer_practice'){const args=req.postDataJSON();payload={correct:true,solution:'go',explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
+    else if(key==='answer_practice'){const args=req.postDataJSON();await pause(1050);payload={correct:true,solution:'go',explanation:'Server graded answer.',revision:'Practise again.'};activeOverview.attempt.answers[args.question_id]=payload;}
     else if(key==='get_current_affairs')payload={day:today,status:'ready',questions:newsQuestions.map(q=>newsAnswers[q.id]??q),timing:{startedAt:new Date().toISOString(),finishedAt:null}};
     else if(key==='answer_current_affair_delta'){const args=req.postDataJSON(),q=newsQuestions[args.question_id-1];newsAnswers[q.id]??={...q,answer:0,selected:args.selected_option,explanationEn:'Server graded news.',explanationHi:'Server graded news.'};payload={day:today,question:newsAnswers[q.id],answered_count:Object.keys(newsAnswers).length,timing:{startedAt:new Date().toISOString(),finishedAt:Object.keys(newsAnswers).length===10?new Date().toISOString():null}};}
     else if(key==='practice_history')payload=[{day:today,step:1,score:18,total:20,passed:true,attempt:1}];
@@ -167,8 +167,23 @@ try{
     const historyBefore=requested.filter(k=>k==='practice_history').length;
     await page.locator('label.practice-option').filter({hasText:'go'}).click();
     assert.equal(await page.getByRole('radio',{name:/go/}).isChecked(),true);
-    await page.getByRole('button',{name:'Check answer'}).click();
+    const answersBefore=requested.filter(k=>k==='answer_practice').length;
+    // Simulate a slower connection and a double submit in the same event loop.
+    await page.getByRole('button',{name:'Check answer'}).evaluate(button=>{
+      const form=button.closest('form');
+      form.requestSubmit(button);form.requestSubmit(button);
+    });
+    await waitVisible(page.getByRole('button',{name:'Checking…'}));
+    assert.equal(await page.getByRole('button',{name:'Checking…'}).isDisabled(),true,'Pending submit disables button');
+    assert.equal(await page.locator('.practice-check-spinner').count(),1,'Immediate pending indicator');
+    assert.equal(await page.getByText('Server graded answer.',{exact:true}).count(),0,'No invented result before server response');
+    await waitVisible(page.getByText('Waiting for confirmation.',{exact:false}));
     await waitVisible(page.getByText('Server graded answer.',{exact:true}));
+    assert.equal(requested.filter(k=>k==='answer_practice').length,answersBefore+1,'Double submit sends exactly one grading request');
+    await page.waitForFunction(()=>performance.getEntriesByName('brahmastra:practice:feedback').length===1);
+    const measures=await page.evaluate(()=>['rpc','feedback'].map(name=>performance.getEntriesByName('brahmastra:practice:'+name)[0]?.duration));
+    assert(measures[0]>=900&&measures[1]>=measures[0],'Local timings include actual server wait and feedback rendering');
+    assert.equal(await page.locator('.practice-check-spinner').count(),0,'Confirmed feedback removes pending indicator');
     assert.equal(requested.filter(k=>k==='practice_overview').length,overviewBefore,'Answer must not reload practice overview');
     assert.equal(requested.filter(k=>k==='practice_history').length,historyBefore,'Answer must not reload history');
     await page.getByRole('button',{name:'Next question'}).click();
