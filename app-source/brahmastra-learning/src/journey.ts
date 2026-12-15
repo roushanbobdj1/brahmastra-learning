@@ -24,16 +24,21 @@ export function defaultPlan(name='Learner'): LearningPlan {
 }
 export async function loadJourney(userId: string): Promise<{plan: LearningPlan|null; reviews: WordReview[]; vocabulary: Word[]}> {
   if (!supabase) return {plan:null,reviews:[],vocabulary:words};
-  const [a,b,c]=await Promise.all([
+  const [a,b]=await Promise.all([
     supabase.from('learning_plans').select('*').eq('user_id',userId).maybeSingle(),
     supabase.from('word_reviews').select('word_id,next_on,strength').eq('user_id',userId),
-    supabase.from('vocabulary').select('id,en,hi,example,level').eq('published',true).order('level').limit(500),
   ]);
   if(a.error) throw new Error(a.error.message);
   if(b.error) throw new Error(b.error.message);
-  if(c.error) throw new Error(c.error.message);
   const reviews = (b.data ?? []) as WordReview[];
-  const vocabulary = (c.data ?? []) as Word[];
+  const vocabulary: Word[] = [];
+  for (let offset=0; ; offset+=500) {
+    const page = await supabase.from('vocabulary').select('id,en,hi,example,level')
+      .eq('published',true).order('id').range(offset,offset+499);
+    if (page.error) throw new Error(page.error.message);
+    vocabulary.push(...page.data as Word[]);
+    if ((page.data?.length ?? 0)<500) break;
+  }
   const loaded = new Set(vocabulary.map(word => word.id));
   const missing = [...new Set(reviews.map(review => review.word_id).filter(id => !loaded.has(id)))];
   for (let offset = 0; offset < missing.length; offset += 100) {
