@@ -21,11 +21,11 @@ export function parseNewsFeed(xml: string, day: string, publisher: string): News
     const publishedOn=new Date(timestamp).toISOString().slice(0,10);
     if (publishedOn<earliest || publishedOn>day) return [];
     // Prefer stable educational reports over developing casualty/accusation headlines.
-    if (/\b(killed|dead|death|feared|alleged|rape|murder|suicide|attack|war|victim|explosion|sexual|arrest)\b/i.test(title+' '+description)) return [];
+    if (/\b(killed|dead|death|dies|died|homicide|crash|feared|alleged|rape|murder|suicide|attack|war|victim|explosion|sexual|arrest)\b/i.test(title+' '+description)) return [];
     let url: URL;
     try { url=new URL(text(tag(item,'link'))); } catch { return []; }
     const host=url.hostname.toLowerCase();
-    if (url.protocol!=='https:' || !['bbc.co.uk','bbc.com','pib.gov.in'].some(domain=>host===domain || host.endsWith('.'+domain))) return [];
+    if (url.protocol!=='https:' || !['bbc.co.uk','bbc.com','pib.gov.in','thehindu.com','indianexpress.com','nasa.gov','news.un.org'].some(domain=>host===domain || host.endsWith('.'+domain))) return [];
     url.hash='';
     for (const key of ['at_medium','at_campaign','utm_source','utm_medium','utm_campaign']) url.searchParams.delete(key);
     return [{ fact:`${publisher} published this report on ${publishedOn}: ${title}. ${description.slice(0,700)} Publication date only; do not infer the event occurred on that date.`,
@@ -35,8 +35,12 @@ export function parseNewsFeed(xml: string, day: string, publisher: string): News
 
 export async function fetchNewsEvidence(day: string,fetcher: typeof fetch=fetch): Promise<NewsEvidence[]> {
   const sources=[
-    ['https://feeds.bbci.co.uk/news/science_and_environment/rss.xml','BBC News'],
+    ['https://www.thehindu.com/business/feeder/default.rss','The Hindu'],
+    ['https://www.thehindu.com/sci-tech/feeder/default.rss','The Hindu'],
     ['https://feeds.bbci.co.uk/news/world/asia/india/rss.xml','BBC News'],
+    ['https://www.nasa.gov/feed/','NASA'],
+    ['https://news.un.org/feed/subscribe/en/news/all/rss.xml','UN News'],
+    ['https://feeds.bbci.co.uk/news/science_and_environment/rss.xml','BBC News'],
     ['https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1','Press Information Bureau'],
   ];
   const results=await Promise.allSettled(sources.map(async ([url,publisher])=>{
@@ -47,5 +51,5 @@ export async function fetchNewsEvidence(day: string,fetcher: typeof fetch=fetch)
   const seen=new Set<string>();
   return results.flatMap(r=>r.status==='fulfilled' ? r.value : []).filter(item=>{
     if (seen.has(item.url)) return false; seen.add(item.url); return true;
-  }).slice(0,12);
+  }).slice(0,48);
 }
