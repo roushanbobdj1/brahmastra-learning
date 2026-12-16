@@ -1,6 +1,6 @@
 -- Complete the first curriculum cell with original adult/teen conversation exercises.
 -- Retire old alphabet rows and redundant day-one paired rows only after coverage checks.
--- Rows are retained for historical answers; active attempts are not rewritten.
+-- Rows are retained for historical answers; unanswered legacy items may refresh.
 begin;
 create temporary table entry_review(id text primary key,language text,question jsonb,solution jsonb) on commit drop;
 insert into entry_review values
@@ -93,14 +93,12 @@ begin
  end loop;
 end $$;
 
--- Do not retire a question referenced by any ongoing attempt. Historical rows
--- and solutions remain intact even when unpublished.
+-- Keep historical rows and solutions, including references in active attempts.
+-- The existing refresh function preserves answered items and replaces ineligible unanswered ones.
 update learning_private.practice_bank b set published=false
 where b.published and (b.source='fundamentals' or (b.step_number between 1 and 10
   and b.question->>'format'='paired' and b.question->>'curriculum_day'='1'))
-and not exists(select 1 from learning_private.practice_attempts a
- cross join lateral jsonb_array_elements(a.items) item
- where a.finished_at is null and item->>'id'=b.id);
+;
 
 do $$
 declare s integer; lang text;
