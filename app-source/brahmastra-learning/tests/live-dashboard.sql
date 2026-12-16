@@ -16,6 +16,8 @@ begin
  perform set_config('request.jwt.claim.sub',admin::text,true);
  if public.admin_online_learners()<>before_count+2 then raise exception 'Unique online count incorrect';end if;
  update learning_private.app_online_presence set last_seen=now()-interval '3 minutes' where user_id=second;
+ if public.admin_online_learners()<>before_count+2 then raise exception 'Presence expired before 5 minutes';end if;
+ update learning_private.app_online_presence set last_seen=now()-interval '6 minutes' where user_id=second;
  if public.admin_online_learners()<>before_count+1 then raise exception 'Expired presence counted';end if;
  if has_table_privilege('authenticated','learning_private.app_online_presence','select') or has_table_privilege('authenticated','public.app_live_signals','insert') or has_function_privilege('authenticated','learning_private.live_signal(text,uuid,text)','execute') or has_function_privilege('anon','public.admin_online_learners()','execute') then raise exception 'Live data privilege leak';end if;
  select version into signal_version from public.app_live_signals where owner_id=learner;

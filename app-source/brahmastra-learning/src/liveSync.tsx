@@ -25,14 +25,14 @@ function useSignalFeed(mode:Mode,userId:string|null){
    const keys=[...pending];pending.clear();
    setState(s=>{const next={...s};for(const key of keys)next[key]++;return next;});
   }
-  function queue(key:keyof Counters){
+  function queue(key:keyof Counters,jitter=0){
    pending.add(key);
-   if(timer===undefined&&!document.hidden&&navigator.onLine)timer=window.setTimeout(flush,delay);
+   if(timer===undefined&&!document.hidden&&navigator.onLine)timer=window.setTimeout(flush,delay+Math.random()*jitter);
   }
   function catchUp(clearVocabulary=false){
-   if(mode==='admin')queue('admin');
-   else if(mode==='rank')queue('rank');
-   else{if(clearVocabulary)invalidatePublishedVocabulary();queue('own');queue('content');}
+   if(mode==='admin')queue('admin',8000);
+   else if(mode==='rank')queue('rank',8000);
+   else{if(clearVocabulary)invalidatePublishedVocabulary();queue('own',8000);queue('content');}
   }
   const channel=client.channel('brahmastra-live-'+mode+'-'+uid);
   const filters=mode==='admin'?[undefined]:mode==='rank'?['scope=eq.rank']:['owner_id=eq.'+userId,'scope=eq.content'];
@@ -44,7 +44,7 @@ function useSignalFeed(mode:Mode,userId:string|null){
      if(mode==='admin'){if(row.scope==='learner'||row.scope==='admin'||row.scope==='content')queue('admin');}
      else if(mode==='rank'){if(row.scope==='rank')queue('rank');}
      else if(row.scope==='learner'&&row.owner_id===userId)queue('own');
-     else if(row.scope==='content'){if(row.kind==='vocabulary')invalidatePublishedVocabulary();queue('content');}
+     else if(row.scope==='content'){if(row.kind==='vocabulary')invalidatePublishedVocabulary();queue('content',5000);}
     });
    }
   }
@@ -56,7 +56,7 @@ function useSignalFeed(mode:Mode,userId:string|null){
   const visible=()=>{if(!document.hidden&&navigator.onLine)catchUp();};
   const online=()=>{if(!document.hidden)catchUp(true);};
   document.addEventListener('visibilitychange',visible);window.addEventListener('online',online);
-  const fallback=window.setInterval(()=>{if(!connected&&!document.hidden&&navigator.onLine)catchUp(mode==='learner');},60000);
+  const fallback=window.setInterval(()=>{if(!connected&&!document.hidden&&navigator.onLine)catchUp(mode==='learner');},90000+Math.random()*30000);
   return()=>{alive=false;if(timer!==undefined)clearTimeout(timer);clearInterval(fallback);document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',online);void client.removeChannel(channel);};
  },[mode,userId,uid]);
  return state;
@@ -77,16 +77,16 @@ export function useLearnerPresence(enabled:boolean){
   if(!enabled||!supabase)return;
   let live=true,pending=false,last=0;
   const ping=async()=>{
-   if(!live||pending||document.hidden||!navigator.onLine||Date.now()-last<30000)return;
+   if(!live||pending||document.hidden||!navigator.onLine||Date.now()-last<90000)return;
    pending=true;try{await studyRpc('app_presence_heartbeat');last=Date.now();}catch{/* Advisory presence must not interrupt study. */}finally{pending=false;}
   };
-  void ping();const timer=window.setInterval(()=>void ping(),60000);
+  void ping();const timer=window.setInterval(()=>void ping(),120000+Math.random()*30000);
   const resume=()=>{void ping();};document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);
   return()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);};
  },[enabled]);
 }
 export function useOnlineLearnerCount(){
- const {admin}=useLiveData();const [count,setCount]=useState<number|null>(null);
+ const [count,setCount]=useState<number|null>(null);
  useEffect(()=>{
   let live=true,pending=false;
   async function read(){
@@ -94,9 +94,9 @@ export function useOnlineLearnerCount(){
    pending=true;try{const value=await studyRpc<number>('admin_online_learners');if(live)setCount(typeof value==='number'?value:null);}
    catch{if(live)setCount(null);}finally{pending=false;}
   }
-  void read();const timer=window.setInterval(()=>void read(),30000);
+  void read();const timer=window.setInterval(()=>void read(),60000);
   const visible=()=>{void read();};document.addEventListener('visibilitychange',visible);window.addEventListener('online',visible);
   return()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',visible);window.removeEventListener('online',visible);};
- },[admin]);
+ },[]);
  return count;
 }

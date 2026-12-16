@@ -67,11 +67,8 @@ export function OfflinePage({ owner, vocabulary=[], onBack, allowDownload=false,
   async function download(){
     setBusy(true);setIssue('');setNotice('');
     try{
-      let bankToSave=vocabulary;
-      if(!bankToSave.length){
-        const {loadJourney}=await import('./journey');
-        bankToSave=(await loadJourney(owner)).vocabulary;
-      }
+      const {loadVocabulary}=await import('./journey');
+      const bankToSave=await loadVocabulary('all');
       const data=await downloadOfflinePack(owner,bankToSave);setPack(data);setNotice('Download complete. You can disconnect now.');
     }catch(error){setIssue(message(error));}finally{setBusy(false);}
   }

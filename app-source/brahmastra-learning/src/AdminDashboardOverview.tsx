@@ -1,3 +1,5 @@
+import {useEffect,useState} from 'react';
+import {studyRpc} from './study';
 import {useOnlineLearnerCount} from './liveSync';
 import {Activity,ArrowRight,BookOpen,CalendarDays,CheckCircle2,Clock3,FileText,Layers3,ListChecks,Sparkles,Users} from 'lucide-react';
 import type {Overview} from './adminApi';
@@ -15,6 +17,29 @@ function EditionCard({title,edition}:{title:string;edition:Edition|null|undefine
  return <article className="console-edition"><div className="console-edition-head"><strong>{title}</strong><Status label={!edition?'No edition returned':ready?'Content available':'Incomplete'} tone={!edition?'neutral':ready?'good':'warn'}/></div>
  <div className="console-edition-grid">{[{label:'Quiz questions',value:edition?.quiz,target:10},{label:'Words',value:edition?.words,target:10},{label:'GK & skills topics',value:edition?.knowledge,target:null}].map(x=><div key={x.label}><small>{x.label}</small><strong>{fmt(x.value)}{x.target!==null&&<small> / {x.target}</small>}</strong>{x.target!==null&&typeof x.value==='number'&&<progress aria-label={title+' '+x.label} value={Math.min(x.value,x.target)} max={x.target}/>}</div>)}</div></article>;
 }
+type BackendHealth={sampled_at:string;connection_count:number;connection_limit:number;active_queries:number;slow_queries:number;practice_mean_ms:number|null;practice_calls:number|null;warnings:string[]};
+function BackendHealthPanel(){
+ const [sample,setSample]=useState<BackendHealth|null>(null);
+ const [unavailable,setUnavailable]=useState(false);
+ useEffect(()=>{
+  let alive=true,pending=false;
+  async function refresh(){
+   if(!alive||pending||document.hidden||!navigator.onLine)return;
+   pending=true;
+   try{const value=await studyRpc<BackendHealth|null>('admin_backend_health');if(alive){setSample(value);setUnavailable(false);}}
+   catch{if(alive)setUnavailable(true);}finally{pending=false;}
+  }
+  void refresh();const timer=window.setInterval(()=>void refresh(),60000);
+  const resume=()=>void refresh();document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);
+  return()=>{alive=false;clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);};
+ },[]);
+ const stale=sample&&Date.now()-new Date(sample.sampled_at).getTime()>600000;
+ return <section className="console-panel"><div className="console-heading"><div><h2>Backend health</h2><p>Database snapshot every 5 minutes.</p></div><Status label={unavailable?'Unavailable':!sample?'Awaiting sample':stale?'Stale sample':sample.warnings.length?'Warning':'No threshold exceeded'} tone={unavailable||stale||sample?.warnings.length?'warn':sample?'good':'neutral'}/></div>
+ {sample&&<><div className="console-history-grid">{[{label:'Database connections',value:fmt(sample.connection_count)+' / '+fmt(sample.connection_limit)},{label:'Active queries',value:fmt(sample.active_queries)},{label:'Queries running >2s',value:fmt(sample.slow_queries)},{label:'Mean practice SQL time',value:sample.practice_mean_ms===null?'—':fmt(sample.practice_mean_ms)+' ms'}].map(x=><div key={x.label}><strong>{x.value}</strong><small>{x.label}</small></div>)}</div>
+ <small>Sample: {stamp(sample.sampled_at)} IST · SQL mean since statistics reset (not API p95)</small>
+ {sample.warnings.map(w=><div className="console-attention" key={w}><Activity size={16}/>{w}</div>)}</>}
+ <p><a href="https://supabase.com/dashboard/project/qeedwvuunpunuocjhiyz" target="_blank" rel="noreferrer">Provider dashboard: CPU, memory, API errors and latency <ArrowRight size={14}/></a></p></section>;
+}
 export function AdminDashboardOverview({overview,health,vocabularyCount,open}:{overview:Overview|null;health:StudyHealth|null;vocabularyCount:number|null;open:(tab:StudioTab,filter?:string)=>void}){
  const online=useOnlineLearnerCount();
  const coverage=overview?.coverage??[], totals=new Map<string,number>();
@@ -22,11 +47,12 @@ export function AdminDashboardOverview({overview,health,vocabularyCount,open}:{o
  const subjects=[...totals].sort((a,b)=>b[1]-a[1]),highest=Math.max(1,...subjects.map(x=>x[1]));
  const topics=[...coverage].sort((a,b)=>b.total-a.total||a.topic.localeCompare(b.topic));
  const auto=overview?.settings,latest=overview?.runs.find(r=>r.scope==='scheduled'),retry=overview?.runs.find(r=>r.scope==='refill');
- const metrics=[{label:'Online learners',value:online,detail:'Unique learners seen in last 2 min · updates every 30s',Icon:Activity,tone:'mint'},{label:'Enrolled learners',value:health?.students,detail:'Saved learning plans',Icon:Users,tone:'violet'},{label:'Active learners',value:health?.active,detail:'Practice activity · last 7 days',Icon:Activity,tone:'mint'},{label:'Passed study days',value:health?.study_days,detail:'Distinct learner-days with a pass',Icon:CalendarDays,tone:'blue'},{label:'Estimated study hours',value:health?.study_hours,detail:'Estimated from answered questions',Icon:Clock3,tone:'gold'}];
+ const metrics=[{label:'Online learners',value:online,detail:'Unique learners seen in last 5 min · updates every 60s',Icon:Activity,tone:'mint'},{label:'Enrolled learners',value:health?.students,detail:'Saved learning plans',Icon:Users,tone:'violet'},{label:'Active learners',value:health?.active,detail:'Practice activity · last 7 days',Icon:Activity,tone:'mint'},{label:'Passed study days',value:health?.study_days,detail:'Distinct learner-days with a pass',Icon:CalendarDays,tone:'blue'},{label:'Estimated study hours',value:health?.study_hours,detail:'Estimated from answered questions',Icon:Clock3,tone:'gold'}];
  const resources=[{label:'Published quiz questions',value:overview?.questions,Icon:ListChecks,tab:'question' as const},{label:'Published content entries',value:overview?.published,Icon:FileText,tab:'article' as const},{label:'Published vocabulary',value:vocabularyCount,Icon:BookOpen,tab:null},{label:'Drafts awaiting review',value:overview?.drafts,Icon:Layers3,tab:null}];
  return <div className="console-overview">
  <section className="console-metric-section"><div className="console-heading"><div><h2>Learning activity</h2><p>Recorded practice activity, not a live online-user count.</p></div><span className="console-period"><CalendarDays size={14}/> 7-day activity · IST</span></div>
  <div className="console-kpi-grid">{metrics.map(({label,value,detail,Icon,tone})=><article className={'console-kpi'+(label==='Online learners'?' console-kpi-online':'')} key={label}><div><span className={'console-metric-icon tone-'+tone}><Icon size={19}/></span><span>{label}</span></div><strong>{fmt(value)}</strong><small>{detail}</small></article>)}</div></section>
+ <BackendHealthPanel/>
  <div className="console-two-col">
  <section className="console-panel"><div className="console-heading"><div><h2>Content inventory</h2><p>Published material and review queue.</p></div><Layers3 size={20}/></div><div className="console-resources">{resources.map(({label,value,Icon,tab})=><div key={label}><span className="console-small-icon"><Icon size={17}/></span><span>{label}</span><strong>{fmt(value)}</strong>{tab&&<button className="console-icon-button" type="button" aria-label={'Open '+label} onClick={()=>open(tab)}><ArrowRight size={17}/></button>}</div>)}</div></section>
  <section className="console-panel"><div className="console-heading"><div><h2>Question coverage</h2><p>Published question counts by subject.</p></div><ListChecks size={20}/></div>

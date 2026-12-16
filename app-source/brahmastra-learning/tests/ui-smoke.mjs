@@ -92,6 +92,7 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else if(key==='editorial_overview'){assert(adminFixture);payload={drafts:12,published:82,questions:60,settings:{enabled:true,run_time:'05:30:00',counts:{en:6,hi:6,gk:6,current:6},auto_language:true},coverage:[{kind:'en',topic:'Grammar',total:30},{kind:'hi',topic:'Writing',total:20},{kind:'gk',topic:'Science',total:10}],runs:[{id:'fixture-run',scope:'scheduled',status:'completed',count:8,started_at:today+'T01:00:00Z'}]};}
     else if(key==='admin_study_health'){assert(adminFixture);payload={students:adminStudents,active:40,study_days:250,study_hours:48.5,quiz_editions:30,word_editions:30,knowledge_editions:29,today:{quiz:10,words:10,knowledge:3},tomorrow:{quiz:4,words:0,knowledge:0}};}
     else if(key==='admin_online_learners'){assert(adminFixture);payload=onlineLearners;}
+    else if(key==='admin_backend_health'){assert(adminFixture);payload={sampled_at:new Date().toISOString(),connection_count:8,connection_limit:60,active_queries:1,slow_queries:0,practice_mean_ms:45,practice_calls:20,warnings:[]};}
     else if(key==='app_presence_heartbeat'){assert(!adminFixture);payload=null;}
     else if(key==='editorial_list'){assert(adminFixture);const args=req.postDataJSON();payload={total:1,entries:[{id:'draft-fixture',type:args.entry_type,stage:'draft',data:args.entry_type==='article'?{title:'Sample article',kind:'GK',paragraphs:[]}: {prompt:'Sample draft question',kind:'en',level:'Beginner',mode:'both',options:['A','B','C','D'],answer:0},origin:'manual',revision:1,changed_at:today+'T00:00:00Z'}]};}
     else if(key==='admin_users'){assert(adminFixture);payload={total:1,admins:1,users:[{id:user.id,email:user.email,created_at:today+'T00:00:00Z',last_sign_in_at:null,administrator:true,track:'en',goal:20,timezone:'Asia/Kolkata',quizzes:0}]};}
@@ -155,7 +156,9 @@ try{
     await page.evaluate(()=>{window.__livePageMarker='same document';});
     adminUpdate();
     await waitVisible(page.locator('.console-kpi').filter({hasText:'Enrolled learners'}).getByText('101',{exact:true}));
-    await waitVisible(page.locator('.console-kpi-online').getByText('4',{exact:true}));
+    // Online counts are intentionally polled rather than reset by every learner signal.
+    await waitVisible(page.locator('.console-kpi-online').getByText('3',{exact:true}));
+    await waitVisible(page.getByRole('heading',{name:'Backend health'}));
     assert.equal(await page.evaluate(()=>window.__livePageMarker),'same document','Admin updates without navigation');
     const listRequest=page.waitForRequest(r=>new URL(r.url()).pathname.endsWith('/editorial_list'));
     await page.getByRole('button',{name:'Review quiz drafts'}).click();
