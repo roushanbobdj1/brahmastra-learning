@@ -5,11 +5,24 @@ begin
  if exists(select 1 from learning_private.practice_bank where published and question->>'type'='mcq' and not learning_private.valid_four_mcq(question,solution)) then raise exception 'Published MCQ not four valid options'; end if;
  if exists(select 1 from learning_private.practice_bank old where not old.published and old.id like 'starter-%' and old.question->>'type'='mcq'
  and not exists(select 1 from learning_private.practice_bank new where new.id='four-'||old.id and learning_private.valid_four_mcq(new.question,new.solution)
-   and (new.published or (new.step_number<=10 and new.question->>'curriculum_day'='1' and new.question->>'format'='paired')))) then raise exception 'Archived MCQ missing four-option replacement'; end if;
+   and (new.published or (new.step_number<=10 and new.question->>'curriculum_day'='1' and new.question->>'format'='paired')
+       or exists(select 1 from learning_private.practice_bank q where q.id='quality-single-'||new.id and q.published
+         and q.step_number=new.step_number and q.language=new.language and q.question->>'policy_version'='3'
+         and q.question->>'reviewed'='true' and learning_private.valid_four_mcq(q.question,q.solution))))) then raise exception 'Archived MCQ missing four-option replacement'; end if;
  if exists(select 1 from learning_private.practice_bank where published and source='fundamentals') then raise exception 'Alphabet bank was not retired'; end if;
  if exists(select 1 from learning_private.practice_bank where published and source='curated-lexicon' and (length(coalesce(question->>'learning_note',''))<20 or length(coalesce(question->>'explanation',''))<45)) then raise exception 'Vocabulary feedback incomplete'; end if;
- select count(*) into n from learning_private.practice_bank where published and id like 'four-%';
+ select count(*) into n from learning_private.practice_bank where id like 'four-%';
  if n<30000 then raise exception 'Expected bulk conversion, got %',n; end if;
+ select count(*) into n from learning_private.practice_bank where published and id like 'quality-single-%';
+ if n<3000 then raise exception 'Expected curated single-question replacement batch, got %',n; end if;
+ if exists(select 1 from learning_private.practice_bank q
+  left join learning_private.practice_bank old on old.id=substring(q.id from 16)
+  where q.published and q.id like 'quality-single-%' and
+   (old.id is null or old.published or q.step_number<>old.step_number or q.language<>old.language
+    or q.question->>'format'='paired' or q.question->>'reviewed' is distinct from 'true'
+    or length(coalesce(q.question->>'learning_note',''))<20 or length(coalesce(q.question->>'explanation',''))<45
+    or (q.language='hi' and q.question->>'prompt' ~ '[A-Za-z]'))) then
+    raise exception 'Invalid curated replacement or legacy row still published'; end if;
  select * into b from learning_private.practice_bank where not published and id like 'starter-%' and question->>'type'='mcq' limit 1;
  begin update learning_private.practice_bank set published=true where id=b.id;
  exception when check_violation then bad:=true; end;
