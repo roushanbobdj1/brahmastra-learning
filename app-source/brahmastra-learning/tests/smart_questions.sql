@@ -19,10 +19,9 @@ begin
     where c.question->>'prompt' ~* 'observe|confirm|translation|arrange|origin|live in') then
     raise exception 'Beginner entry includes later vocabulary or grammar'; end if;
   if exists(select 1 from learning_private.practice_candidates(1,'hi') c
-    where not ((c.source='fundamentals' and c.curriculum_day=0)
-      or (c.question->>'policy_version'='3' and c.question->>'reviewed'='true'
+    where not (c.question->>'policy_version'='3' and c.question->>'reviewed'='true'
           and c.curriculum_day=1 and c.question->>'type'='mcq'
-          and c.question->>'prompt' !~* 'मात्रा|हलंत|अक्षर पहचान|स्वर कौन|व्यंजन कौन'))) then
+          and c.question->>'prompt' !~* 'मात्रा|हलंत|अक्षर पहचान|स्वर कौन|व्यंजन कौन')) then
     raise exception 'Hindi entry contains an unreviewed or premature topic'; end if;
   if has_function_privilege('anon','learning_private.select_practice_items(uuid,integer,text,integer,boolean)','execute') then
     raise exception 'Internal selector exposed'; end if;
@@ -145,12 +144,12 @@ $$;
 insert into learning_private.practice_attempts(user_id,study_day,step_number,attempt_number,items,answers,total,score,passed,finished_at,created_at)
 select auth.uid(),current_date-1,1,1,jsonb_agg(question || jsonb_build_object('id',id)),
   jsonb_object_agg(id,jsonb_build_object('correct',false)),10,0,false,now(),now()+interval '1 second'
-from (select * from learning_private.practice_candidates(1,'en') where skill='en-letter-case' limit 10) missed;
+from (select * from learning_private.practice_candidates(1,'en') where skill='requests' limit 10) missed;
 do $$
 declare n integer;
 begin
   select count(*) into n from learning_private.select_practice_items(auth.uid(),1,'en',20)
-    where question->>'skill'='en-letter-case';
+    where question->>'skill'='requests';
   if n<>4 then raise exception 'Weak skill review share is %, expected 4 of 20',n; end if;
 end;
 $$;
