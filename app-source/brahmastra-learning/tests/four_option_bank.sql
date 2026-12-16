@@ -14,7 +14,13 @@ begin
  select count(*) into n from learning_private.practice_bank where id like 'four-%';
  if n<30000 then raise exception 'Expected bulk conversion, got %',n; end if;
  select count(*) into n from learning_private.practice_bank where published and id like 'quality-single-%';
- if n<3000 then raise exception 'Expected curated single-question replacement batch, got %',n; end if;
+ if n<30000 then raise exception 'Expected complete curated single-question replacement bank, got %',n; end if;
+ if exists(select 1 from learning_private.practice_bank where published and question->>'format'='paired') then raise exception 'Paired questions still published'; end if;
+ select * into b from learning_private.practice_bank where not published and question->>'format'='paired' limit 1;
+ begin update learning_private.practice_bank set published=true where id=b.id;
+ exception when check_violation then bad:=true; end;
+ if not bad then raise exception 'Paired publication gate failed'; end if;
+ bad:=false;
  if exists(select 1 from learning_private.practice_bank q
   left join learning_private.practice_bank old on old.id=substring(q.id from 16)
   where q.published and q.id like 'quality-single-%' and
@@ -47,7 +53,7 @@ begin
  from learning_private.practice_bank where id like 'starter-1-en-b-1-%' and not published and question->>'type'='mcq' and id<>old->>'id' order by id limit 1)) where id=a;
  state:=public.practice_overview();items:=state#>'{attempt,items}';
  if items->0 is distinct from old or state#>'{attempt,answers}' is distinct from before_answers then raise exception 'Answered history changed'; end if;
- if exists(select 1 from jsonb_array_elements(items) i where not(before_answers ? (i->>'id')) and i->>'type'='mcq' and jsonb_array_length(i->'options')<>4) then raise exception 'Unanswered short MCQ survived'; end if;
+ if exists(select 1 from jsonb_array_elements(items) i where not(before_answers ? (i->>'id')) and i->>'type'='mcq' and (jsonb_array_length(i->'options')<>4 or i->>'format'='paired')) then raise exception 'Unanswered legacy MCQ survived'; end if;
  if items is distinct from public.practice_overview()#>'{attempt,items}' then raise exception 'Resume not stable'; end if;
  item:=items->2;
  select solution->'value' into correct from learning_private.practice_bank where id=item->>'id';
