@@ -27,6 +27,7 @@ try {
     insert into auth.users values ('${learner}'), ('${otherLearner}');
   `);
   await db.exec(await readFile(new URL('../supabase/migrations/20261215040000_application_writing.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/20261216191000_application_writing_attempt_reservation.sql', import.meta.url), 'utf8'));
 
   const source = await readFile(new URL('../supabase/functions/application-writing/index.ts', import.meta.url), 'utf8');
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
@@ -38,6 +39,12 @@ try {
   };
   const createClient = () => ({
     auth: { getUser: async token => ({ data: { user: token === 'valid' ? { id: learner } : null } }) },
+    async rpc(name, { learner_id, writing_language }) {
+      assert.equal(name, 'reserve_application_writing_attempt');
+      const { rows } = await db.query('select public.reserve_application_writing_attempt($1, $2) as reserved',
+        [learner_id, writing_language]);
+      return { data: rows[0].reserved };
+    },
     from: table => {
       assert.equal(table, 'application_writing_progress');
       const params = [];
@@ -53,11 +60,6 @@ try {
         update(values) { operation = 'update'; changes = values; return query; },
         select(columns) { assert.equal(columns, 'passed_levels'); return query; },
         eq(column, value) { conditions.push(`${column} = $${params.push(value)}`); return query; },
-        or(filter) {
-          const time = filter.split('last_attempt_at.lt.')[1];
-          conditions.push(`(last_attempt_at is null or last_attempt_at < $${params.push(time)})`);
-          return query;
-        },
         async then(resolve, reject) {
           try {
             const where = conditions.join(' and ');
@@ -69,7 +71,6 @@ try {
           } catch (error) { return reject(error); }
         },
         single() { return query; },
-        maybeSingle() { return query; },
       };
       return query;
     },
@@ -121,6 +122,7 @@ try {
     { user_id: learner, language: 'hi', passed_levels: 0 },
   ]);
   await assert.rejects(db.query('update public.application_writing_progress set passed_levels = 50'), /permission denied/);
+  await assert.rejects(db.query("select public.reserve_application_writing_attempt(auth.uid(), 'en')"), /permission denied/);
   console.log('PASS application writing: two catalogs, authenticated grading, lock, retry, 90% pass, separate progress and row-level access.');
 } finally {
   await db.close();
