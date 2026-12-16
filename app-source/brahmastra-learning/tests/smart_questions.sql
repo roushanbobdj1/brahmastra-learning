@@ -167,4 +167,35 @@ begin
     raise exception 'Reviewed AI draft is not selectable'; end if;
 end;
 $$;
+-- Check first open, reuse, invalidation after a bank edit, and completed editions.
+do $$
+declare
+  edition jsonb := public.get_weekly_quiz('Asia/Kolkata');
+  week_day date := (edition->>'day')::date;
+  removed_id text := edition#>>'{questions,0,id}';
+  reopened jsonb;
+  picks jsonb;
+begin
+  if jsonb_array_length(edition->'questions') <> 30 or removed_id is null then
+    raise exception 'Expected 30 weekly questions';
+  end if;
+  if public.get_weekly_quiz('Asia/Kolkata') is distinct from edition then
+    raise exception 'Weekly reopen changed the saved assignment';
+  end if;
+  update learning_private.practice_bank set published=false
+    where language=edition#>>'{questions,0,kind}'
+      and lower(question->>'prompt')=lower(edition#>>'{questions,0,prompt}');
+  reopened := public.get_weekly_quiz('Asia/Kolkata');
+  if jsonb_array_length(reopened->'questions') <> 30 or exists (
+    select 1 from jsonb_array_elements(reopened->'questions') q where q->>'id'=removed_id
+  ) then raise exception 'Weekly quiz retained a withdrawn question'; end if;
+  select jsonb_object_agg(q->>'id',0) into picks from jsonb_array_elements(reopened->'questions') q;
+  perform public.submit_weekly_quiz(week_day,picks);
+  edition := public.get_weekly_quiz('Asia/Kolkata');
+  update learning_private.practice_bank set published=false where id=reopened#>>'{questions,0,id}';
+  if public.get_weekly_quiz('Asia/Kolkata') is distinct from edition then
+    raise exception 'A completed weekly edition was rebuilt';
+  end if;
+end;
+$$;
 rollback;

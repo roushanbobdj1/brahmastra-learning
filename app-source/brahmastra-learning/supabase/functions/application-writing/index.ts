@@ -102,6 +102,12 @@ Deno.serve(async request => {
       },
     );
     if (response.status === 429) return respond({ error: 'busy' }, 429);
+    if (response.status === 503) {
+      return new Response(JSON.stringify({ error: 'retry' }), {
+        status: 503,
+        headers: { ...headers, 'Retry-After': response.headers.get('Retry-After') || '60' },
+      });
+    }
     if (!response.ok) throw new Error('Gemini request failed');
     const payload = await response.json();
     const parts: { text?: string; thought?: boolean }[] = payload.candidates?.[0]?.content?.parts ?? [];

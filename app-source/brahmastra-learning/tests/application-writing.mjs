@@ -78,10 +78,12 @@ try {
   });
   let calls = 0;
   let content = 29;
+  let upstreamStatus = 200;
   const gemini = (_feature, _model, _url, init) => {
     calls++;
     const prompt = JSON.parse(init.body);
     assert.match(prompt.systemInstruction.parts[0].text, /untrusted answer text/);
+    if (upstreamStatus !== 200) return new Response(null, { status: upstreamStatus });
     const marks = { format: 25, content, language: 23, tone: 12 };
     const feedback = Object.fromEntries(course.rubricKeys.map(key => [key, 'Feedback']));
     return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ marks, feedback }) }] } }] });
@@ -123,6 +125,15 @@ try {
 
   await resetCooldown('en');
   content = 30;
+  upstreamStatus = 503;
+  const unavailable = await submit('en', 1);
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.headers.get('retry-after'), '60');
+  assert.deepEqual(await unavailable.json(), { error: 'retry' });
+  assert.equal((await db.query("select passed_levels from public.application_writing_progress where language='en'")).rows[0].passed_levels, 0);
+
+  await resetCooldown('en');
+  upstreamStatus = 200;
   const pass = await (await submit('en', 1)).json();
   assert.equal(pass.score, 90);
   assert.equal(pass.passedLevels, 1);
