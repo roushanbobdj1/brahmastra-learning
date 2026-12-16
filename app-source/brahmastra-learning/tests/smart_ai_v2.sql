@@ -14,8 +14,9 @@ begin
  insert into learning_private.smart_practice_jobs(day,step,language,requested,minimum_mcq)
  values(learning_private.common_today(),11,'en',1,1) returning id into j;
  drafts:=jsonb_build_array(jsonb_build_object('type','mcq','language','en','curriculum_day',1,'skill','test-v2',
- 'prompt','Unique V2 test prompt for grammar recognition 918274.','options',jsonb_build_array('alpha','beta','gamma','delta'),
- 'answer',0,'explanation','This synthetic test verifies the publication pipeline.','revision','Review the test item.'));
+ 'prompt','A colleague arrives at noon. Which greeting starts a conversation politely?','options',jsonb_build_array('Good afternoon','Good night','Goodbye','See you tomorrow'),
+ 'answer',0,'explanation','Good afternoon is a greeting for the middle of the day, so it suits a meeting at noon.',
+ 'revision','Use time-appropriate greetings.','learning_note','Match the greeting to the time. For example, say Good evening when starting a meeting at night.'));
  perform public.stage_smart_practice(j,drafts,null);
  if not exists(select 1 from learning_private.smart_practice_jobs where id=j and status='pending_review') then raise exception 'Draft not staged'; end if;
  if public.finish_smart_practice(j,drafts,null)->>'accepted'<>'0' then raise exception 'Unreviewed publication'; end if;
