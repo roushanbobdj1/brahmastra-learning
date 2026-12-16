@@ -33,8 +33,9 @@ try {
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
     .replace(/^import [\s\S]*?;\n/gm, '');
   let handler;
+  let appOrigin = 'https://app.test';
   const Deno = {
-    env: { get: key => ({ APP_ORIGIN: 'https://app.test', SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service' })[key] },
+    env: { get: key => ({ APP_ORIGIN: appOrigin, SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service' })[key] },
     serve: callback => { handler = callback; },
   };
   const createClient = () => ({
@@ -93,6 +94,19 @@ try {
     body: JSON.stringify({ language, level, draft: 'An independently written application' }),
   }));
   const resetCooldown = language => db.query('update public.application_writing_progress set last_attempt_at = null where language = $1', [language]);
+
+  appOrigin = 'https://roushanbobdj1.github.io';
+  const preflight = origin => handler(new Request('https://app.test/application-writing', {
+    method: 'OPTIONS', headers: { Origin: origin },
+  }));
+  for (const origin of [appOrigin, 'https://webbuildix.online']) {
+    const response = await preflight(origin);
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('access-control-allow-origin'), origin);
+  }
+  assert.equal((await preflight('https://other.test')).status, 403);
+  appOrigin = 'https://app.test';
+  assert.equal((await preflight('https://webbuildix.online')).status, 403);
 
   assert.equal((await submit('en', 1, 'invalid')).status, 401);
   assert.equal((await submit('en', 2)).status, 409);

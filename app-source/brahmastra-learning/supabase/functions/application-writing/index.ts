@@ -16,16 +16,19 @@ const outputSchema = object({
 
 Deno.serve(async request => {
   const appOrigin = env('APP_ORIGIN');
+  const origin = request.headers.get('origin');
+  // The project's GitHub Pages URL redirects browsers to its custom domain.
+  const allowedOrigin = origin === appOrigin ||
+    (appOrigin === 'https://roushanbobdj1.github.io' && origin === 'https://webbuildix.online');
   const headers = {
-    'Access-Control-Allow-Origin': appOrigin,
+    'Access-Control-Allow-Origin': origin && allowedOrigin ? origin : appOrigin,
     'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Content-Type': 'application/json',
     'Vary': 'Origin',
   };
   const respond = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers });
-  const origin = request.headers.get('origin');
-  if (origin && origin !== appOrigin) return respond({ error: 'origin' }, 403);
+  if (origin && !allowedOrigin) return respond({ error: 'origin' }, 403);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'POST') return respond({ error: 'method' }, 405);
 
