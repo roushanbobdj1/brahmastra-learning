@@ -19,8 +19,11 @@ begin
     where c.question->>'prompt' ~* 'observe|confirm|translation|arrange|origin|live in') then
     raise exception 'Beginner entry includes later vocabulary or grammar'; end if;
   if exists(select 1 from learning_private.practice_candidates(1,'hi') c
-    where c.source<>'fundamentals' or c.curriculum_day<>0) then
-    raise exception 'Hindi entry includes premature matra or halant theory'; end if;
+    where not ((c.source='fundamentals' and c.curriculum_day=0)
+      or (c.question->>'policy_version'='3' and c.question->>'reviewed'='true'
+          and c.curriculum_day=1 and c.question->>'type'='mcq'
+          and c.question->>'prompt' !~* 'मात्रा|हलंत|अक्षर पहचान|स्वर कौन|व्यंजन कौन'))) then
+    raise exception 'Hindi entry contains an unreviewed or premature topic'; end if;
   if has_function_privilege('anon','learning_private.select_practice_items(uuid,integer,text,integer,boolean)','execute') then
     raise exception 'Internal selector exposed'; end if;
 end;
