@@ -1,5 +1,6 @@
 import {useId,type ReactNode} from 'react';
 import {BookOpen,Check,Mail,ShieldCheck,Sparkles,Zap} from 'lucide-react';
+import {LoginInstall} from './LoginInstall';
 import './login-page.css';
 
 function LearningAdventure(){
@@ -91,6 +92,7 @@ export function LoginPage({children}:{children:ReactNode}){
     <div className="auth-card-head"><span className="auth-mail-icon"><Mail size={25} strokeWidth={2.1} aria-hidden="true"/></span><span className="auth-welcome-label">WELCOME TO BRAHMASTRA</span><h2 id="auth-form-title">Sign in to begin</h2><p>Start or continue your learning journey.</p></div>
     {children}
     <p className="auth-privacy"><ShieldCheck size={15} aria-hidden="true"/> No password needed. Sign in with your email.</p>
+    <LoginInstall/>
    </section>
   </div>
   <footer className="auth-footer">Brahmastra Learning <span aria-hidden="true">·</span> Learn · Practise · Progress</footer>

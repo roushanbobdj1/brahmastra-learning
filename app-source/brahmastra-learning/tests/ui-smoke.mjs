@@ -219,6 +219,17 @@ try{
     await context.close();
   }
 
+  // Existing app launched from its home screen: no install action or new success popup.
+  {
+    const {context}=await fixtureContext(390,844,false,'both',false,'ready',true);
+    await context.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true,configurable:true}));
+    const page=await context.newPage();
+    await page.goto(base);await waitVisible(page.getByRole('heading',{name:'Sign in to begin'}));
+    assert.equal(await page.getByRole('button',{name:'Install Brahmastra',exact:true}).count(),0);
+    assert.equal(await page.locator('.auth-install-dialog').isVisible(),false);
+    await context.close();
+  }
+
   // Login redesign: exercise real form controls against mocked auth, never send email.
   for(const [width,height] of (engine==='webkit'?[[390,844],[320,720]]:[[1280,900],[390,844],[320,720]])){
     const {context,requested}=await fixtureContext(width,height,false,'both',false,'ready',true);
@@ -230,6 +241,40 @@ try{
     assert.equal(await page.locator('.login-book-friend').evaluate(e=>getComputedStyle(e).animationName),'auth-float');
     await page.emulateMedia({reducedMotion:'reduce'});
     await fit(page,'Login '+width);
+    // Native prompts are emulated: this verifies our handling, not OS installation.
+    const install=page.getByRole('button',{name:'Install Brahmastra',exact:true});
+    const installDialog=page.locator('.auth-install-dialog');
+    assert((await install.boundingBox()).height>=44,'Accessible install control');
+    await install.click();
+    await waitVisible(installDialog);
+    assert.match(await installDialog.innerText(),/Add to Home [Ss]creen/);
+    await fit(page,'Install help '+width);
+    await installDialog.getByRole('button',{name:'Got it'}).click();
+    await installDialog.waitFor({state:'hidden'});
+    async function offerInstall(outcome){
+      assert(await page.evaluate(outcome=>{
+        const event=new Event('beforeinstallprompt',{cancelable:true});
+        Object.assign(event,{prompt:()=>Promise.resolve(),userChoice:Promise.resolve({outcome})});
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      },outcome));
+    }
+    await offerInstall('dismissed');
+    await install.click();
+    await waitVisible(install);
+    assert.equal(await installDialog.isVisible(),false,'Cancellation must not show success');
+    await offerInstall('accepted');
+    await install.click();
+    await waitVisible(page.getByText('Installation requested. Check your home screen or app launcher.'));
+    assert.equal(await installDialog.isVisible(),false,'Acceptance is not installation confirmation');
+    await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+    await waitVisible(page.getByRole('heading',{name:'Brahmastra installed successfully!'}));
+    assert.equal(await install.count(),0,'Installed button is removed');
+    await fit(page,'Installation confirmed '+width);
+    await installDialog.getByRole('button',{name:'OK',exact:true}).click();
+    await installDialog.waitFor({state:'hidden'});
+    await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+    assert.equal(await installDialog.isVisible(),false,'Duplicate success events must not reopen confirmation');
     const email=page.getByRole('textbox',{name:'Email',exact:true});
     const submit=page.getByRole('button',{name:'Send sign-in email'});
     assert.equal(await email.getAttribute('autocomplete'),'email');
