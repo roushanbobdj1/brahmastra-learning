@@ -149,6 +149,16 @@ begin
 end $$;
 update learning_private.practice_bank b set published=false
 from quality_family_replacements q where b.id=q.legacy_id and b.published;
+-- Apply the quality cutoff only when distinct eligible prompts can fill a session.
+do $
+declare definition text;
+begin
+ select pg_get_functiondef('learning_private.practice_candidates(integer,text)'::regprocedure) into definition;
+ if strpos(definition,'count(*) from eligible good')>0 then
+  definition:=replace(definition,'count(*) from eligible good','count(distinct md5(lower(good.question->>''prompt''))) from eligible good');
+  execute definition;
+ end if;
+end $;
 -- Check every affected level's rolling candidates and single-choice capacity.
 do $$
 declare s integer; lang text;
@@ -162,4 +172,263 @@ begin
   end loop;
  end loop;
 end $$;
+-- Review the four remaining short generated explanations individually.
+update learning_private.practice_bank b set question=b.question||jsonb_build_object('explanation',v.explanation,'revision',v.revision,'learning_note',v.note)
+from (values
+('en','Which pronoun refers to a group of people including yourself?','We is the first-person plural pronoun: it includes the speaker and at least one other person.','Use we when you are part of the group.','Compare I for one speaker with we for the speaker and others.'),
+('en','Choose the correct sentence to describe your location: ''I ___ at the office.''','Use am after the subject I in the present tense: I am at the office.','Practice I am, you are, and he or she is.','The verb be changes with its subject; I takes am in the present tense.'),
+('hi','सही क्रिया चुनें: हम तैयार ____।','कर्ता ‘हम’ बहुवचन है, इसलिए इस वाक्य में ‘हैं’ का प्रयोग होगा: हम तैयार हैं।','मैं तैयार हूँ और हम तैयार हैं बोलकर अंतर समझें।','कर्ता के वचन के अनुसार सहायक क्रिया बदलती है।'),
+('hi','इनमें से फल कौन सा है?','आम पेड़ पर उगने वाला फल है। भोजन की सामान्य श्रेणियों में बाकी दिए गए विकल्प सब्जियाँ हैं।','फल और सब्जियों के अलग उदाहरण याद करें।','खाद्य पदार्थों के नाम उनकी सामान्य श्रेणियों के अनुसार सीखें।')) v(language,prompt,explanation,revision,note)
+where b.published and b.source='gemini' and b.language=v.language and b.question->>'prompt'=v.prompt
+ and length(coalesce(b.question->>'explanation',''))<45;
+-- Reviewed missing notes for authored fill questions: match the original feedback and answer.
+update learning_private.practice_bank b set question=b.question||jsonb_build_object('explanation',v.explanation,'revision',v.revision,'learning_note',v.note,
+ 'prompt',case when b.language='hi' then 'रिक्त स्थान में उचित विशेषण भरें: '||split_part(b.question->>'prompt','Missing word: ',2) else b.question->>'prompt' end)
+from (values
+('en','Do past events mein jo pehle hua usko had + past participle se mark kar sakte ho. Poora example: Ria had sent the papers before Manav arrived.','Agar before/after se order already clear hai, simple past bhi natural ho sakta hai.','sent','Use the past participle sent after had to show that the papers were sent before another past event.','Send → sent → sent. Say the full sentence to practice past perfect.','Past perfect uses had + past participle for the earlier of two past actions.'),
+('en','Do past events mein jo pehle hua usko had + past participle se mark kar sakte ho. Poora example: Ritu had sent the papers before Ravi arrived.','Agar before/after se order already clear hai, simple past bhi natural ho sakta hai.','sent','Use the past participle sent after had to show that the papers were sent before another past event.','Send → sent → sent. Say the full sentence to practice past perfect.','Past perfect uses had + past participle for the earlier of two past actions.'),
+('en','Kuch common verbs ed nahi lete. Go → went, buy → bought, have → had. Poora example: Jay went to Indore last week.','Form yaad rakhna hota hai. Went ke saath extra did positive statement mein mat jodo.','went','Went is the irregular simple-past form of go; last week indicates a completed past trip.','Contrast go today with went last week.','Irregular past forms must be learned; go becomes went, not goed.'),
+('en','Finished past actions ke liye regular verb mein ed add hota hai, jaise walk → walked. Poora example: Yesterday Diya walked home.','Verb already e par khatam ho toh sirf d add karo, jaise close → closed.','walked','Yesterday marks a finished action, so the regular verb walk takes the past ending -ed.','Say walk today and walked yesterday.','Regular verbs generally form the simple past by adding -ed.'),
+('en','Finished past actions ke liye regular verb mein ed add hota hai, jaise walk → walked. Poora example: Yesterday Ira walked home.','Verb already e par khatam ho toh sirf d add karo, jaise close → closed.','walked','Yesterday marks a finished action, so the regular verb walk takes the past ending -ed.','Say walk today and walked yesterday.','Regular verbs generally form the simple past by adding -ed.'),
+('en','Kuch common verbs ed nahi lete. Go → went, buy → bought, have → had. Poora example: Manav went to Raipur last week.','Form yaad rakhna hota hai. Went ke saath extra did positive statement mein mat jodo.','went','Went is the irregular simple-past form of go; last week indicates a completed past trip.','Contrast go today with went last week.','Irregular past forms must be learned; go becomes went, not goed.'),
+('en','Set a scene with time and place: Pehle reader ko time, place aur main people do, phir action.
+Use past continuous for background: Ongoing background ke liye was/were + ing, short interrupting action ke liye simple past useful hai.
+Show earlier past with had: Do past events mein jo pehle hua usko had + past participle se mark kar sakte ho.
+Link cause and result: Because cause introduce karta hai; so result. Clause ka order aur relation dono check karo.
+Tell the outcome precisely: Outcome mein kya badla, kis ke liye aur kitne time mein yeh batao. Poora example: Dev had sent the papers before Ria arrived.','Set a scene with time and place: Jab incident important ho toh background ek short line mein kaafi hai.
+Use past continuous for background: Continuous dono actions mein mat lagao jab ek sudden event ho.
+Show earlier past with had: Agar before/after se order already clear hai, simple past bhi natural ho sakta hai.
+Link cause and result: Because aur so ek hi simple pattern mein double connector na banao.
+Tell the outcome precisely: Evidence chhota hai toh broad success claim mat banao.','sent','Use the past participle sent after had to show that the papers were sent before another past event.','Send → sent → sent. Say the full sentence to practice past perfect.','Past perfect uses had + past participle for the earlier of two past actions.'),
+('en','Regular past with ed: Finished past actions ke liye regular verb mein ed add hota hai, jaise walk → walked.
+Common irregular past: Kuch common verbs ed nahi lete. Go → went, buy → bought, have → had.
+Questions with did: Past question mein did ke baad subject aur base verb lagao.
+Past negatives: Didn’t ke baad base verb rakho, jaise didn’t call.
+Sequence a past story: Past narrative mein first, next aur finally se sequence clear karo. Poora example: Yesterday Rehan walked home.','Regular past with ed: Verb already e par khatam ho toh sirf d add karo, jaise close → closed.
+Common irregular past: Form yaad rakhna hota hai. Went ke saath extra did positive statement mein mat jodo.
+Questions with did: Did already past dikhata hai. Did you went? ke badle Did you go?
+Past negatives: Was/were statements ka negative wasn’t/weren’t se banta hai, didn’t was se nahi.
+Sequence a past story: Action ka order time markers se define karo, sirf past tense se nahi.','walked','Yesterday marks a finished action, so the regular verb walk takes the past ending -ed.','Say walk today and walked yesterday.','Regular verbs generally form the simple past by adding -ed.'),
+('en','Regular past with ed: Finished past actions ke liye regular verb mein ed add hota hai, jaise walk → walked.
+Common irregular past: Kuch common verbs ed nahi lete. Go → went, buy → bought, have → had.
+Questions with did: Past question mein did ke baad subject aur base verb lagao.
+Past negatives: Didn’t ke baad base verb rakho, jaise didn’t call.
+Sequence a past story: Past narrative mein first, next aur finally se sequence clear karo. Poora example: Yesterday Ira walked home.','Regular past with ed: Verb already e par khatam ho toh sirf d add karo, jaise close → closed.
+Common irregular past: Form yaad rakhna hota hai. Went ke saath extra did positive statement mein mat jodo.
+Questions with did: Did already past dikhata hai. Did you went? ke badle Did you go?
+Past negatives: Was/were statements ka negative wasn’t/weren’t se banta hai, didn’t was se nahi.
+Sequence a past story: Action ka order time markers se define karo, sirf past tense se nahi.','walked','Yesterday marks a finished action, so the regular verb walk takes the past ending -ed.','Say walk today and walked yesterday.','Regular verbs generally form the simple past by adding -ed.'),
+('en','Set a scene with time and place: Pehle reader ko time, place aur main people do, phir action.
+Use past continuous for background: Ongoing background ke liye was/were + ing, short interrupting action ke liye simple past useful hai.
+Show earlier past with had: Do past events mein jo pehle hua usko had + past participle se mark kar sakte ho.
+Link cause and result: Because cause introduce karta hai; so result. Clause ka order aur relation dono check karo.
+Tell the outcome precisely: Outcome mein kya badla, kis ke liye aur kitne time mein yeh batao. Poora example: Ria had sent the papers before Manav arrived.','Set a scene with time and place: Jab incident important ho toh background ek short line mein kaafi hai.
+Use past continuous for background: Continuous dono actions mein mat lagao jab ek sudden event ho.
+Show earlier past with had: Agar before/after se order already clear hai, simple past bhi natural ho sakta hai.
+Link cause and result: Because aur so ek hi simple pattern mein double connector na banao.
+Tell the outcome precisely: Evidence chhota hai toh broad success claim mat banao.','sent','Use the past participle sent after had to show that the papers were sent before another past event.','Send → sent → sent. Say the full sentence to practice past perfect.','Past perfect uses had + past participle for the earlier of two past actions.'),
+('en','Give one instruction at a time: Imperative mein base verb se start karo, jaise Turn left ya Go straight.
+Use landmarks: Near aur opposite relational information dete hain. Between ko usually do landmarks chahiye.
+Check you understood: Ek instruction repeat karke confirmation maango. Do I turn left after the gate? jaisa specific sawal use karo.
+Ask prices and quantities: How much se price, how many se count poochho.
+Confirm a purchase: Order ko quantity aur item naam ke saath repeat karo. Then payment ya change confirm karo. Poora example: Turn left at the corner, Ira.','Give one instruction at a time: Negative instruction Don’t + verb se banti hai.
+Use landmarks: Next to aur opposite alag directions hain, same meaning mat samjho.
+Check you understood: Repeat karo to change left/right ya landmark mat badlo.
+Ask prices and quantities: How much also uncountable quantity ke liye hai, jaise how much water.
+Confirm a purchase: Plural noun use karo jab quantity one se zyada ho.','Turn','A direct instruction starts with the base verb Turn. Left specifies the direction.','Practice Turn left, Turn right and Go straight.','Imperatives use the base verb without an explicit subject.'),
+('en','Imperative mein base verb se start karo, jaise Turn left ya Go straight. Poora example: Turn left at the corner, Ira.','Negative instruction Don’t + verb se banti hai.','Turn','A direct instruction starts with the base verb Turn. Left specifies the direction.','Practice Turn left, Turn right and Go straight.','Imperatives use the base verb without an explicit subject.'),
+('en','Imperative mein base verb se start karo, jaise Turn left ya Go straight. Poora example: Turn left at the corner, Diya.','Negative instruction Don’t + verb se banti hai.','Turn','A direct instruction starts with the base verb Turn. Left specifies the direction.','Practice Turn left, Turn right and Go straight.','Imperatives use the base verb without an explicit subject.'),
+('en','Give one instruction at a time: Imperative mein base verb se start karo, jaise Turn left ya Go straight.
+Use landmarks: Near aur opposite relational information dete hain. Between ko usually do landmarks chahiye.
+Check you understood: Ek instruction repeat karke confirmation maango. Do I turn left after the gate? jaisa specific sawal use karo.
+Ask prices and quantities: How much se price, how many se count poochho.
+Confirm a purchase: Order ko quantity aur item naam ke saath repeat karo. Then payment ya change confirm karo. Poora example: Turn left at the corner, Rehan.','Give one instruction at a time: Negative instruction Don’t + verb se banti hai.
+Use landmarks: Next to aur opposite alag directions hain, same meaning mat samjho.
+Check you understood: Repeat karo to change left/right ya landmark mat badlo.
+Ask prices and quantities: How much also uncountable quantity ke liye hai, jaise how much water.
+Confirm a purchase: Plural noun use karo jab quantity one se zyada ho.','Turn','A direct instruction starts with the base verb Turn. Left specifies the direction.','Practice Turn left, Turn right and Go straight.','Imperatives use the base verb without an explicit subject.'),
+('hi','संज्ञा: खास naam aur category: Insaan, cheez, jagah ya idea ka naam sangya hai. Shehar category hai aur पुणे ek specific naam.
+लिंग se adjective badlo: लड़का अच्छा, लड़की अच्छी. कुछ adjectives jaise अच्छा agreement dikhate hain.
+Regular masculine plurals: Kai -आ ending masculine nouns ka direct plural -ए hota hai, jaise लड़का → लड़के.
+Feminine plurals: किताब → किताबें; लड़की → लड़कियाँ. Ending ke hisaab se plural pattern badal sakta hai.
+यह/वह aur ये/वे: यह/वह commonly singular, ये/वे plural. पास ki multiple things ke liye ये use karo. Poora example: पुणे में एक अच्छी लड़की है।','संज्ञा: खास naam aur category: Hindi script mein proper noun ke liye capital letters nahi hote. Meaning se pehchano.
+लिंग se adjective badlo: सुंदर aur साफ़ jaise kai adjectives ka form ling se nahi badalta.
+Regular masculine plurals: राजा ka direct plural राजा ho sakta hai. Sab -आ words ko ek jaise mat badlo.
+Feminine plurals: किताबों jaise forms postposition ke pehle aate hain, jaise किताबों में. Direct plural किताबें hai.
+यह/वह aur ये/वे: Respect mein singular person ke liye वे ya ये ke saath plural verb aa sakta hai.','अच्छी','‘लड़की’ स्त्रीलिंग एकवचन संज्ञा है, इसलिए उसका गुण बताने वाला शब्द ‘अच्छी’ होगा।','अच्छा लड़का और अच्छी लड़की बोलकर तुलना करें।','अच्छा जैसे बदलने वाले विशेषण संज्ञा के लिंग और वचन के अनुसार रूप बदलते हैं।'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: Ira arrives at 10:28.','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','at','Use at before a specific clock time, rather than on or in.','Practice at nine o’clock and at noon.','Use at for exact times, on for dates and in for longer periods.'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: Rehan arrives at 10:13.','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','at','Use at before a specific clock time, rather than on or in.','Practice at nine o’clock and at noon.','Use at for exact times, on for dates and in for longer periods.'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: The class starts on 1 May.','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','on','Use on before a calendar date that includes a day and month.','Contrast on 7 May with in May.','On introduces days and dates; in introduces months without a day.'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: The class starts on 8 May.','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','on','Use on before a calendar date that includes a day and month.','Contrast on 7 May with in May.','On introduces days and dates; in introduces months without a day.'),
+('en','Bade time periods aur cities ke liye in use karo. Poora example: Ria lives in Mysuru.','Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.','in','Use in to describe living within the boundaries of a city.','Practice I live in Patna and I live in Delhi.','In indicates location within a place, especially a city or country.'),
+('en','Bade time periods aur cities ke liye in use karo. Poora example: Ritu lives in Udaipur.','Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.','in','Use in to describe living within the boundaries of a city.','Practice I live in Patna and I live in Delhi.','In indicates location within a place, especially a city or country.'),
+('en','Common and proper nouns: Common noun ek category batata hai, jaise city. Proper noun exact naam batata hai, jaise Pune.
+A before consonant sounds: Ek countable cheez pehli baar introduce karte hue consonant sound se pehle a lagao.
+An before vowel sounds: Vowel sound se shuru hone wali ek countable cheez ke pehle an use karo.
+Regular and irregular plurals: Zyada nouns ke plural mein s lagta hai. Agar word s, x, sh ya ch par khatam ho, aksar es lagta hai.
+This, that, these, those: This/that ek cheez ke liye, these/those ek se zyada ke liye. This/these paas, that/those door. Poora example: Asha bought a book.','Common and proper nouns: Naam ka pehla letter capital hota hai, sentence ke beech mein bhi.
+A before consonant sounds: A/an letters se nahi, sound se decide hota hai. University ka sound y se shuru hai, isliye a university.
+An before vowel sounds: Hour mein h silent hai, isliye an hour.
+Regular and irregular plurals: Child ka plural children aur person ka people hai. Unmein regular s mat jodo.
+This, that, these, those: This is aur these are ki subject-verb matching bhi check karo.','a','Use a before a singular countable noun starting with a consonant sound.','Compare a book with an apple.','Choose a or an based on the first sound, not just the written letter.'),
+('en','Common and proper nouns: Common noun ek category batata hai, jaise city. Proper noun exact naam batata hai, jaise Pune.
+A before consonant sounds: Ek countable cheez pehli baar introduce karte hue consonant sound se pehle a lagao.
+An before vowel sounds: Vowel sound se shuru hone wali ek countable cheez ke pehle an use karo.
+Regular and irregular plurals: Zyada nouns ke plural mein s lagta hai. Agar word s, x, sh ya ch par khatam ho, aksar es lagta hai.
+This, that, these, those: This/that ek cheez ke liye, these/those ek se zyada ke liye. This/these paas, that/those door. Poora example: Jay bought a ticket.','Common and proper nouns: Naam ka pehla letter capital hota hai, sentence ke beech mein bhi.
+A before consonant sounds: A/an letters se nahi, sound se decide hota hai. University ka sound y se shuru hai, isliye a university.
+An before vowel sounds: Hour mein h silent hai, isliye an hour.
+Regular and irregular plurals: Child ka plural children aur person ka people hai. Unmein regular s mat jodo.
+This, that, these, those: This is aur these are ki subject-verb matching bhi check karo.','a','Use a before a singular countable noun starting with a consonant sound.','Compare a book with an apple.','Choose a or an based on the first sound, not just the written letter.'),
+('en','Exact clock time aur noon ke saath at use karo. Poora example: Diya arrives at 11:38.','In the morning time period hai, lekin at night common fixed expression hai.','at','Use at before a specific clock time, rather than on or in.','Practice at nine o’clock and at noon.','Use at for exact times, on for dates and in for longer periods.'),
+('en','Exact clock time aur noon ke saath at use karo. Poora example: Ira arrives at 10:28.','In the morning time period hai, lekin at night common fixed expression hai.','at','Use at before a specific clock time, rather than on or in.','Practice at nine o’clock and at noon.','Use at for exact times, on for dates and in for longer periods.'),
+('en','May I ya Can I se permission maango. Dono ke baad base verb use karo. Poora example: May I use the shirt, Manav?','May I formal ya vinamra choice hai. Can you doosre person se action maangta hai.','use','After May I, choose the base verb use when asking permission to use an object.','Practice May I use your pen?','A modal verb such as may is followed by the base form of the main verb.'),
+('en','May I ya Can I se permission maango. Dono ke baad base verb use karo. Poora example: May I use the ticket, Jay?','May I formal ya vinamra choice hai. Can you doosre person se action maangta hai.','use','After May I, choose the base verb use when asking permission to use an object.','Practice May I use your pen?','A modal verb such as may is followed by the base form of the main verb.'),
+('en','Regular past with ed: Finished past actions ke liye regular verb mein ed add hota hai, jaise walk → walked.
+Common irregular past: Kuch common verbs ed nahi lete. Go → went, buy → bought, have → had.
+Questions with did: Past question mein did ke baad subject aur base verb lagao.
+Past negatives: Didn’t ke baad base verb rakho, jaise didn’t call.
+Sequence a past story: Past narrative mein first, next aur finally se sequence clear karo. Poora example: Asha went to Pune last week.','Regular past with ed: Verb already e par khatam ho toh sirf d add karo, jaise close → closed.
+Common irregular past: Form yaad rakhna hota hai. Went ke saath extra did positive statement mein mat jodo.
+Questions with did: Did already past dikhata hai. Did you went? ke badle Did you go?
+Past negatives: Was/were statements ka negative wasn’t/weren’t se banta hai, didn’t was se nahi.
+Sequence a past story: Action ka order time markers se define karo, sirf past tense se nahi.','went','Went is the irregular simple-past form of go; last week indicates a completed past trip.','Contrast go today with went last week.','Irregular past forms must be learned; go becomes went, not goed.'),
+('en','Regular past with ed: Finished past actions ke liye regular verb mein ed add hota hai, jaise walk → walked.
+Common irregular past: Kuch common verbs ed nahi lete. Go → went, buy → bought, have → had.
+Questions with did: Past question mein did ke baad subject aur base verb lagao.
+Past negatives: Didn’t ke baad base verb rakho, jaise didn’t call.
+Sequence a past story: Past narrative mein first, next aur finally se sequence clear karo. Poora example: Jay went to Indore last week.','Regular past with ed: Verb already e par khatam ho toh sirf d add karo, jaise close → closed.
+Common irregular past: Form yaad rakhna hota hai. Went ke saath extra did positive statement mein mat jodo.
+Questions with did: Did already past dikhata hai. Did you went? ke badle Did you go?
+Past negatives: Was/were statements ka negative wasn’t/weren’t se banta hai, didn’t was se nahi.
+Sequence a past story: Action ka order time markers se define karo, sirf past tense se nahi.','went','Went is the irregular simple-past form of go; last week indicates a completed past trip.','Contrast go today with went last week.','Irregular past forms must be learned; go becomes went, not goed.'),
+('en','Roz ya aksar hone wale kaam ke liye simple present use karo. I, you, we, they ke saath base verb. Poora example: Diya and Kavya walk to school every day.','Right now chal rahe kaam ke liye aksar be + ing use hota hai.','walk','A habit with two people as the subject takes the base verb walk in the simple present.','Compare They walk every day with She walks every day.','Plural subjects use the base form in affirmative simple-present sentences.'),
+('en','Roz ya aksar hone wale kaam ke liye simple present use karo. I, you, we, they ke saath base verb. Poora example: Ira and Neel walk to school every day.','Right now chal rahe kaam ke liye aksar be + ing use hota hai.','walk','A habit with two people as the subject takes the base verb walk in the simple present.','Compare They walk every day with She walks every day.','Plural subjects use the base form in affirmative simple-present sentences.'),
+('en','Simple present for habits: Roz ya aksar hone wale kaam ke liye simple present use karo. I, you, we, they ke saath base verb.
+He, she and third-person s: Ek naam, he, she ya it ke saath habit wale verb par aksar s lagta hai.
+Frequency words: Usually aur often main verb se pehle aate hain. Be ke saath woh be ke baad aate hain.
+Don’t and doesn’t: I, you, we, they ke saath don’t aur single third-person subject ke saath doesn’t use karo.
+Order a routine: First, then aur after that se steps ka order dikhao. Morning routine mein present tense consistent rakho. Poora example: Ira and Neel walk to school every day.','Simple present for habits: Right now chal rahe kaam ke liye aksar be + ing use hota hai.
+He, she and third-person s: Go → goes, study → studies, aur have → has.
+Frequency words: Sometimes sentence ke shuru mein bhi aa sakta hai.
+Don’t and doesn’t: Negative helper ke baad main verb base form mein aata hai, jaise doesn’t walk.
+Order a routine: Before aur after order badal sakte hain, isliye sirf shabdon ki position dekhna kaafi nahi.','walk','A habit with two people as the subject takes the base verb walk in the simple present.','Compare They walk every day with She walks every day.','Plural subjects use the base form in affirmative simple-present sentences.'),
+('en','Simple present for habits: Roz ya aksar hone wale kaam ke liye simple present use karo. I, you, we, they ke saath base verb.
+He, she and third-person s: Ek naam, he, she ya it ke saath habit wale verb par aksar s lagta hai.
+Frequency words: Usually aur often main verb se pehle aate hain. Be ke saath woh be ke baad aate hain.
+Don’t and doesn’t: I, you, we, they ke saath don’t aur single third-person subject ke saath doesn’t use karo.
+Order a routine: First, then aur after that se steps ka order dikhao. Morning routine mein present tense consistent rakho. Poora example: Rehan and Ira walk to school every day.','Simple present for habits: Right now chal rahe kaam ke liye aksar be + ing use hota hai.
+He, she and third-person s: Go → goes, study → studies, aur have → has.
+Frequency words: Sometimes sentence ke shuru mein bhi aa sakta hai.
+Don’t and doesn’t: Negative helper ke baad main verb base form mein aata hai, jaise doesn’t walk.
+Order a routine: Before aur after order badal sakte hain, isliye sirf shabdon ki position dekhna kaafi nahi.','walk','A habit with two people as the subject takes the base verb walk in the simple present.','Compare They walk every day with She walks every day.','Plural subjects use the base form in affirmative simple-present sentences.'),
+('en','Vowel sound se shuru hone wali ek countable cheez ke pehle an use karo. Poora example: Ria found an ant.','Hour mein h silent hai, isliye an hour.','an','Use an before a singular countable noun that starts with a vowel sound.','Compare an office with a shop.','An comes before a vowel sound; a comes before a consonant sound.'),
+('en','Vowel sound se shuru hone wali ek countable cheez ke pehle an use karo. Poora example: Ritu found an office.','Hour mein h silent hai, isliye an hour.','an','Use an before a singular countable noun that starts with a vowel sound.','Compare an office with a shop.','An comes before a vowel sound; a comes before a consonant sound.'),
+('hi','संज्ञा: खास naam aur category: Insaan, cheez, jagah ya idea ka naam sangya hai. Shehar category hai aur पुणे ek specific naam.
+लिंग se adjective badlo: लड़का अच्छा, लड़की अच्छी. कुछ adjectives jaise अच्छा agreement dikhate hain.
+Regular masculine plurals: Kai -आ ending masculine nouns ka direct plural -ए hota hai, jaise लड़का → लड़के.
+Feminine plurals: किताब → किताबें; लड़की → लड़कियाँ. Ending ke hisaab se plural pattern badal sakta hai.
+यह/वह aur ये/वे: यह/वह commonly singular, ये/वे plural. पास ki multiple things ke liye ये use karo. Poora example: इंदौर में एक अच्छी लड़की है।','संज्ञा: खास naam aur category: Hindi script mein proper noun ke liye capital letters nahi hote. Meaning se pehchano.
+लिंग se adjective badlo: सुंदर aur साफ़ jaise kai adjectives ka form ling se nahi badalta.
+Regular masculine plurals: राजा ka direct plural राजा ho sakta hai. Sab -आ words ko ek jaise mat badlo.
+Feminine plurals: किताबों jaise forms postposition ke pehle aate hain, jaise किताबों में. Direct plural किताबें hai.
+यह/वह aur ये/वे: Respect mein singular person ke liye वे ya ये ke saath plural verb aa sakta hai.','अच्छी','‘लड़की’ स्त्रीलिंग एकवचन संज्ञा है, इसलिए उसका गुण बताने वाला शब्द ‘अच्छी’ होगा।','अच्छा लड़का और अच्छी लड़की बोलकर तुलना करें।','अच्छा जैसे बदलने वाले विशेषण संज्ञा के लिंग और वचन के अनुसार रूप बदलते हैं।'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: Dev lives in Kochi.','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','in','Use in to describe living within the boundaries of a city.','Practice I live in Patna and I live in Delhi.','In indicates location within a place, especially a city or country.'),
+('en','Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: When is the garden project?','What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','When','When asks about the time of an event, while Where asks about its location.','Practice When is the meeting? and Where is the meeting?','Use when for time questions and where for place questions.'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: When is the garden project?','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','When','When asks about the time of an event, while Where asks about its location.','Practice When is the meeting? and Where is the meeting?','Use when for time questions and where for place questions.'),
+('en','Ek countable cheez pehli baar introduce karte hue consonant sound se pehle a lagao. Poora example: Manav bought a shirt.','A/an letters se nahi, sound se decide hota hai. University ka sound y se shuru hai, isliye a university.','a','Use a before a singular countable noun starting with a consonant sound.','Compare a book with an apple.','Choose a or an based on the first sound, not just the written letter.'),
+('en','Ek countable cheez pehli baar introduce karte hue consonant sound se pehle a lagao. Poora example: Jay bought a ticket.','A/an letters se nahi, sound se decide hota hai. University ka sound y se shuru hai, isliye a university.','a','Use a before a singular countable noun starting with a consonant sound.','Compare a book with an apple.','Choose a or an based on the first sound, not just the written letter.'),
+('en','Day aur date ke saath on lagao, jaise on Monday aur on 7 May. Poora example: The class starts on 8 May.','Month akela ho toh in May, full date ho toh on 7 May.','on','Use on before a calendar date that includes a day and month.','Contrast on 7 May with in May.','On introduces days and dates; in introduces months without a day.'),
+('en','Day aur date ke saath on lagao, jaise on Monday aur on 7 May. Poora example: The class starts on 18 May.','Month akela ho toh in May, full date ho toh on 7 May.','on','Use on before a calendar date that includes a day and month.','Contrast on 7 May with in May.','On introduces days and dates; in introduces months without a day.'),
+('en','Common and proper nouns: Common noun ek category batata hai, jaise city. Proper noun exact naam batata hai, jaise Pune.
+A before consonant sounds: Ek countable cheez pehli baar introduce karte hue consonant sound se pehle a lagao.
+An before vowel sounds: Vowel sound se shuru hone wali ek countable cheez ke pehle an use karo.
+Regular and irregular plurals: Zyada nouns ke plural mein s lagta hai. Agar word s, x, sh ya ch par khatam ho, aksar es lagta hai.
+This, that, these, those: This/that ek cheez ke liye, these/those ek se zyada ke liye. This/these paas, that/those door. Poora example: Ria found an ant.','Common and proper nouns: Naam ka pehla letter capital hota hai, sentence ke beech mein bhi.
+A before consonant sounds: A/an letters se nahi, sound se decide hota hai. University ka sound y se shuru hai, isliye a university.
+An before vowel sounds: Hour mein h silent hai, isliye an hour.
+Regular and irregular plurals: Child ka plural children aur person ka people hai. Unmein regular s mat jodo.
+This, that, these, those: This is aur these are ki subject-verb matching bhi check karo.','an','Use an before a singular countable noun that starts with a vowel sound.','Compare an office with a shop.','An comes before a vowel sound; a comes before a consonant sound.'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: Ria lives in Mysuru.','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','in','Use in to describe living within the boundaries of a city.','Practice I live in Patna and I live in Delhi.','In indicates location within a place, especially a city or country.'),
+('en','Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: When is the open library?','What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','When','When asks about the time of an event, while Where asks about its location.','Practice When is the meeting? and Where is the meeting?','Use when for time questions and where for place questions.'),
+('hi','लड़का अच्छा, लड़की अच्छी. कुछ adjectives jaise अच्छा agreement dikhate hain. Poora example: इंदौर में एक अच्छी लड़की है।','सुंदर aur साफ़ jaise kai adjectives ka form ling se nahi badalta.','अच्छी','‘लड़की’ स्त्रीलिंग एकवचन संज्ञा है, इसलिए उसका गुण बताने वाला शब्द ‘अच्छी’ होगा।','अच्छा लड़का और अच्छी लड़की बोलकर तुलना करें।','अच्छा जैसे बदलने वाले विशेषण संज्ञा के लिंग और वचन के अनुसार रूप बदलते हैं।'),
+('hi','लड़का अच्छा, लड़की अच्छी. कुछ adjectives jaise अच्छा agreement dikhate hain. Poora example: रायपुर में एक अच्छी लड़की है।','सुंदर aur साफ़ jaise kai adjectives ka form ling se nahi badalta.','अच्छी','‘लड़की’ स्त्रीलिंग एकवचन संज्ञा है, इसलिए उसका गुण बताने वाला शब्द ‘अच्छी’ होगा।','अच्छा लड़का और अच्छी लड़की बोलकर तुलना करें।','अच्छा जैसे बदलने वाले विशेषण संज्ञा के लिंग और वचन के अनुसार रूप बदलते हैं।'),
+('en','Common and proper nouns: Common noun ek category batata hai, jaise city. Proper noun exact naam batata hai, jaise Pune.
+A before consonant sounds: Ek countable cheez pehli baar introduce karte hue consonant sound se pehle a lagao.
+An before vowel sounds: Vowel sound se shuru hone wali ek countable cheez ke pehle an use karo.
+Regular and irregular plurals: Zyada nouns ke plural mein s lagta hai. Agar word s, x, sh ya ch par khatam ho, aksar es lagta hai.
+This, that, these, those: This/that ek cheez ke liye, these/those ek se zyada ke liye. This/these paas, that/those door. Poora example: Dev found an idea.','Common and proper nouns: Naam ka pehla letter capital hota hai, sentence ke beech mein bhi.
+A before consonant sounds: A/an letters se nahi, sound se decide hota hai. University ka sound y se shuru hai, isliye a university.
+An before vowel sounds: Hour mein h silent hai, isliye an hour.
+Regular and irregular plurals: Child ka plural children aur person ka people hai. Unmein regular s mat jodo.
+This, that, these, those: This is aur these are ki subject-verb matching bhi check karo.','an','Use an before a singular countable noun that starts with a vowel sound.','Compare an office with a shop.','An comes before a vowel sound; a comes before a consonant sound.'),
+('en','At for clock time: Exact clock time aur noon ke saath at use karo.
+On days and dates: Day aur date ke saath on lagao, jaise on Monday aur on 7 May.
+In months and cities: Bade time periods aur cities ke liye in use karo.
+On, under and next to: On surface ka contact batata hai, under neeche aur next to bilkul paas.
+Ask a simple schedule question: Where jagah ke liye aur when samay ke liye use karo. Is/are ko subject ke pehle rakho. Poora example: When is the reading club?','At for clock time: In the morning time period hai, lekin at night common fixed expression hai.
+On days and dates: Month akela ho toh in May, full date ho toh on 7 May.
+In months and cities: Clock time at aur din on se aata hai, lekin place ke saath unke alag meanings ho sakte hain.
+On, under and next to: Near ka matlab kareeb hota hai, next to usually seedhe bagal mein.
+Ask a simple schedule question: What time exact clock time maangta hai, when date ya period bhi maang sakta hai.','When','When asks about the time of an event, while Where asks about its location.','Practice When is the meeting? and Where is the meeting?','Use when for time questions and where for place questions.')
+) v(language,old_explanation,old_revision,answer,explanation,revision,note)
+where b.published and b.source<>'gemini' and b.language=v.language and b.question->>'type'='fill'
+ and b.question->>'explanation'=v.old_explanation and b.question->>'revision'=v.old_revision and b.solution->>'value'=v.answer
+ and coalesce(trim(b.question->>'learning_note'),'')='';
 commit;
