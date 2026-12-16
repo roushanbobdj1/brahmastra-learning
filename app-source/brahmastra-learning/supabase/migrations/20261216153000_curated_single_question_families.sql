@@ -150,7 +150,7 @@ end $$;
 update learning_private.practice_bank b set published=false
 from quality_family_replacements q where b.id=q.legacy_id and b.published;
 -- Apply the quality cutoff only when distinct eligible prompts can fill a session.
-do $
+do $$
 declare definition text;
 begin
  select pg_get_functiondef('learning_private.practice_candidates(integer,text)'::regprocedure) into definition;
@@ -158,7 +158,7 @@ begin
   definition:=replace(definition,'count(*) from eligible good','count(distinct md5(lower(good.question->>''prompt''))) from eligible good');
   execute definition;
  end if;
-end $;
+end $$;
 -- Check every affected level's rolling candidates and single-choice capacity.
 do $$
 declare s integer; lang text;
