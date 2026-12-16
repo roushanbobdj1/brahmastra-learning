@@ -868,7 +868,7 @@ where b.published and b.source='gemini';
 do $$
 begin
  if exists(select id from feedback_targets group by id having count(*)<>1) then raise exception 'Ambiguous content match'; end if;
- if exists(select 1 from feedback_targets where not learning_private.valid_four_mcq(new_question,solution) or length(btrim(new_question->>'learning_note'))<20 or length(btrim(new_question->>'explanation'))<45) then raise exception 'Invalid feedback patch'; end if;
+ if exists(select 1 from feedback_targets where (new_question->>'type'='mcq' and not learning_private.valid_four_mcq(new_question,solution)) or length(btrim(new_question->>'learning_note'))<20 or length(btrim(new_question->>'explanation'))<45) then raise exception 'Invalid feedback patch'; end if;
  if exists(select 1 from feedback_targets t join learning_private.practice_bank b on t.step_number=b.step_number and t.language=b.language and t.new_prompt=b.question->>'prompt' and t.id<>b.id where t.new_prompt is not null) then raise exception 'Prompt collision'; end if;
  if exists(select 1 from feedback_targets a join feedback_targets b on a.id<b.id and a.step_number=b.step_number and a.language=b.language and a.new_prompt=b.new_prompt where a.new_prompt is not null) then raise exception 'Internal prompt collision'; end if;
 end $$;
