@@ -10,8 +10,10 @@ begin
  if not exists(select 1 from learning_private.practice_candidates(1,'en') where id='quality-test-single') then
    raise exception 'Quality single is not eligible for the first lesson';
  end if;
- if not exists(select 1 from learning_private.select_practice_items('00000000-0000-4000-8000-000000000000',1,'en',10,true)
-   where id='quality-test-single') then raise exception 'Quality question was not prioritized'; end if;
+ if (select count(*) from learning_private.select_practice_items('00000000-0000-4000-8000-000000000000',1,'en',10,true)
+   where question->>'policy_version'='3') <> 10 then raise exception 'Reviewed quality questions were not prioritized'; end if;
+ if (select count(*) from learning_private.practice_candidates(1,'hi') where id like 'quality-starter-v3-hi-%')<>30 then
+   raise exception 'Hindi starter batch missing'; end if;
  update learning_private.smart_practice_settings set enabled=true;
  result:=public.claim_smart_practice();
  if result->>'phase'<>'generate' or (result->>'step')::integer not between 1 and 150 then
