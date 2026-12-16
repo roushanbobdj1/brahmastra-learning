@@ -196,6 +196,29 @@ try{
     console.log('PASS '+engine+' realtime learner dashboard updates without reload');
     await context.close();
   }
+  // Model an on-screen keyboard by contracting the viewport while an actual
+  // setup field is focused. Physical keyboard/OS behavior is not emulated.
+  {
+    const {context}=await fixtureContext(390,844);
+    const page=await context.newPage();
+    await page.goto(base+'/#setup');
+    const name=page.getByRole('textbox',{name:'Name',exact:true});
+    await waitVisible(name);
+    const dock=page.getByRole('navigation',{name:'Mobile navigation'});
+    await name.tap();
+    assert(await name.evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>=16);
+    await waitVisible(dock);
+    await page.setViewportSize({width:390,height:500});
+    await dock.waitFor({state:'hidden'});
+    assert.equal(await page.locator('.shell').getAttribute('data-keyboard-open'),'true');
+    await name.blur();
+    await page.setViewportSize({width:390,height:844});
+    await waitVisible(dock);
+    await fit(page,'Setup after keyboard dismissal');
+    console.log('PASS '+engine+' mobile keyboard viewport: dock yields while editing and returns after dismissal');
+    await context.close();
+  }
+
   // Login redesign: exercise real form controls against mocked auth, never send email.
   for(const [width,height] of (engine==='webkit'?[[390,844],[320,720]]:[[1280,900],[390,844],[320,720]])){
     const {context,requested}=await fixtureContext(width,height,false,'both',false,'ready',true);
