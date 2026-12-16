@@ -153,20 +153,6 @@ begin
   if n<>4 then raise exception 'Weak skill review share is %, expected 4 of 20',n; end if;
 end;
 $$;
--- Editor review updates the same AI draft instead of violating prompt uniqueness.
-insert into learning_private.content_admins(user_id) values(auth.uid());
-insert into learning_private.practice_bank(id,step_number,language,question,solution,source)
-values('test-review-ai',1,'en',
-  '{"type":"mcq","language":"en","prompt":"Choose the greeting for morning.","options":["Good morning.","Good night.","Goodbye.","See you later."],"explanation":"Good morning is used when meeting someone in the morning.","revision":"Use Good morning in the morning.","curriculum_day":1,"skill":"en-greetings","policy_version":2}',
-  '{"type":"mcq","value":"Good morning."}','gemini');
-select public.admin_save_practice_question(1,'en',question || '{"reviewed":true}'::jsonb,0,id)
-from learning_private.practice_bank where id='test-review-ai';
-do $$
-begin
-  if not exists(select 1 from learning_private.practice_candidates(1,'en') where id='test-review-ai') then
-    raise exception 'Reviewed AI draft is not selectable'; end if;
-end;
-$$;
 -- Check first open, reuse, invalidation after a bank edit, and completed editions.
 do $$
 declare
@@ -196,6 +182,20 @@ begin
   if public.get_weekly_quiz('Asia/Kolkata') is distinct from edition then
     raise exception 'A completed weekly edition was rebuilt';
   end if;
+end;
+$$;
+-- Editor review updates the same AI draft instead of violating prompt uniqueness.
+insert into learning_private.content_admins(user_id) values(auth.uid());
+insert into learning_private.practice_bank(id,step_number,language,question,solution,source)
+values('test-review-ai',1,'en',
+  '{"type":"mcq","language":"en","prompt":"Choose the greeting for morning.","options":["Good morning.","Good night.","Goodbye.","See you later."],"explanation":"Good morning is used when meeting someone in the morning.","revision":"Use Good morning in the morning.","curriculum_day":1,"skill":"en-greetings","policy_version":2}',
+  '{"type":"mcq","value":"Good morning."}','gemini');
+select public.admin_save_practice_question(1,'en',question || '{"reviewed":true}'::jsonb,0,id)
+from learning_private.practice_bank where id='test-review-ai';
+do $$
+begin
+  if not exists(select 1 from learning_private.practice_candidates(1,'en') where id='test-review-ai') then
+    raise exception 'Reviewed AI draft is not selectable'; end if;
 end;
 $$;
 rollback;
