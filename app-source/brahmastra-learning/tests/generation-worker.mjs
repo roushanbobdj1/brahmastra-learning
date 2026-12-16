@@ -32,8 +32,8 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news
   return {response:await response.json(),status:response.status,calls,requests};
 }
 const candidate=value=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(value)}]}}]});
-const question={policy_version:2,curriculum_day:1,skill:'greetings',type:'mcq',language:'en',prompt:'Choose a simple morning greeting.',
- options:['Good morning','Good night','Goodbye','See you later'],answer:0,explanation:'Good morning is used as a greeting in the morning.',revision:'Use morning greetings before noon.'};
+const question={policy_version:3,curriculum_day:1,skill:'greetings',type:'mcq',language:'en',prompt:'You greet a new colleague at 9 a.m. Which phrase fits?',
+ options:['Good morning','Good night','Goodbye','See you later'],answer:0,explanation:'Good morning fits because you are greeting someone at the beginning of the day.',revision:'Use morning greetings before noon.',learning_note:'Match the greeting to the time. For example, start an evening visit with Good evening.'};
 const job={id:'job',day:'2026-12-15',step:1,language:'en',level:'Beginner',needed:1,minimumMcq:1,dayLimit:1,examples:[]};
 const idle=await handler('practice-generator/index.ts',{provider:()=>{throw new Error('No calls when bank sufficient');}});
 assert.equal(idle.requests.length,0);
@@ -41,6 +41,11 @@ const practice=await handler('practice-generator/index.ts',{jobs:[{...job,phase:
 assert.equal(practice.response.status,'pending_review');
 assert.equal(practice.requests.length,1);
 assert.equal(practice.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,1);
+assert.match(practice.requests[0].body.contents[0].parts[0].text,/ONE explicit task/);
+const childish=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'generate'}],provider:()=>candidate([{...question,prompt:'Choose the capital letter that matches a.'}])});
+assert.equal(childish.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,0);
+const missingNote=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'generate'}],provider:()=>candidate([{...question,learning_note:''}])});
+assert.equal(missingNote.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,0);
 const limited=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>Response.json({}, {status:429})});
 assert.equal(limited.calls.filter(c=>c.name==='finish_smart_practice').length,0,'Never publish on review failure');
 assert.equal(limited.calls.find(c=>c.name==='stage_smart_practice').args.failure_code,'gemini_http_429');
