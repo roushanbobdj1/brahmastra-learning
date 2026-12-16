@@ -62,3 +62,53 @@
 @keyframes cartoon-nav-blocks{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(15deg) scale(.92)}65%{transform:rotate(-9deg) scale(1.04)}}
 @keyframes cartoon-menu-rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.cartoon-navigation *,.cartoon-tab,.mobile-more{animation:none!important;transition:none!important}.cartoon-tab.active .cartoon-nav-stage{transform:none}}
+
+
+/* Native-like mobile gestures without disabling the browser's accessible
+   zoom, text selection, keyboard navigation, or normal document scrolling. */
+@media (max-width:800px) {
+  html, body { touch-action: manipulation; }
+  html { scroll-padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+  body { min-width: 0; overflow-x: clip; overflow-wrap: anywhere; }
+  #root, .shell, .workspace, .workspace .container { min-width: 0; }
+  .shell .container {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .login-gate, .onboarding-main, .admin-main {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .login-gate, .onboarding-main {
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  /* Safari zooms small form controls on focus. Use a readable minimum,
+     including in dialogs and the admin console; retain user font scaling. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+  textarea, select, [contenteditable="true"] {
+    font-size: max(16px, 1rem) !important;
+    min-width: 0;
+    scroll-margin-block: 16px;
+  }
+  button, a, summary, label { touch-action: manipulation; }
+  /* Pinching the app dock has no useful purpose. Pinch remains available
+     on learning content, and browsers may override this for accessibility. */
+  .shell .sidebar, .shell .sidebar .cartoon-tab,
+  .shell .mobile-more, .shell .mobile-more button {
+    touch-action: manipulation;
+    touch-action: pan-x pan-y;
+  }
+  html:has(.shell) {
+    scroll-padding-bottom: calc(105px + env(safe-area-inset-bottom, 0px));
+  }
+  .shell .mobile-more { overscroll-behavior-y: contain; }
+  .shell .mobile-more-heading button { min-width: 44px; min-height: 44px; }
+  .shell[data-keyboard-open="true"] .sidebar { display: none; }
+  .shell[data-keyboard-open="true"] .container {
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  }
+  .shell[data-keyboard-open="true"] .toast { bottom: 12px; }
+  html:has(.shell[data-keyboard-open="true"]) { scroll-padding-bottom: 20px; }
+}
