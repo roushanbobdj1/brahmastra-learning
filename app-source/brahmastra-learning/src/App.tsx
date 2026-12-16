@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'rea
 import type { Session } from '@supabase/supabase-js';
 import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal, ShieldCheck, LogOut } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
-import { loadJourney, words as starterWords, type Word } from './journey';
+import { loadJourney, loadVocabulary, type Word, type VocabularyScope } from './journey';
 import { Practice, type PracticeOverview, type Feedback } from './Practice';
 import { useOnline } from './useOnline';
 import { forgetOfflineOwner, guestOwner, savedOfflineOwner, syncOffline } from './offlineStore';
@@ -15,7 +15,7 @@ import { StartupLoader } from './StartupLoader';
 import { CartoonMobileTab } from './CartoonMobileTab';
 import { LoginPage } from './LoginPage';
 import {LiveDataProvider,LiveConnection,useLiveData,useLearnerPresence} from './liveSync';
-import type { LearningPlan, Profile, Reminder, QuizMode, WordReview, Level } from './types';
+import type { LearningPlan, Profile, Reminder, QuizMode, Level } from './types';
 
 const NewSetup = lazy(() => import('./NewSetup').then(module => ({ default: module.NewSetup })));
 const QuizView = lazy(() => import('./QuizView').then(module => ({ default: module.QuizView })));
@@ -138,8 +138,8 @@ function Learner({ session }: { session: Session }) {
   const t=(text:string)=>translateUi(plan?.language,text);
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [reminder, setReminder] = useState<Reminder>(initialReminder);
-  const [reviews, setReviews] = useState<WordReview[]>([]);
-  const [vocabulary, setVocabulary] = useState<Word[]>(starterWords);
+  const [vocabularyState,setVocabularyState]=useState<{scope:VocabularyScope;words:Word[];error?:string}|null>(null);
+  const [vocabRetry,setVocabRetry]=useState(0);
   const [overview, setOverview] = useState<PracticeOverview | null>(null);
   const [historyRows, setHistoryRows] = useState<PracticeHistory[]>([]);
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
@@ -156,6 +156,18 @@ function Learner({ session }: { session: Session }) {
   const live=useLiveData();
   const consumedLive=useRef({own:0,content:0});
   useLearnerPresence(Boolean(plan));
+  const vocabularyLevel=overview?.level==='Complete'?'Master':overview?.level as Level|undefined;
+  const vocabularyScope:VocabularyScope|null=ready&&overview?.placed&&vocabularyLevel&&(section==='home'||section==='games')
+    ? section==='home'?`spotlight:${vocabularyLevel}`:`games:${vocabularyLevel}`:null;
+  const activeVocabulary=vocabularyState?.scope===vocabularyScope?vocabularyState:null;
+  const vocabulary=activeVocabulary?.words??[];
+  useEffect(()=>{
+    if(!vocabularyScope)return;
+    let active=true;
+    void loadVocabulary(vocabularyScope).then(words=>{if(active)setVocabularyState({scope:vocabularyScope,words});})
+      .catch(error=>{if(active)setVocabularyState({scope:vocabularyScope,words:[],error:message(error)});});
+    return()=>{active=false;};
+  },[vocabularyScope,live.content,vocabRetry]);
   function trackAnswerActivity(delta:1|-1){answersInFlight.current=Math.max(0,answersInFlight.current+delta);}
   function reload(silent=false):Promise<void>{
     // Share simultaneous automatic reloads; explicit actions always get a fresh read
@@ -183,7 +195,7 @@ function Learner({ session }: { session: Session }) {
       ]);
       if (profileResult.error) throw profileResult.error;
       if (reminderResult.error) throw reminderResult.error;
-      setPlan(journey.plan); setReviews(journey.reviews); setVocabulary(journey.vocabulary);
+      setPlan(journey.plan);
       setProfile(profileResult.data ?? initialProfile); setReminder(reminderResult.data ?? initialReminder);
       if (journey.plan) {
         const [nextOverview,nextHistory] = await Promise.all([
@@ -271,11 +283,11 @@ function Learner({ session }: { session: Session }) {
       {section === 'writing' && <WritingPractice userId={userId}/>}
       {section === 'revision' && <MistakeCenter/>}
       {section === 'achievements' && <Achievements/>}
-      {section === 'games' && <Games plan={{...plan,start_level:overview.level === 'Complete' ? 'Master' : overview.level as Level}} words={vocabulary}/>}
+      {section === 'games' && (activeVocabulary&&!activeVocabulary.error?<Games plan={{...plan,start_level:overview.level === 'Complete' ? 'Master' : overview.level as Level}} words={vocabulary}/>:<section className="panel" role="status"><p><UiText text={activeVocabulary?.error?'Vocabulary unavailable':'Loading vocabulary…'}/></p>{activeVocabulary?.error&&<button className="button outline" onClick={()=>{setVocabularyState(null);setVocabRetry(n=>n+1);}}><UiText text="Try again"/></button>}</section>)}
       {section === 'leaderboard' && <Leaderboard opted={plan.leaderboard} settings={() => navigate('setup')}/>}
       {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}
         back={() => navigate('settings')} saved={async () => { await reload(); navigate('settings'); setNotice('Preferences saved for future assignments.'); }}/>}
-      {section === 'offline' && <OfflinePage key={userId} owner={userId} vocabulary={vocabulary} allowDownload onBack={()=>navigate('home')}/>}
+      {section === 'offline' && <OfflinePage key={userId} owner={userId} allowDownload onBack={()=>navigate('home')}/>}
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
       </Suspense>

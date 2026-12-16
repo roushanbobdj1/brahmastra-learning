@@ -23,29 +23,37 @@ export function defaultPlan(name='Learner'): LearningPlan {
   return { display_name:name, language:'en', knowledge:'both', start_level:'Beginner', target_level:'Intermediate',
     target_days:90, minutes:20, leaderboard:false, created_at:new Date().toISOString() };
 }
-export async function loadJourney(userId: string): Promise<{plan: LearningPlan|null; reviews: WordReview[]; vocabulary: Word[]}> {
-  if (!supabase) return {plan:null,reviews:[],vocabulary:words};
-  const [a,b]=await Promise.all([
-    supabase.from('learning_plans').select('*').eq('user_id',userId).maybeSingle(),
-    supabase.from('word_reviews').select('word_id,next_on,strength').eq('user_id',userId),
-  ]);
-  if(a.error) throw new Error(a.error.message);
-  if(b.error) throw new Error(b.error.message);
-  const reviews = (b.data ?? []) as WordReview[];
-  // All published words are already fetched by pagination. A deleted/unpublished word
-  // must not be fetched again merely because a learner has an older review for it.
-  const vocabulary=await getPublishedVocabulary(async()=>{
+export type VocabularyScope='all'|`spotlight:${Level}`|`games:${Level}`;
+export async function loadJourney(userId:string):Promise<{plan:LearningPlan|null}> {
+  if(!supabase)return {plan:null};
+  const result=await supabase.from('learning_plans').select('*').eq('user_id',userId).maybeSingle();
+  if(result.error)throw new Error(result.error.message);
+  return {plan:result.data as LearningPlan|null};
+}
+// Only an explicit offline download needs every level. Home is bounded; games load eligible levels.
+export async function loadVocabulary(scope:VocabularyScope):Promise<Word[]> {
+  const client=supabase;
+  const [kind,level]=scope.split(':');
+  const eligible=levels.slice(0,levels.indexOf(level as Level)+2);
+  if(!client)return scope==='all'?words:words.filter(w=>kind==='spotlight'?w.level===level:eligible.includes(w.level));
+  return getPublishedVocabulary(async()=>{
     const bank:Word[]=[];
-    for(let offset=0;;offset+=500){
-      const page=await supabase!.from('vocabulary').select('id,en,hi,example,level')
-        .eq('published',true).order('id').range(offset,offset+499);
+    let after:string|undefined;
+    const limit=kind==='spotlight'?80:500;
+    for(;;){
+      let query=client.from('vocabulary').select('id,en,hi,example,level').eq('published',true);
+      if(kind==='spotlight')query=query.eq('level',level);
+      if(kind==='games')query=query.in('level',eligible);
+      if(after!==undefined)query=query.gt('id',after);
+      const page=await query.order('id').limit(limit);
       if(page.error)throw new Error(page.error.message);
-      bank.push(...page.data as Word[]);
-      if((page.data?.length??0)<500)break;
+      const rows=(page.data??[]) as Word[];
+      bank.push(...rows);
+      if(kind==='spotlight'||rows.length<limit)break;
+      after=rows[rows.length-1].id;
     }
     return bank;
-  });
-  return { plan: a.data as LearningPlan | null, reviews, vocabulary };
+  },scope);
 }
 export async function saveJourney(userId:string, plan:LearningPlan, reminder:Reminder, timezone:string) {
   if(!supabase) throw new Error('Cloud connection is unavailable.');

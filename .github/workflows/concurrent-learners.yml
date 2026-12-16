@@ -1,18 +1,29 @@
-name: Isolated 100 learner database workload
+name: Isolated learner database workloads
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/concurrent-learners.yml'
+      - 'app-source/brahmastra-learning/scripts/test-concurrent-learners.mjs'
+      - 'app-source/brahmastra-learning/supabase/migrations/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/concurrent-learners.yml'
       - 'app-source/brahmastra-learning/scripts/test-concurrent-learners.mjs'
       - 'app-source/brahmastra-learning/scripts/test-db-bootstrap.mjs'
+      - 'app-source/brahmastra-learning/supabase/migrations/**'
 permissions:
   contents: read
 jobs:
   isolated-load:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        learners: [100, 250, 500, 1000]
     services:
       postgres:
         image: postgres:17
@@ -33,9 +44,10 @@ jobs:
           node-version: 24
       - name: Install isolated test driver
         run: npm install --prefix "$RUNNER_TEMP/brahmastra-load" --no-audit --no-fund --no-package-lock pg@8.16.3
-      - name: Run 100 logical learners on disposable PostgreSQL
+      - name: Run ${{ matrix.learners }} logical learners on disposable PostgreSQL
         working-directory: app-source/brahmastra-learning
         env:
           BRAHMASTRA_LOAD_DATABASE: postgresql://postgres:disposable-local-test@127.0.0.1:54329/brahmastra_load
+          LOAD_LEARNERS: ${{ matrix.learners }}
           LOAD_DRIVER_ROOT: ${{ runner.temp }}/brahmastra-load
         run: node scripts/test-concurrent-learners.mjs
