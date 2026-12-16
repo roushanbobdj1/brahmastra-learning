@@ -4,7 +4,10 @@ declare n integer; b record; bad boolean:=false;
 begin
  if exists(select 1 from learning_private.practice_bank where published and question->>'type'='mcq' and not learning_private.valid_four_mcq(question,solution)) then raise exception 'Published MCQ not four valid options'; end if;
  if exists(select 1 from learning_private.practice_bank old where not old.published and old.id like 'starter-%' and old.question->>'type'='mcq'
- and not exists(select 1 from learning_private.practice_bank new where new.id='four-'||old.id and new.published and learning_private.valid_four_mcq(new.question,new.solution))) then raise exception 'Archived MCQ missing four-option replacement'; end if;
+ and not exists(select 1 from learning_private.practice_bank new where new.id='four-'||old.id and learning_private.valid_four_mcq(new.question,new.solution)
+   and (new.published or (new.step_number<=10 and new.question->>'curriculum_day'='1' and new.question->>'format'='paired')))) then raise exception 'Archived MCQ missing four-option replacement'; end if;
+ if exists(select 1 from learning_private.practice_bank where published and source='fundamentals') then raise exception 'Alphabet bank was not retired'; end if;
+ if exists(select 1 from learning_private.practice_bank where published and source='curated-lexicon' and (length(coalesce(question->>'learning_note',''))<20 or length(coalesce(question->>'explanation',''))<45)) then raise exception 'Vocabulary feedback incomplete'; end if;
  select count(*) into n from learning_private.practice_bank where published and id like 'four-%';
  if n<30000 then raise exception 'Expected bulk conversion, got %',n; end if;
  select * into b from learning_private.practice_bank where not published and id like 'starter-%' and question->>'type'='mcq' limit 1;
