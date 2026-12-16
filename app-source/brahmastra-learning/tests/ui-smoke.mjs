@@ -33,11 +33,11 @@ const top=(kind)=>[
 const myEntry={position:4,name:'UI Learner',score:8,total:10,seconds:70,mine:true};
 async function waitVisible(locator){await locator.waitFor({state:'visible',timeout:18000});}
 async function fit(page,label){
-  const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
+  const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert(widths.document<=widths.viewport+3,label+' horizontal overflow '+JSON.stringify(widths));
 }
 async function fixtureContext(width,height,completed=false,displayLanguage=plan.language,mixedFixture=false,goalState='ready',authGuest=false,adminFixture=false){
-  const context=await browser.newContext({...((engine==='webkit'&&width<800)?devices['iPhone 13']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
+  const context=await browser.newContext({...(width<800?devices[engine==='webkit'?'iPhone 13':'Pixel 5']:{}),viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   const requested=[];
   let adminStudents=100,onlineLearners=3;
   const liveChannels=new Map();let sequence=0;
@@ -211,6 +211,13 @@ try{
     const submit=page.getByRole('button',{name:'Send sign-in email'});
     assert.equal(await email.getAttribute('autocomplete'),'email');
     assert((await submit.boundingBox()).height>=44,'Accessible sign-in control');
+    if(width<800){
+      const viewport=await page.locator('meta[name="viewport"]').getAttribute('content');
+      assert(!/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\D|$)/i.test(viewport),'Accessible page zoom retained');
+      assert(await email.evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>=16,'Prevent iOS input focus zoom');
+      await email.tap();
+      assert(Math.abs(await page.evaluate(()=>visualViewport.scale)-1)<.05,'Login input focus retains viewport scale');
+    }
     await email.fill(user.email);
     await submit.click();
     const code=page.getByRole('textbox',{name:'Verification code'});
@@ -268,6 +275,15 @@ try{
         const dimensions=await stage.evaluate(e=>({width:parseFloat(getComputedStyle(e).width),height:parseFloat(getComputedStyle(e).height)}));
         assert(dimensions.width<=36&&dimensions.height<=36,'Compact cartoon icon '+JSON.stringify(dimensions));
       }
+      const touch=await dock.getByRole('button',{name:'Home',exact:true}).evaluate(e=>getComputedStyle(e).touchAction);
+      assert(['pan-x pan-y','pan-y pan-x','manipulation'].includes(touch),'Dock suppresses accidental double-tap zoom: '+touch);
+      assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).touchAction),'manipulation','Content keeps pinch zoom enabled');
+      await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      const scrolled=await dock.boundingBox();
+      assert(scrolled&&Math.abs(scrolled.y-bounds.y)<2,'Dock stays fixed while content scrolls');
+      assert(await page.evaluate(()=>scrollY)>0,'Learner page can scroll vertically');
+      await dock.getByRole('button',{name:'Home',exact:true}).tap();
+      assert(await page.evaluate(()=>scrollY)<2,'Tab selection returns to top');
       const padding=await page.locator('.workspace .container').evaluate(e=>parseFloat(getComputedStyle(e).paddingBottom));
       assert(padding>=bounds.height,'Bottom content has room for the floating dock');
       assert.equal(await dock.locator('.cartoon-character').first().evaluate(e=>getComputedStyle(e).animationName),'none','Reduced-motion preference respected');
@@ -293,6 +309,7 @@ try{
       await waitVisible(page.getByRole('group',{name:'More sections'}).getByRole('button',{name:'Offline & Downloads'}));
       await page.keyboard.press('Escape');
       await page.getByRole('group',{name:'More sections'}).waitFor({state:'hidden'});
+      assert(await dock.getByRole('button',{name:'More sections'}).evaluate(e=>e===document.activeElement),'Escape restores focus to More');
     }
     await page.locator('.mission-card').filter({hasText:'Daily Quiz'}).click();
     await waitVisible(page.getByText('Quiz Champion',{exact:true}));
