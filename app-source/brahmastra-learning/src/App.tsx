@@ -85,7 +85,53 @@ function SignedIn({ session }: { session: Session }) {
   return <LiveDataProvider userId={session.user.id} admin={false}><Learner session={session}/></LiveDataProvider>;
 }
 
+// Only react to real visual-viewport contraction while editing. Pinch zoom,
+// browser chrome and hardware-keyboard focus must not hide the navigation.
+function useMobileKeyboard() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const mobile = window.matchMedia('(max-width: 800px)');
+    if (!viewport) return;
+    let baseline = viewport.height;
+    let frame = 0;
+    const update = () => {
+      const active = document.activeElement;
+      const editing = active instanceof HTMLElement && (active.isContentEditable ||
+        active.matches('textarea:not([readonly]), input:not([readonly]):is([type="text"], [type="email"], [type="number"], [type="search"], [type="tel"], [type="url"], [type="password"], :not([type]))'));
+      if (!mobile.matches || Math.abs(viewport.scale - 1) > 0.05) {
+        setOpen(false);
+        return;
+      }
+      if (!editing) baseline = viewport.height;
+      const keyboard = editing && Math.max(baseline, window.innerHeight) - viewport.height > 120;
+      setOpen(keyboard);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    const reset = () => { baseline = viewport.height; schedule(); };
+    viewport.addEventListener('resize', schedule);
+    window.addEventListener('resize', schedule);
+    mobile.addEventListener('change', reset);
+    document.addEventListener('focusin', schedule);
+    document.addEventListener('focusout', schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', schedule);
+      mobile.removeEventListener('change', reset);
+      document.removeEventListener('focusin', schedule);
+      document.removeEventListener('focusout', schedule);
+    };
+  }, []);
+  return open;
+}
+
 function Learner({ session }: { session: Session }) {
+  const keyboardOpen = useMobileKeyboard();
   const userId = session.user.id;
   const [section, setSection] = useState<Section>(route);
   const [plan, setPlan] = useState<LearningPlan | null>(null);
@@ -162,11 +208,11 @@ function Learner({ session }: { session: Session }) {
     void reload(true);
   },[live.own,live.content,section,ready,Boolean(plan),overview?.placed,account]);
   useEffect(() => {
-    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'quiz') setQuizMode('daily'); if (next === 'progress' || next === 'home') refreshIfNeeded(); };
+    const onRoute = () => { const next = route(); setSection(next); setMobileMenu(false); if (next === 'quiz') setQuizMode('daily'); if (next === 'progress' || next === 'home') refreshIfNeeded(); if (window.matchMedia('(max-width: 800px)').matches) window.scrollTo(0,0); };
     window.addEventListener('hashchange',onRoute);
     return () => { window.removeEventListener('hashchange',onRoute); };
   }, []);
-  useEffect(() => { if (!mobileMenu) return; const close=(event: KeyboardEvent)=>{if(event.key==='Escape')setMobileMenu(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close); },[mobileMenu]);
+  useEffect(() => { if (!mobileMenu) return; const close=(event: KeyboardEvent)=>{if(event.key==='Escape'){setMobileMenu(false);document.querySelector<HTMLElement>('[aria-controls="mobile-more-menu"]')?.focus({preventScroll:true});}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close); },[mobileMenu]);
   function navigate(next: Section) {
     setMobileMenu(false); setSection(next); if (next === 'quiz') setQuizMode('daily'); history.pushState(null,'',next === 'home' ? location.pathname : '#' + next);
     if (next === 'progress' || next === 'home') refreshIfNeeded();
@@ -191,7 +237,7 @@ function Learner({ session }: { session: Session }) {
   const stepsPassed = Math.max(0, Math.min(151, overview.step) - assignedStart);
   const assignedSteps = 151 - assignedStart;
   const period = quizMode === 'weekly' ? weekStart(day) : day;
-  return <UiLanguageProvider language={plan.language}><div className="shell" lang={plan.language==='hi'?'hi':'en'} data-theme={plan.theme ?? 'violet'}>
+  return <UiLanguageProvider language={plan.language}><div className="shell" data-keyboard-open={keyboardOpen} lang={plan.language==='hi'?'hi':'en'} data-theme={plan.theme ?? 'violet'}>
     <button className="skip-to-content" onClick={()=>document.getElementById('workspace-main')?.focus()}><UiText text={"Skip to content"}/></button>
     <aside className="sidebar"><button className="brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={24}/></span><strong>Brahmastra</strong></button>
       <nav className="desktop-nav" aria-label={t("Main navigation")}>{navigation.map(({id,label,icon:Icon}) => <button key={id} className={section === id ? 'nav-item active' : 'nav-item'} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={20}/><span>{t(label)}</span></button>)}</nav>
