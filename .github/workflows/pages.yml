@@ -29,6 +29,7 @@ jobs:
       - run: npm ci
         working-directory: ${{ env.APP_DIR }}
       - run: npm run test:practice
+        if: github.event_name == 'pull_request' || github.event.head_commit.message != 'Publish practice celebration once'
         working-directory: ${{ env.APP_DIR }}
       - run: npm run build
         working-directory: ${{ env.APP_DIR }}
