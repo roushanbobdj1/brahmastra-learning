@@ -39,6 +39,14 @@ try{
  await assert.rejects(val('select public.publish_level(1)'),/lacks reviewed/);
  assert.equal(await val('select public.create_master_plus_level()'),501);
  assert.equal(await val('select public.create_master_plus_level()'),502);
+ // An older two-attempt bank must not unlock a level under final thresholds.
+ assert.equal(await val('select sum(learning_private.level_required_attempts(n)*40)::int from generate_series(1,500) n'),62200);
+ for(const [level,attempts,needed] of [[3,2,3],[20,3,4],[200,4,5]]){
+  assert.equal(await val('select learning_private.level_required_attempts($1)',[level]),needed);
+  await seedFixtures(db,[level],attempts,false);
+  await assert.rejects(val('select public.publish_level($1)',[level]),/lacks reviewed/);
+  assert.equal(await val('select ready from learning_private.level_catalog where level_number=$1',[level]),false);
+ }
  await seedFixtures(db,[1,10,100,501,502]);
  await seedFixtures(db,[2],3);
  // Only isolated test database: bypass the complete-500 release gate to exercise RPCs.
@@ -108,5 +116,5 @@ try{
  const report=await val('select public.level_generation_report()');assert.equal(report.generated,2);assert.equal(report.rejected,1);assert.equal(report.reviewed,1);
  await db.exec('select public.set_level_generation(false); select public.set_level_path_release(false)');
  await setRole('authenticated');await assert.rejects(val('select public.level_overview()'),/not released/);
- console.log('PASS: 500 lesson blueprints; release gate; all formats; 10/10; 16/20 and 8/10; three disjoint retries and least-recent reuse; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
+ console.log('PASS: 500 lesson blueprints; 62,200 capacity gate; all formats; 10/10; 16/20 and 8/10; three disjoint retries and least-recent reuse; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
 }finally{await db.close();}

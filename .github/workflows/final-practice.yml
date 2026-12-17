@@ -48,6 +48,8 @@ jobs:
           diff -u content/release-audit/report.json "$RUNNER_TEMP/practice-review-report.json"
           python3 content/release-audit/revise.py . --output "$RUNNER_TEMP/practice-amendments.jsonl"
           diff -u content/release-audit/amendments.jsonl "$RUNNER_TEMP/practice-amendments.jsonl"
+          python3 content/release-audit/triage.py . --output "$RUNNER_TEMP/practice-similarity.tsv"
+          diff -u content/release-audit/similarity-review.tsv "$RUNNER_TEMP/practice-similarity.tsv"
       - run: npm run build
         env:
           VITE_LEVEL_PATH_ENABLED: 'true'

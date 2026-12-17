@@ -18,7 +18,7 @@ export async function bootstrapLevel(db){
  await db.exec(legacy.slice(legacy.indexOf('create or replace function learning_private.public_item'),legacy.indexOf('create or replace function public.practice_overview')));
  const shuffle=await migration('20261215190000_daily_practice_v3.sql');
  await db.exec(shuffle.slice(shuffle.indexOf('create function learning_private.daily_shuffle'),shuffle.indexOf('revoke all on function learning_private.ensure_daily_four')));
- for(const name of ['20261217160000_five_hundred_level_flow.sql','20261217161000_level_curriculum.sql','20261217162000_level_generation.sql','20261217163000_level_weak_revision.sql','20261218100000_level_authored_feedback.sql','20261218110000_level_retry_history.sql']) await db.exec(await migration(name));
+ for(const name of ['20261217160000_five_hundred_level_flow.sql','20261217161000_level_curriculum.sql','20261217162000_level_generation.sql','20261217163000_level_weak_revision.sql','20261218100000_level_authored_feedback.sql','20261218110000_level_retry_history.sql','20261218120000_level_release_capacity.sql']) await db.exec(await migration(name));
 }
 export const mix={mcq:4,fill:3,find_mistake:2,correction:2,arrangement:2,vocabulary:2,matching:1,transformation:1,reading:2,sentence_creation:1};
 // Deliberately synthetic fixtures exclusively used in isolated tests. Never ship
@@ -38,11 +38,11 @@ export function fixtures(level,lang,topic,attempts=2){
   return {id,language:lang,question:q,solution:s,semantic_key:'test semantic fixture '+id};
  }));
 }
-export async function seedFixtures(db,levels,attempts=2){
+export async function seedFixtures(db,levels,attempts,publish=true){
  for(const level of levels){
   const curr=(await db.query('select curriculum from learning_private.level_catalog where level_number=$1',[level])).rows[0].curriculum;
   for(const lang of ['en','hi']){
-   const rows=fixtures(level,lang,curr[lang].topic,attempts);
+   const rows=fixtures(level,lang,curr[lang].topic,attempts??(level%100===0?5:level%10===0?4:3));
    const scope=(await db.query(`select distinct curriculum->$1::text->>'topic' topic from learning_private.level_catalog where level_number between $2::int and $3::int order by topic`,[lang,curr.reviewFrom,level])).rows.map(x=>x.topic);
    rows.forEach((r,i)=>r.question.skill=scope[i%scope.length]);
    await db.query(`insert into learning_private.level_question_bank(id,language,question,solution,reviewed,review_method,semantic_key,reviewed_at)
@@ -50,7 +50,7 @@ export async function seedFixtures(db,levels,attempts=2){
    await db.query(`insert into learning_private.level_questions(level_number,language,position,question_id)
     select $1::int,$2::text,ordinality,x->>'id' from jsonb_array_elements($3::jsonb) with ordinality t(x,ordinality)`,[level,lang,JSON.stringify(rows)]);
   }
-  await db.query('select public.publish_level($1)',[level]);
+  if(publish)await db.query('select public.publish_level($1)',[level]);
  }
 }
 export function response(item,correct){

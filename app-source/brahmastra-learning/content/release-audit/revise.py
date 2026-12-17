@@ -1,5 +1,5 @@
 """Propose explicit vocabulary prompt amendments; never import/publish."""
-import argparse,json,pathlib as P
+import argparse,json,pathlib as P,re
 from audit import load_bank,screen,norm,digest
 
 # Contexts authored separately from the rule-composed drafts. Keys are level
@@ -46,6 +46,12 @@ HINDI={
 490:'इंजीनियर ने मशीन की खराबी का समाधान खोज लिया। “समाधान” का अर्थ क्या है?',
 }
 
+# Explicit contexts authored for the rest of the flagged words. Literature
+# questions already have a source sentence, so retain that sentence but
+# remove both the definition and its explanatory answer.
+EXTRA={int(line.split('\t',1)[0]):line.split('\t',1)[1] for line in P.Path(__file__).with_name('remaining-contexts.tsv').read_text().splitlines()}
+LITERATURE=set(range(306,311))|set(range(316,321))|set(range(326,331))|set(range(336,341))|set(range(345,349))|set(range(354,357))|set(range(365,369))
+KEY_REVIEW={102,105,114,124,129,135,137,141,143,158,162,164,170,172,173,175,177,179,180,284,286,290,307,309,330,336}
 def proposals(root):
     rows,lessons,hashes=load_bank(root)
     _,flags=screen(rows,lessons,hashes)
@@ -59,13 +65,18 @@ def proposals(root):
             assert ' The grammar example for this level is ' in before
             after=before.split(' The grammar example for this level is ')[0]
         elif level in HINDI: after=HINDI[level]
-        else: continue
+        elif level in EXTRA: after=EXTRA[level]
+        elif level in LITERATURE:
+            example=before.split('व्याकरण का उदाहरण: ',1)[1].split(' की सही व्याख्या है ',1)[0]
+            assert example.startswith('“') and example.endswith('”')
+            after=example+' इस उदाहरण की सबसे सटीक काव्य-व्याख्या चुनें।'
+        else: raise AssertionError(f'Unaddressed visible answer: {r["id"]}')
         assert 12<=len(after)<=1000 and (' '+norm(v)+' ') not in (' '+norm(after)+' ')
         key=(lang,norm(after+' '+q.get('passage','')))
         assert key not in seen,(r['id'],seen.get(key))
         seen[key]=r['id']
-        changes.append({'id':r['id'],'language':lang,'level_number':level,'format':'vocabulary','original_prompt_sha256':digest(before.encode()),'original_prompt':before,'proposed_prompt':after,'reason':'Remove explicit answer disclosure; preserve the existing answer/options for independent review.','reviewed':False})
-    assert len(changes)==20+len(HINDI)
+        changes.append({'id':r['id'],'language':lang,'level_number':level,'format':'vocabulary','original_prompt_sha256':digest(before.encode()),'original_prompt':before,'proposed_prompt':after,'reason':'Remove explicit answer disclosure; preserve the existing answer/options for independent review.','reviewed':False,**({'review_warning':'Potentially imprecise or ambiguous existing key/options; subject editor must confirm or replace before import.'} if lang=='hi' and level in KEY_REVIEW else {})})
+    assert len(changes)==len(flagged)==20+len(HINDI)+len(EXTRA)+len(LITERATURE)
     return sorted(changes,key=lambda r:(r['language'],r['level_number']))
 
 if __name__=='__main__':
