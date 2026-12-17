@@ -46,7 +46,9 @@ declare hindi_row record; hindi_item jsonb; english_item jsonb; assigned jsonb; 
   learner uuid := '00000000-0000-4000-8000-000000000000';
 begin
   select * into strict hindi_row from learning_private.practice_candidates(30,'en')
-    where question->>'type'='translation' and solution->>'value' ~ '[ऀ-ॿ]' order by id limit 1;
+    where question->>'type'='translation' and solution->>'value' ~ '[ऀ-ॿ]'
+      and not learning_private.practice_translation_requires_hindi_typing(question,solution)
+    order by id limit 1;
   select learning_private.public_item(question) || jsonb_build_object('id',id)
     into strict english_item from learning_private.practice_candidates(30,'hi')
     where question->>'type'='translation' limit 1;
