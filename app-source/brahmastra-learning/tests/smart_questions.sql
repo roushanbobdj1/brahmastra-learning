@@ -64,7 +64,7 @@ begin
     or (select count(*) from jsonb_array_elements_text(options) option
       where learning_private.grade_item(hindi_row.solution,jsonb_build_object('value',option)))<>1
     or coalesce(jsonb_array_length(english_item->'options'),0)<>0 then
-    raise exception 'Translation answer format is wrong';
+    raise exception 'Translation answer format is wrong: options %, correct %, english %', coalesce(jsonb_array_length(options),0), (select count(*) from jsonb_array_elements_text(coalesce(options,'[]'::jsonb)) option where learning_private.grade_item(hindi_row.solution,jsonb_build_object('value',option))), coalesce(jsonb_array_length(english_item->'options'),0);
   end if;
 
   -- A missing or ambiguous choice set must never fall back to Hindi typing.
