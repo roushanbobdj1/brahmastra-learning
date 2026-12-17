@@ -38,13 +38,14 @@ export function LevelPathPractice({language}:{language:'en'|'hi'|'both'}) {
     }).catch(failure=>setError(message(failure))).finally(()=>{action.current=false;setBusy(false);});
   }
   if(!overview)return <section className="panel" role="status">{error||'Loading level…'}</section>;
-  const label=`${overview.category} · Level ${overview.level}${overview.masterPlus?' (Master Plus)':''}`;
+  const label=`Practice beta · ${overview.category} · Level ${overview.level}${overview.masterPlus?' (Master Plus)':''}`;
   const assessment=overview.assessment==='mastery'?'Category mastery test':overview.assessment==='revision'?'Revision test':'Grammar practice';
   if(!overview.ready&&(!attempt||attempt.finished))return <section className="panel practice-state"><h1>{label}</h1><p>{overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.'} You can start when a complete reviewed set is ready for your selected language.</p></section>;
   if(!attempt||attempt.finished)return <section className="panel practice-state"><h1>{label}</h1>
     <p>{assessment}</p>
+    <p>Limited beta: questions are AI-reviewed; independent teacher validation and live student pilot are pending.</p>
     {!attempt?.finished&&(['en','hi'] as const).filter(l=>language==='both'||language===l).map(l=>{const lesson=overview.curriculum[l];return lesson&&<article key={l} lang={l}><h2>{lesson.topic}</h2><p>{lesson.rule}</p><p>{lesson.example}</p><small>{lesson.objective}</small></article>;})}
-    <p>{attempt?.finished?(attempt.passed?`Passed with ${attempt.score}/20. Your next level is ready.`:
+    <p>{attempt?.finished?(attempt.passed?`Passed with ${attempt.score}/20. ${overview.nextReady?'Your next level is ready.':'The next level is not available yet.'}`:
       `${attempt.score}/20. Score at least 16/20 to advance${attempt.items.some(q=>q.language==='hi')&&attempt.items.some(q=>q.language==='en')?', including 8/10 in each language':''}. Retry with fresh questions.`):
       '20 questions · 80% to pass · no daily limit.'}</p>
     <button className="button primary" disabled={busy} onClick={()=>void run(beginLevel)}>{attempt?.passed?'Start next level':attempt?.finished?'Retry level':'Start level'} {attempt?.finished&&!attempt.passed?<RotateCcw size={17}/>:<ArrowRight size={17}/>}</button>
