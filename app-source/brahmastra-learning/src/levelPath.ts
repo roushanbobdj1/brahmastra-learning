@@ -15,6 +15,7 @@ export type LevelAttempt = {
 export type LevelLesson = {topic:string;rule:string;example:string;objective:string};
 export type LevelOverview = {
   level: number;
+  attemptSize?: number;
   category: LevelCategory;
   categoryLevel: number;
   entryGrade: string;

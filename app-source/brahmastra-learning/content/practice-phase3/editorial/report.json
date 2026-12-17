@@ -1,0 +1,29 @@
+{
+  "selected": 62000,
+  "visible_by_language": {
+    "en": 182,
+    "hi": 430
+  },
+  "proposed_by_language": {
+    "en": 182,
+    "hi": 430
+  },
+  "unresolved_by_language": {},
+  "similarity_flags_by_language": {
+    "en": 19,
+    "hi": 293
+  },
+  "approved": 0,
+  "published": 0,
+  "limitations": "Candidate rewrites only; semantic accuracy, lexical sense, distractor quality, actual difficulty and near-duplicate disposition require editorial review.",
+  "similarity_comparison_count": 312,
+  "same_answer_overlap_at_least_85_percent": 133,
+  "identical_token_set_same_answer": 4,
+  "full_replacement_proposals": 14,
+  "offline_review_packets": 5814,
+  "priority_unique_items": 982,
+  "same_core_groups": 40,
+  "same_core_items": 80,
+  "selected_vocabulary_flags_after_dry_run": 0,
+  "provider_calls": 0
+}

@@ -41,3 +41,7 @@ node content/practice-phase3/check.mjs hi /tmp/hi2/drafts.jsonl /tmp/hi3/drafts.
 node content/practice-phase3/check.mjs en
 node content/practice-phase3/check.mjs hi
 ```
+
+## Release candidate follow-up
+
+See [RELEASE.md](RELEASE.md): the full actual bank passed isolated SQL checks and a proposed variable-attempt migration aligns runtime with the new bank size. Independent editorial review and production rollout remain pending. Automated screening queues are included separately.

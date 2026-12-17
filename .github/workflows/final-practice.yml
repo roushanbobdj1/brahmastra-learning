@@ -37,6 +37,11 @@ jobs:
       - run: npm ci
       - run: npm run test:level-path
       - run: npm run test:level-quality
+      - run: node tests/level-variable-attempts.mjs
+      - name: Validate full Phase 3 drafts against SQL (not editorial approval)
+        run: |
+          node content/practice-phase3/sql-check.mjs en
+          node content/practice-phase3/sql-check.mjs hi
       - run: node content/english/check-bank.mjs
       - run: node content/english/coverage/check.mjs
       - run: node content/english/coverage/snapshot.mjs --check
@@ -60,3 +65,4 @@ jobs:
           LEVEL_LOAD_DATABASE: postgresql://postgres:disposable-local-test@127.0.0.1:54329/brahmastra_level_load
           LOAD_DRIVER_ROOT: ${{ runner.temp }}/level-load
         run: node tests/level-load.mjs
+
