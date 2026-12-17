@@ -1,5 +1,5 @@
 import { UiText } from './learnerLanguage';
-import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Target, TrendingUp, Trophy, RotateCcw, Medal } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Target, TrendingUp, Trophy, RotateCcw, Medal, Calculator } from 'lucide-react';
 import { addDays, streakDays } from './api';
 import type { PracticeOverview } from './Practice';
 import type { LearningPlan } from './types';
@@ -12,6 +12,7 @@ import type { Word } from './journey';
 export type PracticeHistory = { id?: string; day: string; step: number; score: number | null; total: number; passed: boolean | null; attempt: number };
 
 const shortcuts = [
+  { id: 'math', label: 'Math Speed Lab', detail: 'Build calculation speed with games', icon: Calculator },
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
   { id: 'knowledge', label: 'GK & Skills', detail: 'Explore today’s edition', icon: Lightbulb },
   { id: 'writing', label: 'Application Writing', detail: 'Learn formats and take writing tests', icon: PenLine },

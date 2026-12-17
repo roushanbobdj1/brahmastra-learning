@@ -1,7 +1,7 @@
 import { UiText, UiLanguageProvider, translateUi } from './learnerLanguage';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal, ShieldCheck, LogOut } from 'lucide-react';
+import { ArrowRight, PenLine, House, ListChecks, Lightbulb, Target, Settings2, Sparkles, Zap, Trophy, Gamepad2, X, Newspaper, CloudDownload, RotateCcw, Medal, ShieldCheck, LogOut, Calculator } from 'lucide-react';
 import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDevicePush } from './api';
 import { loadJourney, loadVocabulary, type Word, type VocabularyScope } from './journey';
 import { Practice, type PracticeOverview, type Feedback } from './Practice';
@@ -22,6 +22,7 @@ const QuizView = lazy(() => import('./QuizView').then(module => ({ default: modu
 const CurrentAffairs = lazy(() => import('./CurrentAffairs').then(module => ({ default: module.CurrentAffairs })));
 const DailyKnowledge = lazy(() => import('./DailyContent').then(module => ({ default: module.DailyKnowledge })));
 const WordCourse = lazy(() => import('./WordCourse').then(module => ({ default: module.WordCourse })));
+const MathLab = lazy(() => import('./MathLab').then(module => ({ default: module.MathLab })));
 const Games = lazy(() => import('./Games').then(module => ({ default: module.Games })));
 const Settings = lazy(() => import('./Settings').then(module => ({ default: module.Settings })));
 const WritingPractice = lazy(() => import('./WritingPractice').then(module => ({ default: module.WritingPractice })));
@@ -35,6 +36,7 @@ const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ def
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'practice', label: 'Practice', icon: Target },
+  { id: 'math', label: 'Math Speed Lab', icon: Calculator },
   { id: 'current-affairs', label: 'Current Affairs', icon: Newspaper },
   { id: 'quiz', label: 'Daily Quiz', icon: ListChecks },
   { id: 'knowledge', label: 'GK & Skills', icon: Lightbulb },
@@ -328,6 +330,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
       {section === 'practice' && (overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
+      {section === 'math' && <MathLab key={userId} userId={userId} timezone={profile.timezone}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
         assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>}

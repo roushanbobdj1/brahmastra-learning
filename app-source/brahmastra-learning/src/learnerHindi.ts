@@ -13,6 +13,8 @@ export const hindiCore:Record<string,string>={
   "Mistake Center": "गलती सुधार",
   "Achievements": "उपलब्धियाँ",
   "Games": "खेल",
+  "Math Speed Lab": "गणित स्पीड लैब",
+  "Build calculation speed with games": "खेलों से गणना की गति बढ़ाएँ",
   "Progress": "प्रगति",
   "Leaderboard": "रैंकिंग",
   "Study leaderboard": "अध्ययन रैंकिंग",

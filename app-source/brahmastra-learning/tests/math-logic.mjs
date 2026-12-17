@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+const source=await readFile(new URL('../src/mathLogic.ts',import.meta.url),'utf8');
+const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {mathTopics,makeMathQuestion,parseMathAnswer,roundStreak,validMathAttempt,summarizeMath,hashSeed}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const integerParts=s=>s.match(/\d+/g).map(Number);
+let n=0;
+for(const [topic] of mathTopics)for(let level=0;level<5;level++)for(let i=0;i<200;i++){
+ const q=makeMathQuestion(topic,level,hashSeed('seed'+i),i);
+ assert.deepEqual(q,makeMathQuestion(topic,level,hashSeed('seed'+i),i));
+ assert(Number.isSafeInteger(q.answer),JSON.stringify(q));
+ assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.equal(q.options.filter(x=>x===q.answer).length,1);
+ assert(q.options.every(Number.isSafeInteger));assert(q.explanation.length>5);assert(/[ऀ-ॿ]/u.test(q.explanationHi));
+ const p=integerParts(q.prompt);
+ switch(q.topic){
+ case 'addition':assert.equal(q.answer,p[0]+p[1]);break;
+ case 'subtraction':assert.equal(q.answer,p[0]-p[1]);break;
+ case 'tables':case 'multiplication':assert.equal(q.answer,p[0]*p[1]);break;
+ case 'division':assert.equal(q.answer*p[1],p[0]);break;
+ case 'squares':assert.equal(q.answer,p[0]**2);break;
+ case 'cubes':assert.equal(q.answer,p[0]**3);break;
+ case 'roots':assert.equal(q.answer**2,p[0]);break;
+ case 'cubeRoots':assert.equal(q.answer**3,p[0]);break;
+ case 'percentage':{const [percent,base]=q.prompt.match(/\d+(?:\.\d+)?/g).map(Number);assert.equal(q.answer,percent*base/100);break;}
+ case 'fraction':assert.equal(q.answer,p[0]*100/p[1]);break;
+ case 'decimal':assert.equal(q.answer,Math.round(Number(q.prompt.split(' ')[0])*100));break;
+ case 'simplification':assert.equal(q.answer,q.prompt.startsWith('(')?(p[0]+p[1])*p[2]:p[0]+p[1]*p[2]);break;
+ case 'approximation':assert.equal(q.answer,Math.round(p[0]/p[1])*p[1]);break;
+ case 'divisibility':assert.equal(q.options.filter(x=>x%p[0]===0).length,1);assert.equal(q.answer%p[0],0);break;
+ case 'hcf':{const expected=Array.from({length:Math.min(...p)},(_,i)=>i+1).filter(x=>p.every(v=>v%x===0)).at(-1);assert.equal(q.answer,expected);break;}
+ case 'lcm':{let expected=Math.max(...p);while(p.some(x=>expected%x))expected++;assert.equal(q.answer,expected);break;}
+ case 'series':assert.equal(q.answer,p[3]+p[1]-p[0]);break;
+ }
+ n++;
+}
+assert.equal(parseMathAnswer(' १२३ '),123);assert.equal(parseMathAnswer('−5'),-5);
+for(const invalid of ['','1.2','1e3','+1','1+2','NaN','Infinity','999999999999999'])assert.equal(parseMathAnswer(invalid),null);
+assert.equal(roundStreak(['2026-12-14','2026-12-15','2026-12-16'],'2026-12-17'),3);
+assert.equal(roundStreak(['2026-12-14','2026-12-17'],'2026-12-17'),1);
+assert.equal(roundStreak(['2026-11-30','2026-12-01'],'2026-12-01'),2);
+const attempt={id:'a',day:'2026-12-17',mode:'rapid',level:0,topic:'mixed',correct:4,total:10,seconds:60,bestStreak:2,duration:60,mistakes:{addition:{total:10,correct:4}}};
+assert(validMathAttempt(attempt));assert(!validMathAttempt({...attempt,correct:11}));assert(!validMathAttempt({...attempt,seconds:-1}));assert(!validMathAttempt({...attempt,mistakes:{addition:{total:1,correct:2}}}));
+const stats=summarizeMath([attempt],attempt.day);assert.equal(stats.best,4);assert.equal(stats.accuracy,40);assert.equal(stats.streak,1);assert.equal(stats.weak,'addition');assert.equal(stats.xp,40);
+console.log('PASS Math Speed Lab: '+n+' deterministic calculation questions, unique options, independent answer checks, Hindi digits, streak and progress validation.');
