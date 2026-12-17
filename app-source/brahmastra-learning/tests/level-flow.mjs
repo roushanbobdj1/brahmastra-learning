@@ -39,7 +39,8 @@ try{
  await assert.rejects(val('select public.publish_level(1)'),/lacks reviewed/);
  assert.equal(await val('select public.create_master_plus_level()'),501);
  assert.equal(await val('select public.create_master_plus_level()'),502);
- await seedFixtures(db,[1,2,10,100,501,502]);
+ await seedFixtures(db,[1,10,100,501,502]);
+ await seedFixtures(db,[2],3);
  // Only isolated test database: bypass the complete-500 release gate to exercise RPCs.
  await db.exec("update learning_private.level_path_settings set enabled=true");
  await setRole('authenticated');
@@ -62,8 +63,16 @@ try{
  overview=await answer(second,{en:15,hi:0});assert.equal(overview.level,2);
  const secondRetry=(await val('select public.begin_level()')).attempt;
  assert.equal(second.items.filter(i=>secondRetry.items.some(q=>q.id===i.id)).length,0);
- overview=await answer(secondRetry,{en:16,hi:0});assert.equal(overview.level,3);
- assert.equal((await val('select public.submit_level($1)',[secondRetry.id])).level,3,'idempotent submit');
+ overview=await answer(secondRetry,{en:15,hi:0});assert.equal(overview.level,2);
+ const secondThird=(await val('select public.begin_level()')).attempt;checkMix(secondThird,'en');
+ const alreadySeen=new Set([...second.items,...secondRetry.items].map(q=>q.id));
+ assert.equal(alreadySeen.size,40);
+ assert(secondThird.items.every(q=>!alreadySeen.has(q.id)),'third attempt must exhaust unseen items first');
+ overview=await answer(secondThird,{en:15,hi:0});assert.equal(overview.level,2);
+ const secondFourth=(await val('select public.begin_level()')).attempt;checkMix(secondFourth,'en');
+ assert.deepEqual(secondFourth.items.map(q=>q.id).sort(),second.items.map(q=>q.id).sort(),'exhausted bank uses least recently seen per quota');
+ overview=await answer(secondFourth,{en:16,hi:0});assert.equal(overview.level,3);
+ assert.equal((await val('select public.submit_level($1)',[secondFourth.id])).level,3,'idempotent submit');
  // Checkpoint levels enforce the same threshold; failed revision/mastery cannot advance.
  for(const level of [10,100]){
   await db.query('update learning_private.level_progress set current_level=$1 where user_id=$2',[level,learner]);
@@ -99,5 +108,5 @@ try{
  const report=await val('select public.level_generation_report()');assert.equal(report.generated,2);assert.equal(report.rejected,1);assert.equal(report.reviewed,1);
  await db.exec('select public.set_level_generation(false); select public.set_level_path_release(false)');
  await setRole('authenticated');await assert.rejects(val('select public.level_overview()'),/not released/);
- console.log('PASS: 500 lesson blueprints; release gate; all formats; 10/10; 16/20 and 8/10; fresh retries; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
+ console.log('PASS: 500 lesson blueprints; release gate; all formats; 10/10; 16/20 and 8/10; three disjoint retries and least-recent reuse; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
 }finally{await db.close();}

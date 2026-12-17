@@ -18,13 +18,13 @@ export async function bootstrapLevel(db){
  await db.exec(legacy.slice(legacy.indexOf('create or replace function learning_private.public_item'),legacy.indexOf('create or replace function public.practice_overview')));
  const shuffle=await migration('20261215190000_daily_practice_v3.sql');
  await db.exec(shuffle.slice(shuffle.indexOf('create function learning_private.daily_shuffle'),shuffle.indexOf('revoke all on function learning_private.ensure_daily_four')));
- for(const name of ['20261217160000_five_hundred_level_flow.sql','20261217161000_level_curriculum.sql','20261217162000_level_generation.sql','20261217163000_level_weak_revision.sql','20261218100000_level_authored_feedback.sql']) await db.exec(await migration(name));
+ for(const name of ['20261217160000_five_hundred_level_flow.sql','20261217161000_level_curriculum.sql','20261217162000_level_generation.sql','20261217163000_level_weak_revision.sql','20261218100000_level_authored_feedback.sql','20261218110000_level_retry_history.sql']) await db.exec(await migration(name));
 }
 export const mix={mcq:4,fill:3,find_mistake:2,correction:2,arrangement:2,vocabulary:2,matching:1,transformation:1,reading:2,sentence_creation:1};
 // Deliberately synthetic fixtures exclusively used in isolated tests. Never ship
 // these into a learner bank, or count their reviewed flags as editorial review.
-export function fixtures(level,lang,topic){
- return Object.entries(mix).flatMap(([format,count])=>Array.from({length:count*2},(_,i)=>{
+export function fixtures(level,lang,topic,attempts=2){
+ return Object.entries(mix).flatMap(([format,count])=>Array.from({length:count*attempts},(_,i)=>{
   const unique=String.fromCodePoint(0x3400+level*100+i+Object.keys(mix).indexOf(format)*8);
   const id=[level,lang,format,i].join('-');let q={language:lang,format,prompt:'Test fixture unique '+lang+' '+format+' '+unique,skill:topic,
    explanation:'Fixture explanation',rule:'Fixture grammar rule',rule_usage:'Fixture rule usage',method:'Fixture solve method',
@@ -38,11 +38,11 @@ export function fixtures(level,lang,topic){
   return {id,language:lang,question:q,solution:s,semantic_key:'test semantic fixture '+id};
  }));
 }
-export async function seedFixtures(db,levels){
+export async function seedFixtures(db,levels,attempts=2){
  for(const level of levels){
   const curr=(await db.query('select curriculum from learning_private.level_catalog where level_number=$1',[level])).rows[0].curriculum;
   for(const lang of ['en','hi']){
-   const rows=fixtures(level,lang,curr[lang].topic);
+   const rows=fixtures(level,lang,curr[lang].topic,attempts);
    const scope=(await db.query(`select distinct curriculum->$1::text->>'topic' topic from learning_private.level_catalog where level_number between $2::int and $3::int order by topic`,[lang,curr.reviewFrom,level])).rows.map(x=>x.topic);
    rows.forEach((r,i)=>r.question.skill=scope[i%scope.length]);
    await db.query(`insert into learning_private.level_question_bank(id,language,question,solution,reviewed,review_method,semantic_key,reviewed_at)
