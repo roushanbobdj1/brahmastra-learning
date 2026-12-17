@@ -1,0 +1,23 @@
+{
+  "selected": 62000,
+  "visible_by_language": {
+    "en": 182,
+    "hi": 430
+  },
+  "proposed_by_language": {
+    "en": 182,
+    "hi": 430
+  },
+  "unresolved_by_language": {},
+  "similarity_flags_by_language": {
+    "en": 19,
+    "hi": 293
+  },
+  "approved": 0,
+  "published": 0,
+  "limitations": "Candidate rewrites only; semantic accuracy, lexical sense, distractor quality, actual difficulty and near-duplicate disposition require editorial review.",
+  "similarity_comparison_count": 312,
+  "same_answer_overlap_at_least_85_percent": 133,
+  "identical_token_set_same_answer": 4,
+  "full_replacement_proposals": 4
+}
