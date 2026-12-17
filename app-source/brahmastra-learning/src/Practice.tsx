@@ -13,7 +13,7 @@ export type PracticeItem = {
   language: 'en' | 'hi'; prompt: string; options?: string[]; learning_note?: string; skill?:string; format?:string;
   left?: string[]; right?: string[]; tiles?: string[]; passage?: string;
 };
-export type Feedback = { correct: boolean; solution?: unknown; explanation: string; revision: string; rule?: string; rule_usage?: string; method?: string; examples?: string[]; common_mistake?: string; trick?: string };
+export type Feedback = { correct: boolean; solution?: unknown; explanation: string; revision: string; rule?: string; rule_usage?: string; method?: string; examples?: string[]; common_mistake?: string; trick?: string; note?: string };
 export type PracticeOverview = {
   placed: boolean; step: number; level: string; today: string; last_advanced: string | null;
   learning_day?: number; completed_days?: number;

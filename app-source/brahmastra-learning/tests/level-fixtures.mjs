@@ -18,7 +18,7 @@ export async function bootstrapLevel(db){
  await db.exec(legacy.slice(legacy.indexOf('create or replace function learning_private.public_item'),legacy.indexOf('create or replace function public.practice_overview')));
  const shuffle=await migration('20261215190000_daily_practice_v3.sql');
  await db.exec(shuffle.slice(shuffle.indexOf('create function learning_private.daily_shuffle'),shuffle.indexOf('revoke all on function learning_private.ensure_daily_four')));
- for(const name of ['20261217160000_five_hundred_level_flow.sql','20261217161000_level_curriculum.sql','20261217162000_level_generation.sql','20261217163000_level_weak_revision.sql']) await db.exec(await migration(name));
+ for(const name of ['20261217160000_five_hundred_level_flow.sql','20261217161000_level_curriculum.sql','20261217162000_level_generation.sql','20261217163000_level_weak_revision.sql','20261218100000_level_authored_feedback.sql']) await db.exec(await migration(name));
 }
 export const mix={mcq:4,fill:3,find_mistake:2,correction:2,arrangement:2,vocabulary:2,matching:1,transformation:1,reading:2,sentence_creation:1};
 // Deliberately synthetic fixtures exclusively used in isolated tests. Never ship

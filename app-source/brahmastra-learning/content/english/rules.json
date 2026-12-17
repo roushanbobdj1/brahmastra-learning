@@ -1,0 +1,74 @@
+{
+  "common": {
+    "rule": "A common noun is the general name of a person, place, animal or thing.",
+    "rule_usage": "Use a common noun when you mean a kind of person, place or thing rather than its individual name.",
+    "method": "Look for a word that names someone or something. Ask whether it could name many different members of the same kind.",
+    "examples": ["The gardener waters the plants. (gardener, plants)", "A train stopped at the station. (train, station)"],
+    "common_mistake": "Do not confuse a describing word or action word with the thing it describes or names.",
+    "trick": "Think general name: many can share it.",
+    "note": "Common nouns can be singular or plural. A capital letter at the start of a sentence does not make a common noun proper."
+  },
+  "proper": {
+    "rule": "A proper noun gives the special name of a particular person, place, organization, day or similar named entity.",
+    "rule_usage": "Use a proper noun to identify a specific named person, place or thing; capitalize its name.",
+    "method": "Ask whether the word is a particular name or a general label. Then check the capital letters.",
+    "examples": ["My aunt lives in Jaipur. (Jaipur)", "We visited the Red Fort. (Red Fort)"],
+    "common_mistake": "Do not capitalize a general job, animal or object just because it is important.",
+    "trick": "Special name = capital letter.",
+    "note": "A noun can have more than one word. In a multiword proper name, capitalize the important parts of the name."
+  },
+  "contrast": {
+    "rule": "A common noun tells the kind of thing; a proper noun identifies a particular named member of that kind.",
+    "rule_usage": "Use the general word for a group or type and the proper name to tell the reader exactly which named one you mean.",
+    "method": "Find the words that name something. Compare their meanings: category or individual name?",
+    "examples": ["country → Nepal", "river → Ganga"],
+    "common_mistake": "Do not assume that a noun becomes proper simply because only one of it is mentioned.",
+    "trick": "Kind versus name.",
+    "note": "The word 'school' is common even when referring to your own school; the school's actual name is proper."
+  },
+  "capital": {
+    "rule": "Capitalize proper nouns and the first word of a sentence. Ordinary common nouns inside a sentence normally use lowercase.",
+    "rule_usage": "When editing, check specific names and sentence beginnings separately.",
+    "method": "Read the complete sentence; locate every name and every ordinary noun. Correct the letters without changing the meaning.",
+    "examples": ["My cousin lives in Ranchi.", "We play chess on Friday."],
+    "common_mistake": "Do not capitalize ordinary nouns in the middle of sentences or leave proper names in lowercase.",
+    "trick": "Start of sentence and special names: capitals.",
+    "note": "A common noun may begin with a capital simply because it starts a sentence."
+  },
+  "category": {
+    "rule": "Nouns name people, places, animals, things and also ideas or groups. A common noun may identify a category.",
+    "rule_usage": "Use the meaning in the sentence to decide what the named noun refers to.",
+    "method": "Ask what the named word refers to. Use the context rather than guessing from its spelling.",
+    "examples": ["doctor → person", "library → place"],
+    "common_mistake": "Do not classify a noun by what a person or object does; classify the thing it names.",
+    "trick": "Who or what is being named?",
+    "note": "A word can refer to different categories in different contexts."
+  },
+  "order": {
+    "rule": "An ordinary English statement usually puts the subject before the verb. An object or place phrase may follow.",
+    "rule_usage": "Put the noun naming the doer in the subject position, then add the action and remaining details.",
+    "method": "Find the noun phrase that does the action, then the verb. Place the object or place phrase after it.",
+    "examples": ["The puppy chased a ball.", "My uncle visited Mumbai."],
+    "common_mistake": "Do not split a noun phrase such as 'the tall tree' or put the object before the verb in a basic statement.",
+    "trick": "Who + does what + other details.",
+    "note": "Keep a person's or place's proper name together as a unit."
+  },
+  "lexical": {
+    "rule": "A noun's meaning can often be worked out from its context or definition.",
+    "rule_usage": "Match a noun to the person, place, animal or object it actually names.",
+    "method": "Read each clue. Eliminate words that name a different kind of thing; choose the noun that fits all clues.",
+    "examples": ["A florist sells flowers.", "A harbour is a sheltered place for boats."],
+    "common_mistake": "Do not choose a word just because it belongs to the same broad topic.",
+    "trick": "Read the whole clue, not one keyword.",
+    "note": "Vocabulary is easier to remember when you learn a word with its meaning and a complete sentence."
+  },
+  "reading": {
+    "rule": "Use the passage itself to understand the noun and its reference.",
+    "rule_usage": "Locate the relevant sentence and identify what is named. Distinguish general categories from specific names.",
+    "method": "Read the question first, find the supporting words in the passage, and compare the answer choices with that evidence.",
+    "examples": ["A gardener planted roses. (gardener is common)", "The gardener works in Pune. (Pune is proper)"],
+    "common_mistake": "Do not answer from general knowledge when the question asks what the passage says.",
+    "trick": "Find the evidence before selecting an answer.",
+    "note": "A passage can repeat a proper name or refer to the same person or thing using a common noun."
+  }
+}
