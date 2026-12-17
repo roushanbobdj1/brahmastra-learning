@@ -1334,6 +1334,6 @@ input[type="checkbox"] { accent-color: #6241dd; width: 17px; height: 17px; }
 @media(prefers-reduced-motion:reduce){.current-affairs-page *, .current-affairs-page *:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Avoid accidental double-tap zoom while allowing scrolling and pinch zoom. */
 @media (max-width: 800px) {
-  html, body { touch-action: manipulation; }
+  html, body { touch-action: pan-x pan-y; }
   input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
 }
