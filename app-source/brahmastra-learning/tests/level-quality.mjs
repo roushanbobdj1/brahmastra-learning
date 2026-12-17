@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {filterVerdicts,normalizePrompt} from '../supabase/functions/level-generator/quality.ts';
+const check={approved:true,answerCorrect:true,unambiguous:true,formatCorrect:true,levelAppropriate:true,feedbackCorrect:true,original:true,scopeCorrect:true};
+const drafts=[{question:{prompt:'Choose the proper noun in Rina visited Delhi.'}},{question:{prompt:'Choose the proper noun in Mohan visited Patna.'}},{question:{prompt:'Does this sentence contain a possessive pronoun?'}},{question:{prompt:'Find the incorrect article in this short sentence.'}}];
+const verdicts=drafts.map((d,index)=>({...check,index,semanticKey:index<2?'identify person proper noun as subject in past movement sentence':index===2?'classify possessive pronoun inside statement':'find incorrect article before countable noun'}));
+verdicts[2].answerCorrect=false;
+const result=filterVerdicts(drafts,verdicts,[]);
+assert.deepEqual(result.map(v=>v.approved),[true,false,false,true]);
+assert.equal(filterVerdicts([drafts[0]],[verdicts[0]],[{prompt:'Choose the proper noun in Rina visited Delhi.',semantic_key:'identify person proper noun as subject in past movement sentence'}])[0].approved,false);
+assert.equal(normalizePrompt('I bought 5 pencils.'),normalizePrompt('I bought 9 pencils.'));
+console.log('PASS: deterministic number normalization, repeated semantic review key, wrong answer rejection, and distinct reviewed candidate.');

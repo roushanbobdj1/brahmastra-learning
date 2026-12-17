@@ -32,6 +32,9 @@ const OfflinePage = lazy(() => import('./OfflinePage').then(module => ({ default
 const MistakeCenter = lazy(() => import('./LearningExtras').then(module => ({default:module.MistakeCenter})));
 const Achievements = lazy(() => import('./LearningExtras').then(module => ({default:module.Achievements})));
 const MasterHub=lazy(()=>import('./MasterHub').then(module=>({default:module.MasterHub})));
+const LevelPathPractice=lazy(()=>import('./LevelPathPractice').then(module=>({default:module.LevelPathPractice})));
+const LevelPathSummary=lazy(()=>import('./LevelPathSummary').then(module=>({default:module.LevelPathSummary})));
+const levelPathBuildEnabled=import.meta.env.VITE_LEVEL_PATH_ENABLED==='true';
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
@@ -190,6 +193,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
   const [historyRows, setHistoryRows] = useState<PracticeHistory[]>(preview?.history ?? []);
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
   const [ready, setReady] = useState(false);
+  const [newLevelPath,setNewLevelPath]=useState(false);
   const [error, setError] = useState('');
   const [account, setAccount] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -203,7 +207,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
   const consumedLive=useRef({own:0,content:0});
   useLearnerPresence(Boolean(plan));
   const vocabularyLevel=overview?.level==='Complete'?'Master':overview?.level as Level|undefined;
-  const vocabularyScope:VocabularyScope|null=ready&&overview?.placed&&vocabularyLevel&&(section==='home'||section==='games')
+  const vocabularyScope:VocabularyScope|null=ready&&(newLevelPath||overview?.placed)&&vocabularyLevel&&(section==='home'||section==='games')
     ? section==='home'?`spotlight:${vocabularyLevel}`:`games:${vocabularyLevel}`:null;
   const activeVocabulary=vocabularyState?.scope===vocabularyScope?vocabularyState:null;
   const vocabulary=activeVocabulary?.words??[];
@@ -236,6 +240,8 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     const version=answerVersion.current;
     if(!silent)setError('');
     try {
+      const releaseEnabled=levelPathBuildEnabled?await studyRpc<boolean>('level_path_enabled'):false;
+      setNewLevelPath(releaseEnabled);
       const planRequest = pendingPlan.current ?? loadJourney(userId);
       pendingPlan.current = null;
       const progressRequest = planRequest.then(({ plan }) => plan ? Promise.all([
@@ -285,14 +291,14 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     if (next === 'progress' || next === 'home') refreshIfNeeded();
     window.scrollTo(0,0);
   }
-  if (!ready && (!preview || section !== 'home')) return <StartupLoader message="Loading your learning plan…"/>;
+  if (!ready && (levelPathBuildEnabled || !preview || section !== 'home')) return <StartupLoader message="Loading your learning plan…"/>;
   if (error) return <OfflinePage key={userId} owner={userId} standalone onBack={()=>void reload()}/>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
-    timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
+    timezone={profile.timezone} reminder={reminder} newLevelPath={newLevelPath} saved={async () => { await reload(); navigate('home'); }}/></main>;
   if (!overview) return <StartupLoader message={t('Loading progress…')}/>;
-  if (!overview.placed) return <UiLanguageProvider language={plan.language}><main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main></UiLanguageProvider>;
+  if (!newLevelPath && !overview.placed) return <UiLanguageProvider language={plan.language}><main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main></UiLanguageProvider>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
-  if (ready && overview.placement?.score != null && !localStorage.getItem(placementKey)) return <UiLanguageProvider language={plan.language}><main className="onboarding-main">
+  if (!newLevelPath && ready && overview.placement?.score != null && !localStorage.getItem(placementKey)) return <UiLanguageProvider language={plan.language}><main className="onboarding-main">
     <section className="panel study-focus"><h1><UiText text={"Your level check"}/></h1><p>{overview.placement.score}/10 {t('correct')}</p>
       <p>{t('Starting at')} {t(overview.placement.result_level ?? '')} {t('step')} 1.</p>
       <button className="button primary" onClick={() => { localStorage.setItem(placementKey,'1'); void reload(); }}><UiText text={"Continue to Home"}/> <ArrowRight size={17}/></button>
@@ -327,13 +333,13 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       <div className="learner-live-account"><LiveConnection/><button className="account-avatar" onClick={() => setAccount(true)} aria-label={t("Your account")}>{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></div></header>
       <Suspense fallback={<div className="panel" role="status"><p><UiText text={"Opening your learning activity…"}/></p></div>}>
       {!ready && <small role="status">{t('Loading progress…')}</small>}
-      {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
-        inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
-      {section === 'practice' && (overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
+      {section === 'home' && (newLevelPath?<LevelPathSummary openPractice={()=>navigate('practice')}/>:<LearnerDashboard plan={plan} overview={overview} history={historyRows}
+        inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>)}
+      {section === 'practice' && (newLevelPath?<LevelPathPractice key={userId} language={plan.language}/>:overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
       {section === 'math' && <MathLab key={userId} userId={userId} timezone={profile.timezone}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
-      {section === 'progress' && <ProgressPage plan={plan} overview={overview} history={historyRows}
-        assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>}
+      {section === 'progress' && (newLevelPath?<LevelPathSummary openPractice={()=>navigate('practice')}/>:<ProgressPage plan={plan} overview={overview} history={historyRows}
+        assignedStart={assignedStart} navigate={navigate} openWeekly={() => { navigate('quiz'); setQuizMode('weekly'); }}/>) }
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()} onSettings={() => navigate('setup')}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <WordCourse/>}
@@ -342,7 +348,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {section === 'achievements' && <Achievements/>}
       {section === 'games' && (activeVocabulary&&!activeVocabulary.error?<Games plan={{...plan,start_level:overview.level === 'Complete' ? 'Master' : overview.level as Level}} words={vocabulary}/>:<section className="panel" role="status"><p><UiText text={activeVocabulary?.error?'Vocabulary unavailable':'Loading vocabulary…'}/></p>{activeVocabulary?.error&&<button className="button outline" onClick={()=>{setVocabularyState(null);setVocabRetry(n=>n+1);}}><UiText text="Try again"/></button>}</section>)}
       {section === 'leaderboard' && <Leaderboard opted={plan.leaderboard} settings={() => navigate('setup')}/>}
-      {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder}
+      {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder} newLevelPath={newLevelPath}
         back={() => navigate('settings')} saved={async () => { await reload(); navigate('settings'); setNotice('Preferences saved for future assignments.'); }}/>}
       {section === 'offline' && <OfflinePage key={userId} owner={userId} allowDownload onBack={()=>navigate('home')}/>}
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}

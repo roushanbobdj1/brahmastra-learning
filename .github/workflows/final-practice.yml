@@ -1,0 +1,49 @@
+name: Final practice path checks
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/final-practice.yml'
+      - 'app-source/brahmastra-learning/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  final-practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: brahmastra_level_load
+          POSTGRES_PASSWORD: disposable-local-test
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brahmastra_level_load"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: app-source/brahmastra-learning
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-source/brahmastra-learning/package-lock.json
+      - run: npm ci
+      - run: npm run test:level-path
+      - run: npm run test:level-quality
+      - run: npm run build
+        env:
+          VITE_LEVEL_PATH_ENABLED: 'true'
+      - name: Install isolated PostgreSQL driver
+        run: npm install --prefix "$RUNNER_TEMP/level-load" --no-audit --no-fund --no-package-lock pg@8.16.3
+      - name: 100 concurrent logical students on disposable Postgres
+        env:
+          LEVEL_LOAD_DATABASE: postgresql://postgres:disposable-local-test@127.0.0.1:54329/brahmastra_level_load
+          LOAD_DRIVER_ROOT: ${{ runner.temp }}/level-load
+        run: node tests/level-load.mjs
