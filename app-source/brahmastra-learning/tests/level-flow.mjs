@@ -60,7 +60,9 @@ try{
   await setUser(learner);
   assert.equal((await val('select public.begin_level()')).ready,false);
   assert.equal((await val('select public.begin_level()')).attempt,null);
+  await db.exec('savepoint limited_denied');
   await assert.rejects(val('select public.set_level_path_limited_release(false)'),/Service role/);
+  await db.exec('rollback to savepoint limited_denied; release savepoint limited_denied');
   await setUser(other);
   const limited=await val('select public.begin_level()');assert.equal(limited.ready,true);checkMix(limited.attempt,'en');
   const limitedNext=await answer(limited.attempt,{en:16,hi:0});
