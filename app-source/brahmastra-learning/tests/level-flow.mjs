@@ -95,6 +95,7 @@ try{
  await assert.rejects(val('select public.answer_level($1,$2,$3)',[first.id,first.items[0].id,response(first.items[0],true)]),/No active/);
  await setRole('service_role');await db.exec('select public.set_level_generation(true)');
  const job=await val('select public.claim_level_generation()');assert.equal(job.phase,'generate');
+ assert.equal(job.level,3);assert.equal(job.needed,mix[job.format],'generator requests the missing third-attempt quota');
  await db.query('select public.stage_level_generation($1,$2,$3,$4)',[job.id,null,'quota_wait',600]);
  assert.equal(await val('select public.claim_level_generation()'),null,'quota backoff prevents new jobs');
  await db.exec("update learning_private.level_generation_jobs set retry_at=now()-interval '1 second'");
@@ -108,6 +109,9 @@ try{
  await db.exec("update learning_private.level_generation_jobs set retry_at=now()-interval '1 second'");
  const acceptedJob=await val('select public.claim_level_generation()');
  const draft2=fixtures(acceptedJob.level,acceptedJob.language,acceptedJob.curriculum[acceptedJob.language].topic).find(f=>f.question.format===acceptedJob.format);
+ // The under-capacity level already contains ordinary fixtures; use a new
+ // distinct prompt instead of reusing a seeded item and hitting the unique key.
+ draft2.question.prompt='Isolated generation acceptance candidate: novel grammar task for worker regression.';
  await db.query('select public.stage_level_generation($1,$2)',[acceptedJob.id,JSON.stringify([draft2])]);
  await val('select public.claim_level_generation()');
  const accepted=await val('select public.finish_level_generation($1,$2)',[acceptedJob.id,JSON.stringify([{index:0,approved:true,semanticKey:'isolated fixture accepted semantic key'}])]);
