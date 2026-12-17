@@ -47,6 +47,29 @@ try{
   await assert.rejects(val('select public.publish_level($1)',[level]),/lacks reviewed/);
   assert.equal(await val('select ready from learning_private.level_catalog where level_number=$1',[level]),false);
  }
+ // Limited release is reversible and never bypasses reviewed capacity.
+ await assert.rejects(val('select public.set_level_path_limited_release(true)'),/No reviewed complete/);
+ await db.exec('begin');
+ try{
+  await seedFixtures(db,[1],3,false,['en']);
+  assert.equal(await val("select learning_private.level_language_ready(1,'en')"),true);
+  assert.equal(await val("select learning_private.level_language_ready(1,'hi')"),false);
+  await val('select public.set_level_path_limited_release(true)');
+  await setRole('authenticated');
+  // Both learner must not be served an English-only level.
+  await setUser(learner);
+  assert.equal((await val('select public.begin_level()')).ready,false);
+  assert.equal((await val('select public.begin_level()')).attempt,null);
+  await assert.rejects(val('select public.set_level_path_limited_release(false)'),/Service role/);
+  await setUser(other);
+  const limited=await val('select public.begin_level()');assert.equal(limited.ready,true);checkMix(limited.attempt,'en');
+  const limitedNext=await answer(limited.attempt,{en:16,hi:0});
+  assert.equal(limitedNext.level,2);assert.equal(limitedNext.ready,false);
+  assert.equal((await val('select public.begin_level()')).attempt,null,'unready next level stays closed');
+  await setRole('service_role');await val('select public.set_level_path_release(false)');
+  assert.equal(await val('select public.level_path_enabled()'),false);
+ }finally{await db.exec('rollback');}
+ await setUser(learner);await setRole('service_role');
  await seedFixtures(db,[1,10,100,501,502]);
  await seedFixtures(db,[2],3);
  // Only isolated test database: bypass the complete-500 release gate to exercise RPCs.

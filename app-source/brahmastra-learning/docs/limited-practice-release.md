@@ -1,0 +1,15 @@
+# Safe limited Practice release
+
+Owner selected reviewed complete 20-question sets only, with other levels closed. This is a separate explicit service-role release mode; it does not turn on at migration time. The existing all-500 full-release requirement stays in place. Both modes can be turned off with the original full-release rollback call.
+
+In limited mode, readiness is recomputed from the actual private bank for the selected language. Each format must have the agreed reviewed 3/4/5-attempt quota (ordinary/revision/mastery), all questions must pass structural validity, and checkpoint topics must be represented. Both language mode requires both banks independently. There is no fallback to unreviewed or smaller banks. The preflight refuses activation if neither language has a complete reviewed Level 1. A learner can advance normally after a pass, but if the next level lacks capacity they see preparation/waiting status and cannot begin. Existing active attempt snapshots can resume. Weak-topic review can only draw from reviewed, available levels. The generation flag is untouched.
+
+Tests seed an English-only Level 1 in an isolated rollback transaction: limited activation initially refuses an empty reviewed bank; then English can start, Both is blocked, unprivileged activation is refused, the next incomplete level cannot start, and disabling release disables both modes. Synthetic test records are never imported into learner content.
+
+## Current content and activation state
+
+Main's 10,150 coverage drafts include 60 individually authored English items in each of levels 1–3, which have the correct three-attempt format mix. New draft PR #83 proposes a larger bank; its title/body report 36,175 combined drafts, zero approved or published, and some snapshots not yet uploaded. Neither of these establishes current live readiness.
+
+Separate AI-assisted review of the 60 English Level 1 items inspected prompts, response keys, options, constrained responses, explanations and feedback fields; no additional key error found on 58; two prompt clarifications proposed (positions 25 and 42). See content/release-audit/level1-review.tsv with original ID and prompt hash. This review is not certified teacher validation, not a production import, and not a reviewed=true designation. Confirm the amendments, independent editorial approval, and actual database validation before publishing. No approved language-level cell has been verified in production. No production writes or enable calls were performed in this change.
+
+To release after review and integration validation: deploy the gated migration and frontend with the existing build flag, confirm actual approved starting cells, run the isolated authenticated pilot and record results, then have a service-role operator enable limited mode via set_level_path_limited_release(true). Do not enable the full mode until all 500 required levels pass. When paused, existing learner progress and attempted answers are preserved. The production read query could not return during this turn; actual release requires restored access.
