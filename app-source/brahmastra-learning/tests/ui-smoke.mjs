@@ -591,6 +591,52 @@ try{
     await context.close();
   }
   console.log('PASS '+engine+' compact animated goal card: ready, partial, daily complete, course complete, Hindi and reduced motion');
+  // Math Speed Lab uses a deterministic arithmetic engine and separate per-account device history.
+  for(const [width,height,language] of [[1280,850,'en'],[320,720,'hi']]){
+    const {context,requested}=await fixtureContext(width,height,false,language);
+    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const hi=language==='hi';await page.goto(base+'/#math');
+    await waitVisible(page.getByRole('heading',{name:hi?'गणित स्पीड लैब':'Math Speed Lab',exact:true}));
+    await fit(page,'Math hub '+language);
+    await page.getByRole('combobox',{name:hi?'गणना विषय':'Calculation topic'}).selectOption('addition');
+    await page.getByRole('button',{name:hi?/मानसिक गणित/:/Mental maths/}).click();
+    await waitVisible(page.getByTestId('math-round'));
+    for(let i=0;i<10;i++){
+      const q=await page.getByTestId('math-question').textContent();
+      const match=q.match(/^(\d+) \+ (\d+)$/);assert(match,'Math addition prompt must be numeric');
+      let answer=String(Number(match[1])+Number(match[2]));
+      if(hi)answer=answer.replace(/\d/g,n=>String.fromCharCode(0x966+Number(n)));
+      await page.locator('#math-answer').fill(answer);
+      await page.getByRole('button',{name:hi?'उत्तर जाँचें':'Check answer',exact:true}).click();
+      await waitVisible(page.locator('.ml-feedback [data-verdict=correct]'));
+      await page.getByRole('button',{name:i===9?(hi?'परिणाम देखें':'See results'):(hi?'अगला प्रश्न':'Next question'),exact:true}).click();
+    }
+    await waitVisible(page.getByTestId('math-result'));assert.match(await page.locator('.ml-result-score').textContent(),/10\s*\/\s*10/);
+    await fit(page,'Math result '+language);
+    await page.getByRole('button',{name:hi?'सभी खेल':'All games',exact:true}).click();
+    await page.getByRole('button',{name:hi?'प्रगति':'Progress',exact:true}).last().click();
+    await waitVisible(page.getByRole('heading',{name:hi?'आपकी गणित यात्रा':'Your math journey'}));
+    const saved=await page.evaluate(id=>JSON.parse(localStorage.getItem('brahmastra-math-v1:'+id)),user.id);
+    assert.equal(saved.length,1);assert.equal(saved[0].correct,10);assert.equal(saved[0].total,10);
+    await page.reload();await waitVisible(page.getByTestId('math-lab'));
+    assert.match(await page.locator('.ml-streak strong').textContent(),/^1/);
+    await page.getByRole('button',{name:hi?'तरकीबें':'Tricks',exact:true}).click();
+    await waitVisible(page.getByText('7,225',{exact:true}));
+    await page.getByRole('button',{name:hi?'याद करें':'Memory',exact:true}).click();
+    const card=page.locator('.ml-memory-grid button').first();await card.click();assert.equal(await card.locator('strong').textContent(),'12');
+    await page.getByRole('button',{name:hi?'खेलें':'Play',exact:true}).click();
+    await page.getByRole('button',{name:hi?/तेज़ गणना/:/Rapid fire/}).click();
+    await waitVisible(page.getByTestId('math-round'));assert.equal(await page.getByTestId('math-option').count(),4);
+    await page.getByTestId('math-option').first().click();
+    await page.getByRole('button',{name:hi?'बाहर':'Exit',exact:true}).click();
+    await page.getByRole('button',{name:hi?'छोड़ें':'Leave',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:hi?'अपना स्तर चुनें':'Choose your level'}));
+    assert.equal(await page.evaluate(id=>JSON.parse(localStorage.getItem('brahmastra-math-v1:'+id)).length,user.id),1,'Abandoned round does not save');
+    await fit(page,'Math mobile or desktop after playing');assert(!requested.includes('begin_practice'),'Math does not begin a language attempt');
+    assert.deepEqual(errors,[],'Math page browser exceptions '+language);
+    await context.close();
+    console.log('PASS '+engine+' math lab '+language+': game answers, device streak, tricks, flashcards and responsive layout');
+  }
   if(engine==='chromium'){
   const guest=await browser.newContext({viewport:{width:390,height:844}});
   const page=await guest.newPage();
