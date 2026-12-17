@@ -39,7 +39,41 @@ try{
  await assert.rejects(val('select public.publish_level(1)'),/lacks reviewed/);
  assert.equal(await val('select public.create_master_plus_level()'),501);
  assert.equal(await val('select public.create_master_plus_level()'),502);
- await seedFixtures(db,[1,2,10,100,501,502]);
+ // An older two-attempt bank must not unlock a level under final thresholds.
+ assert.equal(await val('select sum(learning_private.level_required_attempts(n)*40)::int from generate_series(1,500) n'),62200);
+ for(const [level,attempts,needed] of [[3,2,3],[20,3,4],[200,4,5]]){
+  assert.equal(await val('select learning_private.level_required_attempts($1)',[level]),needed);
+  await seedFixtures(db,[level],attempts,false);
+  await assert.rejects(val('select public.publish_level($1)',[level]),/lacks reviewed/);
+  assert.equal(await val('select ready from learning_private.level_catalog where level_number=$1',[level]),false);
+ }
+ // Limited release is reversible and never bypasses reviewed capacity.
+ await assert.rejects(val('select public.set_level_path_limited_release(true)'),/No reviewed complete/);
+ await db.exec('begin');
+ try{
+  await seedFixtures(db,[1],3,false,['en']);
+  assert.equal(await val("select learning_private.level_language_ready(1,'en')"),true);
+  assert.equal(await val("select learning_private.level_language_ready(1,'hi')"),false);
+  await val('select public.set_level_path_limited_release(true)');
+  await setRole('authenticated');
+  // Both learner must not be served an English-only level.
+  await setUser(learner);
+  assert.equal((await val('select public.begin_level()')).ready,false);
+  assert.equal((await val('select public.begin_level()')).attempt,null);
+  await db.exec('savepoint limited_denied');
+  await assert.rejects(val('select public.set_level_path_limited_release(false)'),/Service role/);
+  await db.exec('rollback to savepoint limited_denied; release savepoint limited_denied');
+  await setUser(other);
+  const limited=await val('select public.begin_level()');assert.equal(limited.ready,true);checkMix(limited.attempt,'en');
+  const limitedNext=await answer(limited.attempt,{en:16,hi:0});
+  assert.equal(limitedNext.level,2);assert.equal(limitedNext.ready,false);
+  assert.equal((await val('select public.begin_level()')).attempt,null,'unready next level stays closed');
+  await setRole('service_role');await val('select public.set_level_path_release(false)');
+  assert.equal(await val('select public.level_path_enabled()'),false);
+ }finally{await db.exec('rollback');}
+ await setUser(learner);await setRole('service_role');
+ await seedFixtures(db,[1,10,100,501,502]);
+ await seedFixtures(db,[2],3);
  // Only isolated test database: bypass the complete-500 release gate to exercise RPCs.
  await db.exec("update learning_private.level_path_settings set enabled=true");
  await setRole('authenticated');
@@ -62,8 +96,16 @@ try{
  overview=await answer(second,{en:15,hi:0});assert.equal(overview.level,2);
  const secondRetry=(await val('select public.begin_level()')).attempt;
  assert.equal(second.items.filter(i=>secondRetry.items.some(q=>q.id===i.id)).length,0);
- overview=await answer(secondRetry,{en:16,hi:0});assert.equal(overview.level,3);
- assert.equal((await val('select public.submit_level($1)',[secondRetry.id])).level,3,'idempotent submit');
+ overview=await answer(secondRetry,{en:15,hi:0});assert.equal(overview.level,2);
+ const secondThird=(await val('select public.begin_level()')).attempt;checkMix(secondThird,'en');
+ const alreadySeen=new Set([...second.items,...secondRetry.items].map(q=>q.id));
+ assert.equal(alreadySeen.size,40);
+ assert(secondThird.items.every(q=>!alreadySeen.has(q.id)),'third attempt must exhaust unseen items first');
+ overview=await answer(secondThird,{en:15,hi:0});assert.equal(overview.level,2);
+ const secondFourth=(await val('select public.begin_level()')).attempt;checkMix(secondFourth,'en');
+ assert.deepEqual(secondFourth.items.map(q=>q.id).sort(),second.items.map(q=>q.id).sort(),'exhausted bank uses least recently seen per quota');
+ overview=await answer(secondFourth,{en:16,hi:0});assert.equal(overview.level,3);
+ assert.equal((await val('select public.submit_level($1)',[secondFourth.id])).level,3,'idempotent submit');
  // Checkpoint levels enforce the same threshold; failed revision/mastery cannot advance.
  for(const level of [10,100]){
   await db.query('update learning_private.level_progress set current_level=$1 where user_id=$2',[level,learner]);
@@ -78,6 +120,7 @@ try{
  await assert.rejects(val('select public.answer_level($1,$2,$3)',[first.id,first.items[0].id,response(first.items[0],true)]),/No active/);
  await setRole('service_role');await db.exec('select public.set_level_generation(true)');
  const job=await val('select public.claim_level_generation()');assert.equal(job.phase,'generate');
+ assert.equal(job.level,3);assert.equal(job.needed,mix[job.format],'generator requests the missing third-attempt quota');
  await db.query('select public.stage_level_generation($1,$2,$3,$4)',[job.id,null,'quota_wait',600]);
  assert.equal(await val('select public.claim_level_generation()'),null,'quota backoff prevents new jobs');
  await db.exec("update learning_private.level_generation_jobs set retry_at=now()-interval '1 second'");
@@ -91,6 +134,9 @@ try{
  await db.exec("update learning_private.level_generation_jobs set retry_at=now()-interval '1 second'");
  const acceptedJob=await val('select public.claim_level_generation()');
  const draft2=fixtures(acceptedJob.level,acceptedJob.language,acceptedJob.curriculum[acceptedJob.language].topic).find(f=>f.question.format===acceptedJob.format);
+ // The under-capacity level already contains ordinary fixtures; use a new
+ // distinct prompt instead of reusing a seeded item and hitting the unique key.
+ draft2.question.prompt='Isolated generation acceptance candidate: novel grammar task for worker regression.';
  await db.query('select public.stage_level_generation($1,$2)',[acceptedJob.id,JSON.stringify([draft2])]);
  await val('select public.claim_level_generation()');
  const accepted=await val('select public.finish_level_generation($1,$2)',[acceptedJob.id,JSON.stringify([{index:0,approved:true,semanticKey:'isolated fixture accepted semantic key'}])]);
@@ -99,5 +145,5 @@ try{
  const report=await val('select public.level_generation_report()');assert.equal(report.generated,2);assert.equal(report.rejected,1);assert.equal(report.reviewed,1);
  await db.exec('select public.set_level_generation(false); select public.set_level_path_release(false)');
  await setRole('authenticated');await assert.rejects(val('select public.level_overview()'),/not released/);
- console.log('PASS: 500 lesson blueprints; release gate; all formats; 10/10; 16/20 and 8/10; fresh retries; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
+ console.log('PASS: 500 lesson blueprints; 62,200 capacity gate; all formats; 10/10; 16/20 and 8/10; three disjoint retries and least-recent reuse; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
 }finally{await db.close();}

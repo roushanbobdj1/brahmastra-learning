@@ -42,6 +42,14 @@ jobs:
       - run: node content/english/coverage/snapshot.mjs --check
       - run: node content/hindi/coverage/check.mjs
       - run: node content/hindi/coverage/snapshot.mjs --check
+      - name: Reproduce draft quality screening and amendment proposals
+        run: |
+          python3 content/release-audit/audit.py . --issues "$RUNNER_TEMP/practice-review-queue.jsonl" > "$RUNNER_TEMP/practice-review-report.json"
+          diff -u content/release-audit/report.json "$RUNNER_TEMP/practice-review-report.json"
+          python3 content/release-audit/revise.py . --output "$RUNNER_TEMP/practice-amendments.jsonl"
+          diff -u content/release-audit/amendments.jsonl "$RUNNER_TEMP/practice-amendments.jsonl"
+          python3 content/release-audit/triage.py . --output "$RUNNER_TEMP/practice-similarity.tsv"
+          diff -u content/release-audit/similarity-review.tsv "$RUNNER_TEMP/practice-similarity.tsv"
       - run: npm run build
         env:
           VITE_LEVEL_PATH_ENABLED: 'true'

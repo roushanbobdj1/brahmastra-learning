@@ -1,0 +1,1124 @@
+first_id	second_id	language	first_level	second_level	format	topic	jaccard	same_normalized_answer	priority	editorial_disposition
+coverage-en-7e9b3d1ae84c304e8b874893	coverage-en-27f14bdcbce7a70ebc5d7e98	en	6	7	reading	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-7e9b3d1ae84c304e8b874893	coverage-en-00c58e7e3a57685382561252	en	6	8	reading	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-7e9b3d1ae84c304e8b874893	coverage-en-9a7e4b3ac45cf59cf71c6e14	en	6	9	reading	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-27f14bdcbce7a70ebc5d7e98	coverage-en-00c58e7e3a57685382561252	en	7	8	reading	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-176b09b0e2618a9408814d8c	coverage-en-50a70ba9bc47b5eb1fe78d34	en	7	9	fill	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-27f14bdcbce7a70ebc5d7e98	coverage-en-9a7e4b3ac45cf59cf71c6e14	en	7	9	reading	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-00c58e7e3a57685382561252	coverage-en-9a7e4b3ac45cf59cf71c6e14	en	8	9	reading	Collective and abstract nouns	0.862069	true	high	pending
+coverage-en-524a8101cc50890b1741e3cd	coverage-en-18a59b9683e10f4028c90fdc	en	16	17	find_mistake	Demonstrative and interrogative pronouns	0.870968	true	high	pending
+coverage-en-720de12fb721e8b24f4d8af4	coverage-en-e1b5fc3afe48ba399d05db89	en	21	22	find_mistake	Articles a, an, the	0.862069	true	high	pending
+coverage-en-5d820dc7fa1d38dadbd8505d	coverage-en-adfcd4e79d2cd5b042510190	en	46	47	fill	Adverbs of manner, time and frequency	0.851852	true	high	pending
+coverage-en-48424f10c85836465f6cb49f	coverage-en-80ffb289e9058303f8ae61a4	en	391	392	find_mistake	Advanced passage editing	0.866667	true	high	pending
+coverage-en-a5e7047431ead0901e67eb1c	coverage-en-104e34c64c43d2cbaa5911fc	en	391	392	fill	Advanced passage editing	0.866667	true	high	pending
+coverage-hi-3c0665beb8ec8c0bbf775b8c	coverage-hi-f446845f60b47dfac5ef72a0	hi	1	2	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-4a5aa7b120891202580cf852	coverage-hi-287e8109818658ca00fc97ce	hi	1	2	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-3c0665beb8ec8c0bbf775b8c	coverage-hi-90ad3180e0612aaf1ea39329	hi	1	3	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-4a5aa7b120891202580cf852	coverage-hi-dbc4d1090221ed0433eacb5e	hi	1	3	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-3c0665beb8ec8c0bbf775b8c	coverage-hi-caa52688ca052b23561d04ad	hi	1	4	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-4a5aa7b120891202580cf852	coverage-hi-07c65a00c8ccac40258bd5a5	hi	1	4	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-3c0665beb8ec8c0bbf775b8c	coverage-hi-3fb328a2f8fba9a23a36ddb1	hi	1	5	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.880000	true	high	pending
+coverage-hi-4a5aa7b120891202580cf852	coverage-hi-a30f9c650c865efd0f8e50b9	hi	1	5	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-287e8109818658ca00fc97ce	coverage-hi-dbc4d1090221ed0433eacb5e	hi	2	3	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-f446845f60b47dfac5ef72a0	coverage-hi-90ad3180e0612aaf1ea39329	hi	2	3	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-287e8109818658ca00fc97ce	coverage-hi-07c65a00c8ccac40258bd5a5	hi	2	4	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-f446845f60b47dfac5ef72a0	coverage-hi-caa52688ca052b23561d04ad	hi	2	4	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-287e8109818658ca00fc97ce	coverage-hi-a30f9c650c865efd0f8e50b9	hi	2	5	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-f446845f60b47dfac5ef72a0	coverage-hi-3fb328a2f8fba9a23a36ddb1	hi	2	5	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.880000	true	high	pending
+coverage-hi-90ad3180e0612aaf1ea39329	coverage-hi-caa52688ca052b23561d04ad	hi	3	4	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-dbc4d1090221ed0433eacb5e	coverage-hi-07c65a00c8ccac40258bd5a5	hi	3	4	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-90ad3180e0612aaf1ea39329	coverage-hi-3fb328a2f8fba9a23a36ddb1	hi	3	5	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.880000	true	high	pending
+coverage-hi-dbc4d1090221ed0433eacb5e	coverage-hi-a30f9c650c865efd0f8e50b9	hi	3	5	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-07c65a00c8ccac40258bd5a5	coverage-hi-a30f9c650c865efd0f8e50b9	hi	4	5	reading	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.878788	true	high	pending
+coverage-hi-b98d4f811ccdb15e223a483b	coverage-hi-2706d0a8ec8031ec49a4eeaf	hi	4	5	find_mistake	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.916667	true	high	pending
+coverage-hi-caa52688ca052b23561d04ad	coverage-hi-3fb328a2f8fba9a23a36ddb1	hi	4	5	fill	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.880000	true	high	pending
+coverage-hi-04af48b1c5feda9dd75797ba	coverage-hi-965216ad7c5f6ce1b00f3aa6	hi	16	17	fill	संकेतवाचक और प्रश्नवाचक सर्वनाम	0.878788	true	high	pending
+coverage-hi-008a40f867fdb3ed278100be	coverage-hi-6211b107178451ba640cdebb	hi	21	22	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-008a40f867fdb3ed278100be	coverage-hi-c2e5ef7ab951e5c070bcb38c	hi	21	23	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-008a40f867fdb3ed278100be	coverage-hi-9a63f29fc124d1a95a6856bd	hi	21	24	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-008a40f867fdb3ed278100be	coverage-hi-22552d8f9c70f57f5849a59c	hi	21	25	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-6211b107178451ba640cdebb	coverage-hi-c2e5ef7ab951e5c070bcb38c	hi	22	23	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-6211b107178451ba640cdebb	coverage-hi-9a63f29fc124d1a95a6856bd	hi	22	24	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-6211b107178451ba640cdebb	coverage-hi-22552d8f9c70f57f5849a59c	hi	22	25	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-c2e5ef7ab951e5c070bcb38c	coverage-hi-9a63f29fc124d1a95a6856bd	hi	23	24	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-c2e5ef7ab951e5c070bcb38c	coverage-hi-22552d8f9c70f57f5849a59c	hi	23	25	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-9a63f29fc124d1a95a6856bd	coverage-hi-22552d8f9c70f57f5849a59c	hi	24	25	mcq	लिंग और लिंग परिवर्तन	0.866667	true	high	pending
+coverage-hi-7b4f487e897c6a78c4dddc26	coverage-hi-03ed0fb5f274ad7dddad3d63	hi	36	37	mcq	विशेषण: गुणवाचक और परिमाणवाचक	0.866667	true	high	pending
+coverage-hi-eea7de632e240e22cbfeb649	coverage-hi-4ae5c9872d70d53f1c96a9d0	hi	37	38	fill	विशेषण: गुणवाचक और परिमाणवाचक	0.857143	true	high	pending
+coverage-hi-8027ffbbdda5f87c6d31e5de	coverage-hi-f3931a9af15ae49e5ad744ea	hi	41	42	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-a63f04e54f8b72d6d1c80e0f	coverage-hi-42d8e3ba7514bf28752b5cb5	hi	41	42	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-edcb49bd5cc5c4c59d7bfae5	coverage-hi-0a323481a050c590a5f08bee	hi	41	42	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-8027ffbbdda5f87c6d31e5de	coverage-hi-71fcbec1d3cf87a3b33be093	hi	41	43	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-a63f04e54f8b72d6d1c80e0f	coverage-hi-ae558af396316444cbee4968	hi	41	43	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-edcb49bd5cc5c4c59d7bfae5	coverage-hi-bbf39b580961714dfd94c1f6	hi	41	43	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-8027ffbbdda5f87c6d31e5de	coverage-hi-589beeb16b70272bd8d377ed	hi	41	44	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-a63f04e54f8b72d6d1c80e0f	coverage-hi-e4d4799ffea074510dde04be	hi	41	44	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-edcb49bd5cc5c4c59d7bfae5	coverage-hi-5a28d7edce6ba133d002a044	hi	41	44	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-8027ffbbdda5f87c6d31e5de	coverage-hi-17d29f011adc1220666bcade	hi	41	45	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-a63f04e54f8b72d6d1c80e0f	coverage-hi-2cb8b5b6e44e4bae2a377fcb	hi	41	45	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-edcb49bd5cc5c4c59d7bfae5	coverage-hi-885d24c720b010801d41ab8b	hi	41	45	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-0a323481a050c590a5f08bee	coverage-hi-bbf39b580961714dfd94c1f6	hi	42	43	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-42d8e3ba7514bf28752b5cb5	coverage-hi-ae558af396316444cbee4968	hi	42	43	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-f3931a9af15ae49e5ad744ea	coverage-hi-71fcbec1d3cf87a3b33be093	hi	42	43	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-0a323481a050c590a5f08bee	coverage-hi-5a28d7edce6ba133d002a044	hi	42	44	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-42d8e3ba7514bf28752b5cb5	coverage-hi-e4d4799ffea074510dde04be	hi	42	44	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-f3931a9af15ae49e5ad744ea	coverage-hi-589beeb16b70272bd8d377ed	hi	42	44	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-0a323481a050c590a5f08bee	coverage-hi-885d24c720b010801d41ab8b	hi	42	45	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-42d8e3ba7514bf28752b5cb5	coverage-hi-2cb8b5b6e44e4bae2a377fcb	hi	42	45	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-f3931a9af15ae49e5ad744ea	coverage-hi-17d29f011adc1220666bcade	hi	42	45	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-71fcbec1d3cf87a3b33be093	coverage-hi-589beeb16b70272bd8d377ed	hi	43	44	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-ae558af396316444cbee4968	coverage-hi-e4d4799ffea074510dde04be	hi	43	44	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-bbf39b580961714dfd94c1f6	coverage-hi-5a28d7edce6ba133d002a044	hi	43	44	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-71fcbec1d3cf87a3b33be093	coverage-hi-17d29f011adc1220666bcade	hi	43	45	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-ae558af396316444cbee4968	coverage-hi-2cb8b5b6e44e4bae2a377fcb	hi	43	45	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-bbf39b580961714dfd94c1f6	coverage-hi-885d24c720b010801d41ab8b	hi	43	45	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-589beeb16b70272bd8d377ed	coverage-hi-17d29f011adc1220666bcade	hi	44	45	mcq	विशेषण: तुलना और संख्या	0.882353	true	high	pending
+coverage-hi-5a28d7edce6ba133d002a044	coverage-hi-885d24c720b010801d41ab8b	hi	44	45	fill	विशेषण: तुलना और संख्या	0.928571	true	high	pending
+coverage-hi-e4d4799ffea074510dde04be	coverage-hi-2cb8b5b6e44e4bae2a377fcb	hi	44	45	find_mistake	विशेषण: तुलना और संख्या	0.904762	true	high	pending
+coverage-hi-d673a4d9fd853cf790028032	coverage-hi-0e6c145df239e38e06463433	hi	61	62	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-d673a4d9fd853cf790028032	coverage-hi-2c6c16b533eea1dd4add3f40	hi	61	63	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-d673a4d9fd853cf790028032	coverage-hi-b2506b5bd53c995d75e7aca8	hi	61	64	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-d673a4d9fd853cf790028032	coverage-hi-b32b445b8944254c200f7bab	hi	61	65	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-0e6c145df239e38e06463433	coverage-hi-2c6c16b533eea1dd4add3f40	hi	62	63	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-0e6c145df239e38e06463433	coverage-hi-b2506b5bd53c995d75e7aca8	hi	62	64	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-0e6c145df239e38e06463433	coverage-hi-b32b445b8944254c200f7bab	hi	62	65	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-2c6c16b533eea1dd4add3f40	coverage-hi-b2506b5bd53c995d75e7aca8	hi	63	64	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-2c6c16b533eea1dd4add3f40	coverage-hi-b32b445b8944254c200f7bab	hi	63	65	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-b2506b5bd53c995d75e7aca8	coverage-hi-b32b445b8944254c200f7bab	hi	64	65	mcq	वचन: एकवचन और बहुवचन	0.857143	true	high	pending
+coverage-hi-90e783289cbd5a2cb5b1e8e6	coverage-hi-c84dc4235d934e87a9d95d4a	hi	66	67	find_mistake	कारक: कर्ता, कर्म, करण	0.900000	true	high	pending
+coverage-hi-4b64f5de30cc38ad914aba25	coverage-hi-bb542a03b1ead1dd7187e849	hi	115	200	fill	स्वर संधि: गुण	0.862069	true	high	pending
+coverage-hi-023e2777b4486825f3cbaf29	coverage-hi-80bbb3129cb3f23884ed9c0e	hi	141	143	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-023e2777b4486825f3cbaf29	coverage-hi-91fdc0e8e20f71866104977f	hi	141	145	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-023e2777b4486825f3cbaf29	coverage-hi-e7fc5a38f19ddbffed5dec67	hi	141	147	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-023e2777b4486825f3cbaf29	coverage-hi-46d6d81349238704f91614ba	hi	141	149	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-4cef1278eb0eabb73ae94608	coverage-hi-3f1d809b0bd24924228a5b70	hi	142	144	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-4cef1278eb0eabb73ae94608	coverage-hi-78f40efd6706c7481c16be2b	hi	142	146	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-4cef1278eb0eabb73ae94608	coverage-hi-a552e4c3a75ee993ebc5831b	hi	142	148	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-4cef1278eb0eabb73ae94608	coverage-hi-6328042967ac95871aa769be	hi	142	150	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-80bbb3129cb3f23884ed9c0e	coverage-hi-91fdc0e8e20f71866104977f	hi	143	145	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-80bbb3129cb3f23884ed9c0e	coverage-hi-e7fc5a38f19ddbffed5dec67	hi	143	147	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-80bbb3129cb3f23884ed9c0e	coverage-hi-46d6d81349238704f91614ba	hi	143	149	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-3f1d809b0bd24924228a5b70	coverage-hi-78f40efd6706c7481c16be2b	hi	144	146	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-3f1d809b0bd24924228a5b70	coverage-hi-a552e4c3a75ee993ebc5831b	hi	144	148	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-3f1d809b0bd24924228a5b70	coverage-hi-6328042967ac95871aa769be	hi	144	150	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-91fdc0e8e20f71866104977f	coverage-hi-e7fc5a38f19ddbffed5dec67	hi	145	147	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-91fdc0e8e20f71866104977f	coverage-hi-46d6d81349238704f91614ba	hi	145	149	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-78f40efd6706c7481c16be2b	coverage-hi-a552e4c3a75ee993ebc5831b	hi	146	148	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-78f40efd6706c7481c16be2b	coverage-hi-6328042967ac95871aa769be	hi	146	150	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-e7fc5a38f19ddbffed5dec67	coverage-hi-46d6d81349238704f91614ba	hi	147	149	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-a552e4c3a75ee993ebc5831b	coverage-hi-6328042967ac95871aa769be	hi	148	150	find_mistake	विसर्ग संधि	0.925926	true	high	pending
+coverage-hi-a6643c10ea3e577ef7436e10	coverage-hi-a01815ddbcb6f7f9d2d2528a	hi	161	168	find_mistake	समास: कर्मधारय और द्विगु	0.913043	true	high	pending
+coverage-hi-cbb030c1f25230e49a58eae1	coverage-hi-1d29fc90bc499ae5a79c2212	hi	162	169	find_mistake	समास: कर्मधारय और द्विगु	0.916667	true	high	pending
+coverage-hi-11e777cb29a723aafd63a0ec	coverage-hi-c6d7494e2c6b17c03d9ddd3b	hi	163	170	find_mistake	समास: कर्मधारय और द्विगु	0.913043	true	high	pending
+coverage-hi-5213922f268c4aa29fa575e3	coverage-hi-d3b0f0a8ce91018ab5227a16	hi	181	188	fill	उपसर्ग	0.913043	true	high	pending
+coverage-hi-dc44e664f99295935f15c733	coverage-hi-89dc2192e06a4edade75583d	hi	191	198	find_mistake	प्रत्यय	0.913043	true	high	pending
+coverage-hi-28a4961ce154a7163f8424a1	coverage-hi-eb5b54694b7dbd99e47e2c9a	hi	192	199	find_mistake	प्रत्यय	0.913043	true	high	pending
+coverage-hi-6e23d0bae08cc4089e62f5fc	coverage-hi-51831d6e04f68025a7e7ec67	hi	211	212	fill	भाववाच्य	0.900000	true	high	pending
+coverage-hi-c59fccb7bb566f0f7bb056d2	coverage-hi-0b4da1224461914743a9d374	hi	211	212	mcq	भाववाच्य	0.875000	true	high	pending
+coverage-hi-fa774ac8f1497842f388ac17	coverage-hi-2a67d267223afb172a5414c0	hi	371	372	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-fa774ac8f1497842f388ac17	coverage-hi-3d11c441bbf68d0f9c0e3ac1	hi	371	373	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-fa774ac8f1497842f388ac17	coverage-hi-c007b5e99f7069dc52eca1db	hi	371	374	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-fa774ac8f1497842f388ac17	coverage-hi-0e1c685ffdc20fd9adfb2782	hi	371	375	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-fa774ac8f1497842f388ac17	coverage-hi-191c57ef49c8f2799a7458ee	hi	371	376	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-fa774ac8f1497842f388ac17	coverage-hi-99d174bfa6a77885904fd4af	hi	371	377	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-2a67d267223afb172a5414c0	coverage-hi-3d11c441bbf68d0f9c0e3ac1	hi	372	373	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-2a67d267223afb172a5414c0	coverage-hi-c007b5e99f7069dc52eca1db	hi	372	374	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-2a67d267223afb172a5414c0	coverage-hi-0e1c685ffdc20fd9adfb2782	hi	372	375	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-2a67d267223afb172a5414c0	coverage-hi-191c57ef49c8f2799a7458ee	hi	372	376	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-2a67d267223afb172a5414c0	coverage-hi-99d174bfa6a77885904fd4af	hi	372	377	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-3d11c441bbf68d0f9c0e3ac1	coverage-hi-c007b5e99f7069dc52eca1db	hi	373	374	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-3d11c441bbf68d0f9c0e3ac1	coverage-hi-0e1c685ffdc20fd9adfb2782	hi	373	375	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-3d11c441bbf68d0f9c0e3ac1	coverage-hi-191c57ef49c8f2799a7458ee	hi	373	376	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-3d11c441bbf68d0f9c0e3ac1	coverage-hi-99d174bfa6a77885904fd4af	hi	373	377	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-c007b5e99f7069dc52eca1db	coverage-hi-0e1c685ffdc20fd9adfb2782	hi	374	375	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-c007b5e99f7069dc52eca1db	coverage-hi-191c57ef49c8f2799a7458ee	hi	374	376	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-c007b5e99f7069dc52eca1db	coverage-hi-99d174bfa6a77885904fd4af	hi	374	377	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-0e1c685ffdc20fd9adfb2782	coverage-hi-191c57ef49c8f2799a7458ee	hi	375	376	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-0e1c685ffdc20fd9adfb2782	coverage-hi-99d174bfa6a77885904fd4af	hi	375	377	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-191c57ef49c8f2799a7458ee	coverage-hi-99d174bfa6a77885904fd4af	hi	376	377	find_mistake	तत्सम, तद्भव और देशज	0.923077	true	high	pending
+coverage-hi-907d5bb2f3ae2523b4e14204	coverage-hi-2c1e372f35bb9bfd46270159	hi	378	379	reading	तत्सम, तद्भव और देशज	0.885714	true	high	pending
+coverage-hi-d578f971868ce76c7ef4f001	coverage-hi-2c44077a928356c97f67076f	hi	378	379	find_mistake	तत्सम, तद्भव और देशज	0.851852	true	high	pending
+coverage-hi-907d5bb2f3ae2523b4e14204	coverage-hi-22e7509808fbda2b05640e73	hi	378	380	reading	तत्सम, तद्भव और देशज	0.885714	true	high	pending
+coverage-hi-d578f971868ce76c7ef4f001	coverage-hi-8a2dd730e16d7349294604ca	hi	378	380	find_mistake	तत्सम, तद्भव और देशज	0.851852	true	high	pending
+coverage-hi-2c1e372f35bb9bfd46270159	coverage-hi-22e7509808fbda2b05640e73	hi	379	380	reading	तत्सम, तद्भव और देशज	0.885714	true	high	pending
+coverage-hi-2c44077a928356c97f67076f	coverage-hi-8a2dd730e16d7349294604ca	hi	379	380	find_mistake	तत्सम, तद्भव और देशज	0.851852	true	high	pending
+coverage-hi-df57c0b6376adf65812323f7	coverage-hi-6e358b9d1305e7054560909f	hi	379	380	fill	तत्सम, तद्भव और देशज	0.935484	true	high	pending
+coverage-hi-053397a28d7bc774273327f1	coverage-hi-7f452a26a1b4d42ba7fdd6f7	hi	401	402	find_mistake	औपचारिक हिंदी और शिष्टाचार	0.931034	true	high	pending
+coverage-hi-937dbec1f130fb36fa36edc4	coverage-hi-17414f2a40cce40ab915723a	hi	401	402	mcq	औपचारिक हिंदी और शिष्टाचार	0.909091	true	high	pending
+coverage-hi-053397a28d7bc774273327f1	coverage-hi-f15467502a7c00d1a98b56ab	hi	401	403	find_mistake	औपचारिक हिंदी और शिष्टाचार	0.931034	true	high	pending
+coverage-hi-937dbec1f130fb36fa36edc4	coverage-hi-75535ee4fa97ca5f598515cc	hi	401	403	mcq	औपचारिक हिंदी और शिष्टाचार	0.909091	true	high	pending
+coverage-hi-053397a28d7bc774273327f1	coverage-hi-17a14fb349113e11121adf11	hi	401	404	find_mistake	औपचारिक हिंदी और शिष्टाचार	0.964286	true	high	pending
+coverage-hi-937dbec1f130fb36fa36edc4	coverage-hi-28e0f66f577b454bb34d8a5a	hi	401	404	mcq	औपचारिक हिंदी और शिष्टाचार	0.952381	true	high	pending
+coverage-hi-17414f2a40cce40ab915723a	coverage-hi-75535ee4fa97ca5f598515cc	hi	402	403	mcq	औपचारिक हिंदी और शिष्टाचार	0.909091	true	high	pending
+coverage-hi-7f452a26a1b4d42ba7fdd6f7	coverage-hi-f15467502a7c00d1a98b56ab	hi	402	403	find_mistake	औपचारिक हिंदी और शिष्टाचार	0.931034	true	high	pending
+coverage-hi-17414f2a40cce40ab915723a	coverage-hi-28e0f66f577b454bb34d8a5a	hi	402	404	mcq	औपचारिक हिंदी और शिष्टाचार	0.952381	true	high	pending
+coverage-hi-7f452a26a1b4d42ba7fdd6f7	coverage-hi-17a14fb349113e11121adf11	hi	402	404	find_mistake	औपचारिक हिंदी और शिष्टाचार	0.964286	true	high	pending
+coverage-hi-75535ee4fa97ca5f598515cc	coverage-hi-28e0f66f577b454bb34d8a5a	hi	403	404	mcq	औपचारिक हिंदी और शिष्टाचार	0.952381	true	high	pending
+coverage-hi-f15467502a7c00d1a98b56ab	coverage-hi-17a14fb349113e11121adf11	hi	403	404	find_mistake	औपचारिक हिंदी और शिष्टाचार	0.964286	true	high	pending
+coverage-hi-5d8a10cb529420674ef43f20	coverage-hi-c160d1f153ed908fdb16f45c	hi	421	422	mcq	अपठित गद्यांश: निष्कर्ष	0.904762	true	high	pending
+coverage-hi-5d8a10cb529420674ef43f20	coverage-hi-e302a7bb6fdb6341578abd78	hi	421	423	mcq	अपठित गद्यांश: निष्कर्ष	0.904762	true	high	pending
+coverage-hi-5d8a10cb529420674ef43f20	coverage-hi-45ec4497b537c836bbf2023c	hi	421	424	mcq	अपठित गद्यांश: निष्कर्ष	0.904762	true	high	pending
+coverage-hi-c160d1f153ed908fdb16f45c	coverage-hi-e302a7bb6fdb6341578abd78	hi	422	423	mcq	अपठित गद्यांश: निष्कर्ष	0.904762	true	high	pending
+coverage-hi-edfb254a86b1e0da7946b0dd	coverage-hi-411b024c0ac1f8d4d365c029	hi	422	423	find_mistake	अपठित गद्यांश: निष्कर्ष	0.875000	true	high	pending
+coverage-hi-c160d1f153ed908fdb16f45c	coverage-hi-45ec4497b537c836bbf2023c	hi	422	424	mcq	अपठित गद्यांश: निष्कर्ष	0.904762	true	high	pending
+coverage-hi-edfb254a86b1e0da7946b0dd	coverage-hi-77b278442c53fae613feebde	hi	422	424	find_mistake	अपठित गद्यांश: निष्कर्ष	0.875000	true	high	pending
+coverage-hi-411b024c0ac1f8d4d365c029	coverage-hi-77b278442c53fae613feebde	hi	423	424	find_mistake	अपठित गद्यांश: निष्कर्ष	0.875000	true	high	pending
+coverage-hi-e302a7bb6fdb6341578abd78	coverage-hi-45ec4497b537c836bbf2023c	hi	423	424	mcq	अपठित गद्यांश: निष्कर्ष	0.904762	true	high	pending
+coverage-hi-ce2376e70f1cf13599937ee1	coverage-hi-e3e594e9288d383e533a45f9	hi	432	437	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.875000	true	high	pending
+coverage-hi-f64f61c99ff798d180884665	coverage-hi-2af0fbe5179a3899e314e200	hi	471	479	sentence_creation	अनुच्छेद क्रम और सार	0.875000	true	high	pending
+coverage-hi-8f45c92b53acebaecbb22380	coverage-hi-5a3ef03caadba2611d35da86	hi	472	473	fill	अनुच्छेद क्रम और सार	0.958333	true	high	pending
+coverage-hi-65e68f2eb1ebabf9177c67c7	coverage-hi-d3ebdf5d359bde6d8b91aa21	hi	473	474	arrangement	अनुच्छेद क्रम और सार	1.000000	true	high	pending
+coverage-hi-65e68f2eb1ebabf9177c67c7	coverage-hi-cafe7339a2ce5f20beefd549	hi	473	475	arrangement	अनुच्छेद क्रम और सार	0.916667	true	high	pending
+coverage-hi-65e68f2eb1ebabf9177c67c7	coverage-hi-04ea1f3761515457a02feb1b	hi	473	476	arrangement	अनुच्छेद क्रम और सार	0.891892	true	high	pending
+coverage-hi-65e68f2eb1ebabf9177c67c7	coverage-hi-618463d57df10e130683802c	hi	473	477	arrangement	अनुच्छेद क्रम और सार	0.916667	true	high	pending
+coverage-hi-7ea71a688217a943461ef6bd	coverage-hi-d8e06558b2593879882be970	hi	474	475	fill	अनुच्छेद क्रम और सार	0.913043	true	high	pending
+coverage-hi-d3ebdf5d359bde6d8b91aa21	coverage-hi-cafe7339a2ce5f20beefd549	hi	474	475	arrangement	अनुच्छेद क्रम और सार	0.916667	true	high	pending
+coverage-hi-7ea71a688217a943461ef6bd	coverage-hi-54204e4e3a497b680e1c8699	hi	474	476	fill	अनुच्छेद क्रम और सार	0.913043	true	high	pending
+coverage-hi-d3ebdf5d359bde6d8b91aa21	coverage-hi-04ea1f3761515457a02feb1b	hi	474	476	arrangement	अनुच्छेद क्रम और सार	0.891892	true	high	pending
+coverage-hi-7ea71a688217a943461ef6bd	coverage-hi-133d932bd47d45638e4ba45b	hi	474	477	fill	अनुच्छेद क्रम और सार	0.857143	true	high	pending
+coverage-hi-d3ebdf5d359bde6d8b91aa21	coverage-hi-618463d57df10e130683802c	hi	474	477	arrangement	अनुच्छेद क्रम और सार	0.916667	true	high	pending
+coverage-hi-7ea71a688217a943461ef6bd	coverage-hi-ebc881cf069e80e9f73f19e3	hi	474	478	fill	अनुच्छेद क्रम और सार	0.893617	true	high	pending
+coverage-hi-7ea71a688217a943461ef6bd	coverage-hi-07d87a5ffb7ff973aea390af	hi	474	479	fill	अनुच्छेद क्रम और सार	0.875000	true	high	pending
+coverage-hi-03ffde2d6cf09979bb572ffd	coverage-hi-84be5b0b405ac5641f23db93	hi	491	492	mcq	समेकित भाषा दक्षता	0.880000	true	high	pending
+coverage-hi-3837a5bfa28c0e128c45459f	coverage-hi-47462fe80ac7fb45bdbde957	hi	491	492	find_mistake	समेकित भाषा दक्षता	0.928571	true	high	pending
+coverage-hi-8b7e2db22f96b75fc866dec2	coverage-hi-92b95197eee2c57acc40fb59	hi	491	492	fill	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-hi-03ffde2d6cf09979bb572ffd	coverage-hi-2e6db802a6d476b5c825d6c0	hi	491	493	mcq	समेकित भाषा दक्षता	0.956522	true	high	pending
+coverage-hi-3837a5bfa28c0e128c45459f	coverage-hi-d9827d1eb49a7abf2438aea0	hi	491	493	find_mistake	समेकित भाषा दक्षता	0.928571	true	high	pending
+coverage-hi-8b7e2db22f96b75fc866dec2	coverage-hi-49e6cea521c06286daa8554d	hi	491	493	fill	समेकित भाषा दक्षता	0.886364	true	high	pending
+coverage-hi-03ffde2d6cf09979bb572ffd	coverage-hi-511fece806706b81ad667236	hi	491	494	mcq	समेकित भाषा दक्षता	0.916667	true	high	pending
+coverage-hi-3837a5bfa28c0e128c45459f	coverage-hi-ad8aa16a5bdb3faaaadae45e	hi	491	494	find_mistake	समेकित भाषा दक्षता	0.928571	true	high	pending
+coverage-hi-8b7e2db22f96b75fc866dec2	coverage-hi-bbe2ced04762efc5bd48d2b7	hi	491	494	fill	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-hi-3837a5bfa28c0e128c45459f	coverage-hi-15f9b60c3f1faaa8dadfa6de	hi	491	496	find_mistake	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-hi-47462fe80ac7fb45bdbde957	coverage-hi-d9827d1eb49a7abf2438aea0	hi	492	493	find_mistake	समेकित भाषा दक्षता	0.928571	true	high	pending
+coverage-hi-84be5b0b405ac5641f23db93	coverage-hi-2e6db802a6d476b5c825d6c0	hi	492	493	mcq	समेकित भाषा दक्षता	0.916667	true	high	pending
+coverage-hi-92b95197eee2c57acc40fb59	coverage-hi-49e6cea521c06286daa8554d	hi	492	493	fill	समेकित भाषा दक्षता	0.886364	true	high	pending
+coverage-hi-47462fe80ac7fb45bdbde957	coverage-hi-ad8aa16a5bdb3faaaadae45e	hi	492	494	find_mistake	समेकित भाषा दक्षता	0.928571	true	high	pending
+coverage-hi-84be5b0b405ac5641f23db93	coverage-hi-511fece806706b81ad667236	hi	492	494	mcq	समेकित भाषा दक्षता	0.880000	true	high	pending
+coverage-hi-92b95197eee2c57acc40fb59	coverage-hi-bbe2ced04762efc5bd48d2b7	hi	492	494	fill	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-hi-47462fe80ac7fb45bdbde957	coverage-hi-15f9b60c3f1faaa8dadfa6de	hi	492	496	find_mistake	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-hi-2e6db802a6d476b5c825d6c0	coverage-hi-511fece806706b81ad667236	hi	493	494	mcq	समेकित भाषा दक्षता	0.956522	true	high	pending
+coverage-hi-49e6cea521c06286daa8554d	coverage-hi-bbe2ced04762efc5bd48d2b7	hi	493	494	fill	समेकित भाषा दक्षता	0.886364	true	high	pending
+coverage-hi-d9827d1eb49a7abf2438aea0	coverage-hi-ad8aa16a5bdb3faaaadae45e	hi	493	494	find_mistake	समेकित भाषा दक्षता	0.928571	true	high	pending
+coverage-hi-d9827d1eb49a7abf2438aea0	coverage-hi-15f9b60c3f1faaa8dadfa6de	hi	493	496	find_mistake	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-hi-ad8aa16a5bdb3faaaadae45e	coverage-hi-15f9b60c3f1faaa8dadfa6de	hi	494	496	find_mistake	समेकित भाषा दक्षता	0.866667	true	high	pending
+coverage-en-f5c6af3f5c47d0e1fa4065aa	coverage-en-1dbcf5ae88b4daf9825a4d18	en	6	7	arrangement	Collective and abstract nouns	0.857143	false	standard	pending
+coverage-en-f5c6af3f5c47d0e1fa4065aa	coverage-en-066dd39459b183febe8ed3b8	en	6	8	arrangement	Collective and abstract nouns	0.857143	false	standard	pending
+coverage-en-f5c6af3f5c47d0e1fa4065aa	coverage-en-561ac110474bb5f85abcab41	en	6	9	arrangement	Collective and abstract nouns	0.857143	false	standard	pending
+coverage-en-1dbcf5ae88b4daf9825a4d18	coverage-en-066dd39459b183febe8ed3b8	en	7	8	arrangement	Collective and abstract nouns	0.857143	false	standard	pending
+coverage-en-1dbcf5ae88b4daf9825a4d18	coverage-en-561ac110474bb5f85abcab41	en	7	9	arrangement	Collective and abstract nouns	0.857143	false	standard	pending
+coverage-en-066dd39459b183febe8ed3b8	coverage-en-561ac110474bb5f85abcab41	en	8	9	arrangement	Collective and abstract nouns	0.857143	false	standard	pending
+coverage-en-4cefe1975aa88bb585de67c1	coverage-en-ce695e351e847ab9e772b7b5	en	8	9	transformation	Collective and abstract nouns	0.866667	false	standard	pending
+coverage-en-e880674f0c6e94e2b7f8bdd9	coverage-en-5f3a5a770172ae00409958f1	en	16	17	correction	Demonstrative and interrogative pronouns	0.851852	false	standard	pending
+coverage-en-6996770d1bd2b56f93a0d7bb	coverage-en-c14a07f39bb4c44d30e6391b	en	21	22	sentence_creation	Articles a, an, the	0.870968	false	standard	pending
+coverage-en-a704e0bbf16a14e7b3e0bbe4	coverage-en-659c407838fed6fb54aa90f0	en	23	24	sentence_creation	Articles a, an, the	0.875000	false	standard	pending
+coverage-en-b2616b5e8f8e25d4639893c3	coverage-en-6a417c4a17112f67160b6102	en	41	42	mcq	Degrees of comparison	0.866667	false	standard	pending
+coverage-en-da18c82293cd520136e0ea78	coverage-en-ebf5e487008715a861d900a8	en	41	42	sentence_creation	Degrees of comparison	0.857143	false	standard	pending
+coverage-en-b2616b5e8f8e25d4639893c3	coverage-en-db791f7276428a1ab089a622	en	41	43	mcq	Degrees of comparison	0.866667	false	standard	pending
+coverage-en-da18c82293cd520136e0ea78	coverage-en-94bcea1a8e8f8745da17dbfa	en	41	44	sentence_creation	Degrees of comparison	0.857143	false	standard	pending
+coverage-en-b2616b5e8f8e25d4639893c3	coverage-en-eef97481fbe63e9f9b2e29fb	en	41	45	mcq	Degrees of comparison	0.866667	false	standard	pending
+coverage-en-6a417c4a17112f67160b6102	coverage-en-db791f7276428a1ab089a622	en	42	43	mcq	Degrees of comparison	0.866667	false	standard	pending
+coverage-en-ebf5e487008715a861d900a8	coverage-en-94bcea1a8e8f8745da17dbfa	en	42	44	sentence_creation	Degrees of comparison	0.857143	false	standard	pending
+coverage-en-6a417c4a17112f67160b6102	coverage-en-eef97481fbe63e9f9b2e29fb	en	42	45	mcq	Degrees of comparison	0.866667	false	standard	pending
+coverage-en-db791f7276428a1ab089a622	coverage-en-eef97481fbe63e9f9b2e29fb	en	43	45	mcq	Degrees of comparison	0.866667	false	standard	pending
+coverage-en-03b3336871840560b4c16bff	coverage-en-be95a92844df0f460ce80a13	en	46	47	sentence_creation	Adverbs of manner, time and frequency	0.866667	false	standard	pending
+coverage-en-d0fd6465d9d29ad6ae3e59e4	coverage-en-88769c7f6fb9be950db5a0e0	en	68	69	fill	Prepositions of time	0.869565	false	standard	pending
+coverage-en-931feb6e94669a48750975ac	coverage-en-894b769153faa78687a5e516	en	68	70	sentence_creation	Prepositions of time	0.851852	false	standard	pending
+coverage-en-fac3e2249b8d819b39e725b1	coverage-en-4b2d14c72096d4b71f971f58	en	221	222	arrangement	Passive voice with modals	0.862069	false	standard	pending
+coverage-en-d41a4e9aa0fb61b7c49d42a9	coverage-en-9564e1a755d0609ab5c9e319	en	271	272	mcq	Relative clauses	0.875000	false	standard	pending
+coverage-en-17e524f678bd122ca15a1904	coverage-en-b98e3fc6ccb5a8f0965dad2e	en	321	322	mcq	Parallel structure	0.857143	false	standard	pending
+coverage-en-3acc599e8a5df159c08b2923	coverage-en-9b474a6e913da58f994a449c	en	391	392	arrangement	Advanced passage editing	0.870968	false	standard	pending
+coverage-en-6406ed7c6b7e51de63c8591a	coverage-en-93a019b0ea1769853e6daabd	en	411	412	mcq	Concise workplace communication	0.863636	false	standard	pending
+coverage-en-6cdd1a168b837e6fb8477561	coverage-en-1ac321de91181464798489e4	en	411	412	find_mistake	Concise workplace communication	0.864865	false	standard	pending
+coverage-en-e9895576cdecd5b7eef69bea	coverage-en-a6d32b7776e474370ac4c4df	en	483	485	find_mistake	Precise vocabulary and register	0.875000	false	standard	pending
+coverage-en-60213a1cd2c7fd67fa8560ee	coverage-en-65d90f6adf7f36d556c63062	en	486	487	correction	Precise vocabulary and register	0.862069	false	standard	pending
+coverage-hi-411033a1521c51dfc5003cb8	coverage-hi-38a0b3004410be4d5ce091ca	hi	1	2	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-53dff553a56c98777d16702b	coverage-hi-4e5b94ef69c18abb67a6eb05	hi	1	2	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-5f61ff05cdc2993a19e76eeb	coverage-hi-ab71c30ee3967da938291b97	hi	1	2	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-411033a1521c51dfc5003cb8	coverage-hi-358a11a847e6a272f6f0f3fe	hi	1	3	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-53dff553a56c98777d16702b	coverage-hi-e4f5e0bb06699bb00653a014	hi	1	3	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-5f61ff05cdc2993a19e76eeb	coverage-hi-b7aec93e70832408e5ed937b	hi	1	3	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-411033a1521c51dfc5003cb8	coverage-hi-600e89e12077d9b41a5aef15	hi	1	4	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-53dff553a56c98777d16702b	coverage-hi-395d303cdd87d8fdc2b98dc0	hi	1	4	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-5f61ff05cdc2993a19e76eeb	coverage-hi-d73972ffe45398aeb789b550	hi	1	4	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-411033a1521c51dfc5003cb8	coverage-hi-6be7adc4b13e2bb9eed2b6d5	hi	1	5	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-53dff553a56c98777d16702b	coverage-hi-b4f5dc0fcbc44878b078a8a6	hi	1	5	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-5f61ff05cdc2993a19e76eeb	coverage-hi-d504d83885e5fd5de599680a	hi	1	5	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-38a0b3004410be4d5ce091ca	coverage-hi-358a11a847e6a272f6f0f3fe	hi	2	3	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-4e5b94ef69c18abb67a6eb05	coverage-hi-e4f5e0bb06699bb00653a014	hi	2	3	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-ab71c30ee3967da938291b97	coverage-hi-b7aec93e70832408e5ed937b	hi	2	3	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-38a0b3004410be4d5ce091ca	coverage-hi-600e89e12077d9b41a5aef15	hi	2	4	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-4e5b94ef69c18abb67a6eb05	coverage-hi-395d303cdd87d8fdc2b98dc0	hi	2	4	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-ab71c30ee3967da938291b97	coverage-hi-d73972ffe45398aeb789b550	hi	2	4	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-38a0b3004410be4d5ce091ca	coverage-hi-6be7adc4b13e2bb9eed2b6d5	hi	2	5	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-4e5b94ef69c18abb67a6eb05	coverage-hi-b4f5dc0fcbc44878b078a8a6	hi	2	5	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-ab71c30ee3967da938291b97	coverage-hi-d504d83885e5fd5de599680a	hi	2	5	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-358a11a847e6a272f6f0f3fe	coverage-hi-600e89e12077d9b41a5aef15	hi	3	4	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-b7aec93e70832408e5ed937b	coverage-hi-d73972ffe45398aeb789b550	hi	3	4	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-e4f5e0bb06699bb00653a014	coverage-hi-395d303cdd87d8fdc2b98dc0	hi	3	4	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-358a11a847e6a272f6f0f3fe	coverage-hi-6be7adc4b13e2bb9eed2b6d5	hi	3	5	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-b7aec93e70832408e5ed937b	coverage-hi-d504d83885e5fd5de599680a	hi	3	5	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-e4f5e0bb06699bb00653a014	coverage-hi-b4f5dc0fcbc44878b078a8a6	hi	3	5	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-395d303cdd87d8fdc2b98dc0	coverage-hi-b4f5dc0fcbc44878b078a8a6	hi	4	5	sentence_creation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.857143	false	standard	pending
+coverage-hi-600e89e12077d9b41a5aef15	coverage-hi-6be7adc4b13e2bb9eed2b6d5	hi	4	5	transformation	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.888889	false	standard	pending
+coverage-hi-d73972ffe45398aeb789b550	coverage-hi-d504d83885e5fd5de599680a	hi	4	5	arrangement	संज्ञा: व्यक्तिवाचक और जातिवाचक	0.904762	false	standard	pending
+coverage-hi-8516d7087e17e45e20e7ec6c	coverage-hi-7e916f728af6372fee3b1b37	hi	11	12	fill	सर्वनाम: पुरुषवाचक और अधिकार	0.875000	false	standard	pending
+coverage-hi-c0b9760ab732597b0e96081a	coverage-hi-eeb8fe203f4f4c71830a0e9f	hi	11	12	arrangement	सर्वनाम: पुरुषवाचक और अधिकार	0.866667	false	standard	pending
+coverage-hi-1276ab0d3e3f3116483acb99	coverage-hi-14f8018d6a578ca89a1bea2b	hi	16	17	correction	संकेतवाचक और प्रश्नवाचक सर्वनाम	0.857143	false	standard	pending
+coverage-hi-8d0328b455f923b370a5a301	coverage-hi-f8cd036b1f0de55e542b5c61	hi	16	17	sentence_creation	संकेतवाचक और प्रश्नवाचक सर्वनाम	0.878788	false	standard	pending
+coverage-hi-b073f3fc6daaa9a41911a85b	coverage-hi-1b91c2924bc7ef57bb38a503	hi	16	17	arrangement	संकेतवाचक और प्रश्नवाचक सर्वनाम	0.870968	false	standard	pending
+coverage-hi-245ebe0060b31a8dfbcb4df7	coverage-hi-933e3e91e036b7ae53a2c5f2	hi	21	22	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-5a8fdcd06ea830e3e362993c	coverage-hi-16a06903010b460f5a4997f0	hi	21	22	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-e740dd70bf10d93a19bbf943	coverage-hi-02e0865c9c235cb7e7e8e1b2	hi	21	22	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-245ebe0060b31a8dfbcb4df7	coverage-hi-d7876c950f8b57e8c1bfd1fe	hi	21	23	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-5a8fdcd06ea830e3e362993c	coverage-hi-ae6b67804d6fc984ff270d2d	hi	21	23	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-e740dd70bf10d93a19bbf943	coverage-hi-0748077b7b497e543d3a1a21	hi	21	23	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-245ebe0060b31a8dfbcb4df7	coverage-hi-b47d9d209f4c7260dc2db69f	hi	21	24	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-5a8fdcd06ea830e3e362993c	coverage-hi-01068a8f69b2daa03044eef4	hi	21	24	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-e740dd70bf10d93a19bbf943	coverage-hi-cffbe1563f5d5bc53a58c54d	hi	21	24	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-245ebe0060b31a8dfbcb4df7	coverage-hi-510dea15423f55bf6ad5f1cc	hi	21	25	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-5a8fdcd06ea830e3e362993c	coverage-hi-578c369cbc8af073b47a0648	hi	21	25	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-e740dd70bf10d93a19bbf943	coverage-hi-fcb7ebee707746f5cfbbf0cd	hi	21	25	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-02e0865c9c235cb7e7e8e1b2	coverage-hi-0748077b7b497e543d3a1a21	hi	22	23	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-16a06903010b460f5a4997f0	coverage-hi-ae6b67804d6fc984ff270d2d	hi	22	23	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-933e3e91e036b7ae53a2c5f2	coverage-hi-d7876c950f8b57e8c1bfd1fe	hi	22	23	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-02e0865c9c235cb7e7e8e1b2	coverage-hi-cffbe1563f5d5bc53a58c54d	hi	22	24	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-16a06903010b460f5a4997f0	coverage-hi-01068a8f69b2daa03044eef4	hi	22	24	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-933e3e91e036b7ae53a2c5f2	coverage-hi-b47d9d209f4c7260dc2db69f	hi	22	24	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-02e0865c9c235cb7e7e8e1b2	coverage-hi-fcb7ebee707746f5cfbbf0cd	hi	22	25	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-16a06903010b460f5a4997f0	coverage-hi-578c369cbc8af073b47a0648	hi	22	25	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-933e3e91e036b7ae53a2c5f2	coverage-hi-510dea15423f55bf6ad5f1cc	hi	22	25	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-0748077b7b497e543d3a1a21	coverage-hi-cffbe1563f5d5bc53a58c54d	hi	23	24	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-ae6b67804d6fc984ff270d2d	coverage-hi-01068a8f69b2daa03044eef4	hi	23	24	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-d7876c950f8b57e8c1bfd1fe	coverage-hi-b47d9d209f4c7260dc2db69f	hi	23	24	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-0748077b7b497e543d3a1a21	coverage-hi-fcb7ebee707746f5cfbbf0cd	hi	23	25	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-ae6b67804d6fc984ff270d2d	coverage-hi-578c369cbc8af073b47a0648	hi	23	25	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-d7876c950f8b57e8c1bfd1fe	coverage-hi-510dea15423f55bf6ad5f1cc	hi	23	25	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-01068a8f69b2daa03044eef4	coverage-hi-578c369cbc8af073b47a0648	hi	24	25	correction	लिंग और लिंग परिवर्तन	0.894737	false	standard	pending
+coverage-hi-b47d9d209f4c7260dc2db69f	coverage-hi-510dea15423f55bf6ad5f1cc	hi	24	25	sentence_creation	लिंग और लिंग परिवर्तन	0.923077	false	standard	pending
+coverage-hi-cffbe1563f5d5bc53a58c54d	coverage-hi-fcb7ebee707746f5cfbbf0cd	hi	24	25	transformation	लिंग और लिंग परिवर्तन	0.904762	false	standard	pending
+coverage-hi-96dcb970fd0dc6ec0a1fb8d4	coverage-hi-7bd36931da7737e535932a92	hi	31	32	sentence_creation	कर्ता और क्रिया का मेल	0.857143	false	standard	pending
+coverage-hi-98a79b2044e489730bfb1f76	coverage-hi-43490833b57f9d7f3bb63d5f	hi	31	32	mcq	कर्ता और क्रिया का मेल	0.875000	false	standard	pending
+coverage-hi-36e5100a94d3e25f0bbffee7	coverage-hi-16e599b4269df548c4f70606	hi	36	37	arrangement	विशेषण: गुणवाचक और परिमाणवाचक	0.916667	false	standard	pending
+coverage-hi-50f5cfd429fa734adb48d697	coverage-hi-5a3739b4f7eeb6914b3cff93	hi	36	37	sentence_creation	विशेषण: गुणवाचक और परिमाणवाचक	0.925926	false	standard	pending
+coverage-hi-525f20355eb3a05a1e3f8c72	coverage-hi-eea7de632e240e22cbfeb649	hi	36	37	fill	विशेषण: गुणवाचक और परिमाणवाचक	0.923077	false	standard	pending
+coverage-hi-bf8ec94e7cfbf0607a8ff5c3	coverage-hi-4aab18d664addac7ea687579	hi	36	37	transformation	विशेषण: गुणवाचक और परिमाणवाचक	0.900000	false	standard	pending
+coverage-hi-d05f3edabb80f45c2e26c4ef	coverage-hi-8f060c0251c1467c43f8031a	hi	36	37	correction	विशेषण: गुणवाचक और परिमाणवाचक	0.904762	false	standard	pending
+coverage-hi-525f20355eb3a05a1e3f8c72	coverage-hi-4ae5c9872d70d53f1c96a9d0	hi	36	38	fill	विशेषण: गुणवाचक और परिमाणवाचक	0.857143	false	standard	pending
+coverage-hi-caa94ce7b49d7c6a5a67021c	coverage-hi-e81b4e5a630d845d55fc0ff5	hi	41	42	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-f3bd33450d3208172457c25c	coverage-hi-cf098e887fe2393e1d5524a8	hi	41	42	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-ff2610a5dfa3977470bd5b50	coverage-hi-282e13f116374254f8f35dff	hi	41	42	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-caa94ce7b49d7c6a5a67021c	coverage-hi-579ac61099b44e5860cd059f	hi	41	43	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-f3bd33450d3208172457c25c	coverage-hi-fe4b02f09e73fbf119af55d4	hi	41	43	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-ff2610a5dfa3977470bd5b50	coverage-hi-3b836a3919fb4fc129bb4599	hi	41	43	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-caa94ce7b49d7c6a5a67021c	coverage-hi-98818e27a3eea015bcce46ba	hi	41	44	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-f3bd33450d3208172457c25c	coverage-hi-c2ee2c271163946d9c1eafe4	hi	41	44	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-ff2610a5dfa3977470bd5b50	coverage-hi-134cdd56f99f7e4a2e38c4a9	hi	41	44	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-caa94ce7b49d7c6a5a67021c	coverage-hi-9a8349a27441edbfd8752e5b	hi	41	45	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-f3bd33450d3208172457c25c	coverage-hi-728de1af271ffbaaaa6b1c23	hi	41	45	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-ff2610a5dfa3977470bd5b50	coverage-hi-fa9b45f03cc9ac97a098bdec	hi	41	45	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-282e13f116374254f8f35dff	coverage-hi-3b836a3919fb4fc129bb4599	hi	42	43	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-cf098e887fe2393e1d5524a8	coverage-hi-fe4b02f09e73fbf119af55d4	hi	42	43	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-e81b4e5a630d845d55fc0ff5	coverage-hi-579ac61099b44e5860cd059f	hi	42	43	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-282e13f116374254f8f35dff	coverage-hi-134cdd56f99f7e4a2e38c4a9	hi	42	44	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-cf098e887fe2393e1d5524a8	coverage-hi-c2ee2c271163946d9c1eafe4	hi	42	44	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-e81b4e5a630d845d55fc0ff5	coverage-hi-98818e27a3eea015bcce46ba	hi	42	44	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-282e13f116374254f8f35dff	coverage-hi-fa9b45f03cc9ac97a098bdec	hi	42	45	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-cf098e887fe2393e1d5524a8	coverage-hi-728de1af271ffbaaaa6b1c23	hi	42	45	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-e81b4e5a630d845d55fc0ff5	coverage-hi-9a8349a27441edbfd8752e5b	hi	42	45	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-3b836a3919fb4fc129bb4599	coverage-hi-134cdd56f99f7e4a2e38c4a9	hi	43	44	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-579ac61099b44e5860cd059f	coverage-hi-98818e27a3eea015bcce46ba	hi	43	44	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-fe4b02f09e73fbf119af55d4	coverage-hi-c2ee2c271163946d9c1eafe4	hi	43	44	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-3b836a3919fb4fc129bb4599	coverage-hi-fa9b45f03cc9ac97a098bdec	hi	43	45	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-579ac61099b44e5860cd059f	coverage-hi-9a8349a27441edbfd8752e5b	hi	43	45	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-fe4b02f09e73fbf119af55d4	coverage-hi-728de1af271ffbaaaa6b1c23	hi	43	45	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-134cdd56f99f7e4a2e38c4a9	coverage-hi-fa9b45f03cc9ac97a098bdec	hi	44	45	arrangement	विशेषण: तुलना और संख्या	0.920000	false	standard	pending
+coverage-hi-98818e27a3eea015bcce46ba	coverage-hi-9a8349a27441edbfd8752e5b	hi	44	45	sentence_creation	विशेषण: तुलना और संख्या	0.933333	false	standard	pending
+coverage-hi-c2ee2c271163946d9c1eafe4	coverage-hi-728de1af271ffbaaaa6b1c23	hi	44	45	correction	विशेषण: तुलना और संख्या	0.913043	false	standard	pending
+coverage-hi-1e597be30de3a70746a76815	coverage-hi-4fd04ed887620d4f317d9fd9	hi	61	62	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-2ef59ce4aa8980d6895beae4	coverage-hi-65dfa4bc14468053f61d2ed0	hi	61	62	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-5b7cd54973aa9f964a82f9e0	coverage-hi-26b98368294f24c776db953e	hi	61	62	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-1e597be30de3a70746a76815	coverage-hi-647f4692f53771fb9c27e20a	hi	61	63	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-2ef59ce4aa8980d6895beae4	coverage-hi-f7777485709fbaa4be6e7654	hi	61	63	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-5b7cd54973aa9f964a82f9e0	coverage-hi-696504c647e520614d623e67	hi	61	63	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-1e597be30de3a70746a76815	coverage-hi-0cf4a9324ec26815aaed657c	hi	61	64	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-2ef59ce4aa8980d6895beae4	coverage-hi-a5023e359f21f34240f3e9ef	hi	61	64	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-5b7cd54973aa9f964a82f9e0	coverage-hi-ca35de62fe04f5c83c2564be	hi	61	64	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-1e597be30de3a70746a76815	coverage-hi-210e71ae829ffb4498f9f5b6	hi	61	65	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-2ef59ce4aa8980d6895beae4	coverage-hi-d727777072c4a45bd3e0227f	hi	61	65	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-5b7cd54973aa9f964a82f9e0	coverage-hi-fe08dde4131a0291d6576126	hi	61	65	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-26b98368294f24c776db953e	coverage-hi-696504c647e520614d623e67	hi	62	63	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-4fd04ed887620d4f317d9fd9	coverage-hi-647f4692f53771fb9c27e20a	hi	62	63	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-65dfa4bc14468053f61d2ed0	coverage-hi-f7777485709fbaa4be6e7654	hi	62	63	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-26b98368294f24c776db953e	coverage-hi-ca35de62fe04f5c83c2564be	hi	62	64	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-4fd04ed887620d4f317d9fd9	coverage-hi-0cf4a9324ec26815aaed657c	hi	62	64	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-65dfa4bc14468053f61d2ed0	coverage-hi-a5023e359f21f34240f3e9ef	hi	62	64	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-26b98368294f24c776db953e	coverage-hi-fe08dde4131a0291d6576126	hi	62	65	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-4fd04ed887620d4f317d9fd9	coverage-hi-210e71ae829ffb4498f9f5b6	hi	62	65	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-65dfa4bc14468053f61d2ed0	coverage-hi-d727777072c4a45bd3e0227f	hi	62	65	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-647f4692f53771fb9c27e20a	coverage-hi-0cf4a9324ec26815aaed657c	hi	63	64	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-696504c647e520614d623e67	coverage-hi-ca35de62fe04f5c83c2564be	hi	63	64	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-f7777485709fbaa4be6e7654	coverage-hi-a5023e359f21f34240f3e9ef	hi	63	64	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-647f4692f53771fb9c27e20a	coverage-hi-210e71ae829ffb4498f9f5b6	hi	63	65	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-696504c647e520614d623e67	coverage-hi-fe08dde4131a0291d6576126	hi	63	65	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-f7777485709fbaa4be6e7654	coverage-hi-d727777072c4a45bd3e0227f	hi	63	65	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-0cf4a9324ec26815aaed657c	coverage-hi-210e71ae829ffb4498f9f5b6	hi	64	65	transformation	वचन: एकवचन और बहुवचन	0.904762	false	standard	pending
+coverage-hi-a5023e359f21f34240f3e9ef	coverage-hi-d727777072c4a45bd3e0227f	hi	64	65	correction	वचन: एकवचन और बहुवचन	0.894737	false	standard	pending
+coverage-hi-ca35de62fe04f5c83c2564be	coverage-hi-fe08dde4131a0291d6576126	hi	64	65	sentence_creation	वचन: एकवचन और बहुवचन	0.916667	false	standard	pending
+coverage-hi-a14c074f0ab06f81908a7ae0	coverage-hi-a91bf4a31c5e751707b687bc	hi	66	67	sentence_creation	कारक: कर्ता, कर्म, करण	0.857143	false	standard	pending
+coverage-hi-8cedf1b6f0ca8f07863052c7	coverage-hi-820ebe1b0af86a90319eb080	hi	71	72	arrangement	कारक: संप्रदान, अपादान, संबंध, अधिकरण	0.857143	false	standard	pending
+coverage-hi-ec0721568fd9efffd8ddcabb	coverage-hi-82af33cee82bc411e70173da	hi	71	72	sentence_creation	कारक: संप्रदान, अपादान, संबंध, अधिकरण	0.866667	false	standard	pending
+coverage-hi-d9a3c011127de571e1a55f1e	coverage-hi-64cbf1df0f5496e1066018aa	hi	93	94	sentence_creation	विराम चिह्न और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-296d736de6f9b9067c1552d4	coverage-hi-fe0a38b969030777df883292	hi	101	103	find_mistake	स्वर संधि: दीर्घ	0.857143	false	standard	pending
+coverage-hi-bf234a57b489a7275280b097	coverage-hi-48c1b0d8652d36b06392d224	hi	101	104	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-296d736de6f9b9067c1552d4	coverage-hi-fb7a8b2d354061a721583f13	hi	101	108	find_mistake	स्वर संधि: दीर्घ	0.857143	false	standard	pending
+coverage-hi-296d736de6f9b9067c1552d4	coverage-hi-2eef6b63dc75cdcfbd079bd6	hi	101	110	find_mistake	स्वर संधि: दीर्घ	0.857143	false	standard	pending
+coverage-hi-7b6b88cfee73d61516a62b62	coverage-hi-48c1b0d8652d36b06392d224	hi	102	104	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-e5505d82c05ee8af14e32f39	coverage-hi-711dee69420cf2d7b969d72c	hi	102	104	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-e5505d82c05ee8af14e32f39	coverage-hi-30205a943651f23ed2da4a66	hi	102	106	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-e5505d82c05ee8af14e32f39	coverage-hi-e03cbddaef5aef4438636882	hi	102	108	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-e5505d82c05ee8af14e32f39	coverage-hi-29933889ef0c067edcd8b04f	hi	102	109	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-e5505d82c05ee8af14e32f39	coverage-hi-9990533f43f0e26de94f5380	hi	102	110	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-3f9acb683700d59c61302317	coverage-hi-48c1b0d8652d36b06392d224	hi	103	104	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-5704eef9b0a1ccd8c5c19811	coverage-hi-5ec4c9f29cbc02987d175630	hi	103	107	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-fe0a38b969030777df883292	coverage-hi-fb7a8b2d354061a721583f13	hi	103	108	find_mistake	स्वर संधि: दीर्घ	0.857143	false	standard	pending
+coverage-hi-fe0a38b969030777df883292	coverage-hi-2eef6b63dc75cdcfbd079bd6	hi	103	110	find_mistake	स्वर संधि: दीर्घ	0.857143	false	standard	pending
+coverage-hi-48c1b0d8652d36b06392d224	coverage-hi-22f68b091e5d59edb3fbe3a7	hi	104	105	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-48c1b0d8652d36b06392d224	coverage-hi-fec49a33882c9476c3283415	hi	104	106	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-711dee69420cf2d7b969d72c	coverage-hi-30205a943651f23ed2da4a66	hi	104	106	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-48c1b0d8652d36b06392d224	coverage-hi-5094619b9d4336be6d1e5362	hi	104	107	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-48c1b0d8652d36b06392d224	coverage-hi-c943f2bc58a5a0b0910b74cd	hi	104	108	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-711dee69420cf2d7b969d72c	coverage-hi-e03cbddaef5aef4438636882	hi	104	108	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-48c1b0d8652d36b06392d224	coverage-hi-b66ba4093402a779c1fa30b4	hi	104	109	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-48c1b0d8652d36b06392d224	coverage-hi-fe4b4ea6207c4e23efae4edf	hi	104	110	transformation	स्वर संधि: दीर्घ	0.875000	false	standard	pending
+coverage-hi-711dee69420cf2d7b969d72c	coverage-hi-9990533f43f0e26de94f5380	hi	104	110	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-b414999fd334c1c0c0cd8e58	coverage-hi-066f1bd749c8799a6cc6dd8d	hi	104	110	fill	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-30205a943651f23ed2da4a66	coverage-hi-e03cbddaef5aef4438636882	hi	106	108	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-fec49a33882c9476c3283415	coverage-hi-c943f2bc58a5a0b0910b74cd	hi	106	108	transformation	स्वर संधि: दीर्घ	0.916667	false	standard	pending
+coverage-hi-30205a943651f23ed2da4a66	coverage-hi-9990533f43f0e26de94f5380	hi	106	110	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-fec49a33882c9476c3283415	coverage-hi-fe4b4ea6207c4e23efae4edf	hi	106	110	transformation	स्वर संधि: दीर्घ	0.916667	false	standard	pending
+coverage-hi-c943f2bc58a5a0b0910b74cd	coverage-hi-fe4b4ea6207c4e23efae4edf	hi	108	110	transformation	स्वर संधि: दीर्घ	0.916667	false	standard	pending
+coverage-hi-e03cbddaef5aef4438636882	coverage-hi-9990533f43f0e26de94f5380	hi	108	110	sentence_creation	स्वर संधि: दीर्घ	0.866667	false	standard	pending
+coverage-hi-fb7a8b2d354061a721583f13	coverage-hi-2eef6b63dc75cdcfbd079bd6	hi	108	110	find_mistake	स्वर संधि: दीर्घ	0.857143	false	standard	pending
+coverage-hi-1c45aae90def5c93a8fc39d8	coverage-hi-d97e3f4f84c0d25d4fa80ca9	hi	111	114	matching	स्वर संधि: गुण	0.880000	false	standard	pending
+coverage-hi-a07ea5fcd36cbe6657d690bb	coverage-hi-015751ac92af535cd816a581	hi	113	114	transformation	स्वर संधि: गुण	0.925926	false	standard	pending
+coverage-hi-ebacb40de74ef9f07a6b02ea	coverage-hi-acbb0f006a74d45d9deabd18	hi	113	116	matching	स्वर संधि: गुण	0.920000	false	standard	pending
+coverage-hi-a07ea5fcd36cbe6657d690bb	coverage-hi-daa621d2172df28dbf75cab5	hi	113	119	transformation	स्वर संधि: गुण	0.925926	false	standard	pending
+coverage-hi-d614a558895580454fbce556	coverage-hi-2bd2370fe84c36b3947721af	hi	113	119	mcq	स्वर संधि: गुण	0.888889	false	standard	pending
+coverage-hi-a07ea5fcd36cbe6657d690bb	coverage-hi-40fcf1175fe7ab43cb5ac8b2	hi	113	120	transformation	स्वर संधि: गुण	0.925926	false	standard	pending
+coverage-hi-d97e3f4f84c0d25d4fa80ca9	coverage-hi-e9e46201563ac4e9c0d26920	hi	114	115	matching	स्वर संधि: गुण	0.920000	false	standard	pending
+coverage-hi-015751ac92af535cd816a581	coverage-hi-daa621d2172df28dbf75cab5	hi	114	119	transformation	स्वर संधि: गुण	0.925926	false	standard	pending
+coverage-hi-015751ac92af535cd816a581	coverage-hi-40fcf1175fe7ab43cb5ac8b2	hi	114	120	transformation	स्वर संधि: गुण	0.925926	false	standard	pending
+coverage-hi-d42938ce9da22b0f30dd2415	coverage-hi-002c2183ae2373226ee7a740	hi	115	116	mcq	स्वर संधि: गुण	0.909091	false	standard	pending
+coverage-hi-650a49effa340f50855148fb	coverage-hi-46a6e388342b1ab7c575f316	hi	118	119	matching	स्वर संधि: गुण	0.880000	false	standard	pending
+coverage-hi-daa621d2172df28dbf75cab5	coverage-hi-40fcf1175fe7ab43cb5ac8b2	hi	119	120	transformation	स्वर संधि: गुण	0.925926	false	standard	pending
+coverage-hi-6b378addbae0b6e3b139bca8	coverage-hi-aa7b2cf37e2476e41c9f830e	hi	121	124	matching	स्वर संधि: वृद्धि और यण	0.857143	false	standard	pending
+coverage-hi-459b0b38b4903e9ed2444773	coverage-hi-810f22947481780c2e62651a	hi	122	123	matching	स्वर संधि: वृद्धि और यण	0.857143	false	standard	pending
+coverage-hi-f90e85d4d297d6548904e3d3	coverage-hi-7d39bf661c01ff4d0abf6e37	hi	123	124	transformation	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-810f22947481780c2e62651a	coverage-hi-9cc6de3afda9c0240faf1d1d	hi	123	126	matching	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-f90e85d4d297d6548904e3d3	coverage-hi-c0f1cf820e96e9987e8209f6	hi	123	129	transformation	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-f90e85d4d297d6548904e3d3	coverage-hi-65d6b9f733ac32c61781150e	hi	123	130	transformation	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-aa7b2cf37e2476e41c9f830e	coverage-hi-86554f4c2e6f2ef21023df28	hi	124	125	matching	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-7d39bf661c01ff4d0abf6e37	coverage-hi-c0f1cf820e96e9987e8209f6	hi	124	129	transformation	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-7d39bf661c01ff4d0abf6e37	coverage-hi-65d6b9f733ac32c61781150e	hi	124	130	transformation	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-ec09737232e3e689bcf4350b	coverage-hi-4ece57c1fffc89e49c058120	hi	125	126	mcq	स्वर संधि: वृद्धि और यण	0.909091	false	standard	pending
+coverage-hi-de43fbb13e9feda4d109aa2f	coverage-hi-c32662b8d0d30fd7e2c17d9c	hi	127	130	matching	स्वर संधि: वृद्धि और यण	0.857143	false	standard	pending
+coverage-hi-a99d195e66194f5351035e26	coverage-hi-7cf6786dea3f3d60515267c7	hi	128	129	matching	स्वर संधि: वृद्धि और यण	0.857143	false	standard	pending
+coverage-hi-c0f1cf820e96e9987e8209f6	coverage-hi-65d6b9f733ac32c61781150e	hi	129	130	transformation	स्वर संधि: वृद्धि और यण	0.925926	false	standard	pending
+coverage-hi-427850009b1f8f053f5f8375	coverage-hi-5ab5b758587dcdb52bf65024	hi	131	137	find_mistake	व्यंजन संधि	0.857143	false	standard	pending
+coverage-hi-4468454e71ec4025a58b7710	coverage-hi-762a8d305dbe34e56c4c36c8	hi	132	133	matching	व्यंजन संधि	0.875000	false	standard	pending
+coverage-hi-f60f9337d1247f492f7f7088	coverage-hi-5e35c0d54031207c4bd82d5b	hi	132	138	find_mistake	व्यंजन संधि	0.857143	false	standard	pending
+coverage-hi-d1b4c9497c566ba80274daf1	coverage-hi-b72cac56425d8ff03a52f229	hi	133	134	transformation	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-762a8d305dbe34e56c4c36c8	coverage-hi-9b18d9aafbed186276d16b2b	hi	133	136	matching	व्यंजन संधि	0.916667	false	standard	pending
+coverage-hi-d1b4c9497c566ba80274daf1	coverage-hi-51882ba0f8dde6adf0080598	hi	133	139	transformation	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-d1b4c9497c566ba80274daf1	coverage-hi-e66f75ac3d52d00a52b0994e	hi	133	140	transformation	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-7cbabffc17b1a4e82ead1a8b	coverage-hi-a69630a64da95977201c41fc	hi	134	135	matching	व्यंजन संधि	0.916667	false	standard	pending
+coverage-hi-b72cac56425d8ff03a52f229	coverage-hi-51882ba0f8dde6adf0080598	hi	134	139	transformation	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-9f4338ac554bd1a0c8ccc9f9	coverage-hi-d979df77a980095f36808709	hi	134	140	arrangement	व्यंजन संधि	0.862069	false	standard	pending
+coverage-hi-b72cac56425d8ff03a52f229	coverage-hi-e66f75ac3d52d00a52b0994e	hi	134	140	transformation	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-d33a8631c3068689834b82cb	coverage-hi-9da07e4bd5f172910c1f4604	hi	134	140	sentence_creation	व्यंजन संधि	0.862069	false	standard	pending
+coverage-hi-f01ca6f8eafcac14212f4eb5	coverage-hi-0223227226b3dc9e30567ed0	hi	134	140	mcq	व्यंजन संधि	0.888889	false	standard	pending
+coverage-hi-b4047d05957eab948d9dbd07	coverage-hi-fd64d327bbd54d56ea2cfb2c	hi	135	136	mcq	व्यंजन संधि	0.909091	false	standard	pending
+coverage-hi-299c70034ddd552db5cdb799	coverage-hi-c58b1e21e9d5e57b6452a612	hi	135	200	correction	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-6acbb230bee4ae04065ee39d	coverage-hi-e971756754c90f0095a1f9db	hi	138	139	matching	व्यंजन संधि	0.875000	false	standard	pending
+coverage-hi-51882ba0f8dde6adf0080598	coverage-hi-e66f75ac3d52d00a52b0994e	hi	139	140	transformation	व्यंजन संधि	0.925926	false	standard	pending
+coverage-hi-3165d65917cbe65e823740ca	coverage-hi-6b020123067121b99da5e5be	hi	141	142	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-3165d65917cbe65e823740ca	coverage-hi-d17bff6781b407a65fd49deb	hi	141	144	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-4dfc667a5b6b22d1ff35f172	coverage-hi-dfbe6d4ab78b8f72e3a00729	hi	142	144	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-6b020123067121b99da5e5be	coverage-hi-d17bff6781b407a65fd49deb	hi	142	144	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-f658f65d9bfa5a0b8d6dc4c8	coverage-hi-8122739c1b817474b07244ba	hi	142	144	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-f658f65d9bfa5a0b8d6dc4c8	coverage-hi-f0f69fa0376c6eff68156d9c	hi	142	146	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-f658f65d9bfa5a0b8d6dc4c8	coverage-hi-ab46c08f1ea066263c2a9f99	hi	142	148	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-43473664704f73949e02c7bd	coverage-hi-0b6b9f468ceb789e71632989	hi	143	145	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-97dce431ea331802b7a7833b	coverage-hi-b09cf115c0c6a2725bc33b0f	hi	143	145	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-97dce431ea331802b7a7833b	coverage-hi-d5f28a62a94f901d8f344d3a	hi	143	147	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-8122739c1b817474b07244ba	coverage-hi-f0f69fa0376c6eff68156d9c	hi	144	146	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-8122739c1b817474b07244ba	coverage-hi-ab46c08f1ea066263c2a9f99	hi	144	148	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-b09cf115c0c6a2725bc33b0f	coverage-hi-d5f28a62a94f901d8f344d3a	hi	145	147	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-0e70031580db37bb91e3e739	coverage-hi-e46097c2f4c17fb08c8901b1	hi	146	148	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-6f0b5e0a1b74a03845849804	coverage-hi-c1f7a6e201f57cbfd6b21316	hi	146	148	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-f0f69fa0376c6eff68156d9c	coverage-hi-ab46c08f1ea066263c2a9f99	hi	146	148	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-0e70031580db37bb91e3e739	coverage-hi-b9a7ea3f445ab12c9783c15f	hi	146	150	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-6f0b5e0a1b74a03845849804	coverage-hi-81d219a22a86f0fefac6831b	hi	146	150	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-5254c853b69b5e2ceb15eb76	coverage-hi-430db0915c682b968c61afa1	hi	147	149	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-84063d14a256d28f0278a450	coverage-hi-eca4379290d77a039d077aba	hi	147	149	transformation	विसर्ग संधि	0.916667	false	standard	pending
+coverage-hi-c1f7a6e201f57cbfd6b21316	coverage-hi-81d219a22a86f0fefac6831b	hi	148	150	fill	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-e46097c2f4c17fb08c8901b1	coverage-hi-b9a7ea3f445ab12c9783c15f	hi	148	150	sentence_creation	विसर्ग संधि	0.866667	false	standard	pending
+coverage-hi-cdda5199d4ce0b16dc1fc334	coverage-hi-2f474fd3ecaf5dd2569219b4	hi	152	153	transformation	समास: अव्ययीभाव और तत्पुरुष	0.869565	false	standard	pending
+coverage-hi-1daf6a15e0ce8adf8667b75a	coverage-hi-8ec0708dca5fc37baa7b52e0	hi	152	154	sentence_creation	समास: अव्ययीभाव और तत्पुरुष	0.875000	false	standard	pending
+coverage-hi-1daf6a15e0ce8adf8667b75a	coverage-hi-271b6c2954b9e1a930b44814	hi	152	156	sentence_creation	समास: अव्ययीभाव और तत्पुरुष	0.875000	false	standard	pending
+coverage-hi-1daf6a15e0ce8adf8667b75a	coverage-hi-4e368b61c48f8d78863b790e	hi	152	158	sentence_creation	समास: अव्ययीभाव और तत्पुरुष	0.875000	false	standard	pending
+coverage-hi-8ec0708dca5fc37baa7b52e0	coverage-hi-271b6c2954b9e1a930b44814	hi	154	156	sentence_creation	समास: अव्ययीभाव और तत्पुरुष	0.875000	false	standard	pending
+coverage-hi-8ec0708dca5fc37baa7b52e0	coverage-hi-4e368b61c48f8d78863b790e	hi	154	158	sentence_creation	समास: अव्ययीभाव और तत्पुरुष	0.875000	false	standard	pending
+coverage-hi-271b6c2954b9e1a930b44814	coverage-hi-4e368b61c48f8d78863b790e	hi	156	158	sentence_creation	समास: अव्ययीभाव और तत्पुरुष	0.875000	false	standard	pending
+coverage-hi-f206de0ca40b4ad47eb17086	coverage-hi-03653136e5764a7a17bf556c	hi	156	158	transformation	समास: अव्ययीभाव और तत्पुरुष	0.909091	false	standard	pending
+coverage-hi-f206de0ca40b4ad47eb17086	coverage-hi-b2653eed4fc67db2d7847fd5	hi	156	160	transformation	समास: अव्ययीभाव और तत्पुरुष	0.909091	false	standard	pending
+coverage-hi-03653136e5764a7a17bf556c	coverage-hi-b2653eed4fc67db2d7847fd5	hi	158	160	transformation	समास: अव्ययीभाव और तत्पुरुष	0.909091	false	standard	pending
+coverage-hi-fea4e5342e913c1e4fe8297d	coverage-hi-81f0eaceaa8a13dca6ab2584	hi	163	200	matching	समास: कर्मधारय और द्विगु	0.888889	false	standard	pending
+coverage-hi-dfa47e0b44e32e67318ef37d	coverage-hi-d8e17831625f77c8d6ab3f50	hi	171	173	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-dfa47e0b44e32e67318ef37d	coverage-hi-10a6c807f559c07ad956a72c	hi	171	175	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-dfa47e0b44e32e67318ef37d	coverage-hi-395af106d210994dd98bb296	hi	171	177	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-dfa47e0b44e32e67318ef37d	coverage-hi-6968d2ae45cbf1ab450a1e77	hi	171	179	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-0cb960cfb056ddf44593b104	coverage-hi-1c6f62b073b15b6a2b5c9f12	hi	172	174	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-0cb960cfb056ddf44593b104	coverage-hi-044869132833271dbf3db1bb	hi	172	176	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-0cb960cfb056ddf44593b104	coverage-hi-1743ca163e39697728d3e925	hi	172	178	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-0cb960cfb056ddf44593b104	coverage-hi-f2f73b9d85abc9f467dc12a8	hi	172	180	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-d8e17831625f77c8d6ab3f50	coverage-hi-10a6c807f559c07ad956a72c	hi	173	175	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-d8e17831625f77c8d6ab3f50	coverage-hi-395af106d210994dd98bb296	hi	173	177	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-d8e17831625f77c8d6ab3f50	coverage-hi-6968d2ae45cbf1ab450a1e77	hi	173	179	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-1c6f62b073b15b6a2b5c9f12	coverage-hi-044869132833271dbf3db1bb	hi	174	176	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-1c6f62b073b15b6a2b5c9f12	coverage-hi-1743ca163e39697728d3e925	hi	174	178	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-1c6f62b073b15b6a2b5c9f12	coverage-hi-f2f73b9d85abc9f467dc12a8	hi	174	180	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-10a6c807f559c07ad956a72c	coverage-hi-395af106d210994dd98bb296	hi	175	177	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-10a6c807f559c07ad956a72c	coverage-hi-6968d2ae45cbf1ab450a1e77	hi	175	179	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-044869132833271dbf3db1bb	coverage-hi-1743ca163e39697728d3e925	hi	176	178	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-044869132833271dbf3db1bb	coverage-hi-f2f73b9d85abc9f467dc12a8	hi	176	180	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-395af106d210994dd98bb296	coverage-hi-6968d2ae45cbf1ab450a1e77	hi	177	179	correction	समास: द्वंद्व और बहुव्रीहि	0.851852	false	standard	pending
+coverage-hi-1743ca163e39697728d3e925	coverage-hi-f2f73b9d85abc9f467dc12a8	hi	178	180	sentence_creation	समास: द्वंद्व और बहुव्रीहि	0.870968	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-a4c3579c771bba7fc252f54d	hi	181	182	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-2d9a377a0c135a2c409bbe59	hi	181	183	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-f0c0c412ba18cf0bb6a264d2	hi	181	184	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-4d1f98575e2a5571fe6d3d37	hi	181	185	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-d0476fd7309c3e688906a46d	hi	181	186	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-7f4c43cbfa01f37311413f4c	hi	181	187	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	181	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-e71d6d094a32dadf5e4dea13	coverage-hi-6613fc9c46675f5ce9bbbd0e	hi	181	188	correction	उपसर्ग	0.866667	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-c96a36b3582f8a45a2818f3b	hi	181	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-46caa294d7396d5cc5de9820	coverage-hi-c932178145f57d7c74a9605c	hi	181	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-2d9a377a0c135a2c409bbe59	hi	182	183	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-f0c0c412ba18cf0bb6a264d2	hi	182	184	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-4d1f98575e2a5571fe6d3d37	hi	182	185	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-d0476fd7309c3e688906a46d	hi	182	186	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-7f4c43cbfa01f37311413f4c	hi	182	187	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	182	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-c96a36b3582f8a45a2818f3b	hi	182	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-dd2bdce0d52277a2612da6e7	coverage-hi-4df053bfd42f78ffbb9b5676	hi	182	189	correction	उपसर्ग	0.866667	false	standard	pending
+coverage-hi-a4c3579c771bba7fc252f54d	coverage-hi-c932178145f57d7c74a9605c	hi	182	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-f0c0c412ba18cf0bb6a264d2	hi	183	184	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-4d1f98575e2a5571fe6d3d37	hi	183	185	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-d0476fd7309c3e688906a46d	hi	183	186	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-7f4c43cbfa01f37311413f4c	hi	183	187	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-25b01fa6dfe1df371941f600	coverage-hi-6613fc9c46675f5ce9bbbd0e	hi	183	188	correction	उपसर्ग	0.866667	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	183	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-b7714afb88be5d4782ab6920	coverage-hi-9600e3cb550de56a59ff6b7a	hi	183	188	arrangement	उपसर्ग	0.900000	false	standard	pending
+coverage-hi-eb84a5929e3da7b2ece5498b	coverage-hi-2672ab125d6a7ba9a7fd6694	hi	183	188	mcq	उपसर्ग	0.916667	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-c96a36b3582f8a45a2818f3b	hi	183	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-2d9a377a0c135a2c409bbe59	coverage-hi-c932178145f57d7c74a9605c	hi	183	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-f0c0c412ba18cf0bb6a264d2	coverage-hi-4d1f98575e2a5571fe6d3d37	hi	184	185	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-f0c0c412ba18cf0bb6a264d2	coverage-hi-d0476fd7309c3e688906a46d	hi	184	186	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-f0c0c412ba18cf0bb6a264d2	coverage-hi-7f4c43cbfa01f37311413f4c	hi	184	187	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-f0c0c412ba18cf0bb6a264d2	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	184	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-20cf59783e3f7a6e78b604e4	coverage-hi-db9eb861e4e757066c967387	hi	184	189	arrangement	उपसर्ग	0.900000	false	standard	pending
+coverage-hi-f0c0c412ba18cf0bb6a264d2	coverage-hi-c96a36b3582f8a45a2818f3b	hi	184	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-f0c0c412ba18cf0bb6a264d2	coverage-hi-c932178145f57d7c74a9605c	hi	184	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-4d1f98575e2a5571fe6d3d37	coverage-hi-d0476fd7309c3e688906a46d	hi	185	186	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-4d1f98575e2a5571fe6d3d37	coverage-hi-7f4c43cbfa01f37311413f4c	hi	185	187	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-4d1f98575e2a5571fe6d3d37	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	185	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-4d1f98575e2a5571fe6d3d37	coverage-hi-c96a36b3582f8a45a2818f3b	hi	185	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-4d1f98575e2a5571fe6d3d37	coverage-hi-c932178145f57d7c74a9605c	hi	185	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-da753ae2c7b6e892ff48608b	coverage-hi-0800f223764336ac81c899e8	hi	185	190	reading	उपसर्ग	0.862069	false	standard	pending
+coverage-hi-f43d1decc41af667fb4fc5c9	coverage-hi-442bc4eb574c2de0ce48d280	hi	185	190	sentence_creation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-d0476fd7309c3e688906a46d	coverage-hi-7f4c43cbfa01f37311413f4c	hi	186	187	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-d0476fd7309c3e688906a46d	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	186	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-d0476fd7309c3e688906a46d	coverage-hi-c96a36b3582f8a45a2818f3b	hi	186	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-d0476fd7309c3e688906a46d	coverage-hi-c932178145f57d7c74a9605c	hi	186	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-7f4c43cbfa01f37311413f4c	coverage-hi-bc2b4eed84770b53bd0fc6a7	hi	187	188	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-7f4c43cbfa01f37311413f4c	coverage-hi-c96a36b3582f8a45a2818f3b	hi	187	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-7f4c43cbfa01f37311413f4c	coverage-hi-c932178145f57d7c74a9605c	hi	187	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-bc2b4eed84770b53bd0fc6a7	coverage-hi-c96a36b3582f8a45a2818f3b	hi	188	189	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-bc2b4eed84770b53bd0fc6a7	coverage-hi-c932178145f57d7c74a9605c	hi	188	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-c96a36b3582f8a45a2818f3b	coverage-hi-c932178145f57d7c74a9605c	hi	189	190	transformation	उपसर्ग	0.888889	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-da14774e23ef9b65b9c9d126	hi	191	192	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-34602dcd804684494d85933b	hi	191	193	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-e85f35fab27acab466587dc0	hi	191	194	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-9d9563577b08d21ec6cb7ba8	coverage-hi-88711736d496bab466ca5c52	hi	191	195	reading	प्रत्यय	0.866667	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-b73077dbcfd1d91451bb715a	hi	191	195	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-3cbec7d75620dbd87cf424e8	coverage-hi-7dd160e88621f3bf4b74401d	hi	191	196	mcq	प्रत्यय	0.916667	false	standard	pending
+coverage-hi-5987d77be5231934bc3ec578	coverage-hi-50ece077576fcabc1b7792ab	hi	191	196	sentence_creation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-a0655d416383b5218225804d	hi	191	196	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-199cfea05d4d5f3fe5dc991a	hi	191	197	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-47c3a7a991f1c485eafaa3b1	coverage-hi-790ff99a70ead5277b6931f4	hi	191	198	correction	प्रत्यय	0.866667	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-e940af39562511b83efaa418	hi	191	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e76b114232d752ed8bd616c9	coverage-hi-15908e322151df6c2768d8f4	hi	191	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-34602dcd804684494d85933b	hi	192	193	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-cdc4d1f08350e4dc2fe86f4e	coverage-hi-c28f2ea0fb99e30a4e5c3535	hi	192	194	mcq	प्रत्यय	0.916667	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-e85f35fab27acab466587dc0	hi	192	194	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-b73077dbcfd1d91451bb715a	hi	192	195	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-a0655d416383b5218225804d	hi	192	196	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-4c3f7ade5c17800522c0234b	coverage-hi-5c5c31012f0b92939bb17c35	hi	192	197	arrangement	प्रत्यय	0.900000	false	standard	pending
+coverage-hi-654f443876bac3e6e6e4f774	coverage-hi-a567cd2af7a3d787cc10cd70	hi	192	197	sentence_creation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-8ab849f405c1500244925627	coverage-hi-f8f01d96520818e1527f057f	hi	192	197	reading	प्रत्यय	0.862069	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-199cfea05d4d5f3fe5dc991a	hi	192	197	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-e940af39562511b83efaa418	hi	192	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-49252910709b84bb86f7e792	coverage-hi-fcad7607029d9de85be4b176	hi	192	199	correction	प्रत्यय	0.866667	false	standard	pending
+coverage-hi-cdc4d1f08350e4dc2fe86f4e	coverage-hi-13916c3ee456cca94fefefdc	hi	192	199	mcq	प्रत्यय	0.916667	false	standard	pending
+coverage-hi-da14774e23ef9b65b9c9d126	coverage-hi-15908e322151df6c2768d8f4	hi	192	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-34602dcd804684494d85933b	coverage-hi-e85f35fab27acab466587dc0	hi	193	194	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-34602dcd804684494d85933b	coverage-hi-b73077dbcfd1d91451bb715a	hi	193	195	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-34602dcd804684494d85933b	coverage-hi-a0655d416383b5218225804d	hi	193	196	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-34602dcd804684494d85933b	coverage-hi-199cfea05d4d5f3fe5dc991a	hi	193	197	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-2f59b03c9a90db3fdb5071e6	coverage-hi-790ff99a70ead5277b6931f4	hi	193	198	correction	प्रत्यय	0.866667	false	standard	pending
+coverage-hi-34602dcd804684494d85933b	coverage-hi-e940af39562511b83efaa418	hi	193	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-5e4fb7e9f7af470a8e9dca40	coverage-hi-bce1303611663de34edc85c9	hi	193	198	arrangement	प्रत्यय	0.900000	false	standard	pending
+coverage-hi-34602dcd804684494d85933b	coverage-hi-15908e322151df6c2768d8f4	hi	193	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e85f35fab27acab466587dc0	coverage-hi-b73077dbcfd1d91451bb715a	hi	194	195	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e85f35fab27acab466587dc0	coverage-hi-a0655d416383b5218225804d	hi	194	196	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-6e2713284fc6a0a9f8c77cff	coverage-hi-d825a5b12057c927d505e9b7	hi	194	197	fill	प्रत्यय	0.913043	false	standard	pending
+coverage-hi-e85f35fab27acab466587dc0	coverage-hi-199cfea05d4d5f3fe5dc991a	hi	194	197	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e85f35fab27acab466587dc0	coverage-hi-e940af39562511b83efaa418	hi	194	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-62e9d6e07408b7fa703632cf	coverage-hi-bcebb56d12972718f6abf9c1	hi	194	199	sentence_creation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-aae8b6585b7617eaf5168288	coverage-hi-fcad7607029d9de85be4b176	hi	194	199	correction	प्रत्यय	0.866667	false	standard	pending
+coverage-hi-c28f2ea0fb99e30a4e5c3535	coverage-hi-13916c3ee456cca94fefefdc	hi	194	199	mcq	प्रत्यय	0.916667	false	standard	pending
+coverage-hi-e85f35fab27acab466587dc0	coverage-hi-15908e322151df6c2768d8f4	hi	194	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-b73077dbcfd1d91451bb715a	coverage-hi-a0655d416383b5218225804d	hi	195	196	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-b73077dbcfd1d91451bb715a	coverage-hi-199cfea05d4d5f3fe5dc991a	hi	195	197	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-b73077dbcfd1d91451bb715a	coverage-hi-e940af39562511b83efaa418	hi	195	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-b73077dbcfd1d91451bb715a	coverage-hi-15908e322151df6c2768d8f4	hi	195	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-a0655d416383b5218225804d	coverage-hi-199cfea05d4d5f3fe5dc991a	hi	196	197	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-a0655d416383b5218225804d	coverage-hi-e940af39562511b83efaa418	hi	196	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-0038d2311dc8d4cf50763a40	coverage-hi-0ad84ba2f92825bf26c58791	hi	196	199	fill	प्रत्यय	0.913043	false	standard	pending
+coverage-hi-a0655d416383b5218225804d	coverage-hi-15908e322151df6c2768d8f4	hi	196	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-199cfea05d4d5f3fe5dc991a	coverage-hi-e940af39562511b83efaa418	hi	197	198	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-199cfea05d4d5f3fe5dc991a	coverage-hi-15908e322151df6c2768d8f4	hi	197	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-e940af39562511b83efaa418	coverage-hi-15908e322151df6c2768d8f4	hi	198	199	transformation	प्रत्यय	0.888889	false	standard	pending
+coverage-hi-145df2b8f17c04e40b2320f5	coverage-hi-57b743d4022f6a4744765654	hi	211	212	correction	भाववाच्य	0.913043	false	standard	pending
+coverage-hi-31119392ad003ece33c08e25	coverage-hi-9efb62ade43d81697e98003e	hi	211	212	sentence_creation	भाववाच्य	0.870968	false	standard	pending
+coverage-hi-31119392ad003ece33c08e25	coverage-hi-ddd7bb4201010dc4b65ae48a	hi	211	213	sentence_creation	भाववाच्य	0.870968	false	standard	pending
+coverage-hi-c59fccb7bb566f0f7bb056d2	coverage-hi-438dc07a7060da40fd96ce76	hi	211	213	mcq	भाववाच्य	0.875000	false	standard	pending
+coverage-hi-31119392ad003ece33c08e25	coverage-hi-52c1117309cebb2c24c8e650	hi	211	214	sentence_creation	भाववाच्य	0.870968	false	standard	pending
+coverage-hi-c59fccb7bb566f0f7bb056d2	coverage-hi-50b2ef9c8c2af825cfaf391c	hi	211	214	mcq	भाववाच्य	0.875000	false	standard	pending
+coverage-hi-0b4da1224461914743a9d374	coverage-hi-438dc07a7060da40fd96ce76	hi	212	213	mcq	भाववाच्य	0.875000	false	standard	pending
+coverage-hi-9efb62ade43d81697e98003e	coverage-hi-ddd7bb4201010dc4b65ae48a	hi	212	213	sentence_creation	भाववाच्य	0.870968	false	standard	pending
+coverage-hi-0b4da1224461914743a9d374	coverage-hi-50b2ef9c8c2af825cfaf391c	hi	212	214	mcq	भाववाच्य	0.875000	false	standard	pending
+coverage-hi-9efb62ade43d81697e98003e	coverage-hi-52c1117309cebb2c24c8e650	hi	212	214	sentence_creation	भाववाच्य	0.870968	false	standard	pending
+coverage-hi-438dc07a7060da40fd96ce76	coverage-hi-50b2ef9c8c2af825cfaf391c	hi	213	214	mcq	भाववाच्य	0.875000	false	standard	pending
+coverage-hi-ddd7bb4201010dc4b65ae48a	coverage-hi-52c1117309cebb2c24c8e650	hi	213	214	sentence_creation	भाववाच्य	0.870968	false	standard	pending
+coverage-hi-ee63bc8117769ee4385e40f0	coverage-hi-aec0bbcf41b53a23309919ed	hi	244	249	mcq	मुहावरे: क्रिया और भाव	0.880000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-9deb609564b8d879e4a03272	hi	261	262	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-6e757fe88956257eb0dbcb31	hi	261	262	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-16298ab360e0ceff8f0cd85c	hi	261	262	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-d1008ee1122b0797dfa109d4	hi	261	263	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-6ecbac65eaa62f32126d9a87	hi	261	263	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-92656c118138df3bfcd00c2f	hi	261	263	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	hi	261	264	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-90e9633b572e465735054875	hi	261	264	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-70b9a064ffed8c65f32ca68b	hi	261	264	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-7488fd1837fcf55dd98fddd0	hi	261	265	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-350ae5943bec474a1b190517	hi	261	265	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-303e979e9c4326c7a379da1a	hi	261	265	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-962933d6632092745b07ae3e	hi	261	266	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-b5804f71b71b680296881342	hi	261	266	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-362cb39bdc153f7fe6beb9db	hi	261	266	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-b4b825c83b2b0559d633c4af	hi	261	267	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-1f27f23cbb1f8936d3c4c7ca	hi	261	267	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-d3a2e9de70e2efddf8e1984b	hi	261	267	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	261	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-397779fb89b526912bed4367	hi	261	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-f84fd3ce6883803086135fac	hi	261	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-240d064c0e09a1cfff14ab86	hi	261	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-3ec2715766d3123262a5a658	hi	261	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-6cc60db6ad40e282eac48165	hi	261	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1856e9139a4d5512e4c1e14d	coverage-hi-f0842eaba20228fbf71af659	hi	261	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-2a8e9495bb377482884250e0	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	261	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-a06789b1b3dd755433e254b1	coverage-hi-a88831f67037be7919bed0f1	hi	261	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-92656c118138df3bfcd00c2f	hi	262	263	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-6ecbac65eaa62f32126d9a87	hi	262	263	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-d1008ee1122b0797dfa109d4	hi	262	263	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-70b9a064ffed8c65f32ca68b	hi	262	264	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-90e9633b572e465735054875	hi	262	264	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	hi	262	264	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-303e979e9c4326c7a379da1a	hi	262	265	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-350ae5943bec474a1b190517	hi	262	265	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-7488fd1837fcf55dd98fddd0	hi	262	265	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-362cb39bdc153f7fe6beb9db	hi	262	266	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-b5804f71b71b680296881342	hi	262	266	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-962933d6632092745b07ae3e	hi	262	266	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-d3a2e9de70e2efddf8e1984b	hi	262	267	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-1f27f23cbb1f8936d3c4c7ca	hi	262	267	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-b4b825c83b2b0559d633c4af	hi	262	267	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-f84fd3ce6883803086135fac	hi	262	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-397779fb89b526912bed4367	hi	262	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	262	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-6cc60db6ad40e282eac48165	hi	262	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-3ec2715766d3123262a5a658	hi	262	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-240d064c0e09a1cfff14ab86	hi	262	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-16298ab360e0ceff8f0cd85c	coverage-hi-a88831f67037be7919bed0f1	hi	262	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-6e757fe88956257eb0dbcb31	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	262	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-9deb609564b8d879e4a03272	coverage-hi-f0842eaba20228fbf71af659	hi	262	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-90e9633b572e465735054875	hi	263	264	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-70b9a064ffed8c65f32ca68b	hi	263	264	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	hi	263	264	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-350ae5943bec474a1b190517	hi	263	265	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-303e979e9c4326c7a379da1a	hi	263	265	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-7488fd1837fcf55dd98fddd0	hi	263	265	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-b5804f71b71b680296881342	hi	263	266	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-362cb39bdc153f7fe6beb9db	hi	263	266	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-962933d6632092745b07ae3e	hi	263	266	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-1f27f23cbb1f8936d3c4c7ca	hi	263	267	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-d3a2e9de70e2efddf8e1984b	hi	263	267	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-b4b825c83b2b0559d633c4af	hi	263	267	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-397779fb89b526912bed4367	hi	263	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-f84fd3ce6883803086135fac	hi	263	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	263	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-3ec2715766d3123262a5a658	hi	263	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-6cc60db6ad40e282eac48165	hi	263	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-240d064c0e09a1cfff14ab86	hi	263	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-6ecbac65eaa62f32126d9a87	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	263	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-92656c118138df3bfcd00c2f	coverage-hi-a88831f67037be7919bed0f1	hi	263	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-d1008ee1122b0797dfa109d4	coverage-hi-f0842eaba20228fbf71af659	hi	263	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	coverage-hi-7488fd1837fcf55dd98fddd0	hi	264	265	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-70b9a064ffed8c65f32ca68b	coverage-hi-303e979e9c4326c7a379da1a	hi	264	265	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-90e9633b572e465735054875	coverage-hi-350ae5943bec474a1b190517	hi	264	265	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	coverage-hi-962933d6632092745b07ae3e	hi	264	266	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-70b9a064ffed8c65f32ca68b	coverage-hi-362cb39bdc153f7fe6beb9db	hi	264	266	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-90e9633b572e465735054875	coverage-hi-b5804f71b71b680296881342	hi	264	266	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	coverage-hi-b4b825c83b2b0559d633c4af	hi	264	267	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-70b9a064ffed8c65f32ca68b	coverage-hi-d3a2e9de70e2efddf8e1984b	hi	264	267	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-90e9633b572e465735054875	coverage-hi-1f27f23cbb1f8936d3c4c7ca	hi	264	267	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	264	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-70b9a064ffed8c65f32ca68b	coverage-hi-f84fd3ce6883803086135fac	hi	264	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-90e9633b572e465735054875	coverage-hi-397779fb89b526912bed4367	hi	264	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	coverage-hi-240d064c0e09a1cfff14ab86	hi	264	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-70b9a064ffed8c65f32ca68b	coverage-hi-6cc60db6ad40e282eac48165	hi	264	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-90e9633b572e465735054875	coverage-hi-3ec2715766d3123262a5a658	hi	264	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-0f18ea9e3fc6e5e7b22b7bcb	coverage-hi-f0842eaba20228fbf71af659	hi	264	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-70b9a064ffed8c65f32ca68b	coverage-hi-a88831f67037be7919bed0f1	hi	264	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-90e9633b572e465735054875	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	264	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-303e979e9c4326c7a379da1a	coverage-hi-362cb39bdc153f7fe6beb9db	hi	265	266	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-350ae5943bec474a1b190517	coverage-hi-b5804f71b71b680296881342	hi	265	266	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-7488fd1837fcf55dd98fddd0	coverage-hi-962933d6632092745b07ae3e	hi	265	266	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-303e979e9c4326c7a379da1a	coverage-hi-d3a2e9de70e2efddf8e1984b	hi	265	267	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-350ae5943bec474a1b190517	coverage-hi-1f27f23cbb1f8936d3c4c7ca	hi	265	267	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-7488fd1837fcf55dd98fddd0	coverage-hi-b4b825c83b2b0559d633c4af	hi	265	267	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-303e979e9c4326c7a379da1a	coverage-hi-f84fd3ce6883803086135fac	hi	265	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-350ae5943bec474a1b190517	coverage-hi-397779fb89b526912bed4367	hi	265	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-7488fd1837fcf55dd98fddd0	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	265	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-303e979e9c4326c7a379da1a	coverage-hi-6cc60db6ad40e282eac48165	hi	265	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-350ae5943bec474a1b190517	coverage-hi-3ec2715766d3123262a5a658	hi	265	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-7488fd1837fcf55dd98fddd0	coverage-hi-240d064c0e09a1cfff14ab86	hi	265	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-303e979e9c4326c7a379da1a	coverage-hi-a88831f67037be7919bed0f1	hi	265	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-350ae5943bec474a1b190517	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	265	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-7488fd1837fcf55dd98fddd0	coverage-hi-f0842eaba20228fbf71af659	hi	265	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-362cb39bdc153f7fe6beb9db	coverage-hi-d3a2e9de70e2efddf8e1984b	hi	266	267	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-962933d6632092745b07ae3e	coverage-hi-b4b825c83b2b0559d633c4af	hi	266	267	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-b5804f71b71b680296881342	coverage-hi-1f27f23cbb1f8936d3c4c7ca	hi	266	267	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-362cb39bdc153f7fe6beb9db	coverage-hi-f84fd3ce6883803086135fac	hi	266	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-962933d6632092745b07ae3e	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	266	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-b5804f71b71b680296881342	coverage-hi-397779fb89b526912bed4367	hi	266	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-362cb39bdc153f7fe6beb9db	coverage-hi-6cc60db6ad40e282eac48165	hi	266	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-962933d6632092745b07ae3e	coverage-hi-240d064c0e09a1cfff14ab86	hi	266	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-b5804f71b71b680296881342	coverage-hi-3ec2715766d3123262a5a658	hi	266	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-362cb39bdc153f7fe6beb9db	coverage-hi-a88831f67037be7919bed0f1	hi	266	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-962933d6632092745b07ae3e	coverage-hi-f0842eaba20228fbf71af659	hi	266	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-b5804f71b71b680296881342	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	266	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-1f27f23cbb1f8936d3c4c7ca	coverage-hi-397779fb89b526912bed4367	hi	267	268	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-b4b825c83b2b0559d633c4af	coverage-hi-c951e3d47f3cb7eb3ae27388	hi	267	268	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-d3a2e9de70e2efddf8e1984b	coverage-hi-f84fd3ce6883803086135fac	hi	267	268	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1f27f23cbb1f8936d3c4c7ca	coverage-hi-3ec2715766d3123262a5a658	hi	267	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-b4b825c83b2b0559d633c4af	coverage-hi-240d064c0e09a1cfff14ab86	hi	267	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-d3a2e9de70e2efddf8e1984b	coverage-hi-6cc60db6ad40e282eac48165	hi	267	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-1f27f23cbb1f8936d3c4c7ca	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	267	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-b4b825c83b2b0559d633c4af	coverage-hi-f0842eaba20228fbf71af659	hi	267	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-d3a2e9de70e2efddf8e1984b	coverage-hi-a88831f67037be7919bed0f1	hi	267	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-397779fb89b526912bed4367	coverage-hi-3ec2715766d3123262a5a658	hi	268	269	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-c951e3d47f3cb7eb3ae27388	coverage-hi-240d064c0e09a1cfff14ab86	hi	268	269	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-f84fd3ce6883803086135fac	coverage-hi-6cc60db6ad40e282eac48165	hi	268	269	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-397779fb89b526912bed4367	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	268	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-c951e3d47f3cb7eb3ae27388	coverage-hi-f0842eaba20228fbf71af659	hi	268	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-f84fd3ce6883803086135fac	coverage-hi-a88831f67037be7919bed0f1	hi	268	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-240d064c0e09a1cfff14ab86	coverage-hi-f0842eaba20228fbf71af659	hi	269	270	sentence_creation	पर्यायवाची: सामान्य शब्द	0.857143	false	standard	pending
+coverage-hi-3ec2715766d3123262a5a658	coverage-hi-ff9f26efbfba6e41e2f6e6c7	hi	269	270	transformation	पर्यायवाची: सामान्य शब्द	0.904762	false	standard	pending
+coverage-hi-6cc60db6ad40e282eac48165	coverage-hi-a88831f67037be7919bed0f1	hi	269	270	mcq	पर्यायवाची: सामान्य शब्द	0.875000	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-fc0a95e2d51c5b11c0b87646	hi	271	272	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-90abf198b5497562563b9f01	hi	271	272	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-79e0d55e4c18076c66c42258	hi	271	272	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-fa0342666f60f0d2fb599661	hi	271	273	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-941831288417d8c0bf89ff0e	hi	271	273	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-9ab3646797493c914dd2060d	hi	271	273	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-7772dbbc48a5e70356d59965	hi	271	274	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-02c0e9ae9cd68fef2fb93f64	hi	271	274	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-9d4703b7cfbb145e569515f2	hi	271	274	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-04302a8bebc8498a68d0db3e	hi	271	275	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-8f4cd68296c601337ef80d11	hi	271	275	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-1a4e0cccfa5beb5790eedc54	hi	271	275	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-3751916416c8fb2d1c0aae81	hi	271	276	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-3cda2adf94cd84854ca101d5	hi	271	276	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-2e145526b85989f47dd21054	hi	271	276	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-cda8200f1aa87ae726fbf752	hi	271	277	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-1e994a25eeeecb59eeea2ee1	hi	271	277	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-048fccb7736b21f04d933ff6	hi	271	277	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-74493f5f9073faa70a773d95	hi	271	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-5fffd876b6a516bee01403dc	hi	271	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	271	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	271	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-ad3c93dcbbc64db957668a19	hi	271	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-baee38259c986bf256fc77c1	hi	271	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0efcc983acdca736c08774dd	coverage-hi-e58f3458c125ed0f38247131	hi	271	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-35f5a6dae077daddd8f213a2	coverage-hi-1f86355fa968a71a64ce69ea	hi	271	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-7542d7978774008bc1659add	hi	271	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-bb83d3527ad9b009df12eb1b	coverage-hi-cf0ae25176d167f7255479d8	hi	271	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-9ab3646797493c914dd2060d	hi	272	273	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-941831288417d8c0bf89ff0e	hi	272	273	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-fa0342666f60f0d2fb599661	hi	272	273	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-9d4703b7cfbb145e569515f2	hi	272	274	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-02c0e9ae9cd68fef2fb93f64	hi	272	274	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-7772dbbc48a5e70356d59965	hi	272	274	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-1a4e0cccfa5beb5790eedc54	hi	272	275	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-8f4cd68296c601337ef80d11	hi	272	275	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-04302a8bebc8498a68d0db3e	hi	272	275	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-2e145526b85989f47dd21054	hi	272	276	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-3cda2adf94cd84854ca101d5	hi	272	276	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-3751916416c8fb2d1c0aae81	hi	272	276	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-048fccb7736b21f04d933ff6	hi	272	277	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-1e994a25eeeecb59eeea2ee1	hi	272	277	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-cda8200f1aa87ae726fbf752	hi	272	277	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	272	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-5fffd876b6a516bee01403dc	hi	272	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-74493f5f9073faa70a773d95	hi	272	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-baee38259c986bf256fc77c1	hi	272	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-ad3c93dcbbc64db957668a19	hi	272	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	272	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-7542d7978774008bc1659add	hi	272	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-90abf198b5497562563b9f01	coverage-hi-1f86355fa968a71a64ce69ea	hi	272	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-fc0a95e2d51c5b11c0b87646	coverage-hi-e58f3458c125ed0f38247131	hi	272	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-79e0d55e4c18076c66c42258	coverage-hi-cf0ae25176d167f7255479d8	hi	272	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-02c0e9ae9cd68fef2fb93f64	hi	273	274	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-9d4703b7cfbb145e569515f2	hi	273	274	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-7772dbbc48a5e70356d59965	hi	273	274	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-8f4cd68296c601337ef80d11	hi	273	275	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-1a4e0cccfa5beb5790eedc54	hi	273	275	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-04302a8bebc8498a68d0db3e	hi	273	275	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-3cda2adf94cd84854ca101d5	hi	273	276	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-2e145526b85989f47dd21054	hi	273	276	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-3751916416c8fb2d1c0aae81	hi	273	276	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-1e994a25eeeecb59eeea2ee1	hi	273	277	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-048fccb7736b21f04d933ff6	hi	273	277	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-cda8200f1aa87ae726fbf752	hi	273	277	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-5fffd876b6a516bee01403dc	hi	273	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	273	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-74493f5f9073faa70a773d95	hi	273	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-ad3c93dcbbc64db957668a19	hi	273	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-baee38259c986bf256fc77c1	hi	273	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	273	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-941831288417d8c0bf89ff0e	coverage-hi-1f86355fa968a71a64ce69ea	hi	273	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-7542d7978774008bc1659add	hi	273	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-fa0342666f60f0d2fb599661	coverage-hi-e58f3458c125ed0f38247131	hi	273	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9ab3646797493c914dd2060d	coverage-hi-cf0ae25176d167f7255479d8	hi	273	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-02c0e9ae9cd68fef2fb93f64	coverage-hi-8f4cd68296c601337ef80d11	hi	274	275	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-7772dbbc48a5e70356d59965	coverage-hi-04302a8bebc8498a68d0db3e	hi	274	275	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-1a4e0cccfa5beb5790eedc54	hi	274	275	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-02c0e9ae9cd68fef2fb93f64	coverage-hi-3cda2adf94cd84854ca101d5	hi	274	276	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-7772dbbc48a5e70356d59965	coverage-hi-3751916416c8fb2d1c0aae81	hi	274	276	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-2e145526b85989f47dd21054	hi	274	276	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-02c0e9ae9cd68fef2fb93f64	coverage-hi-1e994a25eeeecb59eeea2ee1	hi	274	277	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-7772dbbc48a5e70356d59965	coverage-hi-cda8200f1aa87ae726fbf752	hi	274	277	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-048fccb7736b21f04d933ff6	hi	274	277	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-02c0e9ae9cd68fef2fb93f64	coverage-hi-5fffd876b6a516bee01403dc	hi	274	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-7772dbbc48a5e70356d59965	coverage-hi-74493f5f9073faa70a773d95	hi	274	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	274	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-02c0e9ae9cd68fef2fb93f64	coverage-hi-ad3c93dcbbc64db957668a19	hi	274	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-7772dbbc48a5e70356d59965	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	274	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-baee38259c986bf256fc77c1	hi	274	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-02c0e9ae9cd68fef2fb93f64	coverage-hi-1f86355fa968a71a64ce69ea	hi	274	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-7772dbbc48a5e70356d59965	coverage-hi-e58f3458c125ed0f38247131	hi	274	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-7542d7978774008bc1659add	hi	274	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-9d4703b7cfbb145e569515f2	coverage-hi-cf0ae25176d167f7255479d8	hi	274	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-04302a8bebc8498a68d0db3e	coverage-hi-3751916416c8fb2d1c0aae81	hi	275	276	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-1a4e0cccfa5beb5790eedc54	coverage-hi-2e145526b85989f47dd21054	hi	275	276	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-8f4cd68296c601337ef80d11	coverage-hi-3cda2adf94cd84854ca101d5	hi	275	276	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-04302a8bebc8498a68d0db3e	coverage-hi-cda8200f1aa87ae726fbf752	hi	275	277	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-1a4e0cccfa5beb5790eedc54	coverage-hi-048fccb7736b21f04d933ff6	hi	275	277	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-8f4cd68296c601337ef80d11	coverage-hi-1e994a25eeeecb59eeea2ee1	hi	275	277	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-04302a8bebc8498a68d0db3e	coverage-hi-74493f5f9073faa70a773d95	hi	275	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-1a4e0cccfa5beb5790eedc54	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	275	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-8f4cd68296c601337ef80d11	coverage-hi-5fffd876b6a516bee01403dc	hi	275	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-04302a8bebc8498a68d0db3e	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	275	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-1a4e0cccfa5beb5790eedc54	coverage-hi-baee38259c986bf256fc77c1	hi	275	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-8f4cd68296c601337ef80d11	coverage-hi-ad3c93dcbbc64db957668a19	hi	275	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-04302a8bebc8498a68d0db3e	coverage-hi-e58f3458c125ed0f38247131	hi	275	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-1a4e0cccfa5beb5790eedc54	coverage-hi-7542d7978774008bc1659add	hi	275	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-8f4cd68296c601337ef80d11	coverage-hi-1f86355fa968a71a64ce69ea	hi	275	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-1a4e0cccfa5beb5790eedc54	coverage-hi-cf0ae25176d167f7255479d8	hi	275	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-2e145526b85989f47dd21054	coverage-hi-048fccb7736b21f04d933ff6	hi	276	277	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-3751916416c8fb2d1c0aae81	coverage-hi-cda8200f1aa87ae726fbf752	hi	276	277	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-3cda2adf94cd84854ca101d5	coverage-hi-1e994a25eeeecb59eeea2ee1	hi	276	277	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-2e145526b85989f47dd21054	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	276	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-3751916416c8fb2d1c0aae81	coverage-hi-74493f5f9073faa70a773d95	hi	276	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-3cda2adf94cd84854ca101d5	coverage-hi-5fffd876b6a516bee01403dc	hi	276	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-2e145526b85989f47dd21054	coverage-hi-baee38259c986bf256fc77c1	hi	276	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-3751916416c8fb2d1c0aae81	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	276	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-3cda2adf94cd84854ca101d5	coverage-hi-ad3c93dcbbc64db957668a19	hi	276	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-2e145526b85989f47dd21054	coverage-hi-7542d7978774008bc1659add	hi	276	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-3751916416c8fb2d1c0aae81	coverage-hi-e58f3458c125ed0f38247131	hi	276	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-3cda2adf94cd84854ca101d5	coverage-hi-1f86355fa968a71a64ce69ea	hi	276	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-2e145526b85989f47dd21054	coverage-hi-cf0ae25176d167f7255479d8	hi	276	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-048fccb7736b21f04d933ff6	coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	hi	277	278	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-1e994a25eeeecb59eeea2ee1	coverage-hi-5fffd876b6a516bee01403dc	hi	277	278	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-cda8200f1aa87ae726fbf752	coverage-hi-74493f5f9073faa70a773d95	hi	277	278	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-048fccb7736b21f04d933ff6	coverage-hi-baee38259c986bf256fc77c1	hi	277	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-1e994a25eeeecb59eeea2ee1	coverage-hi-ad3c93dcbbc64db957668a19	hi	277	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-cda8200f1aa87ae726fbf752	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	277	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-048fccb7736b21f04d933ff6	coverage-hi-7542d7978774008bc1659add	hi	277	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-1e994a25eeeecb59eeea2ee1	coverage-hi-1f86355fa968a71a64ce69ea	hi	277	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-cda8200f1aa87ae726fbf752	coverage-hi-e58f3458c125ed0f38247131	hi	277	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-048fccb7736b21f04d933ff6	coverage-hi-cf0ae25176d167f7255479d8	hi	277	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	coverage-hi-baee38259c986bf256fc77c1	hi	278	279	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-5fffd876b6a516bee01403dc	coverage-hi-ad3c93dcbbc64db957668a19	hi	278	279	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-74493f5f9073faa70a773d95	coverage-hi-d3c671f0ba29cd60f41b84ed	hi	278	279	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	coverage-hi-7542d7978774008bc1659add	hi	278	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-5fffd876b6a516bee01403dc	coverage-hi-1f86355fa968a71a64ce69ea	hi	278	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-74493f5f9073faa70a773d95	coverage-hi-e58f3458c125ed0f38247131	hi	278	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-0e2f0cbd828a3ed7cfcdf0cb	coverage-hi-cf0ae25176d167f7255479d8	hi	278	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-ad3c93dcbbc64db957668a19	coverage-hi-1f86355fa968a71a64ce69ea	hi	279	280	mcq	पर्यायवाची: शैली और प्रसंग	0.866667	false	standard	pending
+coverage-hi-baee38259c986bf256fc77c1	coverage-hi-7542d7978774008bc1659add	hi	279	280	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-d3c671f0ba29cd60f41b84ed	coverage-hi-e58f3458c125ed0f38247131	hi	279	280	reading	पर्यायवाची: शैली और प्रसंग	0.870968	false	standard	pending
+coverage-hi-baee38259c986bf256fc77c1	coverage-hi-cf0ae25176d167f7255479d8	hi	279	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-7542d7978774008bc1659add	coverage-hi-cf0ae25176d167f7255479d8	hi	280	300	transformation	पर्यायवाची: शैली और प्रसंग	0.851852	false	standard	pending
+coverage-hi-7b1ec4bb256b5e7ec149b860	coverage-hi-584d607eac6b5cb24f1a0d45	hi	287	288	transformation	पर्यायवाची: सूक्ष्म अर्थ	0.904762	false	standard	pending
+coverage-hi-7b1ec4bb256b5e7ec149b860	coverage-hi-a5016b70b8ad24b420b20ad1	hi	287	289	transformation	पर्यायवाची: सूक्ष्म अर्थ	0.904762	false	standard	pending
+coverage-hi-7b1ec4bb256b5e7ec149b860	coverage-hi-94dc1abd5384d6a197147829	hi	287	290	transformation	पर्यायवाची: सूक्ष्म अर्थ	0.904762	false	standard	pending
+coverage-hi-584d607eac6b5cb24f1a0d45	coverage-hi-a5016b70b8ad24b420b20ad1	hi	288	289	transformation	पर्यायवाची: सूक्ष्म अर्थ	0.904762	false	standard	pending
+coverage-hi-584d607eac6b5cb24f1a0d45	coverage-hi-94dc1abd5384d6a197147829	hi	288	290	transformation	पर्यायवाची: सूक्ष्म अर्थ	0.904762	false	standard	pending
+coverage-hi-a5016b70b8ad24b420b20ad1	coverage-hi-94dc1abd5384d6a197147829	hi	289	290	transformation	पर्यायवाची: सूक्ष्म अर्थ	0.904762	false	standard	pending
+coverage-hi-75f358214b38b77ee1fc05a6	coverage-hi-e23e4128ab5ccbcf6d5e687d	hi	314	315	sentence_creation	रूपक अलंकार	0.878788	false	standard	pending
+coverage-hi-7277a9fc19a8201b1230d81f	coverage-hi-ef455c973ee2ad10a6afa5b5	hi	317	319	sentence_creation	रूपक अलंकार	0.866667	false	standard	pending
+coverage-hi-7277a9fc19a8201b1230d81f	coverage-hi-120cd437d2533b4bbb0981fa	hi	317	320	sentence_creation	रूपक अलंकार	0.866667	false	standard	pending
+coverage-hi-977aa9ae17c95483bec75194	coverage-hi-125ae0aa565a321016c5aa68	hi	319	320	reading	रूपक अलंकार	0.870968	false	standard	pending
+coverage-hi-ef455c973ee2ad10a6afa5b5	coverage-hi-120cd437d2533b4bbb0981fa	hi	319	320	sentence_creation	रूपक अलंकार	0.866667	false	standard	pending
+coverage-hi-b0bc7749412a71b9a53003b5	coverage-hi-8b4f0186fb237b18db8021a8	hi	346	349	matching	रस: शृंगार और हास्य	1.000000	false	standard	pending
+coverage-hi-5a386478e94ce5053e9d541c	coverage-hi-cc43dd216fa65ad8683bd0e0	hi	354	359	matching	रस: करुण, वीर और रौद्र	1.000000	false	standard	pending
+coverage-hi-92a563e23e8716b8cf30162c	coverage-hi-f390c32e73bf1cdacb9c7b17	hi	355	357	matching	रस: करुण, वीर और रौद्र	1.000000	false	standard	pending
+coverage-hi-8af57f5a97d929ac5bae4e57	coverage-hi-94f20e88de8713298643ed4d	hi	356	358	matching	रस: करुण, वीर और रौद्र	1.000000	false	standard	pending
+coverage-hi-36a8e6e312e0c4023cd915bd	coverage-hi-fbc4bb5c16e7b7cae006fb30	hi	357	358	mcq	रस: करुण, वीर और रौद्र	0.882353	false	standard	pending
+coverage-hi-36a8e6e312e0c4023cd915bd	coverage-hi-62b26c24706573d6d6eb1ced	hi	357	359	mcq	रस: करुण, वीर और रौद्र	0.882353	false	standard	pending
+coverage-hi-fbc4bb5c16e7b7cae006fb30	coverage-hi-62b26c24706573d6d6eb1ced	hi	358	359	mcq	रस: करुण, वीर और रौद्र	0.882353	false	standard	pending
+coverage-hi-70e9de545f6ad4229b4c8ef1	coverage-hi-84bc63688f40eafb4b3626a5	hi	366	369	matching	रस: भयानक, बीभत्स, अद्भुत, शांत	1.000000	false	standard	pending
+coverage-hi-7484cc4c811b9e4dfd550c7b	coverage-hi-663ad17e01f7e00cee99e724	hi	367	370	matching	रस: भयानक, बीभत्स, अद्भुत, शांत	1.000000	false	standard	pending
+coverage-hi-1866b69a8c06cd8221d7c29a	coverage-hi-cdbf3ea0949385088991f1f9	hi	369	370	mcq	रस: भयानक, बीभत्स, अद्भुत, शांत	0.882353	false	standard	pending
+coverage-hi-9649954f880a68df6fe9eb10	coverage-hi-55dd9f7e87bec0def2d12a07	hi	371	372	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-a9db01fab93a73b0e31b8e2a	coverage-hi-391f04870d7f861abbaee24d	hi	371	372	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-ec5a663202f2a595675b3372	coverage-hi-edf636e58bfd5615c03cbac7	hi	371	372	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9649954f880a68df6fe9eb10	coverage-hi-9252dd2e2a376de05be81fe8	hi	371	373	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-a9db01fab93a73b0e31b8e2a	coverage-hi-227e4dbcdd2548c41a91464a	hi	371	373	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-ec5a663202f2a595675b3372	coverage-hi-8e1a15aa1988f4a957ce7160	hi	371	373	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9649954f880a68df6fe9eb10	coverage-hi-3ab3b831ac830ef36d91b2da	hi	371	374	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-a9db01fab93a73b0e31b8e2a	coverage-hi-543a1dbb02988dc358a7cd44	hi	371	374	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-c195857d5fc8872382360482	coverage-hi-34b782ec82a3ce7b7d5c72cb	hi	371	374	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-ec5a663202f2a595675b3372	coverage-hi-af19aaeeae49d879e7a4a2c0	hi	371	374	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9649954f880a68df6fe9eb10	coverage-hi-0e48e866c72d56fa44d58667	hi	371	375	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-a9db01fab93a73b0e31b8e2a	coverage-hi-3c5246777b435d9a927e7b9a	hi	371	375	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-ec5a663202f2a595675b3372	coverage-hi-a771058d43478c4d00696a2e	hi	371	375	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9649954f880a68df6fe9eb10	coverage-hi-81c60f3dcba1c08f4e4693c0	hi	371	376	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-a9db01fab93a73b0e31b8e2a	coverage-hi-7f5a387b11c89180d3874715	hi	371	376	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-ec5a663202f2a595675b3372	coverage-hi-32bfd93bec64fde8e05da2e4	hi	371	376	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9649954f880a68df6fe9eb10	coverage-hi-64c89f8ff9b9a92c3b2da097	hi	371	377	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-a9db01fab93a73b0e31b8e2a	coverage-hi-f82f9f6d08087607e2bd359b	hi	371	377	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-c195857d5fc8872382360482	coverage-hi-6a7eb7bceb2376e643768227	hi	371	377	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-ec5a663202f2a595675b3372	coverage-hi-2edeab6da29689faa66f5ea0	hi	371	377	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-391f04870d7f861abbaee24d	coverage-hi-227e4dbcdd2548c41a91464a	hi	372	373	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-55dd9f7e87bec0def2d12a07	coverage-hi-9252dd2e2a376de05be81fe8	hi	372	373	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-edf636e58bfd5615c03cbac7	coverage-hi-8e1a15aa1988f4a957ce7160	hi	372	373	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-391f04870d7f861abbaee24d	coverage-hi-543a1dbb02988dc358a7cd44	hi	372	374	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-55dd9f7e87bec0def2d12a07	coverage-hi-3ab3b831ac830ef36d91b2da	hi	372	374	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-edf636e58bfd5615c03cbac7	coverage-hi-af19aaeeae49d879e7a4a2c0	hi	372	374	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-391f04870d7f861abbaee24d	coverage-hi-3c5246777b435d9a927e7b9a	hi	372	375	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-44e42a2276caa562aaf57ea1	coverage-hi-ad7e6249399cbf4f51d4b9fb	hi	372	375	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-55dd9f7e87bec0def2d12a07	coverage-hi-0e48e866c72d56fa44d58667	hi	372	375	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-edf636e58bfd5615c03cbac7	coverage-hi-a771058d43478c4d00696a2e	hi	372	375	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-391f04870d7f861abbaee24d	coverage-hi-7f5a387b11c89180d3874715	hi	372	376	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-55dd9f7e87bec0def2d12a07	coverage-hi-81c60f3dcba1c08f4e4693c0	hi	372	376	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-edf636e58bfd5615c03cbac7	coverage-hi-32bfd93bec64fde8e05da2e4	hi	372	376	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-391f04870d7f861abbaee24d	coverage-hi-f82f9f6d08087607e2bd359b	hi	372	377	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-55dd9f7e87bec0def2d12a07	coverage-hi-64c89f8ff9b9a92c3b2da097	hi	372	377	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-edf636e58bfd5615c03cbac7	coverage-hi-2edeab6da29689faa66f5ea0	hi	372	377	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-44e42a2276caa562aaf57ea1	coverage-hi-ec5a8e9b14543376e71c499b	hi	372	378	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-6d36c34541fdd69ce2138279	coverage-hi-bcf2c931f5717990f40b376d	hi	372	378	matching	तत्सम, तद्भव और देशज	0.857143	false	standard	pending
+coverage-hi-227e4dbcdd2548c41a91464a	coverage-hi-543a1dbb02988dc358a7cd44	hi	373	374	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-8e1a15aa1988f4a957ce7160	coverage-hi-af19aaeeae49d879e7a4a2c0	hi	373	374	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9252dd2e2a376de05be81fe8	coverage-hi-3ab3b831ac830ef36d91b2da	hi	373	374	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-227e4dbcdd2548c41a91464a	coverage-hi-3c5246777b435d9a927e7b9a	hi	373	375	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-8e1a15aa1988f4a957ce7160	coverage-hi-a771058d43478c4d00696a2e	hi	373	375	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9252dd2e2a376de05be81fe8	coverage-hi-0e48e866c72d56fa44d58667	hi	373	375	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-227e4dbcdd2548c41a91464a	coverage-hi-7f5a387b11c89180d3874715	hi	373	376	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-8e1a15aa1988f4a957ce7160	coverage-hi-32bfd93bec64fde8e05da2e4	hi	373	376	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9252dd2e2a376de05be81fe8	coverage-hi-81c60f3dcba1c08f4e4693c0	hi	373	376	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-e632e3f941684db2c8b90430	coverage-hi-ce9d5a11db2b986a2a7deb8f	hi	373	376	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-227e4dbcdd2548c41a91464a	coverage-hi-f82f9f6d08087607e2bd359b	hi	373	377	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-8e1a15aa1988f4a957ce7160	coverage-hi-2edeab6da29689faa66f5ea0	hi	373	377	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-9252dd2e2a376de05be81fe8	coverage-hi-64c89f8ff9b9a92c3b2da097	hi	373	377	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-b4bd2e319a98dcf697e12818	coverage-hi-face228e7a6ad8b7a86b3776	hi	373	379	matching	तत्सम, तद्भव और देशज	0.857143	false	standard	pending
+coverage-hi-3ab3b831ac830ef36d91b2da	coverage-hi-0e48e866c72d56fa44d58667	hi	374	375	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-543a1dbb02988dc358a7cd44	coverage-hi-3c5246777b435d9a927e7b9a	hi	374	375	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-af19aaeeae49d879e7a4a2c0	coverage-hi-a771058d43478c4d00696a2e	hi	374	375	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-3ab3b831ac830ef36d91b2da	coverage-hi-81c60f3dcba1c08f4e4693c0	hi	374	376	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-543a1dbb02988dc358a7cd44	coverage-hi-7f5a387b11c89180d3874715	hi	374	376	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-af19aaeeae49d879e7a4a2c0	coverage-hi-32bfd93bec64fde8e05da2e4	hi	374	376	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-34b782ec82a3ce7b7d5c72cb	coverage-hi-6a7eb7bceb2376e643768227	hi	374	377	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-3ab3b831ac830ef36d91b2da	coverage-hi-64c89f8ff9b9a92c3b2da097	hi	374	377	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-543a1dbb02988dc358a7cd44	coverage-hi-f82f9f6d08087607e2bd359b	hi	374	377	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-af19aaeeae49d879e7a4a2c0	coverage-hi-2edeab6da29689faa66f5ea0	hi	374	377	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-037d4ae58f250ea9c2c9bd75	coverage-hi-1ceb21ca75f163f430603fc5	hi	374	380	matching	तत्सम, तद्भव और देशज	0.857143	false	standard	pending
+coverage-hi-0e48e866c72d56fa44d58667	coverage-hi-81c60f3dcba1c08f4e4693c0	hi	375	376	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-3c5246777b435d9a927e7b9a	coverage-hi-7f5a387b11c89180d3874715	hi	375	376	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-a771058d43478c4d00696a2e	coverage-hi-32bfd93bec64fde8e05da2e4	hi	375	376	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-0e48e866c72d56fa44d58667	coverage-hi-64c89f8ff9b9a92c3b2da097	hi	375	377	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-3c5246777b435d9a927e7b9a	coverage-hi-f82f9f6d08087607e2bd359b	hi	375	377	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-a771058d43478c4d00696a2e	coverage-hi-2edeab6da29689faa66f5ea0	hi	375	377	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-ad7e6249399cbf4f51d4b9fb	coverage-hi-ec5a8e9b14543376e71c499b	hi	375	378	fill	तत्सम, तद्भव और देशज	0.851852	false	standard	pending
+coverage-hi-32bfd93bec64fde8e05da2e4	coverage-hi-2edeab6da29689faa66f5ea0	hi	376	377	sentence_creation	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-7f5a387b11c89180d3874715	coverage-hi-f82f9f6d08087607e2bd359b	hi	376	377	transformation	तत्सम, तद्भव और देशज	0.904762	false	standard	pending
+coverage-hi-81c60f3dcba1c08f4e4693c0	coverage-hi-64c89f8ff9b9a92c3b2da097	hi	376	377	reading	तत्सम, तद्भव और देशज	0.866667	false	standard	pending
+coverage-hi-c84295f8addace9c39d75e09	coverage-hi-91d4a03bca4f9ffe83970def	hi	378	379	sentence_creation	तत्सम, तद्भव और देशज	0.937500	false	standard	pending
+coverage-hi-f61a36281fdff62809a294a1	coverage-hi-5e165690ff332fe779606b8d	hi	378	379	transformation	तत्सम, तद्भव और देशज	0.888889	false	standard	pending
+coverage-hi-c84295f8addace9c39d75e09	coverage-hi-eb16e72ddf8550fe07248ee9	hi	378	380	sentence_creation	तत्सम, तद्भव और देशज	0.937500	false	standard	pending
+coverage-hi-f61a36281fdff62809a294a1	coverage-hi-dd234a8b39da4452133f7607	hi	378	380	transformation	तत्सम, तद्भव और देशज	0.888889	false	standard	pending
+coverage-hi-f61a36281fdff62809a294a1	coverage-hi-9143854966fcea01ce0f6b5c	hi	378	400	transformation	तत्सम, तद्भव और देशज	0.888889	false	standard	pending
+coverage-hi-346cbe94834c4298d3be0525	coverage-hi-b225c9a50b1b36143e3c476b	hi	379	380	mcq	तत्सम, तद्भव और देशज	0.875000	false	standard	pending
+coverage-hi-5e165690ff332fe779606b8d	coverage-hi-dd234a8b39da4452133f7607	hi	379	380	transformation	तत्सम, तद्भव और देशज	0.888889	false	standard	pending
+coverage-hi-91d4a03bca4f9ffe83970def	coverage-hi-eb16e72ddf8550fe07248ee9	hi	379	380	sentence_creation	तत्सम, तद्भव और देशज	0.937500	false	standard	pending
+coverage-hi-5e165690ff332fe779606b8d	coverage-hi-9143854966fcea01ce0f6b5c	hi	379	400	transformation	तत्सम, तद्भव और देशज	0.888889	false	standard	pending
+coverage-hi-dd234a8b39da4452133f7607	coverage-hi-9143854966fcea01ce0f6b5c	hi	380	400	transformation	तत्सम, तद्भव और देशज	0.888889	false	standard	pending
+coverage-hi-81696297e83b0943f6b4de80	coverage-hi-061a101851b6d8ac1420d853	hi	381	382	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-d6678995065aeb5b36fdb4c5	coverage-hi-5da6355186c35e3acccf20ed	hi	381	382	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-81696297e83b0943f6b4de80	coverage-hi-dba55509970a635de5850dc8	hi	381	383	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-d6678995065aeb5b36fdb4c5	coverage-hi-c222634a1bdd1f3a72c0be62	hi	381	383	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-81696297e83b0943f6b4de80	coverage-hi-18a1c3557efc2bd8dcfb3a08	hi	381	385	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-81696297e83b0943f6b4de80	coverage-hi-3e06163888ee1691fb62e2c7	hi	381	386	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-d6678995065aeb5b36fdb4c5	coverage-hi-6ea21793e6e8a0868fed35b7	hi	381	386	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-d6678995065aeb5b36fdb4c5	coverage-hi-ccd1195e16240e73c7c9c9ae	hi	381	387	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-81696297e83b0943f6b4de80	coverage-hi-edd4bad8a0821570aa10442d	hi	381	388	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-d6678995065aeb5b36fdb4c5	coverage-hi-a49ccb37299c92547bac612e	hi	381	388	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-061a101851b6d8ac1420d853	coverage-hi-dba55509970a635de5850dc8	hi	382	383	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-5da6355186c35e3acccf20ed	coverage-hi-c222634a1bdd1f3a72c0be62	hi	382	383	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-061a101851b6d8ac1420d853	coverage-hi-18a1c3557efc2bd8dcfb3a08	hi	382	385	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-061a101851b6d8ac1420d853	coverage-hi-3e06163888ee1691fb62e2c7	hi	382	386	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-5da6355186c35e3acccf20ed	coverage-hi-6ea21793e6e8a0868fed35b7	hi	382	386	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-5da6355186c35e3acccf20ed	coverage-hi-ccd1195e16240e73c7c9c9ae	hi	382	387	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-061a101851b6d8ac1420d853	coverage-hi-edd4bad8a0821570aa10442d	hi	382	388	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-5da6355186c35e3acccf20ed	coverage-hi-a49ccb37299c92547bac612e	hi	382	388	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-dba55509970a635de5850dc8	coverage-hi-18a1c3557efc2bd8dcfb3a08	hi	383	385	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-c222634a1bdd1f3a72c0be62	coverage-hi-6ea21793e6e8a0868fed35b7	hi	383	386	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-dba55509970a635de5850dc8	coverage-hi-3e06163888ee1691fb62e2c7	hi	383	386	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-c222634a1bdd1f3a72c0be62	coverage-hi-ccd1195e16240e73c7c9c9ae	hi	383	387	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-c222634a1bdd1f3a72c0be62	coverage-hi-a49ccb37299c92547bac612e	hi	383	388	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-dba55509970a635de5850dc8	coverage-hi-edd4bad8a0821570aa10442d	hi	383	388	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-e6e3bb1c9afe6426cd5482d8	coverage-hi-61d18484a1e250b52edb4ddf	hi	384	388	mcq	शब्द और वाक्य शुद्धि	0.904762	false	standard	pending
+coverage-hi-18a1c3557efc2bd8dcfb3a08	coverage-hi-3e06163888ee1691fb62e2c7	hi	385	386	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-18a1c3557efc2bd8dcfb3a08	coverage-hi-edd4bad8a0821570aa10442d	hi	385	388	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-6ea21793e6e8a0868fed35b7	coverage-hi-ccd1195e16240e73c7c9c9ae	hi	386	387	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-3e06163888ee1691fb62e2c7	coverage-hi-edd4bad8a0821570aa10442d	hi	386	388	transformation	शब्द और वाक्य शुद्धि	0.857143	false	standard	pending
+coverage-hi-6ea21793e6e8a0868fed35b7	coverage-hi-a49ccb37299c92547bac612e	hi	386	388	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-ccd1195e16240e73c7c9c9ae	coverage-hi-a49ccb37299c92547bac612e	hi	387	388	arrangement	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-d13cb43fb1a6b7ca796d2f80	coverage-hi-f923dd514851f231cfbb11ff	hi	389	390	sentence_creation	शब्द और वाक्य शुद्धि	0.852941	false	standard	pending
+coverage-hi-df9471b41735e512a8c6909a	coverage-hi-3b87b56ca45758669e4da134	hi	389	390	correction	शब्द और वाक्य शुद्धि	0.851852	false	standard	pending
+coverage-hi-0c8371a58147527836524e3d	coverage-hi-40fcfd46f86064ff07e73a8e	hi	401	402	correction	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-608b799d2e4466f74baad776	coverage-hi-17d7b8e29656f7185a903add	hi	401	402	fill	औपचारिक हिंदी और शिष्टाचार	0.952381	false	standard	pending
+coverage-hi-8c4809b930daa136fa105802	coverage-hi-b4a3bda801333b9ecd6358db	hi	401	402	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.951220	false	standard	pending
+coverage-hi-cad2addfcad22460e7de3838	coverage-hi-22d9d35f4ee5c5e207568b19	hi	401	402	arrangement	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-0c8371a58147527836524e3d	coverage-hi-06f7a132fdc6163024d4d7b9	hi	401	403	correction	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-608b799d2e4466f74baad776	coverage-hi-872cdc4119a1daea79351650	hi	401	403	fill	औपचारिक हिंदी और शिष्टाचार	0.952381	false	standard	pending
+coverage-hi-8c4809b930daa136fa105802	coverage-hi-5d040a00c74abf366745f15e	hi	401	403	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.951220	false	standard	pending
+coverage-hi-cad2addfcad22460e7de3838	coverage-hi-36657b92b7eba381d2b204a5	hi	401	403	arrangement	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-0c8371a58147527836524e3d	coverage-hi-9e0c9dc22161c4ef52b92b96	hi	401	404	correction	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-608b799d2e4466f74baad776	coverage-hi-7eb0140c8951a877add21fca	hi	401	404	fill	औपचारिक हिंदी और शिष्टाचार	0.952381	false	standard	pending
+coverage-hi-8c4809b930daa136fa105802	coverage-hi-498b5a60bfa39297d5a56bac	hi	401	404	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.951220	false	standard	pending
+coverage-hi-cad2addfcad22460e7de3838	coverage-hi-61a7c646416ed25aeb7885b9	hi	401	404	arrangement	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-608b799d2e4466f74baad776	coverage-hi-d404d090038d5406180167d9	hi	401	405	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-8c4809b930daa136fa105802	coverage-hi-29e81dc1818bd1bf5df9bf8e	hi	401	405	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.866667	false	standard	pending
+coverage-hi-608b799d2e4466f74baad776	coverage-hi-d970a9f96f96d5d9c839cf47	hi	401	406	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-17d7b8e29656f7185a903add	coverage-hi-872cdc4119a1daea79351650	hi	402	403	fill	औपचारिक हिंदी और शिष्टाचार	0.952381	false	standard	pending
+coverage-hi-22d9d35f4ee5c5e207568b19	coverage-hi-36657b92b7eba381d2b204a5	hi	402	403	arrangement	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-40fcfd46f86064ff07e73a8e	coverage-hi-06f7a132fdc6163024d4d7b9	hi	402	403	correction	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-b4a3bda801333b9ecd6358db	coverage-hi-5d040a00c74abf366745f15e	hi	402	403	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.951220	false	standard	pending
+coverage-hi-17d7b8e29656f7185a903add	coverage-hi-7eb0140c8951a877add21fca	hi	402	404	fill	औपचारिक हिंदी और शिष्टाचार	0.952381	false	standard	pending
+coverage-hi-22d9d35f4ee5c5e207568b19	coverage-hi-61a7c646416ed25aeb7885b9	hi	402	404	arrangement	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-40fcfd46f86064ff07e73a8e	coverage-hi-9e0c9dc22161c4ef52b92b96	hi	402	404	correction	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-b4a3bda801333b9ecd6358db	coverage-hi-498b5a60bfa39297d5a56bac	hi	402	404	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.951220	false	standard	pending
+coverage-hi-17d7b8e29656f7185a903add	coverage-hi-d404d090038d5406180167d9	hi	402	405	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-b4a3bda801333b9ecd6358db	coverage-hi-29e81dc1818bd1bf5df9bf8e	hi	402	405	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.866667	false	standard	pending
+coverage-hi-17d7b8e29656f7185a903add	coverage-hi-d970a9f96f96d5d9c839cf47	hi	402	406	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-06f7a132fdc6163024d4d7b9	coverage-hi-9e0c9dc22161c4ef52b92b96	hi	403	404	correction	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-36657b92b7eba381d2b204a5	coverage-hi-61a7c646416ed25aeb7885b9	hi	403	404	arrangement	औपचारिक हिंदी और शिष्टाचार	0.933333	false	standard	pending
+coverage-hi-5d040a00c74abf366745f15e	coverage-hi-498b5a60bfa39297d5a56bac	hi	403	404	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.951220	false	standard	pending
+coverage-hi-872cdc4119a1daea79351650	coverage-hi-7eb0140c8951a877add21fca	hi	403	404	fill	औपचारिक हिंदी और शिष्टाचार	0.952381	false	standard	pending
+coverage-hi-5d040a00c74abf366745f15e	coverage-hi-29e81dc1818bd1bf5df9bf8e	hi	403	405	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.866667	false	standard	pending
+coverage-hi-872cdc4119a1daea79351650	coverage-hi-d404d090038d5406180167d9	hi	403	405	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-872cdc4119a1daea79351650	coverage-hi-d970a9f96f96d5d9c839cf47	hi	403	406	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-498b5a60bfa39297d5a56bac	coverage-hi-29e81dc1818bd1bf5df9bf8e	hi	404	405	sentence_creation	औपचारिक हिंदी और शिष्टाचार	0.866667	false	standard	pending
+coverage-hi-7eb0140c8951a877add21fca	coverage-hi-d404d090038d5406180167d9	hi	404	405	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-7eb0140c8951a877add21fca	coverage-hi-d970a9f96f96d5d9c839cf47	hi	404	406	fill	औपचारिक हिंदी और शिष्टाचार	0.851064	false	standard	pending
+coverage-hi-6d26de23bbbe885ab3b8fda1	coverage-hi-913b0075461333b122048776	hi	421	422	transformation	अपठित गद्यांश: निष्कर्ष	0.862069	false	standard	pending
+coverage-hi-6ff5a6c879a41b3de78346e3	coverage-hi-c1732e81992a96a60817776e	hi	421	422	correction	अपठित गद्यांश: निष्कर्ष	0.935484	false	standard	pending
+coverage-hi-d9622f47ab55db8373d11338	coverage-hi-4c260394909ff84abd0915d6	hi	421	422	sentence_creation	अपठित गद्यांश: निष्कर्ष	0.942857	false	standard	pending
+coverage-hi-6ff5a6c879a41b3de78346e3	coverage-hi-f52d12223dc87a92a776bea6	hi	421	423	correction	अपठित गद्यांश: निष्कर्ष	0.935484	false	standard	pending
+coverage-hi-d9622f47ab55db8373d11338	coverage-hi-03a62f34b15a553989bf73ae	hi	421	423	sentence_creation	अपठित गद्यांश: निष्कर्ष	0.942857	false	standard	pending
+coverage-hi-6ff5a6c879a41b3de78346e3	coverage-hi-009fcc1d6b79a76d5abb2bb8	hi	421	424	correction	अपठित गद्यांश: निष्कर्ष	0.935484	false	standard	pending
+coverage-hi-d9622f47ab55db8373d11338	coverage-hi-cee930f44f7636bd327076ea	hi	421	424	sentence_creation	अपठित गद्यांश: निष्कर्ष	0.942857	false	standard	pending
+coverage-hi-4c260394909ff84abd0915d6	coverage-hi-03a62f34b15a553989bf73ae	hi	422	423	sentence_creation	अपठित गद्यांश: निष्कर्ष	0.942857	false	standard	pending
+coverage-hi-c1732e81992a96a60817776e	coverage-hi-f52d12223dc87a92a776bea6	hi	422	423	correction	अपठित गद्यांश: निष्कर्ष	0.935484	false	standard	pending
+coverage-hi-4c260394909ff84abd0915d6	coverage-hi-cee930f44f7636bd327076ea	hi	422	424	sentence_creation	अपठित गद्यांश: निष्कर्ष	0.942857	false	standard	pending
+coverage-hi-c1732e81992a96a60817776e	coverage-hi-009fcc1d6b79a76d5abb2bb8	hi	422	424	correction	अपठित गद्यांश: निष्कर्ष	0.935484	false	standard	pending
+coverage-hi-03a62f34b15a553989bf73ae	coverage-hi-cee930f44f7636bd327076ea	hi	423	424	sentence_creation	अपठित गद्यांश: निष्कर्ष	0.942857	false	standard	pending
+coverage-hi-f52d12223dc87a92a776bea6	coverage-hi-009fcc1d6b79a76d5abb2bb8	hi	423	424	correction	अपठित गद्यांश: निष्कर्ष	0.935484	false	standard	pending
+coverage-hi-0991c8c66daeb326c01afdb4	coverage-hi-47b8450402863d7db6ec5b61	hi	431	434	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.869565	false	standard	pending
+coverage-hi-47b8450402863d7db6ec5b61	coverage-hi-261be68eeaabf120e731f1fd	hi	434	435	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.869565	false	standard	pending
+coverage-hi-47b8450402863d7db6ec5b61	coverage-hi-5ac3dd5fba91a5f7a193c20d	hi	434	436	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.869565	false	standard	pending
+coverage-hi-47b8450402863d7db6ec5b61	coverage-hi-e3e594e9288d383e533a45f9	hi	434	437	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.869565	false	standard	pending
+coverage-hi-47b8450402863d7db6ec5b61	coverage-hi-7b71fff4c5954201b621cf5f	hi	434	438	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.869565	false	standard	pending
+coverage-hi-47b8450402863d7db6ec5b61	coverage-hi-279bb0238d0aa84b449b7d3a	hi	434	440	find_mistake	शब्दार्थ: प्रसंग और अनेकार्थी शब्द	0.869565	false	standard	pending
+coverage-hi-b6e6e0f24a4966c27d3ce7e9	coverage-hi-1ee2a9cc78933e72a7c8871e	hi	441	448	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.851852	false	standard	pending
+coverage-hi-b6e6e0f24a4966c27d3ce7e9	coverage-hi-a114ddf7e4b9cbb232d6d2f7	hi	441	449	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.851852	false	standard	pending
+coverage-hi-b6e6e0f24a4966c27d3ce7e9	coverage-hi-cb9daaaf08f8a4ed883f36d8	hi	441	450	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.851852	false	standard	pending
+coverage-hi-390bec78312d8b5663d00cd8	coverage-hi-3560b73312affdc205033bab	hi	442	443	reading	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.866667	false	standard	pending
+coverage-hi-390bec78312d8b5663d00cd8	coverage-hi-c406c1716fa9abe687c96bd1	hi	442	445	reading	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.866667	false	standard	pending
+coverage-hi-390bec78312d8b5663d00cd8	coverage-hi-3b3a0fe2155b229973eb6b4c	hi	442	446	reading	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.866667	false	standard	pending
+coverage-hi-3560b73312affdc205033bab	coverage-hi-c406c1716fa9abe687c96bd1	hi	443	445	reading	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.866667	false	standard	pending
+coverage-hi-3560b73312affdc205033bab	coverage-hi-3b3a0fe2155b229973eb6b4c	hi	443	446	reading	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.866667	false	standard	pending
+coverage-hi-c406c1716fa9abe687c96bd1	coverage-hi-3b3a0fe2155b229973eb6b4c	hi	445	446	reading	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.866667	false	standard	pending
+coverage-hi-5ce1a9b3a7d7bd6fcf85fc4a	coverage-hi-28acc093c1b63e3c76d6de0f	hi	446	447	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.857143	false	standard	pending
+coverage-hi-1ee2a9cc78933e72a7c8871e	coverage-hi-a114ddf7e4b9cbb232d6d2f7	hi	448	449	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.851852	false	standard	pending
+coverage-hi-1ee2a9cc78933e72a7c8871e	coverage-hi-cb9daaaf08f8a4ed883f36d8	hi	448	450	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.851852	false	standard	pending
+coverage-hi-a114ddf7e4b9cbb232d6d2f7	coverage-hi-cb9daaaf08f8a4ed883f36d8	hi	449	450	arrangement	प्रतियोगी व्याकरण: अशुद्धि पहचान	0.851852	false	standard	pending
+coverage-hi-5a5aa27f38443768b97491e9	coverage-hi-ff53ac251a6f9e5ef8cddf4b	hi	473	474	sentence_creation	अनुच्छेद क्रम और सार	0.944444	false	standard	pending
+coverage-hi-ead936d64d28ac0b5a289ab7	coverage-hi-a4569a5adfb575cf02e68baf	hi	473	474	correction	अनुच्छेद क्रम और सार	0.939394	false	standard	pending
+coverage-hi-5a5aa27f38443768b97491e9	coverage-hi-ad77ac438df1a0ab38a7598c	hi	473	476	sentence_creation	अनुच्छेद क्रम और सार	0.850000	false	standard	pending
+coverage-hi-5a5aa27f38443768b97491e9	coverage-hi-a6b4e8a696c4da44962da0c2	hi	473	477	sentence_creation	अनुच्छेद क्रम और सार	0.871795	false	standard	pending
+coverage-hi-ff53ac251a6f9e5ef8cddf4b	coverage-hi-ad77ac438df1a0ab38a7598c	hi	474	476	sentence_creation	अनुच्छेद क्रम और सार	0.850000	false	standard	pending
+coverage-hi-ff53ac251a6f9e5ef8cddf4b	coverage-hi-a6b4e8a696c4da44962da0c2	hi	474	477	sentence_creation	अनुच्छेद क्रम और सार	0.871795	false	standard	pending
+coverage-hi-38201c19af76e6f54f12d6fd	coverage-hi-1422d72ab9328c45a74d57b6	hi	491	492	correction	समेकित भाषा दक्षता	0.937500	false	standard	pending
+coverage-hi-f7e789790f1f156af8258c05	coverage-hi-df3d46c450c2ae5f6fb39757	hi	491	492	sentence_creation	समेकित भाषा दक्षता	0.947368	false	standard	pending
+coverage-hi-38201c19af76e6f54f12d6fd	coverage-hi-2aa0db6739f8bd3928cdf1f4	hi	491	493	correction	समेकित भाषा दक्षता	0.967742	false	standard	pending
+coverage-hi-f7e789790f1f156af8258c05	coverage-hi-e75fe8027c35dcd8ad12f44c	hi	491	493	sentence_creation	समेकित भाषा दक्षता	0.947368	false	standard	pending
+coverage-hi-38201c19af76e6f54f12d6fd	coverage-hi-978bd53f1deaa141d2dc49af	hi	491	494	correction	समेकित भाषा दक्षता	0.937500	false	standard	pending
+coverage-hi-f7e789790f1f156af8258c05	coverage-hi-9a9ec56615814b0bdfd73235	hi	491	494	sentence_creation	समेकित भाषा दक्षता	0.947368	false	standard	pending
+coverage-hi-f7e789790f1f156af8258c05	coverage-hi-b02bfa022e7c4261abf9f4fe	hi	491	495	sentence_creation	समेकित भाषा दक्षता	0.857143	false	standard	pending
+coverage-hi-1422d72ab9328c45a74d57b6	coverage-hi-2aa0db6739f8bd3928cdf1f4	hi	492	493	correction	समेकित भाषा दक्षता	0.967742	false	standard	pending
+coverage-hi-df3d46c450c2ae5f6fb39757	coverage-hi-e75fe8027c35dcd8ad12f44c	hi	492	493	sentence_creation	समेकित भाषा दक्षता	0.947368	false	standard	pending
+coverage-hi-1422d72ab9328c45a74d57b6	coverage-hi-978bd53f1deaa141d2dc49af	hi	492	494	correction	समेकित भाषा दक्षता	0.937500	false	standard	pending
+coverage-hi-df3d46c450c2ae5f6fb39757	coverage-hi-9a9ec56615814b0bdfd73235	hi	492	494	sentence_creation	समेकित भाषा दक्षता	0.947368	false	standard	pending
+coverage-hi-df3d46c450c2ae5f6fb39757	coverage-hi-b02bfa022e7c4261abf9f4fe	hi	492	495	sentence_creation	समेकित भाषा दक्षता	0.857143	false	standard	pending
+coverage-hi-2aa0db6739f8bd3928cdf1f4	coverage-hi-978bd53f1deaa141d2dc49af	hi	493	494	correction	समेकित भाषा दक्षता	0.967742	false	standard	pending
+coverage-hi-e75fe8027c35dcd8ad12f44c	coverage-hi-9a9ec56615814b0bdfd73235	hi	493	494	sentence_creation	समेकित भाषा दक्षता	0.947368	false	standard	pending
+coverage-hi-2aa0db6739f8bd3928cdf1f4	coverage-hi-d6d9ae1e001563e6c6cea3af	hi	493	495	correction	समेकित भाषा दक्षता	0.857143	false	standard	pending
+coverage-hi-e75fe8027c35dcd8ad12f44c	coverage-hi-b02bfa022e7c4261abf9f4fe	hi	493	495	sentence_creation	समेकित भाषा दक्षता	0.857143	false	standard	pending
+coverage-hi-2aa0db6739f8bd3928cdf1f4	coverage-hi-d5d51e92fc20c88108c20027	hi	493	496	correction	समेकित भाषा दक्षता	0.857143	false	standard	pending
+coverage-hi-9a9ec56615814b0bdfd73235	coverage-hi-b02bfa022e7c4261abf9f4fe	hi	494	495	sentence_creation	समेकित भाषा दक्षता	0.857143	false	standard	pending

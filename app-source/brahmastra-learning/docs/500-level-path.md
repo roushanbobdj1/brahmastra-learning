@@ -42,7 +42,7 @@ Each attempt uses the same required mix. For Both, the allocation below is for
 odd levels; on even levels English and Hindi exchange columns. Both totals
 always equal 10 per language. Single language uses the Total column.
 
-| Content format | Total | English Both | Hindi Both | Per-language bank minimum |
+| Content format | Total | English Both | Hindi Both | Original 2-attempt minimum (superseded) |
 | --- | ---: | ---: | ---: | ---: |
 | MCQ | 4 | 2 | 2 | 8 |
 | Fill | 3 | 2 | 1 | 6 |
@@ -56,9 +56,12 @@ always equal 10 per language. Single language uses the Total column.
 | Sentence creation | 1 | 0 | 1 | 2 |
 | **Total** | **20** | **10** | **10** | **40** |
 
-A single-language level must have at least 40 reviewed questions per language
-with the exact format coverage. Thus the initial catalog requires at least
-40,000 reviewed questions. Selection avoids the immediately previous attempt
+The original two-attempt minimum is superseded by the final capacity gate.
+A regular level requires 60 reviewed questions per language, a revision
+checkpoint 80, and mastery 100, with each format's per-attempt quota
+multiplied by 3, 4, or 5 respectively. The initial catalog needs 62,200
+reviewed questions across both languages. No bank is marked ready from
+mere structural checks or unreviewed draft counts. Selection avoids the immediately previous attempt
 before favoring weak topics; once the bank is finite repeated attempts can
 reuse older questions. Attempts snapshot keys and feedback; submitted answers
 are idempotent. A pass requires 16/20 and, for Both, at least 8/10 in each.

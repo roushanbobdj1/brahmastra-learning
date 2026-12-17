@@ -1,0 +1,42 @@
+{
+  "questions": {
+    "en": 5150,
+    "hi": 5000
+  },
+  "total": 10150,
+  "snapshot_hash_checks": 44,
+  "distinct_ids": 10150,
+  "distinct_language_normalized_prompts": 10150,
+  "format_capacity_levels": {
+    "en": {
+      "0": 497,
+      "3": 3
+    },
+    "hi": {
+      "0": 500
+    }
+  },
+  "missing_scope_topic_slots": {
+    "en": 10,
+    "hi": 10
+  },
+  "same_topic_format_lexical_pairs": 42451,
+  "near_pairs_at_0.85": 1123,
+  "flags": {
+    "vocabulary_answer_visible": 226,
+    "near_lexical_candidate": 1123
+  },
+  "flagged_unique_questions": 704,
+  "flags_by_language": {
+    "en": {
+      "vocabulary_answer_visible": 20,
+      "near_lexical_candidate": 42
+    },
+    "hi": {
+      "vocabulary_answer_visible": 206,
+      "near_lexical_candidate": 1081
+    }
+  },
+  "reviewed": 0,
+  "published": 0
+}

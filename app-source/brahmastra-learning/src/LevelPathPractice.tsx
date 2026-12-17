@@ -40,7 +40,7 @@ export function LevelPathPractice({language}:{language:'en'|'hi'|'both'}) {
   if(!overview)return <section className="panel" role="status">{error||'Loading level…'}</section>;
   const label=`${overview.category} · Level ${overview.level}${overview.masterPlus?' (Master Plus)':''}`;
   const assessment=overview.assessment==='mastery'?'Category mastery test':overview.assessment==='revision'?'Revision test':'Grammar practice';
-  if(!overview.ready&&!attempt)return <section className="panel practice-state"><h1>{label}</h1><p>{overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.'} You can start when both reviewed banks are ready.</p></section>;
+  if(!overview.ready&&(!attempt||attempt.finished))return <section className="panel practice-state"><h1>{label}</h1><p>{overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.'} You can start when a complete reviewed set is ready for your selected language.</p></section>;
   if(!attempt||attempt.finished)return <section className="panel practice-state"><h1>{label}</h1>
     <p>{assessment}</p>
     {!attempt?.finished&&(['en','hi'] as const).filter(l=>language==='both'||language===l).map(l=>{const lesson=overview.curriculum[l];return lesson&&<article key={l} lang={l}><h2>{lesson.topic}</h2><p>{lesson.rule}</p><p>{lesson.example}</p><small>{lesson.objective}</small></article>;})}
