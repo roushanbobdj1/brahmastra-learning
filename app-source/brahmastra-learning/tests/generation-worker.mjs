@@ -33,7 +33,7 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news
 }
 const candidate=value=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(value)}]}}]});
 const question={policy_version:3,curriculum_day:1,skill:'greetings',type:'mcq',language:'en',prompt:'You greet a new colleague at 9 a.m. Which phrase fits?',
- options:['Good morning','Good night','Goodbye','See you later'],answer:0,explanation:'Good morning fits because you are greeting someone at the beginning of the day.',revision:'Use morning greetings before noon.',learning_note:'Match the greeting to the time. For example, start an evening visit with Good evening.'};
+ options:['Good morning','Good night','Goodbye','See you later'],answer:0,sequence:[],pairs:[],explanation:'Good morning fits because you are greeting someone at the beginning of the day.',revision:'Use morning greetings before noon.',learning_note:'Match the greeting to the time. For example, start an evening visit with Good evening.'};
 const job={id:'job',day:'2026-12-15',step:1,language:'en',level:'Beginner',needed:1,minimumMcq:1,dayLimit:1,examples:[]};
 const idle=await handler('practice-generator/index.ts',{provider:()=>{throw new Error('No calls when bank sufficient');}});
 assert.equal(idle.requests.length,0);
@@ -49,10 +49,44 @@ assert.equal(missingNote.calls.find(c=>c.name==='stage_smart_practice').args.can
 const limited=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>Response.json({}, {status:429})});
 assert.equal(limited.calls.filter(c=>c.name==='finish_smart_practice').length,0,'Never publish on review failure');
 assert.equal(limited.calls.find(c=>c.name==='stage_smart_practice').args.failure_code,'gemini_http_429');
-const reviewed=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({approved:[0]})});
+const reviewed=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:0,sequence:[],pairs:[]}]})});
 assert.equal(reviewed.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,1);
-const rejected=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({approved:[]})});
+const rejected=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({reviews:[]})});
 assert.equal(rejected.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,0);
+
+
+// Regression: reviewer must independently agree with the proposed answer.
+const wrongReview=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:1,sequence:[],pairs:[]}]})});
+assert.equal(wrongReview.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,0);
+const duplicateReview=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'review',drafts:[question]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:0,sequence:[],pairs:[]},{index:0,approved:true,answer:0,sequence:[],pairs:[]}]})});
+assert.equal(duplicateReview.calls.filter(c=>c.name==='finish_smart_practice').length,0);
+for(const bad of [
+ {...question,options:['Good morning','Good morning!','Goodbye','See you later']},
+ {...question,revision:'सुबह के अभिवादन का अभ्यास करें।'},
+ {...question,explanation:'Option 1 is correct because it is a greeting used in the morning.'},
+ {...question,options:['Good morning','नमस्ते','Goodbye','See you later']},
+ {...question,learning_note:'Match the greeting to the time (समय).'}
+]){
+ const result=await handler('practice-generator/index.ts',{jobs:[{...job,phase:'generate'}],provider:()=>candidate([bad])});
+ assert.equal(result.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,0);
+}
+const later={...job,step:20,level:'Foundation',dayLimit:10};
+const translate={...question,type:'translation',prompt:'Translate into Hindi: I read books every day.',options:['मैं रोज़ पुस्तकें पढ़ता हूँ।','मैं रोज़ खेलता हूँ।','वह पुस्तक पढ़ती है।','हम पुस्तक खरीदते हैं।'],explanation:'This sentence describes a repeated reading habit in the present tense.'};
+const validTranslation=await handler('practice-generator/index.ts',{jobs:[{...later,phase:'generate'}],provider:()=>candidate([translate])});
+assert.equal(validTranslation.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,1);
+const reverse=await handler('practice-generator/index.ts',{jobs:[{...later,phase:'generate'}],provider:()=>candidate([{...translate,prompt:'Translate into English: I read books every day.'}])});
+assert.equal(reverse.calls.find(c=>c.name==='stage_smart_practice').args.candidates.length,0);
+const order={...question,type:'arrangement',prompt:'Arrange the words into a natural sentence describing a habit.',options:[],answer:-1,sequence:['I','read','books','daily.'],explanation:'The subject comes first, followed by the verb, object and time phrase.'};
+const arrange=await handler('practice-generator/index.ts',{jobs:[{...later,phase:'review',drafts:[order]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:-1,sequence:['I','read','books','daily.'],pairs:[]}]})});
+assert.equal(arrange.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,1);
+const badOrder=await handler('practice-generator/index.ts',{jobs:[{...later,phase:'review',drafts:[order]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:-1,sequence:['read','I','books','daily.'],pairs:[]}]})});
+assert.equal(badOrder.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,0);
+const match={...question,type:'matching',prompt:'Match each word to its correct definition.',options:[],answer:-1,pairs:[{left:'book',right:'written work'},{left:'chair',right:'seat'},{left:'river',right:'flowing water'}],explanation:'Each noun is paired with its meaning according to its ordinary use.'};
+const matching=await handler('practice-generator/index.ts',{jobs:[{...later,phase:'review',drafts:[match]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:-1,sequence:[],pairs:[...match.pairs].reverse()}]})});
+assert.equal(matching.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,1);
+const badMatching=await handler('practice-generator/index.ts',{jobs:[{...later,phase:'review',drafts:[match]}],provider:()=>candidate({reviews:[{index:0,approved:true,answer:-1,sequence:[],pairs:[{left:'book',right:'seat'},{left:'chair',right:'written work'},{left:'river',right:'flowing water'}]}]})});
+assert.equal(badMatching.calls.find(c=>c.name==='finish_smart_practice').args.drafts.length,0);
+console.log('PASS practice quality: language, duplicate options, translation direction and independent solution agreement.');
 
 const editorial=await handler('editorial-ai/index.ts',{model:'gemini-3.6-flash',plan:[{category:'gk',count:1,levels:[]}],
  provider:(_url,_body,n)=>n===1 ? Response.json({}, {status:429}) : candidate([{prompt:'Which is the largest ocean?',options:['Pacific','Arctic','Indian','Atlantic'],answer:0,explanation:'The Pacific is the largest ocean.',topic:'World geography',level:'Beginner'}])});
