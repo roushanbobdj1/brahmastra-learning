@@ -33,6 +33,7 @@ jobs:
       - run: npm run build
         working-directory: ${{ env.APP_DIR }}
         env:
+          VITE_LEVEL_PATH_ENABLED: 'true'
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_WEB_PUSH_PUBLIC_KEY: ${{ vars.VITE_WEB_PUSH_PUBLIC_KEY }}
