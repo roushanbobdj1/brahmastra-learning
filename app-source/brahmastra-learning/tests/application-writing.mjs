@@ -38,7 +38,7 @@ try {
   `);
   const aiSchema = await readFile(new URL('../supabase/migrations/20261215180000_smart_ai_engine.sql', import.meta.url), 'utf8');
   await db.exec(aiSchema.slice(aiSchema.indexOf('create table learning_private.smart_gemini_limits'), aiSchema.indexOf('create function public.reserve_smart_gemini')));
-  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql','20261216195000_expand_writing_grading_capacity.sql','20261217070000_fast_writing_queue_acknowledgement.sql'];
+  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql','20261216195000_expand_writing_grading_capacity.sql','20261217070000_fast_writing_queue_acknowledgement.sql','20261217071000_raise_writing_daily_guard.sql'];
   for (const migration of migrations) {
     await db.exec(await readFile(new URL('../supabase/migrations/'+migration, import.meta.url), 'utf8'));
   }
@@ -193,7 +193,7 @@ try {
   assert.equal((await reserve('application-writing','gemini-unverified')).reason,'minute_budget');
   for(let i=0;i<11;i++)assert.equal((await reserve()).allowed,true);
   assert.equal((await reserve()).reason,'minute_budget','Shared rolling cap includes all workloads');
-  await db.exec("insert into learning_private.smart_gemini_calls(pool,account,feature,model,estimated_input,priority) select 'shared','learning','application-writing','gemini-3.1-flash-lite',1000,true from generate_series(1,188)");
+  await db.exec("insert into learning_private.smart_gemini_calls(pool,account,feature,model,estimated_input,priority) select 'shared','learning','application-writing','gemini-3.1-flash-lite',1000,true from generate_series(1,288)");
   assert.equal((await reserve()).reason,'daily_budget','Daily cap includes the full shared pool');
 
   await db.exec(`set role authenticated; set request.jwt.claim.sub = '${learner}';`);
