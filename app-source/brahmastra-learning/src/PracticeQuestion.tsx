@@ -173,6 +173,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
             {feedback.solution!==undefined&&<p><b>{uiHindi?'सही उत्तर: ':'Correct answer: '}</b>{typeof feedback.solution==='string'?feedback.solution:Array.isArray(feedback.solution)?feedback.solution.join(' '):feedback.solution&&typeof feedback.solution==='object'?Object.entries(feedback.solution).map(([left,right])=>left+' → '+String(right)).join('; '):String(feedback.solution)}</p>}
             <p>{feedback.explanation}</p>
             {feedback.rule && <p><b>{uiHindi?'नियम: ':'Rule: '}</b>{feedback.rule}</p>}
+            {feedback.note && <p><b>{uiHindi?'सीखने का नोट: ':'Learning note: '}</b>{feedback.note}</p>}
             {feedback.rule_usage && <p><b>{uiHindi?'कहाँ लागू करें: ':'Where to use it: '}</b>{feedback.rule_usage}</p>}
             {feedback.method&&<p><b>{uiHindi?'हल करने का तरीका: ':'How to solve: '}</b>{feedback.method}</p>}
             {feedback.examples?.length===2&&<div><b>{uiHindi?'दो उदाहरण: ':'Two more examples: '}</b><ol>{feedback.examples.map((example,i)=><li key={i}>{example}</li>)}</ol></div>}

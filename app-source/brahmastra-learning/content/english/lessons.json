@@ -1,0 +1,62 @@
+{
+  "1": {
+    "class": "Class 5 foundation",
+    "topic": "Common and proper nouns",
+    "objective": "Recognize names of people, places, animals and things in short everyday sentences.",
+    "note": "A noun is a naming word. A common noun is an ordinary name, such as teacher, village, rabbit or pencil. A proper noun is an individual name, such as Anita, Patna or Bruno. Proper names start with capital letters. A common noun also begins with a capital if it starts a sentence.",
+    "worked_example": {
+      "question": "Identify the nouns in: Riya visited a museum.",
+      "steps": [
+        "Ask who or what is named.",
+        "Riya is a specific person's name; museum names a type of place.",
+        "Riya is proper and museum is common."
+      ],
+      "answer": "Riya — proper noun; museum — common noun."
+    },
+    "examples": [
+      "A dog followed Ravi.",
+      "The farmer travelled to Gaya."
+    ],
+    "quick_check": "Is 'School' automatically proper because it begins a sentence? No. It needs to be a particular school's name."
+  },
+  "2": {
+    "class": "Class 5 foundation, next step",
+    "topic": "Common and proper nouns",
+    "objective": "Distinguish category words from named entities in context, including two-word names and words that can have different uses.",
+    "note": "A noun can refer to one particular object without being a proper name: 'my bicycle' still uses a common noun. Some words can be either common or proper depending on meaning, such as rose (a flower) and Rose (a person's name). Multiword proper names keep capitals on their important words, for example, Arabian Sea. A season such as summer is normally lowercase in the middle of a sentence.",
+    "worked_example": {
+      "question": "My dog Mango ate a piece of mango. Explain the two uses of mango.",
+      "steps": [
+        "Find both occurrences.",
+        "The first identifies the dog by its own name. The second names a kind of fruit.",
+        "Capitalize the name and keep the fruit lowercase."
+      ],
+      "answer": "Mango — proper noun; mango — common noun."
+    },
+    "examples": [
+      "We crossed a bridge near the Red Fort.",
+      "My aunt visited Dal Lake in summer."
+    ],
+    "quick_check": "Does every building have to be named? No. 'Building' remains common until you use a specific name."
+  },
+  "3": {
+    "class": "Class 5 foundation, applied practice",
+    "topic": "Common and proper nouns",
+    "objective": "Select and use general nouns and individual names when editing labels, captions, notes and short sentences.",
+    "note": "A writer uses common nouns to tell the reader what kind of person, place or thing is meant, and proper nouns to tell exactly which named one. In a caption, replace a general noun phrase with a proper name when the identity matters. Keep the sentence meaning, other nouns and word order unchanged. Titles and official names may have multiple words. Ordinary common nouns are normally lowercase inside a sentence.",
+    "worked_example": {
+      "question": "Replace the general phrase “the town” in “We reached the town at noon” with the name “Gaya”.",
+      "steps": [
+        "Find the general phrase, the town.",
+        "Replace the entire phrase with Gaya, a particular town name.",
+        "Keep the action reached and the time at noon."
+      ],
+      "answer": "We reached Gaya at noon."
+    },
+    "examples": [
+      "The museum → the National Museum.",
+      "A dog → Piku."
+    ],
+    "quick_check": "Does adding a capital to “the garden” give it a name? No. You need its actual special name, for example, Lotus Garden."
+  }
+}
