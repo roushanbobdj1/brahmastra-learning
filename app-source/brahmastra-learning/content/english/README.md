@@ -1,4 +1,6 @@
-# Authored English practice bank — batch 1 (draft)
+# Authored English practice bank — draft batches
+
+**Latest status:** [Coverage batch](coverage/README.md) adds 4,970 rule-composed draft questions across Levels 4–500, preserving the original 180. Total: 5,150, all 500 levels covered. All are unpublished. The remainder of this document describes the original first batch only.
 
 The target is 31,100 English questions across levels 1–500: 60 per normal level,
 80 per revision checkpoint, 100 per mastery checkpoint. This batch contains

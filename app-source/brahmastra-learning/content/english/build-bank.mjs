@@ -65,7 +65,7 @@ for(const file of files){
  all.push(...rows);
 }
 const out=process.argv[2];
-if(out){
+if(out && process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const path=resolve(out);await mkdir(path,{recursive:true});
  await writeFile(resolve(path,'english-draft-bank.json'),JSON.stringify(all,null,2)+'\n');
  await writeFile(resolve(path,'english-draft-manifest.json'),JSON.stringify({target:31100,generated:all.length,reviewed:0,published:0,levels:byLevel},null,2)+'\n');
