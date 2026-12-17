@@ -371,3 +371,65 @@
 @keyframes practice-check-spin{to{transform:rotate(360deg)}}
 @keyframes practice-confirm{from{transform:translateY(3px)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.practice-check-spinner,.practice-feedback{animation:none!important}}
+
+/* A short celebration appears only after the server confirms a passed step. */
+.practice-celebration .practice-hero {
+  min-height: 260px;
+  background: radial-gradient(circle at 72% 45%, #9b77f0 0, transparent 42%),
+    linear-gradient(115deg, var(--practice-deep), var(--practice-accent));
+  animation: practice-celebrate-enter .55s cubic-bezier(.2, .85, .25, 1) both;
+}
+.practice-celebration .practice-hero h1 { color: #fff5b8; }
+.practice-celebration .practice-art {
+  animation: practice-celebrate-pencil .85s cubic-bezier(.2, .85, .25, 1) both;
+}
+.practice-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.practice-confetti span {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 10px;
+  height: 15px;
+  border-radius: 3px;
+  background: #ffe08a;
+  opacity: 0;
+  animation: practice-confetti-burst 1.45s ease-out both;
+}
+.practice-confetti span:nth-child(3n) { background: #a8f2da; border-radius: 50%; }
+.practice-confetti span:nth-child(3n + 1) { background: #ffc4e1; }
+.practice-confetti span:nth-child(1) { --x: -145px; --y: -105px; }
+.practice-confetti span:nth-child(2) { --x: -92px; --y: -145px; }
+.practice-confetti span:nth-child(3) { --x: -34px; --y: -116px; }
+.practice-confetti span:nth-child(4) { --x: 42px; --y: -138px; }
+.practice-confetti span:nth-child(5) { --x: 116px; --y: -102px; }
+.practice-confetti span:nth-child(6) { --x: 155px; --y: -24px; }
+.practice-confetti span:nth-child(7) { --x: -158px; --y: 20px; }
+.practice-confetti span:nth-child(8) { --x: -112px; --y: 95px; }
+.practice-confetti span:nth-child(9) { --x: -48px; --y: 115px; }
+.practice-confetti span:nth-child(10) { --x: 45px; --y: 105px; }
+.practice-confetti span:nth-child(11) { --x: 112px; --y: 88px; }
+.practice-confetti span:nth-child(12) { --x: 148px; --y: 35px; }
+@keyframes practice-celebrate-enter {
+  from { opacity: .5; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes practice-celebrate-pencil {
+  0% { transform: translateY(20px) rotate(-12deg) scale(.8); }
+  55% { transform: translateY(-18px) rotate(8deg) scale(1.13); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes practice-confetti-burst {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
+  18% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(390deg) scale(1); }
+}
+@media (max-width: 650px) {
+  .practice-celebration .practice-hero { min-height: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-celebration .practice-hero,
+  .practice-celebration .practice-art,
+  .practice-confetti span { animation: none; }
+  .practice-confetti { display: none; }
+}
