@@ -1,0 +1,162 @@
+# Independently written actions and contexts, in increasing domain complexity. actor|verb|past|participle|object|context|meaning
+child|peel|peeled|peeled|an orange|The fruit has a thick skin that cannot be eaten.|remove the outer covering
+pupil|trace|traced|traced|a leaf outline|The art lesson begins with a real leaf and a blank page.|copy a shape by following its edges
+sister|sharpen|sharpened|sharpened|a pencil|The pencil point broke during a drawing.|make the point sharp
+brother|tie|tied|tied|a shoelace|A loose shoe can cause a fall on the playground.|fasten with a knot
+girl|water|watered|watered|a seedling|The soil in the small flowerpot is dry.|give liquid to a plant
+boy|catch|caught|caught|a ball|The ball is flying towards the boundary.|stop and hold something moving
+student|borrow|borrowed|borrowed|a library book|The school allows books to be taken home for a week.|take something temporarily with permission
+child|erase|erased|erased|a wrong answer|The arithmetic answer was written in pencil.|remove a written mark
+mother|grate|grated|grated|a carrot|A salad requires very small pieces of carrot.|rub food into small pieces
+father|mend|mended|mended|a torn pocket|The pocket has a small hole in its seam.|repair something damaged
+grandmother|strain|strained|strained|the tea|The liquid contains loose tea leaves.|separate solids from liquid
+grandfather|polish|polished|polished|a brass lamp|The lamp has become dull over time.|rub a surface until it shines
+cousin|pack|packed|packed|a school bag|The next day requires books for several lessons.|put things into a container for carrying
+friend|share|shared|shared|a sandwich|A classmate has forgotten to bring lunch.|give part of something to another person
+student|underline|underlined|underlined|a new word|The story contains an unfamiliar expression.|draw a line beneath text
+child|sort|sorted|sorted|the coloured beads|The craft box contains several different colours.|put things into groups
+girl|rake|raked|raked|the fallen leaves|Dry leaves cover the garden path.|gather leaves using a toothed tool
+boy|skip|skipped|skipped|the last question|The final problem needs more time than expected.|leave something out
+pupil|count|counted|counted|the marbles|The game begins with equal sets of marbles.|find how many things there are
+mother|squeeze|squeezed|squeezed|a lemon|Fresh juice is needed for a drink.|press something to force liquid out
+father|hang|hung|hung|a coat|The hallway has a hook beside the door.|put something on a support from above
+child|stack|stacked|stacked|the storybooks|The books are spread across a small table.|arrange things one above another
+student|mark|marked|marked|the route|The class uses a map during geography.|indicate a location or path
+pupil|spell|spelled|spelled|a difficult word|The teacher reads the word aloud in a spelling exercise.|say or write letters in correct order
+girl|wrap|wrapped|wrapped|a birthday gift|The box is ready but needs decorative paper.|cover something with material
+boy|fill|filled|filled|a water bottle|The children will be outside for an hour.|put liquid into a container
+friend|lend|lent|lent|a spare ruler|Another pupil has no ruler for geometry.|let someone use something temporarily
+child|sweep|swept|swept|the porch|Dust and small leaves cover the entrance.|clean a surface with a broom
+sister|thread|threaded|threaded|a needle|A loose button needs to be sewn back onto a shirt.|pass thread through a small opening
+brother|seal|sealed|sealed|an envelope|A letter is ready to be posted.|close something securely
+pupil|circle|circled|circled|the key phrase|A reading exercise asks for important words.|draw a ring around something
+student|compare|compared|compared|the two drawings|The drawings show different views of a building.|look for similarities and differences
+child|collect|collected|collected|the seashells|The beach offers several interesting shells.|bring scattered things together
+girl|plant|planted|planted|a bean seed|The science lesson follows plant growth.|put a seed into soil
+boy|rescue|rescued|rescued|a trapped kitten|A kitten cannot get out of a low fence.|help someone or something escape danger
+mother|stir|stirred|stirred|the porridge|The breakfast pan must be stirred to prevent sticking.|move food around with a spoon
+father|replace|replaced|replaced|a broken bulb|The room is dark because the old bulb no longer works.|put a new thing in place of an old one
+child|fasten|fastened|fastened|a seat belt|The car is about to leave the parking space.|secure something so it does not come loose
+student|revise|revised|revised|the spelling list|A spelling test is scheduled for the next day.|study or improve material again
+pupil|explain|explained|explained|a puzzle|Several classmates cannot see the solution.|make something clear
+girl|paint|painted|painted|a clay pot|The craft project needs a decorative finish.|apply colour to a surface
+boy|inflate|inflated|inflated|a balloon|The party decorations need round balloons.|fill something with air
+friend|return|returned|returned|a borrowed comic|The owner needs the comic back after the weekend.|give something back
+child|slice|sliced|sliced|a banana|The fruit is being prepared for breakfast.|cut into thin pieces
+sister|comb|combed|combed|her hair|Her hair is tangled after sleep.|make hair neat using a comb
+brother|adjust|adjusted|adjusted|a bicycle seat|The seat is too high for comfortable riding.|change something to make it fit or work better
+pupil|label|labelled|labelled|a diagram|The drawing needs names for its parts.|attach or write an identifying name
+student|recite|recited|recited|a short poem|The class practises reading aloud without looking at the page.|say something from memory
+child|unfold|unfolded|unfolded|a paper map|The map has been folded for storage.|open something that was folded
+girl|weigh|weighed|weighed|a bag of rice|A kitchen scale is available on the counter.|measure how heavy something is
+boy|rinse|rinsed|rinsed|a paintbrush|Dried paint can damage the brush if left overnight.|wash quickly with clean water
+mother|freeze|froze|frozen|the leftover soup|The soup is being kept for another day.|make something solid by cooling it
+father|measure|measured|measured|a window frame|The new curtain must fit the opening.|find the size or length of something
+child|balance|balanced|balanced|a tray|The cups on the tray should not fall.|keep something steady
+student|choose|chose|chosen|a science topic|The class may select subjects for a presentation.|select from several possibilities
+pupil|record|recorded|recorded|the daily temperature|The weather project needs a written observation each day.|write down information
+girl|decorate|decorated|decorated|a poster|The school fair needs an attractive sign.|make something more attractive
+boy|assemble|assembled|assembled|a model bridge|The pieces come with simple instructions.|put separate parts together
+friend|deliver|delivered|delivered|a message|A classmate is waiting outside the hall.|take something to its intended recipient
+child|discover|discovered|discovered|a hidden clue|The treasure hunt has a clue under a bench.|find something previously unknown
+# Wider practical, academic, civic and professional contexts
+archivist|digitise|digitised|digitised|a brittle manuscript|The paper is too fragile for frequent handling.|convert material into digital form
+coordinator|allocate|allocated|allocated|the remaining grant funds|Several activities require resources within a fixed budget.|assign resources for a particular purpose
+analyst|reconcile|reconciled|reconciled|the account balances|Two financial records show different totals.|bring separate details into agreement
+botanist|cultivate|cultivated|cultivated|a medicinal herb|The greenhouse provides controlled growing conditions.|grow a plant deliberately
+technician|calibrate|calibrated|calibrated|a pressure gauge|Accurate readings are essential before the next experiment.|adjust an instrument against a reference
+engineer|reinforce|reinforced|reinforced|a support beam|The beam must bear a greater load after renovation.|make a structure stronger
+conservator|restore|restored|restored|a damaged fresco|Moisture has affected the painted surface.|return something to a good condition
+editor|condense|condensed|condensed|a lengthy report|The bulletin can accommodate only a short summary.|make something shorter while preserving essentials
+researcher|replicate|replicated|replicated|a field experiment|A second trial can test whether earlier results are repeatable.|repeat a procedure to check the outcome
+designer|prototype|prototyped|prototyped|a folding chair|The new design needs a working example before manufacture.|build an early test version
+surveyor|map|mapped|mapped|the boundary line|The planning office needs an accurate site plan.|represent a location or area on a map
+volunteer|distribute|distributed|distributed|the emergency food parcels|Several households are waiting for supplies.|give things out among recipients
+curator|authenticate|authenticated|authenticated|a signed print|The gallery needs evidence that the work is genuine.|confirm something is genuine
+scientist|isolate|isolated|isolated|a bacterial sample|The sample must be separated before examination.|separate something from other material
+auditor|verify|verified|verified|the purchase receipts|The expenses require supporting evidence.|check that something is correct or genuine
+mediator|resolve|resolved|resolved|a tenancy dispute|Both parties want an agreed outcome without litigation.|settle a disagreement
+planner|prioritise|prioritised|prioritised|the repair requests|Some urgent tasks must be completed before routine work.|arrange tasks in order of importance
+administrator|archive|archived|archived|the previous year's files|Older documents need secure long-term storage.|store records for future reference
+surgeon|suture|sutured|sutured|a surgical incision|The edges of the incision need to be closed.|close a cut with stitches
+chemist|dilute|diluted|diluted|a concentrated solution|The required mixture has a lower concentration.|reduce concentration by adding solvent
+reporter|corroborate|corroborated|corroborated|a witness statement|The editor requires evidence from an independent account.|confirm a statement using additional evidence
+instructor|demonstrate|demonstrated|demonstrated|a safe lifting technique|New trainees need to see the correct movement.|show how something is done
+accountant|forecast|forecast|forecast|the next quarter's expenditure|The department is preparing a financial plan.|estimate a future value or event
+architect|redesign|redesigned|redesigned|the entrance ramp|The original arrangement does not provide suitable access.|plan an improved design
+translator|interpret|interpreted|interpreted|a technical expression|The reader needs the meaning in another language.|explain or convey the meaning
+moderator|facilitate|facilitated|facilitated|a panel discussion|The speakers need equal opportunity to contribute.|make a process easier to carry out
+librarian|index|indexed|indexed|the periodical collection|Readers must be able to find articles by subject.|create an organized guide to information
+producer|synchronise|synchronised|synchronised|the audio track|The recorded sound must match the moving image.|make elements occur at the same time
+fabricator|weld|welded|welded|a metal frame|Separate metal pieces need permanent joints.|join metal parts by heating or pressure
+geologist|classify|classified|classified|a rock specimen|The identification depends on its physical properties.|assign something to a category
+statistician|aggregate|aggregated|aggregated|the response data|Individual answers must be combined into an overview.|combine separate data into a total or group
+consultant|recommend|recommended|recommended|a revised workflow|The existing process causes unnecessary delays.|suggest a suitable course of action
+ecologist|monitor|monitored|monitored|the wetland habitat|Regular observations can reveal environmental changes.|observe something over a period of time
+electrician|insulate|insulated|insulated|an exposed cable|An exposed conductor requires a protective covering.|cover something to prevent unwanted transmission
+photographer|crop|cropped|cropped|the group portrait|The layout needs a tighter composition.|remove unwanted outer parts of an image
+developer|refactor|refactored|refactored|a data-processing function|The function works but is difficult to maintain.|restructure code without changing its intended behaviour
+economist|estimate|estimated|estimated|the transport cost|The exact cost will depend on future demand.|calculate an approximate value
+investigator|document|documented|documented|the observed discrepancy|The unexpected difference needs a factual record.|record details systematically
+analyst|evaluate|evaluated|evaluated|the shortlisted proposals|A selection committee has agreed on assessment criteria.|judge merit using stated criteria
+organiser|schedule|scheduled|scheduled|a public workshop|The venue has limited availability on weekdays.|arrange a time for an activity
+operator|lubricate|lubricated|lubricated|the moving mechanism|Friction is making the equipment difficult to operate.|apply a substance to reduce friction
+baker|ferment|fermented|fermented|a sourdough mixture|The dough needs time for microbial activity.|allow a substance to change through microorganisms
+farmer|irrigate|irrigated|irrigated|the dry field|Rainfall has been insufficient this week.|supply water to land for crops
+appraiser|assess|assessed|assessed|the antique clock|The owner wants an evidence-based valuation.|judge condition or value
+reviewer|annotate|annotated|annotated|a draft application|The author needs comments alongside the relevant passages.|add explanatory notes to text
+secretary|transcribe|transcribed|transcribed|the meeting recording|The minutes require an accurate written account.|convert spoken material into writing
+cook|marinate|marinated|marinated|the tofu|The preparation requires time for flavour absorption.|soak food in a seasoned mixture
+coach|adapt|adapted|adapted|a training exercise|Participants have different levels of experience.|change something to suit a new purpose
+builder|excavate|excavated|excavated|the foundation trench|The new structure requires a prepared base.|dig out material from the ground
+coordinator|consolidate|consolidated|consolidated|the departmental feedback|Several teams have submitted overlapping suggestions.|combine related material into a unified whole
+auditor|flag|flagged|flagged|an unusual invoice|Its amount differs from the agreed quotation.|mark something for attention
+assistant|forward|forwarded|forwarded|a revised memorandum|The relevant team has not yet received the update.|send something onward to another recipient
+supervisor|delegate|delegated|delegated|a routine inspection|A trained colleague is available to carry out the task.|entrust a task to another person
+researcher|synthesise|synthesised|synthesised|the literature findings|Several studies offer complementary pieces of evidence.|combine ideas into an integrated account
+mechanic|dismantle|dismantled|dismantled|a faulty pump|The internal components need examination.|take something apart
+inspector|certify|certified|certified|the completed installation|The installation has met the specified inspection conditions.|officially confirm compliance with a standard
+nurse|sterilise|sterilised|sterilised|a reusable instrument|The clinical procedure requires a sterile instrument.|make something free of microorganisms
+journalist|summarise|summarised|summarised|a council debate|Readers need the main points without a full transcript.|express the main points briefly
+negotiator|amend|amended|amended|a contract clause|The parties have agreed to change a particular provision.|make a formal change to a document
+programmer|validate|validated|validated|the incoming records|Incorrect data must be identified before processing.|check something against specified requirements
+technologist|simulate|simulated|simulated|an equipment failure|Testing the response without damaging real equipment is useful.|imitate a process or situation for testing
+engineer|optimise|optimised|optimised|the cooling system|The system needs to use less energy without losing performance.|improve performance under constraints
+cartographer|plot|plotted|plotted|the survey coordinates|The recorded points must be placed on a map.|mark positions on a chart or map
+economist|model|modelled|modelled|a demand scenario|The planning team wants to understand possible changes.|represent a system or situation for analysis
+chemist|filter|filtered|filtered|the suspended particles|The mixture contains solids that need separation.|separate unwanted particles from a fluid
+musician|transpose|transposed|transposed|a melody|The original key does not suit the singer's range.|change music to another key
+operator|deactivate|deactivated|deactivated|a redundant alarm|The maintenance plan calls for removing an unnecessary warning.|stop a device or function from operating
+gardener|prune|pruned|pruned|a damaged branch|The tree has a broken branch after a storm.|cut away unwanted plant parts
+quality officer|sample|sampled|sampled|the production output|A subset can reveal whether the batch meets specifications.|select a representative portion for inspection
+manager|approve|approved|approved|a revised budget|The submitted proposal satisfies the agreed constraints.|give formal permission or acceptance
+facilities officer|relocate|relocated|relocated|a storage cabinet|The existing position blocks an emergency exit.|move something to a new location
+teacher|differentiate|differentiated|differentiated|the learning activities|Students require varied levels of support.|adapt something to meet distinct needs
+scientist|quantify|quantified|quantified|the observed change|A numerical description is needed for comparison.|express something as a quantity
+designer|simplify|simplified|simplified|a registration form|Users find some of its questions unnecessarily complicated.|make something easier to understand or use
+expert|critique|critiqued|critiqued|a research proposal|The author needs a reasoned assessment before submission.|examine strengths and weaknesses carefully
+technician|configure|configured|configured|a network router|The equipment requires settings suited to the office.|set up components or settings
+librarian|retrieve|retrieved|retrieved|an archived volume|A reader has requested a book from storage.|get something back or locate it
+editor|proofread|proofread|proofread|the newsletter|The final text needs a check for surface errors.|check text for spelling and grammatical mistakes
+medical assistant|triage|triaged|triaged|the incoming requests|Requests vary in urgency and need orderly assessment.|classify according to urgency
+craftsperson|engrave|engraved|engraved|a metal plaque|A permanent inscription is needed for the award.|cut words or designs into a surface
+investigator|cross-check|cross-checked|cross-checked|the attendance registers|A second source can reveal recording errors.|compare with another source for confirmation
+statistician|stratify|stratified|stratified|the survey participants|Subgroups need to be represented in the analysis.|divide a population into meaningful groups
+consultant|streamline|streamlined|streamlined|the approval process|Repeated steps are slowing down routine decisions.|make a process simpler and more efficient
+researcher|formulate|formulated|formulated|a testable hypothesis|The observations suggest a possible explanation.|express an idea in a precise form
+planner|anticipate|anticipated|anticipated|a supply shortage|Demand may exceed the available stock next month.|expect and prepare for a possible event
+maintenance worker|unblock|unblocked|unblocked|a drainage pipe|Water is collecting near the building.|remove an obstruction
+data clerk|deduplicate|deduplicated|deduplicated|the customer records|Several entries refer to the same client.|remove repeated records
+photographer|expose|exposed|exposed|the photographic film|The camera settings determine the amount of light.|allow light to reach a sensitive surface
+educator|scaffold|scaffolded|scaffolded|a complex assignment|Learners need temporary support before working independently.|provide structured support for learning
+policy analyst|review|reviewed|reviewed|a draft regulation|The document will be revised after public comments.|examine something carefully for improvement
+auditor|trace|traced|traced|the transaction history|The origin of the discrepancy must be identified.|follow the sequence or origin of something
+facilitator|elicit|elicited|elicited|the participants' concerns|Some attendees have not yet expressed their views.|draw out an answer or reaction
+engineer|mitigate|mitigated|mitigated|a potential design risk|A foreseeable weakness requires preventive measures.|reduce the severity or likelihood of harm
+architect|specify|specified|specified|a durable floor finish|The construction brief requires an appropriate material.|state something precisely as a requirement
+analyst|benchmark|benchmarked|benchmarked|the service performance|Comparable services provide a reference for assessment.|compare against a reference standard
+coordinator|circulate|circulated|circulated|the consultation findings|The interested parties need a copy of the summary.|distribute information among people
+writer|paraphrase|paraphrased|paraphrased|a dense passage|The intended readers need a clearer expression of the same idea.|express the same meaning in different words
+economist|project|projected|projected|the annual revenue|The forecast depends on assumptions about demand.|estimate a future figure from available information
+technical writer|clarify|clarified|clarified|an ambiguous instruction|The procedure must be understood consistently by readers.|make something less ambiguous
+researcher|triangulate|triangulated|triangulated|the interview evidence|Multiple sources can provide a stronger basis for interpretation.|compare several sources to assess a finding

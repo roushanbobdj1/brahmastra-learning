@@ -1,0 +1,265 @@
+{
+  "target": 12975,
+  "manual": 25,
+  "generated": 12950,
+  "total": 12975,
+  "remaining": 0,
+  "reviewed": 0,
+  "published": 0,
+  "rejections": {
+    "normalized": 223,
+    "semanticOperation": 29,
+    "lexicalNear": 1006,
+    "invalidConstruction": 223,
+    "core": 1483
+  },
+  "scenes": 339,
+  "phaseMix": {
+    "normal": [
+      5,
+      4,
+      3,
+      3,
+      2,
+      2,
+      1,
+      2,
+      2,
+      1
+    ],
+    "revision": [
+      7,
+      5,
+      4,
+      4,
+      3,
+      3,
+      2,
+      1,
+      4,
+      2
+    ],
+    "mastery": [
+      9,
+      7,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3,
+      5,
+      3
+    ]
+  },
+  "shards": [
+    {
+      "file": "batch-01.jsonl.gz",
+      "count": 500,
+      "start_level": 5,
+      "end_level": 24,
+      "uncompressed_sha256": "d030153a9151d51a629964faf8e0c98afb9efcce84e58670b3ac210e69a655bc",
+      "gzip_sha256": "de1105911be1125582ce84435a2315939abbe06a3ebed0a6f116483938e82c98"
+    },
+    {
+      "file": "batch-02.jsonl.gz",
+      "count": 500,
+      "start_level": 24,
+      "end_level": 43,
+      "uncompressed_sha256": "2c80d0d8dfa58d3eaab024b3703f53ea713c747af9a36a9af9e2de28f3de114f",
+      "gzip_sha256": "4b8b58e058d0b92ddedc8cda4639eaac632d336388d50b29d9345462ae07e170"
+    },
+    {
+      "file": "batch-03.jsonl.gz",
+      "count": 500,
+      "start_level": 43,
+      "end_level": 62,
+      "uncompressed_sha256": "e4a54d3cc6e614727ffe7e57d7a579564974ac5f4e4851f56e04e77d3d15d55a",
+      "gzip_sha256": "189e3877e9af3e1aa54f5cba3fa6ae040f8c13c2968833326de0d5d90fab3d60"
+    },
+    {
+      "file": "batch-04.jsonl.gz",
+      "count": 500,
+      "start_level": 62,
+      "end_level": 81,
+      "uncompressed_sha256": "9ccadf0bb263cba8ff382fb521ae6c72d07ba4d16a7e0c32e255bbc174c2de50",
+      "gzip_sha256": "30ab0f11025d61a6679595e8c3a2bc1cfeb6fbf3050c39dcc06d4cff8c07bf2e"
+    },
+    {
+      "file": "batch-05.jsonl.gz",
+      "count": 500,
+      "start_level": 81,
+      "end_level": 100,
+      "uncompressed_sha256": "e09432154175be064c15eafdc460cd85613757074e4faacb0b5f0d25ba27aced",
+      "gzip_sha256": "a7f03ea69a2b7e2916913f996668a36f89722bf5504aa2de3fa01445de5bda65"
+    },
+    {
+      "file": "batch-06.jsonl.gz",
+      "count": 500,
+      "start_level": 100,
+      "end_level": 120,
+      "uncompressed_sha256": "9aaae293f896c37693376f27036902fe38c5424048859e326115d98c6d58f45c",
+      "gzip_sha256": "ed83436825f31cf5361013cf934f505a169284d963173dd443a19ca8643e6444"
+    },
+    {
+      "file": "batch-07.jsonl.gz",
+      "count": 500,
+      "start_level": 120,
+      "end_level": 139,
+      "uncompressed_sha256": "f1e9cbe1ea8d9707c2a7467aef888932c26ed4f5dc319d4debbe3398c617fce4",
+      "gzip_sha256": "f163f2089eabcbd247e1f919d3c4a8ac50cf16760acfc28d9c52bb3efa83b838"
+    },
+    {
+      "file": "batch-08.jsonl.gz",
+      "count": 500,
+      "start_level": 139,
+      "end_level": 158,
+      "uncompressed_sha256": "f0330b2ff19a145673350d6ff587d42e83cbe4ef62fa87d0329650b1d08e9cc2",
+      "gzip_sha256": "eba648e8c90544de1742365e462360122f17b7f1f4c946072d9cc05dc7b96950"
+    },
+    {
+      "file": "batch-09.jsonl.gz",
+      "count": 500,
+      "start_level": 158,
+      "end_level": 177,
+      "uncompressed_sha256": "e6b6aac0f93a7e4275394e30a1236e4503ad795bcfbf25cfd19b476742e57b7b",
+      "gzip_sha256": "b6fe2081fefa495f25d2d2353d24b1487de6b7558fb5e234d9099fa988561f2f"
+    },
+    {
+      "file": "batch-10.jsonl.gz",
+      "count": 500,
+      "start_level": 177,
+      "end_level": 196,
+      "uncompressed_sha256": "505736bf292022e1075f9c759a718cb043d34a79f2d8ac93f0af180f3edb432b",
+      "gzip_sha256": "ebf0c18b32e2d6f58762a8bf95dc712e290c6f105fc067698c45b4f11caeeabc"
+    },
+    {
+      "file": "batch-11.jsonl.gz",
+      "count": 500,
+      "start_level": 197,
+      "end_level": 215,
+      "uncompressed_sha256": "bc84314c11389537ee689c0f159cfe52e3c7cf04912f72241cd5aa5323dff573",
+      "gzip_sha256": "01dd077b98b0140893c84ddcfdb8cf6c6b9d3d461986951f61847e9b5e63c1eb"
+    },
+    {
+      "file": "batch-12.jsonl.gz",
+      "count": 500,
+      "start_level": 215,
+      "end_level": 234,
+      "uncompressed_sha256": "c2881a580a7b1782ba3767b863e760c0f28671b6d3f303793a6fd7f74771adff",
+      "gzip_sha256": "c626539e101ec382cbc08bdaf591b2dc4928699ae0d4d8b1be01f600a11fa20f"
+    },
+    {
+      "file": "batch-13.jsonl.gz",
+      "count": 500,
+      "start_level": 235,
+      "end_level": 254,
+      "uncompressed_sha256": "f9a09f4257c77fa1dc7e9f3097d566d42e316b2f191a6a39f40b42ee7a434071",
+      "gzip_sha256": "dc8cdaa62a1e12d80eb0a386f0bd47157d3e36408423fefdf2654e74467a4395"
+    },
+    {
+      "file": "batch-14.jsonl.gz",
+      "count": 500,
+      "start_level": 254,
+      "end_level": 273,
+      "uncompressed_sha256": "31d99fc7784fa15dcec8d5c8d117a45ad9a5bbfa79465cae68b0b6d0737e4740",
+      "gzip_sha256": "6bd7589a5ad1cf43d138b2ebad1cf12d8eda7257ee84c6e72f21e706524c4144"
+    },
+    {
+      "file": "batch-15.jsonl.gz",
+      "count": 500,
+      "start_level": 273,
+      "end_level": 292,
+      "uncompressed_sha256": "8935a38d5f4ff803209df7fa3dbb9419ef54f3a5191e4efdce0087cad3ce0519",
+      "gzip_sha256": "253b3ae245e72d55b1f5d27370a9329a3e96203360997b8c8692ab9c961015e3"
+    },
+    {
+      "file": "batch-16.jsonl.gz",
+      "count": 500,
+      "start_level": 292,
+      "end_level": 311,
+      "uncompressed_sha256": "316aa97082235786eba7e9346912b9b5aa35a3ce09aeb94971517f0e5d4b6a44",
+      "gzip_sha256": "c54ef69898d29882bb8533196b49468652547a834074e4e1e94b36888d2dfc04"
+    },
+    {
+      "file": "batch-17.jsonl.gz",
+      "count": 500,
+      "start_level": 311,
+      "end_level": 330,
+      "uncompressed_sha256": "d42210f4926ddecf594593e20dfaa5059f6ca04dc20aeec00440635014acbfe4",
+      "gzip_sha256": "a87311f4b438ee5abcca9d632254f0ac7e1e20cd1421c4fcc549d0a761721118"
+    },
+    {
+      "file": "batch-18.jsonl.gz",
+      "count": 500,
+      "start_level": 330,
+      "end_level": 350,
+      "uncompressed_sha256": "06818d20c941e5509a6ee58b62d563d860f71aaca6fbce3243606a5d4be55492",
+      "gzip_sha256": "9acb037ef3722478fdb6f75bc710ca506e7f232572d8525e0f7aab153c5d80ce"
+    },
+    {
+      "file": "batch-19.jsonl.gz",
+      "count": 500,
+      "start_level": 350,
+      "end_level": 369,
+      "uncompressed_sha256": "96c5795f00d7455cab32dd10750faa4d1fd7ab4c204f3cb273a3fe109b853fae",
+      "gzip_sha256": "fbfa9670e9a52678085a6a2ba82e79e54a84b9f30675df40bf033b958f31f86a"
+    },
+    {
+      "file": "batch-20.jsonl.gz",
+      "count": 500,
+      "start_level": 369,
+      "end_level": 388,
+      "uncompressed_sha256": "35d2735879169a2c19224965771241a95552b928c96234531a95caf0ba41d789",
+      "gzip_sha256": "32c56f69b7f1c93b235cd409ef18015a3087807596a69bf01b3ea7f6b3fbfced"
+    },
+    {
+      "file": "batch-21.jsonl.gz",
+      "count": 500,
+      "start_level": 388,
+      "end_level": 407,
+      "uncompressed_sha256": "184cab717a0da2af8b9d8f560505e1176b1e8a40605d296d6edfb271c5376a41",
+      "gzip_sha256": "900ae3e44284a064aa42d085423523ae6ae25a85caecb7101b283101381c9cdb"
+    },
+    {
+      "file": "batch-22.jsonl.gz",
+      "count": 500,
+      "start_level": 407,
+      "end_level": 426,
+      "uncompressed_sha256": "1447e56ee17da26acadc546a779d4d6392c7c2dfaf6c1f41a4cfa60afc424faa",
+      "gzip_sha256": "2c42250677bd5521daaa5131059fbe7614796b92c8c008eade466e76ab17e15a"
+    },
+    {
+      "file": "batch-23.jsonl.gz",
+      "count": 500,
+      "start_level": 426,
+      "end_level": 445,
+      "uncompressed_sha256": "eb72a6758eca53f5b92abd18a824694106cb2a1c319363dab536f0085b44912c",
+      "gzip_sha256": "6777e543d261fb12b71d21a9e212528eef6a252012b23bed69f7499c8776bad9"
+    },
+    {
+      "file": "batch-24.jsonl.gz",
+      "count": 500,
+      "start_level": 445,
+      "end_level": 464,
+      "uncompressed_sha256": "64f3df34671e0f0c7e05d4130684cb134ff7b97a73f91d255034025736d004ca",
+      "gzip_sha256": "218427705c5d6942cc6c12694ab889b7683dd662df65ef36eabd3e70b10dcadc"
+    },
+    {
+      "file": "batch-25.jsonl.gz",
+      "count": 500,
+      "start_level": 465,
+      "end_level": 484,
+      "uncompressed_sha256": "a86e71669ecc0442d79e3fb9c12e7327a0e23b0cbffe5f4f25a162ea6a8fee76",
+      "gzip_sha256": "6d70ef2cb7d38d333334e1149324bccbfb85b8d700a6387ef8b6ab861035ea66"
+    },
+    {
+      "file": "batch-26.jsonl.gz",
+      "count": 450,
+      "start_level": 484,
+      "end_level": 500,
+      "uncompressed_sha256": "14987bedbac4ba0e5263ea00688f9560c79f64d0c9661a91655f3306b67dc48b",
+      "gzip_sha256": "62fcb392003b2bbcb6e4fdc46f6383dd212f68764a0e815f4463bd93de70fe59"
+    }
+  ]
+}
