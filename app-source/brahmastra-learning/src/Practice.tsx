@@ -29,6 +29,7 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
 }) {
   const t=useUiText();
   const [busy, setBusy] = useState(false);
+  const [celebration, setCelebration] = useState<{ score: number; total: number; mastery: boolean } | null>(null);
   // Ref locks the action synchronously, including two taps before React repaints.
   const actionInFlight = useRef(false);
   const sounded=useRef(new Set<string>());
@@ -65,8 +66,13 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
       actionInFlight.current=false;
       if(answering)onAnswerActivity?.(-1);
       setBusy(false);
+      setCelebration(null);
     }
   }
+  if (celebration) return <PracticeStage
+    title={t(celebration.mastery ? 'Level mastered!' : 'Step passed')}
+    description={`${celebration.score}/${celebration.total} ${t('correct')}`}
+    celebrating/>;
   if (!placement && overview.step > 150) return <PracticeStage
     title={t('Practice path complete')} description={t('You’ve passed all your assigned steps.')}/>;
   if (!active) return <PracticeStage title={t(placement ? 'Level check' : mastery?'Level mastery check':'Today’s practice')}
@@ -87,7 +93,11 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
   </PracticeStage>;
   if (index >= items.length) return <PracticeStage title={t(placement ? 'Level check complete' : 'All questions answered')}
     description={placement ? `${overview.placement?.score ?? 0}/10 ${t('correct')} · ${t('Starting at')} ${t(overview.placement?.result_level ?? overview.level)}` : t('Submit to see your score.')} error={error}>
-    {!placement && <button className="button practice-start" disabled={busy} onClick={() => {sound('tap');void run(async()=>{const result=await studyRpc<PracticeOverview>('finish_practice',{attempt_id:overview.attempt?.id});sound(result.attempt?.passed?'pass':'retry');});}}>
+    {!placement && <button className="button practice-start" disabled={busy} onClick={() => {sound('tap');void run(async()=>{const result=await studyRpc<PracticeOverview>('finish_practice',{attempt_id:overview.attempt?.id});sound(result.attempt?.passed?'pass':'retry');
+        if (result.attempt?.passed) {
+          setCelebration({ score: result.attempt.score ?? 0, total: result.attempt.items.length, mastery: Boolean(result.attempt.mastery) });
+          await new Promise<void>(resolve => window.setTimeout(resolve, 1800));
+        }});}}>
       {t(busy ? 'Submitting…' : 'Submit practice')} <Check size={19} aria-hidden="true"/>
     </button>}
   </PracticeStage>;
@@ -122,11 +132,12 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
     feedback={feedback} busy={busy} error={error} check={submit} tap={()=>sound('tap')} next={() => {sound('next');setPosition(index + 1);}}/>;
 }
 
-function PracticeStage({ title, description, error, children }: {
+function PracticeStage({ title, description, error, children, celebrating = false }: {
   title: string;
   description: string;
   error?: string;
   children?: ReactNode;
+  celebrating?: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -134,8 +145,9 @@ function PracticeStage({ title, description, error, children }: {
     heading.current?.focus({ preventScroll: true });
   }, [title]);
 
-  return <section className="practice-flow practice-state" aria-labelledby="practice-state-title">
+  return <section className={`practice-flow practice-state${celebrating ? ' practice-celebration' : ''}`} aria-labelledby="practice-state-title">
     <div className="practice-hero">
+      {celebrating && <div className="practice-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <span key={i}/>)}</div>}
       <div className="practice-hero-copy">
         <h1 id="practice-state-title" ref={heading} tabIndex={-1}>{<UiText text={title}/>}</h1>
         <p>{<UiText text={description}/>}</p>
