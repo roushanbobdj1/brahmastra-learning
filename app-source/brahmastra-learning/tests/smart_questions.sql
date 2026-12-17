@@ -51,7 +51,7 @@ begin
     order by id limit 1;
   select learning_private.public_item(question) || jsonb_build_object('id',id)
     into strict english_item from learning_private.practice_candidates(30,'hi')
-    where question->>'type'='translation' limit 1;
+    where question->>'type'='translation' and source='curated-lexicon' order by id limit 1;
 
   hindi_item := learning_private.public_item(hindi_row.question-'options') || jsonb_build_object('id',hindi_row.id);
   assigned := jsonb_build_array(hindi_item,english_item);
@@ -63,7 +63,7 @@ begin
   if coalesce(jsonb_array_length(options),0)<3
     or (select count(*) from jsonb_array_elements_text(options) option
       where learning_private.grade_item(hindi_row.solution,jsonb_build_object('value',option)))<>1
-    or coalesce(jsonb_array_length(english_item->'options'),0)<3 then
+    or coalesce(jsonb_array_length(english_item->'options'),0)<>4 then
     raise exception 'Translation answer format is wrong: options %, correct %, english %', coalesce(jsonb_array_length(options),0), (select count(*) from jsonb_array_elements_text(coalesce(options,'[]'::jsonb)) option where learning_private.grade_item(hindi_row.solution,jsonb_build_object('value',option))), coalesce(jsonb_array_length(english_item->'options'),0);
   end if;
 

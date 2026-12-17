@@ -10,7 +10,7 @@ begin
          and q.step_number=new.step_number and q.language=new.language and q.question->>'policy_version'='3'
          and q.question->>'reviewed'='true' and learning_private.valid_four_mcq(q.question,q.solution))))) then raise exception 'Archived MCQ missing four-option replacement'; end if;
  if exists(select 1 from learning_private.practice_bank where published and source='fundamentals') then raise exception 'Alphabet bank was not retired'; end if;
- if exists(select 1 from learning_private.practice_bank where published and source='curated-lexicon' and (length(coalesce(question->>'learning_note',''))<20 or length(coalesce(question->>'explanation',''))<45)) then raise exception 'Vocabulary feedback incomplete'; end if;
+ if exists(select 1 from learning_private.practice_bank where published and source='curated-lexicon' and (length(coalesce(question->>'learning_note',''))<20 or length(coalesce(question->>'explanation',''))<20 or (question->>'type'<>'translation' and not learning_private.practice_track_text(question->>'explanation',language)) or not learning_private.practice_track_text(question->>'learning_note',language) or not learning_private.practice_track_text(question->>'revision',language))) then raise exception 'Vocabulary feedback incomplete'; end if;
  select count(*) into n from learning_private.practice_bank where id like 'four-%';
  if n<30000 then raise exception 'Expected bulk conversion, got %',n; end if;
  select count(*) into n from learning_private.practice_bank where published and id like 'quality-single-%';
