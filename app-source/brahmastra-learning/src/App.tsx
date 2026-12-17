@@ -64,7 +64,7 @@ export function App() {
   useEffect(()=>{if(!online||!session)return;const owner=session.user.id;const saved=savedOfflineOwner();if(saved&&saved!==owner)forgetOfflineOwner();const sync=()=>{if(!document.hidden)void syncOffline(owner).catch(()=>undefined);};sync();window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);};},[online,session?.user.id]);
   useEffect(() => {
     if (!supabase) return;
-    const subscription = supabase.auth.onAuthStateChange((event, current) => { if(event==='SIGNED_OUT'&&navigator.onLine)forgetOfflineOwner();setSession(current); setReady(true); }).data.subscription;
+    const subscription = supabase.auth.onAuthStateChange((event, current) => { if(event==='SIGNED_OUT'){clearHome();if(navigator.onLine)forgetOfflineOwner();}setSession(current); setReady(true); }).data.subscription;
     void supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); }).catch(()=>setReady(true));
     return () => subscription.unsubscribe();
   }, []);
@@ -74,15 +74,55 @@ export function App() {
   return <SignedIn key={session.user.id} session={session}/>;
 }
 
+// A preview is only used on Home after the account check. Other routes
+// always wait for the current plan, questions and preferences.
+const homeKey = 'brahmastra-home-v1';
+type HomePreview = {
+  owner: string; at: number; timezone: string; plan: LearningPlan;
+  overview: PracticeOverview; history: PracticeHistory[];
+};
+function clearHome() {
+  try { sessionStorage.removeItem(homeKey); } catch { /* Storage is optional. */ }
+}
+function readHome(owner: string): HomePreview | null {
+  try {
+    const value: HomePreview = JSON.parse(sessionStorage.getItem(homeKey) ?? 'null');
+    if (!value || value.owner !== owner || !Number.isFinite(value.at) ||
+        Date.now() - value.at > 300_000 || value.at > Date.now() ||
+        typeof value.plan?.display_name !== 'string' || !Array.isArray(value.history) ||
+        !value.overview?.placed || value.overview.today !== dayIn(value.timezone)) return null;
+    return value;
+  } catch { return null; }
+}
+function saveHome(value: HomePreview) {
+  const { attempt, placement, placed } = value.overview;
+  // An unfinished attempt needs live question and answer counts.
+  if (!placed || (attempt && !attempt.finished)) return clearHome();
+  try {
+    sessionStorage.setItem(homeKey, JSON.stringify({ ...value, overview: {
+      ...value.overview,
+      placement: placement && { ...placement, items: [], answers: {} },
+      attempt: attempt && { ...attempt, items: [], answers: {} },
+    }}));
+  } catch { clearHome(); }
+}
+
 function SignedIn({ session }: { session: Session }) {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => { void checkAdmin().then(setAdmin).catch(failure => setError(message(failure))); }, []);
+  const initialJourney = useRef<ReturnType<typeof loadJourney> | null>(null);
+  useEffect(() => {
+    // Overlap the learner's own plan read with role verification. Only
+    // confirmed learners may start practice RPCs or see a preview.
+    initialJourney.current = loadJourney(session.user.id);
+    void initialJourney.current.catch(() => undefined);
+    void checkAdmin().then(setAdmin).catch(failure => setError(message(failure)));
+  }, [session.user.id]);
   if (error) return <OfflinePage key={session.user.id} owner={savedOfflineOwner()===session.user.id?session.user.id:guestOwner} standalone onBack={()=>location.reload()}/>;
   if (admin === null) return <StartupLoader message="Checking your account…"/>;
   if (admin) return <LiveDataProvider userId={session.user.id} admin={true}><div className="admin-shell"><header className="admin-topbar"><div className="admin-identity"><span className="brand-logo"><Zap size={23}/></span><span><strong>Brahmastra</strong><small>Administration console</small></span></div><div className="admin-account"><LiveConnection/><span className="admin-role"><ShieldCheck size={15}/> Administrator</span><button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><LogOut size={16}/><UiText text={"Sign out"}/></button></div></header>
     <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div></LiveDataProvider>;
-  return <LiveDataProvider userId={session.user.id} admin={false}><Learner session={session}/></LiveDataProvider>;
+  return <LiveDataProvider userId={session.user.id} admin={false}><Learner session={session} firstPlan={initialJourney.current}/></LiveDataProvider>;
 }
 
 // Only react to real visual-viewport contraction while editing. Pinch zoom,
@@ -130,18 +170,22 @@ function useMobileKeyboard() {
   return open;
 }
 
-function Learner({ session }: { session: Session }) {
+function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnType<typeof loadJourney> | null }) {
+  const pendingPlan = useRef(firstPlan);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const keyboardOpen = useMobileKeyboard();
   const userId = session.user.id;
   const [section, setSection] = useState<Section>(route);
-  const [plan, setPlan] = useState<LearningPlan | null>(null);
+  const [preview] = useState(() => section === 'home' ? readHome(userId) : null);
+  const [plan, setPlan] = useState<LearningPlan | null>(preview?.plan ?? null);
   const t=(text:string)=>translateUi(plan?.language,text);
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [reminder, setReminder] = useState<Reminder>(initialReminder);
   const [vocabularyState,setVocabularyState]=useState<{scope:VocabularyScope;words:Word[];error?:string}|null>(null);
   const [vocabRetry,setVocabRetry]=useState(0);
-  const [overview, setOverview] = useState<PracticeOverview | null>(null);
-  const [historyRows, setHistoryRows] = useState<PracticeHistory[]>([]);
+  const [overview, setOverview] = useState<PracticeOverview | null>(preview?.overview ?? null);
+  const [historyRows, setHistoryRows] = useState<PracticeHistory[]>(preview?.history ?? []);
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -182,6 +226,7 @@ function Learner({ session }: { session: Session }) {
     void reload();
   }
   function applyPracticeAnswer(attemptId:string,questionId:string,feedback:Feedback){
+    clearHome();
     answerVersion.current++;
     setOverview(current=>current?.attempt?.id===attemptId&&!current.attempt.finished?{...current,attempt:{...current.attempt,answers:{...current.attempt.answers,[questionId]:feedback}}}:current);
   }
@@ -189,24 +234,32 @@ function Learner({ session }: { session: Session }) {
     const version=answerVersion.current;
     if(!silent)setError('');
     try {
-      const [journey, profileResult, reminderResult] = await Promise.all([
-        loadJourney(userId), supabase!.from('profiles').select('track,goal,timezone').maybeSingle(),
-        supabase!.from('reminders').select('enabled,local_time,weekdays,timezone').maybeSingle(),
+      const planRequest = pendingPlan.current ?? loadJourney(userId);
+      pendingPlan.current = null;
+      const progressRequest = planRequest.then(({ plan }) => plan ? Promise.all([
+        studyRpc<PracticeOverview>('practice_overview'), studyRpc<PracticeHistory[]>('practice_history'),
+      ]) : null);
+      const [journey, profileResult, reminderResult, progress] = await Promise.all([
+        planRequest, supabase!.from('profiles').select('track,goal,timezone').maybeSingle(),
+        supabase!.from('reminders').select('enabled,local_time,weekdays,timezone').maybeSingle(), progressRequest,
       ]);
       if (profileResult.error) throw profileResult.error;
       if (reminderResult.error) throw reminderResult.error;
       setPlan(journey.plan);
       setProfile(profileResult.data ?? initialProfile); setReminder(reminderResult.data ?? initialReminder);
-      if (journey.plan) {
-        const [nextOverview,nextHistory] = await Promise.all([
-          studyRpc<PracticeOverview>('practice_overview'),studyRpc<PracticeHistory[]>('practice_history')]);
+      if (journey.plan && progress) {
+        const [nextOverview,nextHistory] = progress;
+        if (version === answerVersion.current && !answersInFlight.current && mounted.current) {
+          saveHome({ owner: userId, at: Date.now(), timezone: profileResult.data?.timezone ?? initialProfile.timezone,
+            plan: journey.plan, overview: nextOverview, history: nextHistory });
+        }
         setOverview(current=>{
           if(version!==answerVersion.current&&current?.attempt&&nextOverview.attempt?.id===current.attempt.id&&!nextOverview.attempt.finished){
             return {...nextOverview,attempt:{...nextOverview.attempt,answers:{...current.attempt.answers,...nextOverview.attempt.answers}}};
           }
           return nextOverview;
         }); setHistoryRows(nextHistory);
-      } else { setOverview(null); setHistoryRows([]); }
+      } else { if (mounted.current) clearHome(); setOverview(null); setHistoryRows([]); }
       setDay(dayIn(profileResult.data?.timezone ?? initialProfile.timezone));lastReload.current=Date.now();
     } catch (failure) { if(!silent)setError(message(failure)); }
     finally { setReady(true); }
@@ -230,14 +283,14 @@ function Learner({ session }: { session: Session }) {
     if (next === 'progress' || next === 'home') refreshIfNeeded();
     window.scrollTo(0,0);
   }
-  if (!ready) return <StartupLoader message="Loading your learning plan…"/>;
+  if (!ready && (!preview || section !== 'home')) return <StartupLoader message="Loading your learning plan…"/>;
   if (error) return <OfflinePage key={userId} owner={userId} standalone onBack={()=>void reload()}/>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} saved={async () => { await reload(); navigate('home'); }}/></main>;
   if (!overview) return <StartupLoader message={t('Loading progress…')}/>;
   if (!overview.placed) return <UiLanguageProvider language={plan.language}><main className="onboarding-main"><Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/></main></UiLanguageProvider>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
-  if (overview.placement?.score != null && !localStorage.getItem(placementKey)) return <UiLanguageProvider language={plan.language}><main className="onboarding-main">
+  if (ready && overview.placement?.score != null && !localStorage.getItem(placementKey)) return <UiLanguageProvider language={plan.language}><main className="onboarding-main">
     <section className="panel study-focus"><h1><UiText text={"Your level check"}/></h1><p>{overview.placement.score}/10 {t('correct')}</p>
       <p>{t('Starting at')} {t(overview.placement.result_level ?? '')} {t('step')} 1.</p>
       <button className="button primary" onClick={() => { localStorage.setItem(placementKey,'1'); void reload(); }}><UiText text={"Continue to Home"}/> <ArrowRight size={17}/></button>
@@ -271,6 +324,7 @@ function Learner({ session }: { session: Session }) {
       <button className="mobile-brand" onClick={() => navigate('home')}><span className="brand-logo"><Zap size={19}/></span>Brahmastra</button>
       <div className="learner-live-account"><LiveConnection/><button className="account-avatar" onClick={() => setAccount(true)} aria-label={t("Your account")}>{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></div></header>
       <Suspense fallback={<div className="panel" role="status"><p><UiText text={"Opening your learning activity…"}/></p></div>}>
+      {!ready && <small role="status">{t('Loading progress…')}</small>}
       {section === 'home' && <LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>}
       {section === 'practice' && (overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
