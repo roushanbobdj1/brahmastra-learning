@@ -22,11 +22,13 @@ try {
     create role authenticated;
     create role service_role bypassrls;
     create schema auth;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key,is_anonymous boolean not null default false);
     create function auth.uid() returns uuid language sql stable as
       $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;
     create function auth.role() returns text language sql stable as
       $$select current_setting('request.jwt.claim.role', true)$$;
+    create function auth.jwt() returns jsonb language sql stable as
+      $$select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)$$;
     create schema learning_private;
     create schema cron;
     create table cron.job(jobname text primary key,schedule text,command text);
@@ -36,7 +38,7 @@ try {
   `);
   const aiSchema = await readFile(new URL('../supabase/migrations/20261215180000_smart_ai_engine.sql', import.meta.url), 'utf8');
   await db.exec(aiSchema.slice(aiSchema.indexOf('create table learning_private.smart_gemini_limits'), aiSchema.indexOf('create function public.reserve_smart_gemini')));
-  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql','20261216195000_expand_writing_grading_capacity.sql'];
+  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql','20261216195000_expand_writing_grading_capacity.sql','20261217070000_fast_writing_queue_acknowledgement.sql'];
   for (const migration of migrations) {
     await db.exec(await readFile(new URL('../supabase/migrations/'+migration, import.meta.url), 'utf8'));
   }
@@ -46,18 +48,23 @@ try {
   let handler;
   let appOrigin = 'https://app.test';
   const Deno = {
-    env: { get: key => ({APP_ORIGIN:appOrigin,SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'service',EDITORIAL_CRON_SECRET:'test-cron'})[key] },
+    env: { get: key => ({APP_ORIGIN:appOrigin,SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'service',SUPABASE_ANON_KEY:'anon',EDITORIAL_CRON_SECRET:'test-cron'})[key] },
     serve: callback => { handler = callback; },
   };
   const methods = {
-    enqueue_application_writing: ['learner_id','submission_id','writing_language','writing_level','writing_draft'],
+    enqueue_application_writing_authenticated: ['submission_id','writing_language','writing_level','writing_draft'],
     claim_application_writing_batch: ['batch_limit'],
     finish_application_writing_job: ['job_id','claim_token','outcome','grading_result','retry_at'],
   };
-  const createClient = () => ({
-    auth: { getUser: async token => ({ data: { user: token === 'valid' ? {id:learner} : null } }) },
+  const createClient = (_url, _key, options={}) => ({
     async rpc(name, args = {}) {
       assert(Object.hasOwn(methods,name));
+      if (name === 'enqueue_application_writing_authenticated') {
+        const token = options.global?.headers?.Authorization;
+        if (token !== 'Bearer valid') return {error:{code:'PGRST301'}};
+        await db.query("select set_config('request.jwt.claim.sub',$1,false)",[learner]);
+        await db.query("select set_config('request.jwt.claims','{}',false)");
+      }
       const params=methods[name].map(key=>args[key]);
       const { rows }=await db.query('select public.'+name+'('+params.map((_,i)=>'$'+(i+1)).join(',')+') as value',params);
       return { data:rows[0].value };

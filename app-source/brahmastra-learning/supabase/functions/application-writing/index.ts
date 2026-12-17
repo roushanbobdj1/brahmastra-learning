@@ -100,13 +100,14 @@ Deno.serve(async request => {
 
   const url = env('SUPABASE_URL');
   const key = env('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) return respond({ error: 'unavailable' }, 503);
-  const server = createClient(url, key, { auth: { persistSession: false } });
+  if (!url) return respond({ error: 'unavailable' }, 503);
 
   try {
     if (request.headers.has('x-editorial-cron')) {
       const secret = env('EDITORIAL_CRON_SECRET');
       if (!secret || request.headers.get('x-editorial-cron') !== secret) return respond({ error: 'auth' }, 401);
+      if (!key) return respond({ error: 'unavailable' }, 503);
+      const server = createClient(url, key, { auth: { persistSession: false } });
       const model = env('GEMINI_WRITING_MODEL') || env('GEMINI_PRACTICE_MODEL') || 'gemini-3.1-flash-lite';
       if (!hasGeminiKey('application-writing') || !/^gemini-[\w.-]{1,72}$/.test(model)) {
         return respond({ error: 'unavailable' }, 503);
@@ -147,13 +148,22 @@ Deno.serve(async request => {
         typeof requestId !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId)) {
       return respond({ error: 'input' }, 400);
     }
-    const { data: { user }, error: authError } = await server.auth.getUser(token.slice(7));
-    if (authError || !user || user.is_anonymous) return respond({ error: 'auth' }, 401);
-    const queued = await server.rpc('enqueue_application_writing', {
-      learner_id: user.id, submission_id: requestId, writing_language: language, writing_level: level, writing_draft: draft,
+    const publicKey = env('SUPABASE_ANON_KEY');
+    if (!publicKey) return respond({ error: 'unavailable' }, 503);
+    // PostgREST validates the learner JWT and supplies auth.uid() in the same
+    // database request that enqueues the job. No separate Auth round trip.
+    const learner = createClient(url, publicKey, {
+      auth: { persistSession: false }, global: { headers: { Authorization: token } },
     });
+    const queued = await learner.rpc('enqueue_application_writing_authenticated', {
+      submission_id: requestId, writing_language: language, writing_level: level, writing_draft: draft,
+    });
+    if (queued.error?.code === 'PGRST301' || queued.error?.code === '42501' || queued.error?.code === 'PGRST302') {
+      return respond({ error: 'auth' }, 401);
+    }
     if (queued.error || !queued.data) throw queued.error;
-    if (queued.data.error) return respond(queued.data, queued.data.error === 'input' ? 400 : 409);
+    if (queued.data.error) return respond(queued.data,
+      queued.data.error === 'auth' ? 401 : queued.data.error === 'input' ? 400 : 409);
     return respond(queued.data, ['queued','processing'].includes(queued.data.status) ? 202 : 200);
   } catch {
     console.error('Application writing request could not be completed');
