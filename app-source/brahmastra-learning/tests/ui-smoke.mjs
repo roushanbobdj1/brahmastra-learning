@@ -181,6 +181,42 @@ try{
     console.log('PASS '+engine+' admin console '+width+'px: metrics, refresh, all modules and draft filter');
     await context.close();
   }
+  // Hold preferences until practice has started, then hold the next
+  // overview to prove that Home is visible before refresh completes.
+  {
+    const {context,advanceOtherDevice}=await fixtureContext(390,844);
+    const page=await context.newPage();
+    await page.clock.setFixedTime(new Date(today+'T08:00:00Z'));
+    let releasePreferences, releaseProgress;
+    const preferences=new Promise(resolve=>{releasePreferences=resolve;});
+    const progress=new Promise(resolve=>{releaseProgress=resolve;});
+    try {
+      await page.route('**/rest/v1/reminders*',async route=>{
+        if(route.request().method()==='GET')await preferences;
+        await route.fallback();
+      });
+      const nextOverview=()=>page.waitForRequest(r=>r.method()==='POST' &&
+        new URL(r.url()).pathname.endsWith('/practice_overview'),{timeout:10000});
+      await Promise.all([nextOverview(),page.goto(base)]);
+      releasePreferences();
+      const goal=page.locator('.goal-card');
+      await waitVisible(goal.getByText('0/2 steps passed today',{exact:true}));
+      advanceOtherDevice();
+      await page.route('**/rest/v1/rpc/practice_overview*',async route=>{
+        if(route.request().method()==='POST')await progress;
+        await route.fallback();
+      });
+      await Promise.all([nextOverview(),page.reload()]);
+      await waitVisible(goal.getByText('0/2 steps passed today',{exact:true}));
+      releaseProgress();
+      await waitVisible(goal.getByText('1/2 steps passed today',{exact:true}));
+      console.log('PASS '+engine+' Home overlaps preferences and refreshes the preview');
+    } finally {
+      releasePreferences();
+      releaseProgress();
+      await context.close();
+    }
+  }
   // Another device completes a step; the open Home view updates in place.
   {
     const {context,requested,advanceOtherDevice,emitSignal}=await fixtureContext(390,844);
