@@ -53,6 +53,10 @@ export async function routedGeminiFetch(feature: string, model: string, url: str
         retry=86400;
       }
     }
+    if (status === 429 && feature === 'application-writing') {
+      const retryAt = new Date(Date.now() + Math.min(86400, Math.max(60, Math.ceil(retry))) * 1000);
+      return limited('provider_rate_limit', retryAt.toISOString());
+    }
     return response;
   } finally {
     try {

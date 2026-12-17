@@ -67,11 +67,11 @@ Scheduled current affairs prefer the dated publisher feeds first, with Search gr
 
 ### Application Writing
 
-Apply `20261215040000_application_writing.sql` and `20261215113145_application_writing_gemini_routing.sql`, then deploy the `application-writing` Edge Function before publishing the frontend. It uses the project's existing `APP_ORIGIN` and Gemini keys. The optional `GEMINI_WRITING_MODEL` overrides the default practice model for grading.
+Apply the Application Writing migrations, including `20261216194000_application_writing_queue.sql`. The queue worker uses the project's existing `brahmastra_project_url` and `brahmastra_editorial_cron_secret` Vault entries and the Edge Function's `EDITORIAL_CRON_SECRET`. Publish the frontend and deploy `application-writing` with the matching queue support.
 
-English and Hindi each have 50 separate levels. Learners can browse all study examples, then take a test for an unlocked level with only the new scenario visible. The function checks the submission against four criteria and updates the signed-in learner's language-specific progress at 90% or higher. Only progress and the last attempt timestamp are stored in the database. Learners should use fictional details in tests because submitted text is sent to Gemini for grading.
+English and Hindi each have 50 levels. Learners submit an answer, see its pending status, and can return to the test for the result. Grading checks four criteria and unlocks the next level at 90%. Use fictional details because the draft is sent to Gemini. The queue deletes the stored draft after grading, a terminal failure, or seven days waiting. Results and course progress remain available.
 
-Writing uses a model-specific Gemini cooldown for the question key. It records grading usage under `application-writing`.
+The minute worker uses the shared Gemini admission guard. A 429 pauses the queue until the retry time. Transient errors such as a 503 are retried with backoff up to three times. Grading still uses the configured model and records Gemini usage under `application-writing`.
 
 ## Levelled Daily Words
 

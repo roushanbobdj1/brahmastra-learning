@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
+import { randomUUID } from 'node:crypto';
 import ts from 'typescript';
 import * as course from '../supabase/functions/_shared/application-course.ts';
 
@@ -24,66 +25,48 @@ try {
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;
+    create schema learning_private;
+    create schema cron;
+    create table cron.job(jobname text primary key,schedule text,command text);
+    create function cron.schedule(text,text,text) returns integer language sql
+      as $$insert into cron.job values ($1,$2,$3) returning 1$$;
     insert into auth.users values ('${learner}'), ('${otherLearner}');
   `);
-  await db.exec(await readFile(new URL('../supabase/migrations/20261215040000_application_writing.sql', import.meta.url), 'utf8'));
-  await db.exec(await readFile(new URL('../supabase/migrations/20261216191000_application_writing_attempt_reservation.sql', import.meta.url), 'utf8'));
-
+  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql'];
+  for (const migration of migrations) {
+    await db.exec(await readFile(new URL('../supabase/migrations/'+migration, import.meta.url), 'utf8'));
+  }
   const source = await readFile(new URL('../supabase/functions/application-writing/index.ts', import.meta.url), 'utf8');
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
     .replace(/^import [\s\S]*?;\n/gm, '');
   let handler;
   let appOrigin = 'https://app.test';
   const Deno = {
-    env: { get: key => ({ APP_ORIGIN: appOrigin, SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service' })[key] },
+    env: { get: key => ({APP_ORIGIN:appOrigin,SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'service',EDITORIAL_CRON_SECRET:'test-cron'})[key] },
     serve: callback => { handler = callback; },
   };
+  const methods = {
+    enqueue_application_writing: ['learner_id','submission_id','writing_language','writing_level','writing_draft'],
+    claim_application_writing_job: [],
+    finish_application_writing_job: ['job_id','claim_token','outcome','grading_result','retry_at'],
+  };
   const createClient = () => ({
-    auth: { getUser: async token => ({ data: { user: token === 'valid' ? { id: learner } : null } }) },
-    async rpc(name, { learner_id, writing_language }) {
-      assert.equal(name, 'reserve_application_writing_attempt');
-      const { rows } = await db.query('select public.reserve_application_writing_attempt($1, $2) as reserved',
-        [learner_id, writing_language]);
-      return { data: rows[0].reserved };
-    },
-    from: table => {
-      assert.equal(table, 'application_writing_progress');
-      const params = [];
-      const conditions = [];
-      let operation = 'select';
-      let changes;
-      const query = {
-        async upsert(row) {
-          await db.query('insert into public.application_writing_progress (user_id, language) values ($1, $2) on conflict do nothing',
-            [row.user_id, row.language]);
-          return {};
-        },
-        update(values) { operation = 'update'; changes = values; return query; },
-        select(columns) { assert.equal(columns, 'passed_levels'); return query; },
-        eq(column, value) { conditions.push(`${column} = $${params.push(value)}`); return query; },
-        async then(resolve, reject) {
-          try {
-            const where = conditions.join(' and ');
-            const result = operation === 'select'
-              ? await db.query(`select passed_levels from public.application_writing_progress where ${where}`, params)
-              : await db.query(`update public.application_writing_progress set ${Object.keys(changes)[0]} = $${params.length + 1}
-                  where ${where} returning passed_levels`, [...params, Object.values(changes)[0]]);
-            return resolve({ data: result.rows[0] ?? null });
-          } catch (error) { return reject(error); }
-        },
-        single() { return query; },
-      };
-      return query;
+    auth: { getUser: async token => ({ data: { user: token === 'valid' ? {id:learner} : null } }) },
+    async rpc(name, args = {}) {
+      assert(Object.hasOwn(methods,name));
+      const params=methods[name].map(key=>args[key]);
+      const { rows }=await db.query('select public.'+name+'('+params.map((_,i)=>'$'+(i+1)).join(',')+') as value',params);
+      return { data:rows[0].value };
     },
   });
   let calls = 0;
   let content = 29;
-  let upstreamStatus = 200;
+  let upstream = 200;
   const gemini = (_feature, _model, _url, init) => {
     calls++;
     const prompt = JSON.parse(init.body);
     assert.match(prompt.systemInstruction.parts[0].text, /untrusted answer text/);
-    if (upstreamStatus !== 200) return new Response(null, { status: upstreamStatus });
+    if(upstream!==200) return Response.json({error:'test'},{status:upstream,headers:{'Retry-After':'180'}});
     const marks = { format: 25, content, language: 23, tone: 12 };
     const feedback = Object.fromEntries(course.rubricKeys.map(key => [key, 'Feedback']));
     return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ marks, feedback }) }] } }] });
@@ -91,64 +74,100 @@ try {
   new Function('Deno', 'createClient', 'routedGeminiFetch', 'hasGeminiKey', 'assessmentThinking', ...Object.keys(course), code)(
     Deno, createClient, gemini, () => true, () => ({}), ...Object.values(course),
   );
-  const submit = (language, level, token = 'valid') => handler(new Request('https://app.test/application-writing', {
-    method: 'POST', headers: { Origin: 'https://app.test', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ language, level, draft: 'An independently written application' }),
-  }));
-  const resetCooldown = language => db.query('update public.application_writing_progress set last_attempt_at = null where language = $1', [language]);
+  const submit = (language, level, requestId=randomUUID(), token='valid', draft='An independently written application') =>
+    handler(new Request('https://app.test/application-writing', {
+      method:'POST', headers:{Origin:'https://app.test',Authorization:'Bearer '+token},
+      body:JSON.stringify({language,level,requestId,draft}),
+    }));
+  const work = (secret='test-cron') => handler(new Request('https://app.test/application-writing', {
+    method:'POST', headers:{'x-editorial-cron':secret},
+  })).then(r=>r.json());
+  const stored = async id => (await db.query(
+    "select *, available_at > now()+interval '2 minutes' delayed from learning_private.application_writing_jobs where id=$1",[id]
+  )).rows[0];
+  const makeReady = id => db.query('update learning_private.application_writing_jobs set available_at=now() where id=$1',[id]);
 
   appOrigin = 'https://roushanbobdj1.github.io';
-  const preflight = origin => handler(new Request('https://app.test/application-writing', {
-    method: 'OPTIONS', headers: { Origin: origin },
-  }));
+  const preflight = origin => handler(new Request('https://app.test/application-writing', { method:'OPTIONS',headers:{Origin:origin} }));
   for (const origin of [appOrigin, 'https://webbuildix.online']) {
     const response = await preflight(origin);
-    assert.equal(response.status, 204);
-    assert.equal(response.headers.get('access-control-allow-origin'), origin);
+    assert.equal(response.status,204);
+    assert.equal(response.headers.get('access-control-allow-origin'),origin);
   }
-  assert.equal((await preflight('https://other.test')).status, 403);
+  assert.equal((await preflight('https://other.test')).status,403);
   appOrigin = 'https://app.test';
-  assert.equal((await preflight('https://webbuildix.online')).status, 403);
+  assert.equal((await preflight('https://webbuildix.online')).status,403);
 
-  assert.equal((await submit('en', 1, 'invalid')).status, 401);
-  assert.equal((await submit('en', 2)).status, 409);
-  assert.equal(calls, 0);
+  assert.equal((await submit('en',1,randomUUID(),'invalid')).status,401);
+  assert.equal((await submit('en',2)).status,409);
+  assert.deepEqual(await work('wrong-secret'),{error:'auth'});
+  const requestId=randomUUID();
+  const submitted=await submit('en',1,requestId);
+  assert.equal(submitted.status,202);
+  const job=await submitted.json();
+  assert.deepEqual(await (await submit('en',1,requestId)).json(),job);
+  assert.deepEqual(await (await submit('en',1,randomUUID(),'valid','Changed draft')).json(),{error:'active'});
+  assert.equal(calls,0,'HTTP acknowledgement must not wait for the provider');
 
-  const below = await (await submit('en', 1)).json();
-  assert.equal(below.score, 89);
-  assert.equal(below.passedLevels, 0);
-  assert.equal((await submit('en', 1)).status, 429);
+  upstream=429;
+  assert.deepEqual(await work(),{processed:true,outcome:'throttled'});
+  assert.equal((await stored(job.id)).failures,0,'Quota deferral must not consume failure retries');
+  assert.deepEqual(await work(),{processed:false});
+  assert.equal(calls,1);
+  const pause=await db.query("select resume_after>now()+interval '2 minutes' delayed from learning_private.application_writing_queue_state");
+  assert.equal(pause.rows[0].delayed,true,'Provider Retry-After applies to all jobs');
+  await db.exec("update learning_private.application_writing_queue_state set resume_after='-infinity'");
 
-  await resetCooldown('en');
-  content = 36;
-  assert.equal((await submit('en', 1)).status, 503, 'Invalid rubric output cannot unlock a level');
+  upstream=503;
+  assert.deepEqual(await work(),{processed:true,outcome:'retry'});
+  assert.equal((await stored(job.id)).delayed,true,'A 503 Retry-After is honored');
+  assert.equal((await stored(job.id)).failures,1);
+  assert.deepEqual(await work(),{processed:false});
+  await makeReady(job.id);
 
-  await resetCooldown('en');
-  content = 30;
-  upstreamStatus = 503;
-  const unavailable = await submit('en', 1);
-  assert.equal(unavailable.status, 503);
-  assert.equal(unavailable.headers.get('retry-after'), '60');
-  assert.deepEqual(await unavailable.json(), { error: 'retry' });
-  assert.equal((await db.query("select passed_levels from public.application_writing_progress where language='en'")).rows[0].passed_levels, 0);
+  upstream=200;
+  assert.deepEqual(await work(),{processed:true,outcome:'graded'});
+  const below=await stored(job.id);
+  assert.equal(below.result.score,89);
+  assert.equal(below.result.passedLevels,0);
+  assert.equal(below.draft,null);
+  assert.equal((await submit('en',1,requestId)).status,200,'A request replay after grading returns the same job');
 
-  await resetCooldown('en');
-  upstreamStatus = 200;
-  const pass = await (await submit('en', 1)).json();
-  assert.equal(pass.score, 90);
-  assert.equal(pass.passedLevels, 1);
-  assert.equal((await submit('hi', 2)).status, 409);
+  content=30;
+  const pass=await (await submit('en',1)).json();
+  assert.deepEqual(await work(),{processed:true,outcome:'graded'});
+  assert.equal((await stored(pass.id)).result.passedLevels,1);
+  assert.equal((await submit('hi',2)).status,409);
 
-  await db.query("insert into public.application_writing_progress values ($1, 'en', 2, null)", [otherLearner]);
+  const invalid=await (await submit('hi',1)).json();
+  content=36;
+  for (let attempt=0;attempt<4;attempt++){
+    await makeReady(invalid.id);
+    await work();
+  }
+  assert.equal((await stored(invalid.id)).status,'failed','Malformed output cannot create a grade');
+  assert.equal((await stored(invalid.id)).draft,null);
+
+  const recovery=await (await submit('hi',1)).json();
+  const firstLease=(await db.query('select public.claim_application_writing_job() as job')).rows[0].job;
+  assert.equal(firstLease.id,recovery.id);
+  assert.deepEqual(await work(),{processed:false},'An unexpired claim cannot be duplicated');
+  await db.query("update learning_private.application_writing_jobs set lease_until=now()-interval '1 second' where id=$1",[recovery.id]);
+  assert.deepEqual(await work(),{processed:false},'An expired claim waits before retrying');
+  await makeReady(recovery.id);
+  const nextLease=(await db.query('select public.claim_application_writing_job() as job')).rows[0].job;
+  assert.notEqual(nextLease.lease,firstLease.lease);
+  const stale=(await db.query("select public.finish_application_writing_job($1,$2,'failed') as applied",[recovery.id,firstLease.lease])).rows[0];
+  assert.equal(stale.applied,false,'A stale worker cannot settle a reclaimed job');
+
   await db.exec(`set role authenticated; set request.jwt.claim.sub = '${learner}';`);
-  const rows = await db.query('select user_id, language, passed_levels from public.application_writing_progress order by language');
-  assert.deepEqual(rows.rows, [
-    { user_id: learner, language: 'en', passed_levels: 1 },
-    { user_id: learner, language: 'hi', passed_levels: 0 },
-  ]);
-  await assert.rejects(db.query('update public.application_writing_progress set passed_levels = 50'), /permission denied/);
-  await assert.rejects(db.query("select public.reserve_application_writing_attempt(auth.uid(), 'en')"), /permission denied/);
-  console.log('PASS application writing: two catalogs, authenticated grading, lock, retry, 90% pass, separate progress and row-level access.');
+  const lookup=await db.query("select public.get_application_writing_job('en',1) as job");
+  assert.equal(lookup.rows[0].job.id,pass.id);
+  assert(!Object.hasOwn(lookup.rows[0].job,'draft'));
+  await assert.rejects(db.query('select public.claim_application_writing_job()'), /permission denied/);
+  await db.exec(`set request.jwt.claim.sub = '${otherLearner}';`);
+  assert.equal((await db.query("select public.get_application_writing_job('en',1) as job")).rows[0].job,null);
+  console.log('PASS application writing: queue acknowledgements, idempotency, private status, quota deferral, bounded retries and guarded grading.');
 } finally {
   await db.close();
 }

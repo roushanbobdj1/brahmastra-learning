@@ -1,6 +1,6 @@
 import { UiText, useUiLanguage } from './learnerLanguage';
 import { playSound } from './appSound';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardCheck, Copy, FilePenLine, Lock } from 'lucide-react';
 import {
   applicationCount, applicationLesson, maximumDraftLength, passScore, rubric, rubricKeys,
@@ -21,7 +21,10 @@ const copy = {
     loading: 'Loading your progress…', loadError: 'Progress could not be loaded.', reload: 'Reload progress',
     test: 'Writing test', back: 'Back to lesson', answer: 'Write your application',
     testHint: 'Write the complete application from memory. Use fictional names and references for this test.',
-    check: 'Check with AI', checking: 'AI is reviewing your application…', retry: 'Revise and retry',
+    check: 'Submit for grading', checking: 'Submitting your application…', retry: 'Revise and retry',
+    queued: 'Your application is queued. You can leave and return here for the result.',
+    processing: 'AI is grading your application…',
+    failedJob: 'This submission could not be graded. You can submit another attempt.',
     pass: 'Passed', fail: 'Needs revision', next: 'Next level', complete: 'Course complete. You passed all 50 levels.',
     sections: ['Recipient and date', 'Subject and greeting', 'Request and supporting details', 'Closing and signature'],
     recipient: (name: string) => `Address the application to ${name}. Add the organisation or branch and the date.`,
@@ -29,6 +32,7 @@ const copy = {
     closing: (identifier: string) => `End with a courteous closing, your name and the relevant reference: ${identifier.toLowerCase()}.`,
     criteria: { format: 'Format', content: 'Task and details', language: 'Language and clarity', tone: 'Professional tone' },
     errors: {
+      active: 'Another application in this language is awaiting a grade.',
       wait: 'Wait 30 seconds between submissions, then try again.',
       busy: 'The AI checker is busy. Try again shortly.',
       locked: 'Pass the previous level to unlock this test.',
@@ -48,7 +52,10 @@ const copy = {
     loading: 'आपकी प्रगति लोड हो रही है…', loadError: 'प्रगति लोड नहीं हो सकी।', reload: 'प्रगति फिर लोड करें',
     test: 'लेखन परीक्षा', back: 'पाठ पर लौटें', answer: 'अपना आवेदन लिखें',
     testHint: 'याद से पूरा आवेदन लिखें। परीक्षा में काल्पनिक नाम और संदर्भ दें।',
-    check: 'एआई से जाँचें', checking: 'एआई आपके आवेदन की जाँच कर रहा है…', retry: 'सुधारकर दोबारा जाँचें',
+    check: 'जाँच के लिए जमा करें', checking: 'आपका आवेदन जमा हो रहा है…', retry: 'सुधारकर दोबारा जाँचें',
+    queued: 'आपका आवेदन कतार में है। परिणाम देखने के लिए बाद में यहाँ लौट सकते हैं।',
+    processing: 'एआई आपके आवेदन की जाँच कर रहा है…',
+    failedJob: 'इस आवेदन की जाँच पूरी नहीं हो सकी। आप दोबारा आवेदन जमा कर सकते हैं।',
     pass: 'उत्तीर्ण', fail: 'सुधार आवश्यक', next: 'अगला स्तर', complete: 'पाठ्यक्रम पूरा हुआ। आपने सभी 50 स्तर पास कर लिए।',
     sections: ['प्राप्तकर्ता और दिनांक', 'विषय और संबोधन', 'अनुरोध और सहायक विवरण', 'समापन और हस्ताक्षर'],
     recipient: (name: string) => `${name} को संबोधित करें। संस्था या शाखा और दिनांक लिखें।`,
@@ -56,6 +63,7 @@ const copy = {
     closing: (identifier: string) => `विनम्र समापन के बाद अपना नाम और संबंधित जानकारी दें। यहाँ अपेक्षित जानकारी है ${identifier}।`,
     criteria: { format: 'प्रारूप', content: 'अनुरोध और विवरण', language: 'भाषा और स्पष्टता', tone: 'औपचारिक शैली' },
     errors: {
+      active: 'इस भाषा में आपका एक अन्य आवेदन जाँच की प्रतीक्षा में है।',
       wait: 'दो प्रयासों के बीच 30 सेकंड रुकें और फिर कोशिश करें।',
       busy: 'एआई जाँच सेवा व्यस्त है। थोड़ी देर बाद कोशिश करें।',
       locked: 'इस परीक्षा के लिए पिछला स्तर पास करें।',
@@ -66,6 +74,7 @@ const copy = {
   },
 };
 
+type WritingJob = { id: string; status: 'queued' | 'processing' | 'graded' | 'failed'; result: ApplicationResult | null };
 type TrackProgress = Record<ApplicationLanguage, number>;
 type Lesson = NonNullable<ReturnType<typeof applicationLesson>>;
 const emptyProgress: TrackProgress = { en: 0, hi: 0 };
@@ -163,8 +172,12 @@ export function WritingPractice({ userId }: { userId: string }) {
     }
   }
 
-  if (testing) return <ApplicationTest language={language} lesson={lesson} goBack={returnToLesson}
-    onGraded={passedLevels => setProgress(previous => ({ ...previous, [language]: Math.max(previous[language], passedLevels) }))}/>;
+  const applyGrade = useCallback((passedLevels: number) => {
+    setProgress(previous => ({ ...previous, [language]: Math.max(previous[language], passedLevels) }));
+  }, [language]);
+
+  if (testing) return <ApplicationTest key={language + lesson.level} language={language} lesson={lesson}
+    goBack={returnToLesson} onGraded={applyGrade}/>;
 
   const formatDetails = [
     labels.recipient(lesson.recipient), labels.subject,
@@ -248,7 +261,12 @@ function ApplicationTest({ language, lesson, goBack, onGraded }: {
   const [draft, setDraft] = useState('');
   const [result, setResult] = useState<ApplicationResult>();
   const [pending, setPending] = useState(false);
+  const [loadingJob, setLoadingJob] = useState(true);
+  const [job, setJob] = useState<WritingJob | null>(null);
+  const [watchKey, setWatchKey] = useState(0);
   const [error, setError] = useState('');
+  const requestId = useRef<string | null>(null);
+  const submissionInFlight = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const answerField = useRef<HTMLTextAreaElement>(null);
@@ -258,28 +276,75 @@ function ApplicationTest({ language, lesson, goBack, onGraded }: {
   useEffect(() => { heading.current?.focus(); }, []);
   useEffect(() => { if (result) resultHeading.current?.focus(); }, [result]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let watching = watchKey > 0;
+    const poll = async () => {
+      try {
+        if (!supabase) return;
+        const { data, error } = await supabase.rpc('get_application_writing_job', {
+          writing_language: language, writing_level: lesson.level,
+        }).abortSignal(controller.signal);
+        if (controller.signal.aborted) return;
+        if (error) throw error;
+        const latest = data as WritingJob | null;
+        setJob(latest);
+        watching = latest?.status === 'queued' || latest?.status === 'processing';
+        if (latest?.status === 'graded' && latest.result) {
+          onGraded(latest.result.passedLevels);
+          setResult(latest.result);
+          if (watchKey > 0) playSound(latest.result.score >= passScore ? 'pass' : 'retry');
+        }
+        if (latest?.status === 'failed') requestId.current = null;
+      } catch {
+        // The saved job can be read as soon as the connection returns.
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingJob(false);
+          if (watching) timer = setTimeout(poll, 10_000);
+        }
+      }
+    };
+    void poll();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [language, lesson.level, onGraded, watchKey]);
+
+  const queued = job?.status === 'queued' || job?.status === 'processing';
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase || pending || !draft.trim()) return;
+    if (!supabase || submissionInFlight.current || queued || loadingJob || !draft.trim()) return;
+    submissionInFlight.current = true;
     setPending(true);
     setError('');
     try {
-      const { data, error: failure } = await supabase.functions.invoke<ApplicationResult>('application-writing', {
-        body: { language, level: lesson.level, draft: draft.trim() },
+      requestId.current ??= crypto.randomUUID();
+      const { data, error: failure } = await supabase.functions.invoke<WritingJob | ApplicationResult>('application-writing', {
+        body: { language, level: lesson.level, draft: draft.trim(), requestId: requestId.current },
       });
       if (failure || !data) {
         const payload = await failure?.context?.json?.().catch(() => null);
         const code = payload?.error;
+        if (code === 'active') setWatchKey(previous => previous + 1);
         setError(typeof code === 'string' && Object.hasOwn(labels.errors, code)
           ? labels.errors[code as keyof typeof labels.errors] : labels.errors.unavailable);
         return;
       }
-      onGraded(data.passedLevels);
-      setResult(data);
-      playSound(data.score >= passScore ? 'pass' : 'retry');
+      if ('score' in data) {
+        onGraded(data.passedLevels);
+        setResult(data);
+        playSound(data.score >= passScore ? 'pass' : 'retry');
+      } else {
+        setJob(data);
+        setWatchKey(previous => previous + 1);
+      }
     } catch {
       setError(labels.errors.unavailable);
     } finally {
+      submissionInFlight.current = false;
       setPending(false);
     }
   }
@@ -297,14 +362,19 @@ function ApplicationTest({ language, lesson, goBack, onGraded }: {
       <p className="writing-scenario">{lesson.scenario}</p>
       <form className="writing-test-form" onSubmit={submit}>
         <label className="writing-draft">{labels.answer}
-          <textarea ref={answerField} rows={12} required maxLength={maximumDraftLength} readOnly={pending || !!result}
-            aria-describedby="writing-test-hint" value={draft} onChange={event => setDraft(event.target.value)}/>
+          <textarea ref={answerField} rows={12} required maxLength={maximumDraftLength} readOnly={pending || queued || !!result}
+            aria-describedby="writing-test-hint" value={draft} onChange={event => {
+              requestId.current = null;
+              setDraft(event.target.value);
+            }}/>
         </label>
         <p id="writing-test-hint">{labels.testHint} {labels.passRule}</p>
-        {!result && <button type="submit" className="button primary" disabled={pending || !draft.trim()}>
+        {!result && <button type="submit" className="button primary" disabled={pending || queued || loadingJob || !draft.trim()}>
           <ClipboardCheck size={17} aria-hidden="true"/>{labels.check}
         </button>}
         {pending && <p role="status">{labels.checking}</p>}
+        {queued && <p role="status">{job.status === 'processing' ? labels.processing : labels.queued}</p>}
+        {job?.status === 'failed' && !pending && <p role="alert">{labels.failedJob}</p>}
         {error && <p role="alert">{error}</p>}
       </form>
       {result && <section className="writing-result">
@@ -315,10 +385,12 @@ function ApplicationTest({ language, lesson, goBack, onGraded }: {
         </div>)}</dl>
         {passed && lesson.level === applicationCount && <p>{labels.complete}</p>}
         <div className="writing-actions">
-          {!passed && <button type="button" className="button primary" onClick={() => {
+          <button type="button" className={passed ? 'button outline' : 'button primary'} onClick={() => {
+            requestId.current = null;
+            setJob(null);
             setResult(undefined);
             requestAnimationFrame(() => answerField.current?.focus());
-          }}>{labels.retry}</button>}
+          }}>{passed ? labels.practiceAgain : labels.retry}</button>
           {passed && lesson.level < applicationCount && <button type="button" className="button primary"
             onClick={() => goBack(lesson.level + 1)}>{labels.next}<ArrowRight size={17} aria-hidden="true"/></button>}
         </div>
