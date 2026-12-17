@@ -19,5 +19,11 @@
   "similarity_comparison_count": 312,
   "same_answer_overlap_at_least_85_percent": 133,
   "identical_token_set_same_answer": 4,
-  "full_replacement_proposals": 4
+  "full_replacement_proposals": 14,
+  "offline_review_packets": 5814,
+  "priority_unique_items": 982,
+  "same_core_groups": 40,
+  "same_core_items": 80,
+  "selected_vocabulary_flags_after_dry_run": 0,
+  "provider_calls": 0
 }

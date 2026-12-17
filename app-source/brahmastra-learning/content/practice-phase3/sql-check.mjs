@@ -22,6 +22,39 @@ async function snapshot(phase){
 }
 const p2=await snapshot('phase2'),p3=await snapshot('phase3'),rows=[...baseline,...manual,...p2.rows,...p3.rows];
 const reserve=new Set(p3.manifest.reserve_ids);const issues=[], seen=new Map();
+const fullReplacementIds=new Set(process.argv[5]?(await readFile(process.argv[5],'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse).map(x=>x.id):[]);
+// Dry-run only: optional unapproved editorial proposal overlay, never status changes.
+if(process.argv[4]){
+ const proposals=(await readFile(process.argv[4],'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse).filter(x=>x.language===lang&&!fullReplacementIds.has(x.id));
+ const byId=new Map(rows.map(r=>[r.id,r])),applied=new Set();
+ for(const p of proposals){
+  const r=byId.get(p.id);
+  assert(r&&!reserve.has(p.id)&&!applied.has(p.id),'invalid proposal id '+p.id);
+  assert.equal(p.review_status,'pending_editorial_review');
+  assert.equal(p.reviewed,false);
+  assert.equal(r.question.format,'vocabulary');
+  assert.equal(sha(r.question.prompt),p.original_prompt_sha256,'stale proposal '+p.id);
+  r.question={...r.question,prompt:p.proposed_prompt,...(p.proposed_options?{options:p.proposed_options}:{})};
+  applied.add(p.id);
+ }
+ console.log(JSON.stringify({language:lang,dryRunProposals:applied.size,approved:0,published:0}));
+}
+// Full replacement dry-run; canonical UTF-8 JSON hash pins original Q and S.
+if(process.argv[5]){
+ const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+ const replacements=(await readFile(process.argv[5],'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse).filter(x=>x.language===lang);
+ const byId=new Map(rows.map(r=>[r.id,r])),applied=new Set();
+ for(const p of replacements){
+  const r=byId.get(p.id);
+  assert(r&&!reserve.has(p.id)&&!applied.has(p.id),'invalid replacement id '+p.id);
+  assert.equal(p.review_status,'pending_editorial_review');assert.equal(p.reviewed,false);
+  assert.equal(sha(canonical({question:r.question,solution:r.solution})),p.original_content_sha256,'stale replacement '+p.id);
+  assert.equal(p.level_number,r.level_number);
+  for(const field of ['language','skill','format','type'])assert.equal(p.proposed_question[field],r.question[field],field);
+  r.question=p.proposed_question;r.solution=p.proposed_solution;applied.add(p.id);
+ }
+ console.log(JSON.stringify({language:lang,dryRunReplacements:applied.size,approved:0,published:0}));
+}
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[0-9०-९]+/gu,'#').replace(/[\p{P}\p{S}\s]+/gu,' ').trim();
 const flag=(r,issue,detail)=>issues.push({id:r.id,level:r.level_number,issue,...(detail?{detail}:{})});
 const db=new PGlite();
