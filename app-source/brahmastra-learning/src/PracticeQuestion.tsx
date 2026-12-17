@@ -170,6 +170,8 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
             <strong>{<UiText text={feedback.correct ? 'Nice work!' : 'Let’s review'}/>}</strong>
             {feedback.solution!==undefined&&typeof feedback.solution==='string'&&<p><b>{uiHindi?'सही उत्तर: ':'Correct answer: '}</b>{feedback.solution}</p>}
             <p>{feedback.explanation}</p>
+            {feedback.rule && <p><b>{uiHindi?'नियम: ':'Rule: '}</b>{feedback.rule}</p>}
+            {feedback.rule_usage && <p><b>{uiHindi?'कहाँ लागू करें: ':'Where to use it: '}</b>{feedback.rule_usage}</p>}
             {feedback.revision && <small>{feedback.revision}</small>}
           </div>
         </div>}

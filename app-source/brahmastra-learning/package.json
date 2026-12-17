@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "seed:sql": "node scripts/seed.mjs",
     "seed:practice": "node scripts/seed-practice.mjs",
-    "test:practice": "node scripts/test-practice.mjs && node tests/generation-worker.mjs && node tests/news-evidence.mjs && node tests/gemini-router.mjs && node tests/application-writing.mjs && node tests/game-logic.mjs && node tests/app-sound.mjs && node tests/cartoon-navigation.mjs && node tests/practice-fast-answer.mjs && node tests/learner-language.mjs && node tests/pwa-install.mjs && node tests/math-logic.mjs"
+    "test:practice": "node scripts/test-practice.mjs && node tests/generation-worker.mjs && node tests/news-evidence.mjs && node tests/gemini-router.mjs && node tests/application-writing.mjs && node tests/game-logic.mjs && node tests/app-sound.mjs && node tests/cartoon-navigation.mjs && node tests/practice-fast-answer.mjs && node tests/learner-language.mjs && node tests/pwa-install.mjs && node tests/math-logic.mjs",
+    "test:level-path": "node tests/level-flow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
