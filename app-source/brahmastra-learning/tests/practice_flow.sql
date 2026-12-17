@@ -110,21 +110,29 @@ do $$
 declare step_key integer; question_kind text; language_key text; hindi_row record; english_row record;
   attempt_id uuid; overview jsonb; assigned jsonb; options jsonb; answers jsonb;
 begin
-  foreach step_key in array array[4,30] loop
-    question_kind := case when step_key=4 then 'fill' else 'meaning' end;
-    language_key := case when step_key=4 then 'hi' else 'en' end;
-    select * into strict hindi_row from learning_private.practice_bank
-      where step_number=step_key and language=language_key and question->>'type'=question_kind and solution->>'value' ~ '[ऀ-ॿ]' limit 1;
-    select * into strict english_row from learning_private.practice_bank
-      where step_number=step_key and language=case when step_key=4 then 'en' else 'hi' end and question->>'type'=question_kind and solution->>'value' !~ '[ऀ-ॿ]' limit 1;
+  foreach question_kind in array array['fill','meaning'] loop
+    language_key := case when question_kind='fill' then 'hi' else 'en' end;
+    select candidate_step into step_key from generate_series(1,150) candidate_step
+      where exists(select 1 from learning_private.practice_candidates(candidate_step,language_key)
+        where question->>'type'=question_kind and solution->>'value' ~ '[ऀ-ॿ]')
+      and exists(select 1 from learning_private.practice_candidates(candidate_step,case when question_kind='fill' then 'en' else 'hi' end)
+        where question->>'type'=question_kind and solution->>'value' !~ '[ऀ-ॿ]')
+      and (select count(*) from learning_private.practice_candidates(candidate_step,language_key)
+        where question->>'type'='mcq')>=8
+      order by candidate_step limit 1;
+    if step_key is null then raise notice 'No eligible bilingual % fixture; skipping projection check',question_kind; continue; end if;
+    select * into strict hindi_row from learning_private.practice_candidates(step_key,language_key)
+      where question->>'type'=question_kind and solution->>'value' ~ '[ऀ-ॿ]' limit 1;
+    select * into strict english_row from learning_private.practice_candidates(step_key,case when question_kind='fill' then 'en' else 'hi' end)
+      where question->>'type'=question_kind and solution->>'value' !~ '[ऀ-ॿ]' limit 1;
 
     update learning_private.practice_progress set current_step=step_key where user_id=auth.uid();
     assigned := jsonb_build_array(
       learning_private.public_item(hindi_row.question-'options') || jsonb_build_object('id',hindi_row.id),
       learning_private.public_item(english_row.question-'options') || jsonb_build_object('id',english_row.id));
     assigned := assigned || (select jsonb_agg(learning_private.public_item(question) || jsonb_build_object('id',id))
-      from (select id,question from learning_private.practice_bank
-        where step_number=step_key and language=language_key and question->>'type'='mcq' order by id limit 8) filler);
+      from (select id,question from learning_private.practice_candidates(step_key,language_key)
+        where question->>'type'='mcq' order by id limit 8) filler);
     insert into learning_private.practice_attempts(user_id,study_day,step_number,attempt_number,items,total)
       values(auth.uid(),current_date-7,step_key,step_key,assigned,10) returning id into attempt_id;
     perform public.answer_practice(attempt_id,english_row.id,jsonb_build_object('value',english_row.solution->'value'));
