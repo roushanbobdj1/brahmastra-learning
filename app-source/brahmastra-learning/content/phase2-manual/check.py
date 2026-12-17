@@ -25,7 +25,7 @@ def rows():
         q['type']=t
         s=dict(type=t,value=value)
         if t=='fill':
-            s['variants']=[value];s['case_sensitive']=lang=='en'
+            s['variants']=[value];s['case_sensitive']=lang=='en' and not (fmt=='fill' and counters[lang]==7)
         yield dict(id=f'phase2-manual-{lang}-{LEVEL[lang]:03d}-{counters[lang]:02d}',level_number=LEVEL[lang],language=lang,difficulty=LEVEL[lang],question=q,solution=s,reviewed=False)
 def grade(s,response):
     if s['type']=='fill':
@@ -55,6 +55,12 @@ def check(data):
         if t=='fill':assert s['value'] in s['variants'] and 'options' not in q
         assert grade(s,s['value']) and not grade(s,wrong(q,s))
         counts[lang,fmt]+=1
+    by_id={r['id']:r['solution'] for r in data}
+    # Classification measures noun class, not capitalisation; capitalisation tasks remain strict.
+    assert grade(by_id['phase2-manual-en-004-07'], 'Common')
+    assert grade(by_id['phase2-manual-en-004-07'], 'COMMON')
+    assert not grade(by_id['phase2-manual-en-004-06'], 'october')
+    assert not grade(by_id['phase2-manual-en-004-09'], 'cities')
     for lang in LEVEL: assert {f:counts[lang,f] for f in MIX}==TARGET
     return {'drafts':len(data),'reviewed':0,'published':0,'per_language':{lang:sum(counts[lang,f] for f in MIX) for lang in LEVEL},'local_shape_scope_metadata_checks':len(data),'local_grading_cases':2*len(data),'distinct_normalized_prompts':len(seen),'note':'Local grading is a reference simulation, not a database execution. Difficulty labels do not establish calibration.'}
 if __name__=='__main__':
