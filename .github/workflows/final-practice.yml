@@ -40,6 +40,8 @@ jobs:
       - run: node content/english/check-bank.mjs
       - run: node content/english/coverage/check.mjs
       - run: node content/english/coverage/snapshot.mjs --check
+      - run: node content/hindi/coverage/check.mjs
+      - run: node content/hindi/coverage/snapshot.mjs --check
       - run: npm run build
         env:
           VITE_LEVEL_PATH_ENABLED: 'true'

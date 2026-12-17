@@ -1,0 +1,125 @@
+{
+  "language": "hi",
+  "target": 31100,
+  "coverage_target": 5000,
+  "new_drafts": 5000,
+  "total_drafts": 5000,
+  "reviewed": 0,
+  "published": 0,
+  "remaining_to_author": 26100,
+  "levels_covered": 500,
+  "format_per_level": {
+    "mcq": 1,
+    "fill": 1,
+    "find_mistake": 1,
+    "correction": 1,
+    "arrangement": 1,
+    "vocabulary": 1,
+    "matching": 1,
+    "transformation": 1,
+    "reading": 1,
+    "sentence_creation": 1
+  },
+  "rejected_candidate_attempts": {
+    "normalized": 43,
+    "semanticOperation": 18,
+    "lexicalNear": 0,
+    "invalidConstruction": 50
+  },
+  "limitations": [
+    "दस प्रश्नों का प्रारंभिक coverage है; अभी पूर्ण 20-प्रश्न प्रयास नहीं।",
+    "नियमों, मूल उदाहरणों और संदर्भों से deterministic draft बनाए गए हैं; स्वतंत्र संपादकीय समीक्षा नहीं हुई।",
+    "भाषा, अर्थ, संधि-समास की शुद्धता, विकल्प, काव्य-व्याख्या और कठिनाई की समीक्षा बाकी है।",
+    "समान अर्थ वाले प्रश्नों के लिए स्वतंत्र semantic review अभी आवश्यक है।",
+    "वाक्य निर्माण और रूपांतरण सीमित स्वीकृत उत्तरों वाले प्रारूप में हैं।",
+    "प्रथम mastery test के 20 विषयों में आगे और coverage जोड़ा जाना है।"
+  ],
+  "level_lessons": {
+    "file": "level-lessons.json.gz",
+    "count": 500,
+    "uncompressed_sha256": "dd9c6ac02c1eae281d4e592e31ac64e7d9456bf7756ed763c71085189c743b98",
+    "gzip_sha256": "c912296fec1b6f9f7ea7e13e4a6c79bba117b33699c7828e9b1a6c054dacb41d"
+  },
+  "shards": [
+    {
+      "file": "batch-01.jsonl.gz",
+      "count": 500,
+      "start_level": 1,
+      "end_level": 50,
+      "uncompressed_sha256": "235f46d43161af5cbaeed8e700b6f7910d4b0fb8692ed1d3890337ce1f4f34b1",
+      "gzip_sha256": "e1ccd5d3b620f8169af626bc6de01042f34104a873ea4c96a3db27de710f3022"
+    },
+    {
+      "file": "batch-02.jsonl.gz",
+      "count": 500,
+      "start_level": 51,
+      "end_level": 100,
+      "uncompressed_sha256": "b46ac1488ab032c26867d27bed6602e0deb527e19f1980869a407660b536d509",
+      "gzip_sha256": "5dd88ddbd49a2d3cf632f58fcbe9efb1edff5db797b07503cac1e0d338d4ae77"
+    },
+    {
+      "file": "batch-03.jsonl.gz",
+      "count": 500,
+      "start_level": 101,
+      "end_level": 150,
+      "uncompressed_sha256": "1ee1431f38d1295ba3f17ba03aed33d90bccc783962800956645f6f7f9742141",
+      "gzip_sha256": "22c65bac49e03a82f15277cea87de79f67dd311ddd36518e29c9769ac272f350"
+    },
+    {
+      "file": "batch-04.jsonl.gz",
+      "count": 500,
+      "start_level": 151,
+      "end_level": 200,
+      "uncompressed_sha256": "81692a8dbb732569e434f0e02638dce813711480b04191998cd0e4b067016855",
+      "gzip_sha256": "6ce6f4b4f4204a42c9b1401f7bd25cc201482c49b027acc4cf30da2ac3cc3984"
+    },
+    {
+      "file": "batch-05.jsonl.gz",
+      "count": 500,
+      "start_level": 201,
+      "end_level": 250,
+      "uncompressed_sha256": "60f271082693cfc48430ec9f1a5315b875bcb01caa901cf8d36d019a20286be8",
+      "gzip_sha256": "f7bfb61f71f8a762f55b119d522ec73cf345481381065c2631d81697bd780a13"
+    },
+    {
+      "file": "batch-06.jsonl.gz",
+      "count": 500,
+      "start_level": 251,
+      "end_level": 300,
+      "uncompressed_sha256": "81d23c559f63aff1c213d1a18a6cc769399f2130bab9d5bd958c87057710ccc1",
+      "gzip_sha256": "ca3dc64e27c4fe5a2ea4a017d967e4545ca922305dd509b28b1a871aad06a60c"
+    },
+    {
+      "file": "batch-07.jsonl.gz",
+      "count": 500,
+      "start_level": 301,
+      "end_level": 350,
+      "uncompressed_sha256": "fdb1a4feb3a2fec396283c3b1255feb6be5a0f9a9589ac84b5279dc6685edc79",
+      "gzip_sha256": "f040e9253390642a897bd594112f4e7ddc6466455bfa72d3cd303fefd76eec46"
+    },
+    {
+      "file": "batch-08.jsonl.gz",
+      "count": 500,
+      "start_level": 351,
+      "end_level": 400,
+      "uncompressed_sha256": "eb555114918b3f9302c3e0e52a939ef15de6281e12f29db7e9200e0c7c0e1614",
+      "gzip_sha256": "a1897c871a47187fa6d86990327bf6e5209eaf5b36d41269d656bcd6847c2561"
+    },
+    {
+      "file": "batch-09.jsonl.gz",
+      "count": 500,
+      "start_level": 401,
+      "end_level": 450,
+      "uncompressed_sha256": "e16c8af2bfbb1f2fcec411dc776ac86d705f3d443598cd56c5ee9b0251504fd2",
+      "gzip_sha256": "929c38bcf97026447250b399a39472132c088033ead2e37a80ec173d6fc6775f"
+    },
+    {
+      "file": "batch-10.jsonl.gz",
+      "count": 500,
+      "start_level": 451,
+      "end_level": 500,
+      "uncompressed_sha256": "bffea844d431c8bec58d431f27ad04b2a5de279221e72503c7630d6479d8e4e2",
+      "gzip_sha256": "af4b5808b927dde0b808ec48a265c3bb8c7c4bd4110f4552accc81c5bf9d402c"
+    }
+  ]
+}
