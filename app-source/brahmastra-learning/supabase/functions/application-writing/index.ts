@@ -111,19 +111,29 @@ Deno.serve(async request => {
       if (!hasGeminiKey('application-writing') || !/^gemini-[\w.-]{1,72}$/.test(model)) {
         return respond({ error: 'unavailable' }, 503);
       }
-      const claim = await server.rpc('claim_application_writing_job');
+      const batchLimit = model === 'gemini-3.1-flash-lite' &&
+        env('GEMINI_SEPARATE_PROJECTS_CONFIRMED') !== 'true' ? 5 : 1;
+      const claim = await server.rpc('claim_application_writing_batch', { batch_limit: batchLimit });
       if (claim.error) throw claim.error;
-      const job = claim.data as WritingJob | null;
-      if (!job) return respond({ processed: false });
-      let decision: WorkerDecision;
-      try { decision = await decideGrade(job, model); }
-      catch { decision = { outcome: 'retry' }; }
-      const settled = await server.rpc('finish_application_writing_job', {
-        job_id: job.id, claim_token: job.lease, outcome: decision.outcome,
-        grading_result: decision.grade ?? null, retry_at: decision.retryAt ?? null,
-      });
-      if (settled.error) throw settled.error;
-      return respond({ processed: settled.data === true, outcome: decision.outcome });
+      const jobs = claim.data as WritingJob[];
+      if (!jobs.length) return respond({ processed: false });
+      const outcomes = await Promise.allSettled(jobs.map(async job => {
+        let decision: WorkerDecision;
+        try { decision = await decideGrade(job, model); }
+        catch { decision = { outcome: 'retry' }; }
+        const settled = await server.rpc('finish_application_writing_job', {
+          job_id: job.id, claim_token: job.lease, outcome: decision.outcome,
+          grading_result: decision.grade ?? null, retry_at: decision.retryAt ?? null,
+        });
+        if (settled.error) throw settled.error;
+        return { processed: settled.data === true, outcome: decision.outcome };
+      }));
+      if (outcomes.some(result => result.status === 'rejected')) {
+        console.error('An application writing job could not be settled');
+      }
+      const completed = outcomes.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+      if (jobs.length === 1 && completed.length === 1) return respond(completed[0]);
+      return respond({ processed: completed.some(result => result.processed), outcomes: completed });
     }
 
     const token = request.headers.get('authorization');

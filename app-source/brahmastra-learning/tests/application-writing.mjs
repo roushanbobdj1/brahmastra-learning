@@ -25,14 +25,18 @@ try {
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;
+    create function auth.role() returns text language sql stable as
+      $$select current_setting('request.jwt.claim.role', true)$$;
     create schema learning_private;
     create schema cron;
     create table cron.job(jobname text primary key,schedule text,command text);
     create function cron.schedule(text,text,text) returns integer language sql
-      as $$insert into cron.job values ($1,$2,$3) returning 1$$;
+      as $$insert into cron.job values ($1,$2,$3) on conflict(jobname) do update set schedule=excluded.schedule returning 1$$;
     insert into auth.users values ('${learner}'), ('${otherLearner}');
   `);
-  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql'];
+  const aiSchema = await readFile(new URL('../supabase/migrations/20261215180000_smart_ai_engine.sql', import.meta.url), 'utf8');
+  await db.exec(aiSchema.slice(aiSchema.indexOf('create table learning_private.smart_gemini_limits'), aiSchema.indexOf('create function public.reserve_smart_gemini')));
+  const migrations = ['20261215040000_application_writing.sql','20261216194000_application_writing_queue.sql','20261216195000_expand_writing_grading_capacity.sql'];
   for (const migration of migrations) {
     await db.exec(await readFile(new URL('../supabase/migrations/'+migration, import.meta.url), 'utf8'));
   }
@@ -47,7 +51,7 @@ try {
   };
   const methods = {
     enqueue_application_writing: ['learner_id','submission_id','writing_language','writing_level','writing_draft'],
-    claim_application_writing_job: [],
+    claim_application_writing_batch: ['batch_limit'],
     finish_application_writing_job: ['job_id','claim_token','outcome','grading_result','retry_at'],
   };
   const createClient = () => ({
@@ -160,11 +164,36 @@ try {
   const stale=(await db.query("select public.finish_application_writing_job($1,$2,'failed') as applied",[recovery.id,firstLease.lease])).rows[0];
   assert.equal(stale.applied,false,'A stale worker cannot settle a reclaimed job');
 
+  await db.query("select public.finish_application_writing_job($1,$2,'failed')",[recovery.id,nextLease.lease]);
+  const batchLearners=Array.from({length:6},()=>randomUUID());
+  await db.query('insert into auth.users select unnest($1::uuid[])',[batchLearners]);
+  for(const id of batchLearners)await db.query("select public.enqueue_application_writing($1,$2,'en',1,'Batch fixture')",[id,randomUUID()]);
+  content=30;
+  const batch=await work();
+  assert.equal(batch.outcomes.length,5);
+  assert(batch.outcomes.every(r=>r.processed&&r.outcome==='graded'));
+  assert.deepEqual(await work(),{processed:true,outcome:'graded'});
+  const completed=await db.query("select count(*)::integer graded from learning_private.application_writing_jobs where user_id=any($1) and status='graded'",[batchLearners]);
+  assert.equal(completed.rows[0].graded,6);
+
+  await db.exec("set request.jwt.claim.role='service_role'");
+  async function reserve(feature='application-writing',model='gemini-3.1-flash-lite') {
+    const { rows } = await db.query("select public.reserve_smart_gemini('shared','learning',$1,$2,1000,true) as admission",[feature,model]);
+    return rows[0].admission;
+  }
+  assert.equal((await reserve('current-affairs-daily')).allowed,true);
+  assert.equal((await reserve('current-affairs-daily')).reason,'minute_budget','Other workloads retain their original budget');
+  assert.equal((await reserve('application-writing','gemini-unverified')).reason,'minute_budget');
+  for(let i=0;i<11;i++)assert.equal((await reserve()).allowed,true);
+  assert.equal((await reserve()).reason,'minute_budget','Shared rolling cap includes all workloads');
+  await db.exec("insert into learning_private.smart_gemini_calls(pool,account,feature,model,estimated_input,priority) select 'shared','learning','application-writing','gemini-3.1-flash-lite',1000,true from generate_series(1,188)");
+  assert.equal((await reserve()).reason,'daily_budget','Daily cap includes the full shared pool');
+
   await db.exec(`set role authenticated; set request.jwt.claim.sub = '${learner}';`);
   const lookup=await db.query("select public.get_application_writing_job('en',1) as job");
   assert.equal(lookup.rows[0].job.id,pass.id);
   assert(!Object.hasOwn(lookup.rows[0].job,'draft'));
-  await assert.rejects(db.query('select public.claim_application_writing_job()'), /permission denied/);
+  await assert.rejects(db.query('select public.claim_application_writing_batch(5)'), /permission denied/);
   await db.exec(`set request.jwt.claim.sub = '${otherLearner}';`);
   assert.equal((await db.query("select public.get_application_writing_job('en',1) as job")).rows[0].job,null);
   console.log('PASS application writing: queue acknowledgements, idempotency, private status, quota deferral, bounded retries and guarded grading.');

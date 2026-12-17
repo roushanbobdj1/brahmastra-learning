@@ -71,7 +71,7 @@ Apply the Application Writing migrations, including `20261216194000_application_
 
 English and Hindi each have 50 levels. Learners submit an answer, see its pending status, and can return to the test for the result. Grading checks four criteria and unlocks the next level at 90%. Use fictional details because the draft is sent to Gemini. The queue deletes the stored draft after grading, a terminal failure, or seven days waiting. Results and course progress remain available.
 
-The minute worker uses the shared Gemini admission guard. A 429 pauses the queue until the retry time. Transient errors such as a 503 are retried with backoff up to three times. Grading still uses the configured model and records Gemini usage under `application-writing`.
+The worker runs every 30 seconds and claims up to five Writing jobs for the verified Gemini 3.1 Flash Lite model in the shared pool. The shared guard caps combined traffic at 12 requests per rolling minute, 200 per Pacific day and 160,000 estimated input tokens per rolling minute. Other Gemini workloads retain their existing admission budgets. A 429 pauses the queue until the retry time. Transient errors such as a 503 are retried with backoff up to three times. Grading still uses the configured model and records Gemini usage under `application-writing`.
 
 ## Levelled Daily Words
 
