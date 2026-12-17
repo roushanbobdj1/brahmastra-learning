@@ -7,6 +7,7 @@ import type { Feedback, PracticeItem } from './Practice';
 
 export type PracticeResponse = string | string[] | Record<string, string>;
 
+const formatLabels: Record<string,string> = {mcq:'MCQ',fill:'Fill in the blank',find_mistake:'Find the mistake',correction:'Sentence correction',arrangement:'Sentence arrangement',vocabulary:'Vocabulary',matching:'Matching',transformation:'Sentence transformation',reading:'Reading comprehension',sentence_creation:'Create a sentence'};
 const answerLabels: Record<PracticeItem['type'], string> = {
   mcq: 'Choose one answer',
   fill: 'Fill in the blank',
@@ -109,13 +110,14 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
     <div className="practice-question-body">
       <div className="practice-hero">
         <div className="practice-hero-copy">
-          <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : t('English')} · {t(item.format==='paired'?'Combined MCQ':item.type==='mcq'?'MCQ':item.type==='fill'?'Fill in the blank':item.type==='arrangement'?'Word order':item.type==='matching'?'Matching':item.type==='translation'?'Translation':'Meaning')}</span>
+          <span className="practice-language" lang={item.language}>{item.language === 'hi' ? 'हिन्दी' : t('English')} · {t(item.format&&formatLabels[item.format]?formatLabels[item.format]:item.format==='paired'?'Combined MCQ':item.type==='mcq'?'MCQ':item.type==='fill'?'Fill in the blank':item.type==='arrangement'?'Word order':item.type==='matching'?'Matching':item.type==='translation'?'Translation':'Meaning')}</span>
           <h1 id="practice-question" tabIndex={-1} ref={heading} lang={item.language}>{item.prompt}</h1>
         </div>
         <PencilSticker/>
       </div>
 
-      <details className="practice-learning-note"><summary><CircleHelp size={20} aria-hidden="true"/> {uiHindi?'सीखने का नोट':'Learning note'} <span>{uiHindi?'कैसे हल करें':'How to solve'}</span></summary><div><p>{note.rule}</p>{note.example&&<small>{note.example}</small>}</div></details>
+      {item.passage&&<article className="panel" lang={item.language}><p style={{whiteSpace:"pre-wrap"}}>{item.passage}</p></article>}
+      {!item.format||!formatLabels[item.format]?<details className="practice-learning-note"><summary><CircleHelp size={20} aria-hidden="true"/> {uiHindi?'सीखने का नोट':'Learning note'} <span>{uiHindi?'कैसे हल करें':'How to solve'}</span></summary><div><p>{note.rule}</p>{note.example&&<small>{note.example}</small>}</div></details>:null}
       <form className="practice-answers" onSubmit={event => {
         event.preventDefault();
         if (feedback || !ready || busy) return;
@@ -168,11 +170,15 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           <span className="practice-feedback-icon" aria-hidden="true">{feedback.correct ? <Star size={22} fill="currentColor"/> : <CircleHelp size={23}/>}</span>
           <div>
             <strong>{<UiText text={feedback.correct ? 'Nice work!' : 'Let’s review'}/>}</strong>
-            {feedback.solution!==undefined&&typeof feedback.solution==='string'&&<p><b>{uiHindi?'सही उत्तर: ':'Correct answer: '}</b>{feedback.solution}</p>}
+            {feedback.solution!==undefined&&<p><b>{uiHindi?'सही उत्तर: ':'Correct answer: '}</b>{typeof feedback.solution==='string'?feedback.solution:Array.isArray(feedback.solution)?feedback.solution.join(' '):feedback.solution&&typeof feedback.solution==='object'?Object.entries(feedback.solution).map(([left,right])=>left+' → '+String(right)).join('; '):String(feedback.solution)}</p>}
             <p>{feedback.explanation}</p>
             {feedback.rule && <p><b>{uiHindi?'नियम: ':'Rule: '}</b>{feedback.rule}</p>}
             {feedback.rule_usage && <p><b>{uiHindi?'कहाँ लागू करें: ':'Where to use it: '}</b>{feedback.rule_usage}</p>}
-            {feedback.revision && <small>{feedback.revision}</small>}
+            {feedback.method&&<p><b>{uiHindi?'हल करने का तरीका: ':'How to solve: '}</b>{feedback.method}</p>}
+            {feedback.examples?.length===2&&<div><b>{uiHindi?'दो उदाहरण: ':'Two more examples: '}</b><ol>{feedback.examples.map((example,i)=><li key={i}>{example}</li>)}</ol></div>}
+            {feedback.common_mistake&&<p><b>{uiHindi?'सामान्य गलती: ':'Common mistake: '}</b>{feedback.common_mistake}</p>}
+            {feedback.trick&&<p><b>{uiHindi?'आसान तरीका: ':'Easy trick: '}</b>{feedback.trick}</p>}
+            {feedback.revision&&!feedback.trick && <small>{feedback.revision}</small>}
           </div>
         </div>}
         {error && <p className="inline-error" role="alert">{error}</p>}

@@ -12,6 +12,7 @@ export type LevelAttempt = {
   passed: boolean | null;
   finished: boolean;
 };
+export type LevelLesson = {topic:string;rule:string;example:string;objective:string};
 export type LevelOverview = {
   level: number;
   category: LevelCategory;
@@ -19,6 +20,12 @@ export type LevelOverview = {
   entryGrade: string;
   ready: boolean;
   masterPlus: boolean;
+  assessment:'practice'|'revision'|'mastery';
+  curriculum: Partial<Record<'en'|'hi',LevelLesson>>;
+  generationStatus:'ready'|'paused'|'quota_wait'|'preparing';
+  nextLevel:number; nextReady:boolean; mappedLevel:number;
+  stats:{passed:number;answered:number;accuracy:number|null};
+  weakTopics:{language:'en'|'hi';skill:string;seen:number;correct:number;last_feedback:Feedback|null}[];
   attempt: LevelAttempt | null;
 };
 
@@ -30,3 +37,7 @@ export const answerLevel = (attemptId: string, questionId: string, value: Practi
   });
 export const submitLevel = (attemptId: string) =>
   studyRpc<LevelOverview>('submit_level', { attempt_id: attemptId });
+
+export type WeakRevision = {id:string;item:PracticeItem;feedback:Feedback|null};
+export const beginWeakRevision=()=>studyRpc<WeakRevision|null>('begin_level_weak_revision');
+export const answerWeakRevision=(revisionId:string,value:PracticeResponse)=>studyRpc<Feedback>('answer_level_weak_revision',{revision_id:revisionId,response:{value}});

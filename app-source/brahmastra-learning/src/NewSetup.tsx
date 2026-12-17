@@ -16,7 +16,7 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
   async function submit(event: FormEvent) {
     event.preventDefault(); setWorking(true); setError('');
     try {
-      const start_level = newLevelPath ? 'Beginner' : initial?.start_level ?? plan.start_level;
+      const start_level = initial?.start_level ?? (newLevelPath ? 'Beginner' : plan.start_level);
       const next = { ...plan, start_level,
         target_level: levels[Math.max(levels.indexOf(start_level),levels.indexOf(plan.target_level))] };
       await saveJourney(userId, next, schedule, timezone);
@@ -27,7 +27,7 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
   const t=(text:string)=>translateUi(plan.language,text);
   return <UiLanguageProvider language={plan.language}><div className="journey-page setup-page" lang={plan.language==='hi'?'hi':'en'}>
     <header className="setup-hero"><div><h1>{<UiText text={initial ? 'Learning preferences' : 'Set up your learning'}/>}</h1>
-      <p><UiText text={newLevelPath?"Choose your language and learning preferences. Everyone starts at Level 1.":"Choose your current level and adaptive daily learning pace."}/></p></div></header>
+      <p><UiText text={newLevelPath?"Choose your language and learning preferences. New learners start at Level 1; existing learners keep their mapped progress.":"Choose your current level and adaptive daily learning pace."}/></p></div></header>
     <form className="setup-form" onSubmit={submit}>
       <fieldset className="panel setup-section" disabled={working}><legend><UiText text={"Learning plan"}/></legend><div className="journey-fields">
         <label><UiText text={"Name"}/><input required minLength={2} maxLength={32} value={plan.display_name} onChange={event => change({ display_name: event.target.value })}/></label>
@@ -37,7 +37,7 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
           {levels.map(level => <option key={level} value={level}>{t(level)}</option>)}</select></label>}
         {!newLevelPath&&<label><UiText text={"Study each day"}/><select value={plan.minutes} onChange={event => change({ minutes: Number(event.target.value) })}>
           {[10,15,20,30,45,60].map(minutes => <option key={minutes} value={minutes}>{minutes} {plan.language==='hi'?'मिनट/दिन':'min/day'} · {minutes%10===5?`${Math.floor(minutes/10)}–${Math.ceil(minutes/10)}`:minutes/10} {plan.language==='hi'?'चरण':'steps'}</option>)}</select></label>}
-        <div className="journey-fields" style={{gridColumn:'1 / -1'}}><div><strong><UiText text={newLevelPath?"500 level learning path":"Adaptive learning path"}/></strong><p><UiText text={newLevelPath?"20 questions per level. Pass with at least 18 correct. For Both, get at least 9 correct in each language. Retry the same questions in a new order. Continue as many levels as you pass in a day.":"10 questions per step. Pass with 80%. Each level ends with a mastery check requiring 80% in every selected language."}/></p>{!newLevelPath&&<p>{t('From Beginner to Master: approximately')} {Math.ceil(1500/plan.minutes)} {t('successful study days at this pace, if every step is passed. For 15 or 45 minutes, alternate the lower and higher step goal on successful study days. Time is a planning estimate, not a timer. A daily goal is locked once practice starts; changes apply on your next study day.')}</p>}</div></div>
+        <div className="journey-fields" style={{gridColumn:'1 / -1'}}><div><strong><UiText text={newLevelPath?"500 level learning path":"Adaptive learning path"}/></strong><p><UiText text={newLevelPath?"20 questions per level. Pass with at least 16 correct. For Both, get at least 8 correct in each language. Retry with fresh questions. Continue as many ready levels as you pass in a day.":"10 questions per step. Pass with 80%. Each level ends with a mastery check requiring 80% in every selected language."}/></p>{!newLevelPath&&<p>{t('From Beginner to Master: approximately')} {Math.ceil(1500/plan.minutes)} {t('successful study days at this pace, if every step is passed. For 15 or 45 minutes, alternate the lower and higher step goal on successful study days. Time is a planning estimate, not a timer. A daily goal is locked once practice starts; changes apply on your next study day.')}</p>}</div></div>
         <label><UiText text={"GK topics"}/><select value={plan.knowledge} onChange={event => change({ knowledge: event.target.value as LearningPlan['knowledge'] })}>
           <option value="gk"><UiText text={"General knowledge"}/></option><option value="current"><UiText text={"Current affairs"}/></option><option value="both"><UiText text={"Both"}/></option></select></label>
       </div></fieldset>

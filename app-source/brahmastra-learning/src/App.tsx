@@ -34,7 +34,7 @@ const Achievements = lazy(() => import('./LearningExtras').then(module => ({defa
 const MasterHub=lazy(()=>import('./MasterHub').then(module=>({default:module.MasterHub})));
 const LevelPathPractice=lazy(()=>import('./LevelPathPractice').then(module=>({default:module.LevelPathPractice})));
 const LevelPathSummary=lazy(()=>import('./LevelPathSummary').then(module=>({default:module.LevelPathSummary})));
-const newLevelPath=import.meta.env.VITE_LEVEL_PATH_ENABLED==='true';
+const levelPathBuildEnabled=import.meta.env.VITE_LEVEL_PATH_ENABLED==='true';
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
 const navigation = [
   { id: 'home', label: 'Home', icon: House },
@@ -193,6 +193,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
   const [historyRows, setHistoryRows] = useState<PracticeHistory[]>(preview?.history ?? []);
   const [quizMode, setQuizMode] = useState<QuizMode>('daily');
   const [ready, setReady] = useState(false);
+  const [newLevelPath,setNewLevelPath]=useState(false);
   const [error, setError] = useState('');
   const [account, setAccount] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -206,7 +207,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
   const consumedLive=useRef({own:0,content:0});
   useLearnerPresence(Boolean(plan));
   const vocabularyLevel=overview?.level==='Complete'?'Master':overview?.level as Level|undefined;
-  const vocabularyScope:VocabularyScope|null=ready&&overview?.placed&&vocabularyLevel&&(section==='home'||section==='games')
+  const vocabularyScope:VocabularyScope|null=ready&&(newLevelPath||overview?.placed)&&vocabularyLevel&&(section==='home'||section==='games')
     ? section==='home'?`spotlight:${vocabularyLevel}`:`games:${vocabularyLevel}`:null;
   const activeVocabulary=vocabularyState?.scope===vocabularyScope?vocabularyState:null;
   const vocabulary=activeVocabulary?.words??[];
@@ -239,6 +240,8 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     const version=answerVersion.current;
     if(!silent)setError('');
     try {
+      const releaseEnabled=levelPathBuildEnabled?await studyRpc<boolean>('level_path_enabled'):false;
+      setNewLevelPath(releaseEnabled);
       const planRequest = pendingPlan.current ?? loadJourney(userId);
       pendingPlan.current = null;
       const progressRequest = planRequest.then(({ plan }) => plan ? Promise.all([
@@ -288,7 +291,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     if (next === 'progress' || next === 'home') refreshIfNeeded();
     window.scrollTo(0,0);
   }
-  if (!ready && (!preview || section !== 'home')) return <StartupLoader message="Loading your learning plan…"/>;
+  if (!ready && (levelPathBuildEnabled || !preview || section !== 'home')) return <StartupLoader message="Loading your learning plan…"/>;
   if (error) return <OfflinePage key={userId} owner={userId} standalone onBack={()=>void reload()}/>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} newLevelPath={newLevelPath} saved={async () => { await reload(); navigate('home'); }}/></main>;
@@ -332,7 +335,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {!ready && <small role="status">{t('Loading progress…')}</small>}
       {section === 'home' && (newLevelPath?<LevelPathSummary openPractice={()=>navigate('practice')}/>:<LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/>)}
-      {section === 'practice' && (newLevelPath?<LevelPathPractice key={userId}/>:overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
+      {section === 'practice' && (newLevelPath?<LevelPathPractice key={userId} language={plan.language}/>:overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
       {section === 'math' && <MathLab key={userId} userId={userId} timezone={profile.timezone}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
       {section === 'progress' && (newLevelPath?<LevelPathSummary openPractice={()=>navigate('practice')}/>:<ProgressPage plan={plan} overview={overview} history={historyRows}

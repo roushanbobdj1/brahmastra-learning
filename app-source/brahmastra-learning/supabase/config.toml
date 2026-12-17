@@ -18,3 +18,7 @@ verify_jwt = false
 
 [functions.current-affairs-daily]
 verify_jwt = false
+
+# Cron secret is checked inside the worker. No cron is installed by this draft.
+[functions.level-generator]
+verify_jwt = false

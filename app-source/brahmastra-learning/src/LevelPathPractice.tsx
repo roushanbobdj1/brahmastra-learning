@@ -5,13 +5,13 @@ import { answerLevel, beginLevel, getLevelOverview, submitLevel, type LevelOverv
 import { message } from './ui';
 import './practice.css';
 
-export function LevelPathPractice() {
+export function LevelPathPractice({language}:{language:'en'|'hi'|'both'}) {
   const [overview,setOverview]=useState<LevelOverview|null>(null);
   const [position,setPosition]=useState(0);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const action=useRef(false);
-  useEffect(()=>{let alive=true;void getLevelOverview().then(value=>{if(alive)setOverview(value);})
+  useEffect(()=>{let alive=true;void getLevelOverview().then(value=>{if(alive){setOverview(value);const items=value.attempt?.items??[];const answers=value.attempt?.answers??{};const first=items.findIndex(q=>!answers[q.id]);setPosition(first<0?items.length:first);}})
     .catch(failure=>{if(alive)setError(message(failure));});return()=>{alive=false;};},[]);
   const attempt=overview?.attempt;
   const items=attempt?.items??[];
@@ -39,11 +39,14 @@ export function LevelPathPractice() {
   }
   if(!overview)return <section className="panel" role="status">{error||'Loading level…'}</section>;
   const label=`${overview.category} · Level ${overview.level}${overview.masterPlus?' (Master Plus)':''}`;
-  if(!overview.ready)return <section className="panel practice-state"><h1>{label}</h1><p>This level is being prepared. You can start when all 20 reviewed questions are ready.</p></section>;
+  const assessment=overview.assessment==='mastery'?'Category mastery test':overview.assessment==='revision'?'Revision test':'Grammar practice';
+  if(!overview.ready&&!attempt)return <section className="panel practice-state"><h1>{label}</h1><p>{overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.'} You can start when both reviewed banks are ready.</p></section>;
   if(!attempt||attempt.finished)return <section className="panel practice-state"><h1>{label}</h1>
+    <p>{assessment}</p>
+    {!attempt?.finished&&(['en','hi'] as const).filter(l=>language==='both'||language===l).map(l=>{const lesson=overview.curriculum[l];return lesson&&<article key={l} lang={l}><h2>{lesson.topic}</h2><p>{lesson.rule}</p><p>{lesson.example}</p><small>{lesson.objective}</small></article>;})}
     <p>{attempt?.finished?(attempt.passed?`Passed with ${attempt.score}/20. Your next level is ready.`:
-      `${attempt.score}/20. Score at least 18/20 to advance${attempt.items.some(q=>q.language==='hi')&&attempt.items.some(q=>q.language==='en')?', including 9/10 in each language':''}. Retry the same questions in a new order.`):
-      '20 questions · 90% to pass · no daily limit.'}</p>
+      `${attempt.score}/20. Score at least 16/20 to advance${attempt.items.some(q=>q.language==='hi')&&attempt.items.some(q=>q.language==='en')?', including 8/10 in each language':''}. Retry with fresh questions.`):
+      '20 questions · 80% to pass · no daily limit.'}</p>
     <button className="button primary" disabled={busy} onClick={()=>void run(beginLevel)}>{attempt?.passed?'Start next level':attempt?.finished?'Retry level':'Start level'} {attempt?.finished&&!attempt.passed?<RotateCcw size={17}/>:<ArrowRight size={17}/>}</button>
     {error&&<p role="alert" className="inline-error">{error}</p>}
   </section>;
@@ -53,6 +56,6 @@ export function LevelPathPractice() {
     {error&&<p role="alert" className="inline-error">{error}</p>}
   </section>;
   return <PracticeQuestion key={`${attempt.id}:${item.id}`} item={item} index={position} total={20}
-    answered={Object.keys(answers).length} context={label} feedback={answers[item.id]} busy={busy}
+    answered={Object.keys(answers).length} context={label+" · "+assessment} feedback={answers[item.id]} busy={busy}
     error={error} check={check} next={()=>setPosition(value=>value+1)}/>;
 }
