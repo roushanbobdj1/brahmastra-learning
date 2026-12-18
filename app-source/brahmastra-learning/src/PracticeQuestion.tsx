@@ -31,7 +31,7 @@ export function PencilSticker() {
   </div>;
 }
 
-export function PracticeQuestion({ item, index, total, answered, context, feedback, busy, error, check, next, tap }: {
+export function PracticeQuestion({ item, index, total, answered, context, feedback, busy, error, check, next, tap, deferred=false }: {
   item: PracticeItem;
   index: number;
   total: number;
@@ -43,6 +43,7 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
   check: (value: PracticeResponse) => void;
   next: () => void;
   tap?:()=>void;
+  deferred?:boolean;
 }) {
   const t=useUiText();
   const displayLanguage=useUiLanguage();
@@ -187,11 +188,11 @@ export function PracticeQuestion({ item, index, total, answered, context, feedba
           {feedback ? <button className="button practice-action" type="button" onClick={next}>
             {t(index + 1 === total ? 'Finish questions' : 'Next question')} <ArrowRight size={19} aria-hidden="true"/>
           </button> : <button className="button practice-action" data-checking={busy||undefined} disabled={busy || !ready} aria-busy={busy}>
-            {t(busy ? 'Checking…' : 'Check answer')} {busy?<LoaderCircle className="practice-check-spinner" size={19} aria-hidden="true"/>:<Check size={19} aria-hidden="true"/>}
+            {t(deferred?(busy?'Saving…':'Save answer'):(busy ? 'Checking…' : 'Check answer'))} {busy?<LoaderCircle className="practice-check-spinner" size={19} aria-hidden="true"/>:<Check size={19} aria-hidden="true"/>}
           </button>}
         </div>
         <span className={busy&&slowCheck&&!feedback?'practice-check-status':'practice-check-status sr-only'} role="status" aria-live="polite">
-          {busy&&!feedback?t(slowCheck?'Waiting for confirmation. Please keep this question open.':'Checking your answer.'):''}
+          {busy&&!feedback?t(deferred?'Saving your answer.':slowCheck?'Waiting for confirmation. Please keep this question open.':'Checking your answer.'):''}
         </span>
       </form>
     </div>
