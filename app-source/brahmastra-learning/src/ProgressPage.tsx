@@ -23,10 +23,7 @@ const prettyDay = (day: string) => new Intl.DateTimeFormat('en', { day: 'numeric
 const weekday = (day: string) => new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const number = (value: number | undefined) => value === undefined ? '—' : value.toLocaleString();
 
-export function ProgressPage({ plan, overview, history, assignedStart, navigate, openWeekly }: {
-  plan: LearningPlan; overview: PracticeOverview; history: PracticeHistory[]; assignedStart: number;
-  navigate: (section: 'practice' | 'quiz' | 'knowledge' | 'words' | 'writing' | 'games') => void; openWeekly: () => void;
-}) {
+export function useProgressActivity(currentLevel: number) {
   const [extra, setExtra] = useState<Extra | null>(null);
   const [refresh, setRefresh] = useState(0);
   const {own,content}=useLiveData();
@@ -59,7 +56,14 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
     const onVisible = () => { if (!document.hidden) void load(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { active = false; document.removeEventListener('visibilitychange', onVisible); };
-  }, [refresh, overview.step,own,content]);
+  }, [refresh, currentLevel,own,content]);
+  return {extra, refreshActivity: () => { setExtra(null); setRefresh(value => value + 1); }};
+}
+export function ProgressPage({ plan, overview, history, assignedStart, navigate, openWeekly }: {
+  plan: LearningPlan; overview: PracticeOverview; history: PracticeHistory[]; assignedStart: number;
+  navigate: (section: 'practice' | 'quiz' | 'knowledge' | 'words' | 'writing' | 'games') => void; openWeekly: () => void;
+}) {
+  const {extra,refreshActivity}=useProgressActivity(overview.step);
 
   const completed = overview.step > 150;
   const assignedTotal = 151 - assignedStart;
@@ -114,7 +118,7 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
       {assignedStart > 1 && <p className="progress-placement-note">Your level check placed you at {overview.placement?.result_level}. Earlier steps were not assigned.</p>}
     </section>
 
-    <section className="progress-section" aria-labelledby="all-title"><div className="progress-section-heading"><div><span className="eyebrow">Every effort adds up</span><h2 id="all-title">Across Brahmastra</h2></div><button className="progress-refresh" onClick={() => {setExtra(null);setRefresh(value => value + 1);}}><RefreshCw size={16}/> <UiText text={"Refresh"}/></button></div>
+    <section className="progress-section" aria-labelledby="all-title"><div className="progress-section-heading"><div><span className="eyebrow">Every effort adds up</span><h2 id="all-title">Across Brahmastra</h2></div><button className="progress-refresh" onClick={refreshActivity}><RefreshCw size={16}/> <UiText text={"Refresh"}/></button></div>
       {!extra && <p className="progress-data-note" role="status"><UiText text={"Syncing your saved activity…"}/></p>}
       {extra?.unavailable && <p className="progress-data-note" role="status"><UiText text={"Some activity could not load. Use Refresh to try again."}/></p>}
       <div className="progress-module-grid">
@@ -137,6 +141,6 @@ export function ProgressPage({ plan, overview, history, assignedStart, navigate,
   </div>;
 }
 
-function Module({icon, tone, title, value, detail, percent, action}: { icon: ReactNode; tone: string; title: string; value: string; detail: string; percent?: number; action: () => void }) {
+export function Module({icon, tone, title, value, detail, percent, action}: { icon: ReactNode; tone: string; title: string; value: string; detail: string; percent?: number; action: () => void }) {
   return <button className={`progress-module progress-module-${tone}`} onClick={action}><span className="progress-module-icon" aria-hidden="true">{icon}</span><span className="progress-module-body"><strong>{<UiText text={title}/>}</strong><b>{value}</b><small>{<UiText text={detail}/>}</small>{percent !== undefined && <span className="progress-module-meter" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,percent))}%`}}/></span>}</span><ArrowRight className="progress-module-arrow" size={18} aria-hidden="true"/></button>;
 }

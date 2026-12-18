@@ -108,6 +108,11 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else if(key==='level_overview'){assert(levelSmoke);payload=levelOverview;}
     else if(key==='level_study_time'){assert(levelSmoke);payload={secondsToday:120,passedDays:levelOverview.stats.passed?1:0};}
     else if(key==='level_study_ping'){assert(levelSmoke);payload=120;}
+    else if(key==='study_progress_summary'){payload={knowledge:3,words:4,word_tests:1,daily:{count:2,average:80},weekly:{count:1,average:75}};}
+    else if(key==='word_course_state')payload={completed:5};
+    else if(key==='application_writing_progress')payload=[{language:'en',passed_levels:2},{language:'hi',passed_levels:1}];
+    else if(key==='game_results'&&req.method()==='HEAD')return route.fulfill({status:200,headers:{...headers,'content-range':'0-0/7'},body:''});
+    else if(key==='course_day_progress')payload=[{completed_days:2}];
     else if(key==='level_study_leaderboard'){assert(levelSmoke);payload={entries:[{position:1,name:'Fixture learner',overall:1,weekly:1,streak:1,mine:true}],my_rank:1};}
     else if(key==='level_weekly_scoreboard'){assert(levelSmoke);payload={week:'2026-12-14',entries:[{position:1,name:'Fixture learner',score:24,mine:true}],my_rank:1};}
 
@@ -186,8 +191,20 @@ try{
       await page.goto(base);
       const hi=language==='hi';
       const btn=(en,hindi)=>page.getByRole('button',{name:hi?hindi:en,exact:true});
-      await waitVisible(page.getByRole('heading',{name:hi?'आज का अध्ययन लक्ष्य':"Today's study target",exact:true}));
-      await waitVisible(page.getByText(hi?'90 / 90 लक्ष्य के शेष दिन':'90 / 90 goal days remaining',{exact:true}));
+      await waitVisible(page.locator('.learning-dashboard .goal-card'));
+      await waitVisible(page.getByRole('heading',{name:hi?'अभ्यास के लिए तैयार?':'Ready to practise?',exact:true}));
+      await waitVisible(page.getByText(hi?'90 लक्ष्य के शेष दिन':'90 goal days remaining',{exact:true}));
+      await waitVisible(page.getByRole('progressbar',{name:hi?'दैनिक सक्रिय अध्ययन मिनट':'Daily active study minutes'}));
+      await waitVisible(page.getByRole('progressbar',{name:hi?'पाठ्यक्रम की प्रगति':'Curriculum progress'}));
+      await waitVisible(page.locator('.mission-board'));
+      if(language==='both')await waitVisible(page.locator('.dashboard-word'));
+      else{
+        const spotlight=page.locator('[aria-labelledby="level-word-spotlight"]');
+        await waitVisible(spotlight);
+        assert.equal(await spotlight.locator('p').getAttribute('lang'),language);
+        const shown=await spotlight.locator('p').textContent();
+        assert(vocabulary.some(w=>w[language]===shown),'Spotlight uses selected language without altering original words');
+      }
       await fit(page,'Level home '+language);
       assert(requested.includes('level_path_enabled')&&requested.includes('level_dashboard'));
       await btn('Start practice','अभ्यास शुरू करें').click();
@@ -229,12 +246,18 @@ try{
       await btn('Continue','जारी रखें').click();
       await waitVisible(btn('Start level','स्तर शुरू करें'));
       await page.locator(width<800?'.mobile-nav':'.desktop-nav').getByRole('button',{name:hi?'होम':'Home',exact:true}).click();
-      await waitVisible(page.getByText(hi?'89 / 90 लक्ष्य के शेष दिन':'89 / 90 goal days remaining',{exact:true}));
+      await waitVisible(page.getByText(hi?'89 लक्ष्य के शेष दिन':'89 goal days remaining',{exact:true}));
       await page.locator('.workspace').getByRole('button',{name:hi?'प्रगति देखें':'View progress',exact:true}).click();
-      await waitVisible(page.getByRole('heading',{name:hi?'हाल के स्तर प्रयास':'Recent level attempts'}));
-      await waitVisible(page.locator('.revision-item').filter({hasText:'10/10'}));
+      await waitVisible(page.getByRole('heading',{name:hi?'हाल का अभ्यास':'Recent practice'}));
+      await waitVisible(page.locator('.progress-recent-list > div').filter({hasText:'10/10'}));
+      await waitVisible(page.getByRole('progressbar',{name:hi?'पाठ्यक्रम की प्रगति':'Curriculum progress'}));
+      await waitVisible(page.locator('.progress-module').filter({hasText:'5/520'}));
+      assert.equal(await page.locator('.progress-level').count(),5);
+      assert.equal(await page.locator('.progress-calendar-day').count(),28);
+      assert(requested.includes('study_progress_summary'));
+      await fit(page,'Restored level progress '+language);
       await page.locator(width<800?'.mobile-nav':'.desktop-nav').getByRole('button',{name:hi?'होम':'Home',exact:true}).click();
-      await page.locator('.workspace').getByRole('button',{name:hi?'रैंकिंग':'Leaderboard',exact:true}).click();
+      await page.locator('.learning-shortcut').filter({hasText:hi?'अध्ययन रैंकिंग':'Study leaderboard'}).click();
       await waitVisible(page.locator('.leaderboard-winner').filter({hasText:'Fixture learner'}));
       await btn('Weekly test scores','साप्ताहिक परीक्षा के अंक').click();
       await waitVisible(page.getByText(/Fixture learner.*24\/30/));

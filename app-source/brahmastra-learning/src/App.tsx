@@ -349,7 +349,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
        legacyOverview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={legacyOverview.attempt?.id ?? 'new'} overview={legacyOverview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
       {section === 'math' && <MathLab key={userId} userId={userId} timezone={profile.timezone}/>}
       {section === 'current-affairs' && <CurrentAffairs onSettings={() => navigate('setup')}/>}
-      {section === 'progress' && (levelAvailable&&levelData?<LevelProgress data={levelData} navigate={navigate} openWeekly={()=>{navigate('quiz');setQuizMode('weekly');}}/>:<ProgressPage plan={plan} overview={legacyOverview} history={historyRows} assignedStart={assignedStart} navigate={navigate} openWeekly={()=>{navigate('quiz');setQuizMode('weekly');}}/>)}
+      {section === 'progress' && (levelAvailable&&levelData?<LevelProgress plan={plan} data={levelData} navigate={navigate} openWeekly={()=>{navigate('quiz');setQuizMode('weekly');}}/>:<ProgressPage plan={plan} overview={legacyOverview} history={historyRows} assignedStart={assignedStart} navigate={navigate} openWeekly={()=>{navigate('quiz');setQuizMode('weekly');}}/>)}
       {section === 'quiz' && <QuizView key={quizMode+period} period={period} mode={quizMode} changeMode={setQuizMode} profile={profile} userId={userId} ready onFinish={() => void reload()} onSettings={() => navigate('setup')}/>}
       {section === 'knowledge' && <DailyKnowledge/>}
       {section === 'words' && <WordCourse/>}
