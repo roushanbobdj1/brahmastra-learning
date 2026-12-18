@@ -1,3 +1,4 @@
+import { OfflineLevel } from './OfflineLevel';
 import { UiText } from './learnerLanguage';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Cloud, CloudDownload, FilePenLine, Gamepad2, Globe, HardDrive, Newspaper, RefreshCw, Sparkles, Trophy, Wifi, WifiOff } from 'lucide-react';
@@ -12,7 +13,7 @@ import { useOnline } from './useOnline';
 
 type Round = {key:string;title:string;kind:OfflineKind;items:Exercise[]};
 function roundKey(){return crypto.randomUUID();}
-export function OfflinePage({ owner, vocabulary=[], onBack, allowDownload=false, standalone=false }: {owner:string;vocabulary?:Word[];onBack:()=>void;allowDownload?:boolean;standalone?:boolean}) {
+export function OfflinePage({ owner, vocabulary=[], onBack, allowDownload=false, standalone=false,levelPath=false }: {owner:string;vocabulary?:Word[];onBack:()=>void;allowDownload?:boolean;standalone?:boolean;levelPath?:boolean}) {
   const online=useOnline();
   const [pack,setPack]=useState<OfflinePack|undefined>();
   const [activity,setActivity]=useState<Activity[]>([]);
@@ -97,6 +98,7 @@ export function OfflinePage({ owner, vocabulary=[], onBack, allowDownload=false,
     {round?<OfflineRound key={round.key} round={round} onBack={()=>setRound(null)} finish={(score,total)=>complete(round.kind,round.title,score,total,round.key)} />:<>
       <nav className="offline-tabs" aria-label="Offline learning sections">{(['home','words','grammar','knowledge','writing','history'] as const).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>navigate(t)}>{<UiText text={({home:'Downloads',words:'Words',grammar:'Grammar',knowledge:'GK & skills',writing:'Writing',history:'My activity'})[t]}/>}</button>)}</nav>
       {tab==='home'&&<>
+        <OfflineLevel owner={owner} online={online} allowPrepare={allowDownload&&levelPath}/>
         <div className="offline-stats"><div><CloudDownload size={21}/><strong>{<UiText text={pack?formatSize(size):'Starter'}/>}</strong><small>{<UiText text={pack?'Downloaded content':'Built-in content'}/>}</small></div><div><Trophy size={21}/><strong>{activity.length}</strong><small><UiText text={"Local activities"}/></small></div><div><Cloud size={21}/><strong>{guest?'Local':pending}</strong><small>{<UiText text={guest?'Guest only':'Pending sync'}/>}</small></div></div>
         <section className="panel offline-download"><div className="offline-heading"><HardDrive size={25}/><div><h2><UiText text={"Offline downloads"}/></h2><p>{<UiText text={pack?'Saved '+new Date(pack.downloadedAt).toLocaleString():'Download up to seven available days of learning content.'}/>}</p></div></div>
           <div className="offline-pack-summary"><span><Check size={16}/> {bank.length} vocabulary words</span><span><Check size={16}/> {grammarExercises.length} grammar questions</span><span><Check size={16}/> {applicationCount} writing examples per language</span><span>{pack?<Check size={16}/>:<CloudDownload size={16}/>} {pack?.days.length??0} daily editions · {pack?.knowledge.length??0} GK lessons</span><span><Newspaper size={16}/> {pack?.news.length??0} archived news sets · {pack?.quizzes.length??0} quiz sets</span></div>
