@@ -16,7 +16,7 @@ export type PracticeItem = {
 export type Feedback = { correct: boolean; solution?: unknown; explanation: string; revision: string; rule?: string; rule_usage?: string; method?: string; examples?: string[]; common_mistake?: string; trick?: string; note?: string };
 export type PracticeOverview = {
   placed: boolean; step: number; level: string; today: string; last_advanced: string | null;
-  learning_day?: number; completed_days?: number;
+  learning_day?: number; completed_days?: number; replacement_pending?: boolean;
   pace?: {minutes:number;daily_steps:number;passed_today:number;remaining_steps:number;carry_minutes:number;next_mastery:boolean;locked:boolean;estimated_days:number};
   placement: null | { items: PracticeItem[]; answers: Record<string,Feedback>; score: number | null; result_level: string | null };
   attempt: null | { id: string; step: number; started_on?: string; mastery?:boolean; items: PracticeItem[]; answers: Record<string,Feedback>;
@@ -75,6 +75,9 @@ export function Practice({ overview, reload, onAnswer, onAnswerActivity, placeme
     celebrating/>;
   if (!placement && overview.step > 150) return <PracticeStage
     title={t('Practice path complete')} description={t('You’ve passed all your assigned steps.')}/>;
+  if (!placement && overview.replacement_pending) return <PracticeStage title={t('Saved practice is temporarily unavailable')} description={t('Your previous answers are safe. Please try again when the question bank is available.')}>
+    <button className="button practice-start" disabled={busy} onClick={()=>void run(reload,false)}>{t('Try again')}</button>
+  </PracticeStage>;
   if (!active) return <PracticeStage title={t(placement ? 'Level check' : mastery?'Level mastery check':'Today’s practice')}
     description={placement ? t('Answer 10 questions at your selected level. Your work is saved across devices.')
       : `${t('Step')} ${overview.step} · ${t(overview.level)}. ${t(mastery?'Review the whole level. Score at least 80% in each selected language to advance.':'10 questions · 80% to pass.')} ${pace?`${pace.passed_today}/${pace.daily_steps} ${t('steps passed today')}.`:''} ${t('Your work stays saved until you pass.')}`} error={error}>
