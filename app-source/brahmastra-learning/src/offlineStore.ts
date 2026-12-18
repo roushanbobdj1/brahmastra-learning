@@ -1,4 +1,7 @@
 import { supabase, addDays, dayIn } from './api';
+import { beginLevel,getLevelOverview,submitOfflineLevel,type OfflineLevelResult } from './levelPath';
+import type { PracticeItem } from './Practice';
+import type { PracticeResponse } from './PracticeQuestion';
 import { studyRpc } from './study';
 import type { Word } from './journey';
 import type { Article, Quiz } from './types';
@@ -8,7 +11,8 @@ export type Exercise = { prompt: string; options: string[]; answer: number; expl
 export type Revision = { day: string; questions: Exercise[]; hindi?: Exercise[] };
 export type OfflinePack = { downloadedAt: string; days: string[]; words: Word[]; knowledge: Article[]; quizzes: Revision[]; news: Revision[] };
 export type Activity = { activity_id: string; kind: OfflineKind; label: string; score: number; total: number; completed_at: string; synced: boolean };
-type LocalData = { owner: string; pack?: OfflinePack; activity: Activity[]; drafts: Record<string,string> };
+export type SavedLevel={id:string;level:number;items:PracticeItem[];confirmed:string[];picks:Record<string,PracticeResponse>;queued:boolean;result?:OfflineLevelResult};
+type LocalData = { owner: string; officialLevel?:SavedLevel; pack?: OfflinePack; activity: Activity[]; drafts: Record<string,string> };
 export const guestOwner = 'guest';
 const ownerKey = 'brahmastra-offline-owner-v1';
 const blank = (owner: string): LocalData => ({owner,activity:[],drafts:{}});
@@ -121,4 +125,55 @@ export async function downloadOfflinePack(owner:string,vocabulary:Word[]):Promis
   const knowledge=[...new Map(editions.flatMap(e=>e.knowledge).map(a=>[a.id,{id:a.id,kind:a.kind,category:a.category,title:a.title,summary:a.summary,paragraphs:a.paragraphs,action:a.action,sourceTitle:a.sourceTitle,sourcePublishedAt:a.sourcePublishedAt}])).values()];
   const pack={downloadedAt:new Date().toISOString(),days:editions.map(e=>e.day),words,knowledge,quizzes,news};
   await savePack(owner,pack);return pack;
+}
+
+async function verifiedOnlineOwner(owner:string){
+ if(owner===guestOwner||!navigator.onLine||!supabase)throw new Error('Connect and sign in to continue.');
+ const {data,error}=await supabase.auth.getSession();
+ if(error||data.session?.user.id!==owner)throw new Error('Sign in to the same account.');
+}
+export async function prepareOfflineLevel(owner:string){
+ await verifiedOnlineOwner(owner);
+ const saved=(await readOffline(owner)).officialLevel;
+ if(saved&&!saved.result)return saved;
+ let overview=await getLevelOverview();
+ if(!overview.attempt||overview.attempt.finished)overview=await beginLevel();
+ const a=overview.attempt;
+ if(!a||a.finished)throw new Error('No available level to download.');
+ // Only assigned public prompts; no grading key or feedback is persisted.
+ const officialLevel:SavedLevel={id:a.id,level:overview.level,items:a.items,confirmed:Object.keys(a.answers),picks:{},queued:false};
+ const data=await change(owner,old=>old.officialLevel&&!old.officialLevel.result?old:{...old,officialLevel});
+ remember(owner);
+ return data.officialLevel!;
+}
+export async function saveOfflineLevelAnswer(owner:string,id:string,qid:string,value:PracticeResponse){
+ const data=await change(owner,old=>{const a=old.officialLevel;
+  if(!a||a.id!==id||a.queued||a.result||!a.items.some(q=>q.id===qid)||a.confirmed.includes(qid))throw new Error('This saved level has changed.');
+  if(JSON.stringify(value).length>9500)throw new Error('Answer too long.');
+  return {...old,officialLevel:{...a,picks:{...a.picks,[qid]:value}}};
+ });return data.officialLevel!;
+}
+export async function queueOfflineLevel(owner:string,id:string){
+ const data=await change(owner,old=>{const a=old.officialLevel;if(!a||a.id!==id||a.result)throw new Error('No saved level.');
+  if(a.items.some(q=>!a.confirmed.includes(q.id)&&!Object.prototype.hasOwnProperty.call(a.picks,q.id)))throw new Error('Save every answer first.');
+  return {...old,officialLevel:{...a,queued:true}};
+ });return data.officialLevel!;
+}
+const levelSyncInFlight=new Map<string,Promise<OfflineLevelResult|null>>();
+export function syncOfflineLevel(owner:string):Promise<OfflineLevelResult|null>{
+ if(owner===guestOwner||!navigator.onLine||!supabase)return Promise.resolve(null);
+ const existing=levelSyncInFlight.get(owner);if(existing)return existing;
+ const task=(async()=>{
+  // No server call for ordinary offline packs without a submitted level.
+  const a=(await readOffline(owner)).officialLevel;
+  if(!a?.queued||a.result)return a?.result??null;
+  await verifiedOnlineOwner(owner);
+  const result=await submitOfflineLevel(a.id,a.picks);
+  await change(owner,old=>old.officialLevel?.id===a.id?{...old,officialLevel:{...old.officialLevel,result}}:old);
+  return result;
+ })().finally(()=>levelSyncInFlight.delete(owner));
+ levelSyncInFlight.set(owner,task);return task;
+}
+export async function discardSavedLevel(owner:string,id:string){
+ await change(owner,old=>old.officialLevel?.id===id?{...old,officialLevel:undefined}:old);
 }
