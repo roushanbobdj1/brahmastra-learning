@@ -6,11 +6,12 @@ import { supabase, initialProfile, initialReminder, dayIn, weekStart, disableDev
 import { loadJourney, loadVocabulary, type Word, type VocabularyScope } from './journey';
 import { Practice, type PracticeOverview, type Feedback } from './Practice';
 import { useOnline } from './useOnline';
-import { forgetOfflineOwner, guestOwner, savedOfflineOwner, syncOffline } from './offlineStore';
+import { forgetOfflineOwner, guestOwner, savedOfflineOwner, syncOffline, syncOfflineLevel } from './offlineStore';
 import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
 import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { getLevelDashboard, type LevelDashboardData } from './levelPath';
+import { useLevelStudyClock } from './useLevelStudyClock';
 import { LevelHome, LevelProgress } from './LevelLearning';
 import { message } from './ui';
 import { StartupLoader } from './StartupLoader';
@@ -69,7 +70,7 @@ export function App() {
   const online=useOnline();
   const [offlineOpen,setOfflineOpen]=useState(()=>!navigator.onLine);
   useEffect(()=>{if(!online)setOfflineOpen(true);},[online]);
-  useEffect(()=>{if(!online||!session)return;const owner=session.user.id;const saved=savedOfflineOwner();if(saved&&saved!==owner)forgetOfflineOwner();const sync=()=>{if(!document.hidden)void syncOffline(owner).catch(()=>undefined);};sync();window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);};},[online,session?.user.id]);
+  useEffect(()=>{if(!online||!session)return;const owner=session.user.id;const saved=savedOfflineOwner();if(saved&&saved!==owner)forgetOfflineOwner();const sync=()=>{if(!document.hidden){void syncOffline(owner).catch(()=>undefined);void syncOfflineLevel(owner).catch(()=>undefined);}};sync();window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);};},[online,session?.user.id]);
   useEffect(() => {
     if (!supabase) return;
     const subscription = supabase.auth.onAuthStateChange((event, current) => { if(event==='SIGNED_OUT'){clearHome();if(navigator.onLine)forgetOfflineOwner();}setSession(current); setReady(true); }).data.subscription;
@@ -219,6 +220,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     ? section==='home'?`spotlight:${vocabularyLevel}`:`games:${vocabularyLevel}`:null;
   const activeVocabulary=vocabularyState?.scope===vocabularyScope?vocabularyState:null;
   const vocabulary=activeVocabulary?.words??[];
+  useLevelStudyClock(ready&&Boolean(levelData)&&['practice','quiz','current-affairs','words','knowledge','writing','revision','games','math'].includes(section),userId);
   useEffect(()=>{
     if(!vocabularyScope)return;
     let active=true;
@@ -358,7 +360,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {section === 'leaderboard' && <Leaderboard levelPath={levelAvailable} opted={plan.leaderboard} settings={() => navigate('setup')}/>}
       {section === 'setup' && <NewSetup userId={userId} email={session.user.email} initial={plan} timezone={profile.timezone} reminder={reminder} newLevelPath={newLevelPath}
         back={() => navigate('settings')} saved={async () => { await reload(); navigate('settings'); setNotice('Preferences saved for future assignments.'); }}/>}
-      {section === 'offline' && <OfflinePage key={userId} owner={userId} allowDownload onBack={()=>navigate('home')}/>}
+      {section === 'offline' && <OfflinePage key={userId} owner={userId} allowDownload levelPath={levelAvailable} onBack={()=>navigate('home')}/>}
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
       </Suspense>
