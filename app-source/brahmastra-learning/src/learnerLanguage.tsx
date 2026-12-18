@@ -1,9 +1,10 @@
 import {createContext,useContext,type ReactNode} from 'react';
 import {hindiCore} from './learnerHindi';
 import {hindiExtra} from './learnerHindiExtra';
+import {hindiLevel} from './learnerHindiLevel';
 export type DisplayLanguage='en'|'hi'|'both';
 const context=createContext<DisplayLanguage>('both');
-const hindi:Record<string,string>={...hindiExtra,...hindiCore};
+const hindi:Record<string,string>={...hindiLevel,...hindiExtra,...hindiCore};
 // Translate only UI labels explicitly passed by the view. Never transform course data or RPC payloads.
 export function translateUi(language:DisplayLanguage|undefined,text:string):string{
  if(language!=='hi')return text;

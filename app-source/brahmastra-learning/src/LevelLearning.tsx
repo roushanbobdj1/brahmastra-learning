@@ -1,4 +1,4 @@
-import { UiText } from './learnerLanguage';
+import { UiText, useUiText } from './learnerLanguage';
 import {
   ArrowRight,
   BookOpen,
@@ -62,6 +62,7 @@ function LevelGoal({
   data: LevelDashboardData;
   onPractice: () => void;
 }) {
+  const t = useUiText();
   const [time, setTime] = useState<LevelStudyTime | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -130,13 +131,13 @@ function LevelGoal({
               </span>
             </div>
             <progress
-              aria-label="Daily active study minutes"
+              aria-label={t("Daily active study minutes")}
               max={plan.minutes}
               value={Math.min(minutes, plan.minutes)}
             />
           </>
         ) : (
-          <span role="status">{error ? 'Study time unavailable. Reopen Home to retry.' : 'Loading study time…'}</span>
+          <span role="status"><UiText text={error ? 'Study time unavailable. Reopen Home to retry.' : 'Loading study time…'} /></span>
         )}
       </div>
       <button className="button goal-action" onClick={onPractice}>
@@ -152,6 +153,7 @@ function LevelGoal({
 }
 
 export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { vocabulary: Word[] }) {
+  const t = useUiText();
   const { today, history, streak, overview: o } = data;
   const passedDays = new Set(history.filter((row) => row.passed).map((row) => row.day));
   const position = Math.min(500, Math.max(0, o.level - 1));
@@ -204,7 +206,7 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
               />
             }
           </p>
-          <ul className="learning-streak-days" aria-label="Last seven study days">
+          <ul className="learning-streak-days" aria-label={t("Last seven study days")}>
             {recentDays.map((day) => {
               const passed = passedDays.has(day);
               return (
@@ -216,8 +218,8 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
                     {passed ? <Check size={14} strokeWidth={3} /> : <i />}
                   </span>
                   <span className="learning-sr-only">
-                    {dateFormat.format(studyDate(day))}, {passed ? 'level passed' : 'no level passed'}
-                    {day === today ? ', today' : ''}
+                    {dateFormat.format(studyDate(day))}, {t(passed ? 'Level passed' : 'No passed level')}
+                    {day === today ? ', ' + t('Today') : ''}
                   </span>
                 </li>
               );
@@ -263,7 +265,7 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
               {position}
               <small> / 500</small>
             </strong>
-            <progress aria-label="Curriculum progress" value={position} max={500} />
+            <progress aria-label={t("Curriculum progress")} value={position} max={500} />
             <p>
               {o.stats.passed} <UiText text="levels passed" /> · <UiText text="Accuracy" />{' '}
               {o.stats.accuracy == null ? '—' : o.stats.accuracy + '%'}
@@ -293,7 +295,15 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
         </div>
       </section>
 
-      <DashboardWord vocabulary={vocabulary} today={today} onWords={() => navigate('words')} />
+      {plan.language === 'both' ? (
+        <DashboardWord vocabulary={vocabulary} today={today} onWords={() => navigate('words')} />
+      ) : vocabulary[0] ? (
+        <section className="panel" aria-labelledby="level-word-spotlight">
+          <h2 id="level-word-spotlight"><BookOpen size={18} /> <UiText text="Word spotlight" /></h2>
+          <p lang={plan.language}><strong>{plan.language === 'hi' ? vocabulary[0].hi : vocabulary[0].en}</strong></p>
+          <button className="button outline" onClick={() => navigate('words')}><UiText text="Daily Words" /></button>
+        </section>
+      ) : null}
 
       <section className="learning-section" aria-labelledby="learning-explore">
         <h2 id="learning-explore">
@@ -333,14 +343,9 @@ const tiers = [
   { name: 'Advanced', start: 301, end: 400, icon: '✺', tone: 'lilac' },
   { name: 'Master', start: 401, end: 500, icon: '★', tone: 'gold' },
 ] as const;
-const prettyDay = (day: string) =>
-  new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${day}T00:00:00Z`),
-  );
-const weekday = (day: string) =>
-  new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const number = (value: number | undefined) => (value === undefined ? '—' : value.toLocaleString());
 export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps & { openWeekly: () => void }) {
+  const t = useUiText();
   const { today, history, streak, overview: o } = data;
   const { extra, refreshActivity } = useProgressActivity(o.level);
   const assignedTotal = 500;
@@ -350,6 +355,9 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
   const passedDays = new Set(history.filter((row) => row.passed).map((row) => row.day));
   const latest = history.find((row) => row.score !== null);
   const calendar = Array.from({ length: 28 }, (_, index) => addDays(today, index - 27));
+  const locale = plan.language === 'hi' ? 'hi-IN' : 'en';
+  const formatDay = (day: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(studyDate(day));
+  const formatWeekday = (day: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(studyDate(day));
   const firstName = plan.display_name.trim().split(/\s+/)[0] || 'Learner';
 
   return (
@@ -379,7 +387,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
           <div
             className="progress-hero-track"
             role="progressbar"
-            aria-label="Curriculum progress"
+            aria-label={t("Curriculum progress")}
             aria-valuenow={passed}
             aria-valuemin={0}
             aria-valuemax={assignedTotal}
@@ -407,7 +415,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
         </div>
       </header>
 
-      <section className="progress-snapshot" aria-label="Practice at a glance">
+      <section className="progress-snapshot" aria-label={t("Practice at a glance")}>
         <div>
           <span className="progress-snapshot-icon">
             <Trophy size={22} />
@@ -475,7 +483,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
             </h2>
           </div>
           <span>
-            {passed} / {assignedTotal} levels
+            {passed} / {assignedTotal} <UiText text="levels" />
           </span>
         </div>
         <div className="progress-levels">
@@ -513,7 +521,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
                     <div
                       className="progress-level-meter"
                       role="progressbar"
-                      aria-label={`${tier.name} levels completed`}
+                      aria-label={`${t(tier.name)} · ${t("levels completed")}`}
                       aria-valuenow={done}
                       aria-valuemin={0}
                       aria-valuemax={total}
@@ -534,8 +542,8 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
       <section className="progress-section" aria-labelledby="all-title">
         <div className="progress-section-heading">
           <div>
-            <span className="eyebrow">Every effort adds up</span>
-            <h2 id="all-title">Across Brahmastra</h2>
+            <span className="eyebrow"><UiText text="Every effort adds up" /></span>
+            <h2 id="all-title"><UiText text="Across Brahmastra" /></h2>
           </div>
           <button className="progress-refresh" onClick={refreshActivity}>
             <RefreshCw size={16} /> <UiText text={'Refresh'} />
@@ -617,18 +625,18 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
         </div>
         <details className="progress-more">
           <summary>
-            More learning activity <ChevronDown size={18} aria-hidden="true" />
+            <UiText text="More learning activity" /> <ChevronDown size={18} aria-hidden="true" />
           </summary>
           <div>
-            <span>Earlier daily words learned</span>
+            <span><UiText text="Earlier daily words learned" /></span>
             <strong>{number(extra?.summary?.words)}</strong>
           </div>
           <div>
-            <span>Earlier word tests</span>
+            <span><UiText text="Earlier word tests" /></span>
             <strong>{number(extra?.summary?.word_tests)}</strong>
           </div>
           <div>
-            <span>Course lesson days finished</span>
+            <span><UiText text="Course lesson days finished" /></span>
             <strong>{number(extra?.courseDays)}</strong>
           </div>
         </details>
@@ -657,10 +665,10 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
                 className="progress-calendar-day"
                 data-passed={passedDays.has(day)}
                 data-today={day === today}
-                title={`${prettyDay(day)}: ${passedDays.has(day) ? 'Level passed' : 'No passed level'}`}
-                aria-label={`${weekday(day)}, ${prettyDay(day)}: ${passedDays.has(day) ? 'level passed' : 'no passed level'}`}
+                title={`${formatDay(day)}: ${t(passedDays.has(day) ? 'Level passed' : 'No passed level')}`}
+                aria-label={`${formatWeekday(day)}, ${formatDay(day)}: ${t(passedDays.has(day) ? 'Level passed' : 'No passed level')}`}
               >
-                <small aria-hidden="true">{weekday(day).slice(0, 1)}</small>
+                <small aria-hidden="true">{formatWeekday(day).slice(0, plan.language === 'hi' ? 2 : 1)}</small>
                 <span aria-hidden="true">
                   {passedDays.has(day) ? (
                     <Check size={15} strokeWidth={3} />
@@ -675,7 +683,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
         <section className="progress-recent-card" aria-labelledby="recent-title">
           <div className="progress-section-heading">
             <div>
-              <span className="eyebrow">Your story so far</span>
+              <span className="eyebrow"><UiText text="Your story so far" /></span>
               <h2 id="recent-title">
                 <UiText text={'Recent practice'} />
               </h2>
@@ -694,7 +702,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
                       <UiText text="Level" /> {row.level} · <UiText text={row.passed ? 'Passed' : 'Retry required'} />
                     </strong>
                     <small>
-                      {prettyDay(row.day)} · {row.language.toUpperCase()}
+                      {formatDay(row.day)} · {row.language.toUpperCase()}
                     </small>
                   </span>
                   <b>
