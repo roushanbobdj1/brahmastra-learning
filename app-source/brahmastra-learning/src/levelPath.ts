@@ -15,6 +15,7 @@ export type LevelAttempt = {
 export type LevelLesson = {topic:string;rule:string;example:string;objective:string};
 export type LevelOverview = {
   level: number;
+  ownerDraftRelease?: boolean;
   attemptSize?: number;
   category: LevelCategory;
   categoryLevel: number;
@@ -42,3 +43,7 @@ export const submitLevel = (attemptId: string) =>
 export type WeakRevision = {id:string;item:PracticeItem;feedback:Feedback|null};
 export const beginWeakRevision=()=>studyRpc<WeakRevision|null>('begin_level_weak_revision');
 export const answerWeakRevision=(revisionId:string,value:PracticeResponse)=>studyRpc<Feedback>('answer_level_weak_revision',{revision_id:revisionId,response:{value}});
+
+export type LevelHistoryRow={id:string;level:number;language:'en'|'hi'|'both';score:number|null;passed:boolean;total:number;day:string;created_at:string};
+export type LevelDashboardData={overview:LevelOverview;today:string;streak:number;passedToday:number;answeredToday:number;history:LevelHistoryRow[]};
+export const getLevelDashboard=()=>studyRpc<LevelDashboardData>('level_dashboard');
