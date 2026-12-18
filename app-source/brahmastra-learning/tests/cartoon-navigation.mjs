@@ -6,8 +6,9 @@ assert.match(app,/mobilePrimary: Section\[\] = \['home', 'practice', 'current-af
 assert.match(app,/className="desktop-nav"/);
 assert.match(app,/kind="more".*active=/);
 assert.match(app,/controls="mobile-more-menu"/);
-assert.match(app,/const betaAvailable=newLevelPath&&\(\['en','hi','both'\] as const\)\.includes\(plan\.language\)/);
-assert.match(app,/const visibleNavigation=navigation\.filter\(item=>item\.id!=='practice-beta'\|\|betaAvailable\)/);
+assert.match(app,/const levelAvailable=newLevelPath&&Boolean\(levelData\)/);
+assert.match(app,/const visibleNavigation=navigation;/);
+assert.match(app,/if\(key==='practice-beta'\) return 'practice'/);
 assert.match(app,/visibleNavigation\.map\(/);
 assert.match(app,/visibleNavigation\.filter\(item => mobilePrimary\.includes\(item\.id\)\)/);
 assert.match(app,/visibleNavigation\.filter\(item => !mobilePrimary\.includes\(item\.id\)\)/);
