@@ -11,7 +11,7 @@ import { message } from './ui';
 import { supabase } from './api';
 import { studyRpc } from './study';
 import release from '../package.json';
-import { PracticeBankAdmin } from './PracticeBankAdmin';
+import { LevelBankAdmin } from './LevelBankAdmin';
 import {AdminDashboardOverview,type StudioTab,type StudyHealth} from './AdminDashboardOverview';
 import './admin-console.css';
 
@@ -142,7 +142,7 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     finally { setBusy(false); }
   }
 
-  const descriptions:Record<StudioTab,string>={overview:'Monitor learner activity, publishing and question coverage.',question:'Review, search, schedule and publish quiz questions.',practice:'Manage the 150-step bilingual practice bank.',article:'Maintain general knowledge and life skills content.',automation:'Control publishing schedules, refill jobs and AI quotas.',users:'Inspect registered accounts and learning activity.'};
+  const descriptions:Record<StudioTab,string>={overview:'Monitor learner activity, publishing and question coverage.',question:'Review, search, schedule and publish quiz questions.',practice:'Inspect numbered level coverage and release status.',article:'Maintain general knowledge and life skills content.',automation:'Control publishing schedules, refill jobs and AI quotas.',users:'Inspect registered accounts and learning activity.'};
   const actions=[{label:'Review quiz drafts',detail:'Filter unpublished questions',Icon:ListChecks,target:'question' as const,filter:'draft'},{label:'Review article drafts',detail:'Filter unpublished articles',Icon:FileText,target:'article' as const,filter:'draft'},{label:'Practice bank',detail:'Inspect coverage & questions',Icon:Layers3,target:'practice' as const,filter:''},{label:'AI automation',detail:'Schedules, quotas & history',Icon:Sparkles,target:'automation' as const,filter:''}];
   return <section className="studio admin-console">
     <aside className="console-sidebar"><span className="console-nav-label">WORKSPACE</span><nav className="console-nav" aria-label="Content Studio navigation">{tabs.map(({id,text,icon:Icon})=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>changeTab(id)}><Icon size={19} aria-hidden="true"/><span>{text}</span></button>)}</nav><div className="console-sidebar-foot"><strong><ShieldCheck size={14}/> Admin workspace</strong><small>Version {release.version}</small></div></aside>
@@ -154,7 +154,7 @@ export function ContentStudio({ onPublished }: { onPublished: () => void }) {
     {tab==='overview'&&<div className="console-quick-grid" aria-label="Quick actions">{actions.map(({label,detail,Icon,target,filter})=><button type="button" className="console-quick" key={label} onClick={()=>changeTab(target,filter)}><Icon size={21}/><span><strong>{label}</strong><small>{detail}</small></span><ArrowRight size={15}/></button>)}</div>}
     {error && <p className="notice error" role="alert">{error}</p>}
     {notice && <p className="notice studio-success" role="status">{notice}</p>}
-    {tab === 'practice' ? <PracticeBankAdmin/> : tab === 'overview' ? <AdminDashboardOverview overview={overview} health={health} vocabularyCount={vocabularyCount} open={changeTab}/> : tab === 'users' ? <UsersPanel revision={revision+liveVersion}/> : tab === 'automation' ? <>
+    {tab === 'practice' ? <LevelBankAdmin/> : tab === 'overview' ? <AdminDashboardOverview overview={overview} health={health} vocabularyCount={vocabularyCount} open={changeTab}/> : tab === 'users' ? <UsersPanel revision={revision+liveVersion}/> : tab === 'automation' ? <>
       {overview && <Automation key={JSON.stringify(overview.settings)} overview={overview} refresh={() => refresh(value => value + 1)} />}
       <SmartAIControl/>
       <GeminiUsage/>

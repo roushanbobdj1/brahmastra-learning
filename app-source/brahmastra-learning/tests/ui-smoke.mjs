@@ -96,6 +96,8 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else if(key==='app_presence_heartbeat'){assert(!adminFixture);payload=null;}
     else if(key==='editorial_list'){assert(adminFixture);const args=req.postDataJSON();payload={total:1,entries:[{id:'draft-fixture',type:args.entry_type,stage:'draft',data:args.entry_type==='article'?{title:'Sample article',kind:'GK',paragraphs:[]}: {prompt:'Sample draft question',kind:'en',level:'Beginner',mode:'both',options:['A','B','C','D'],answer:0},origin:'manual',revision:1,changed_at:today+'T00:00:00Z'}]};}
     else if(key==='admin_users'){assert(adminFixture);payload={total:1,admins:1,users:[{id:user.id,email:user.email,created_at:today+'T00:00:00Z',last_sign_in_at:null,administrator:true,track:'en',goal:20,timezone:'Asia/Kolkata',quizzes:0}]};}
+    else if(key==='admin_level_overview'){assert(adminFixture);payload={settings:{enabled:true,limited_enabled:false,owner_draft_release:true,generation_enabled:false},readyLevels:500,learners:1,attempts:2,passed:1,bank:[{language:'en',total:31000,selected:31000,reviewed:60},{language:'hi',total:31000,selected:31000,reviewed:60}],coverage:[{level:1,category:'Beginner',ready:true,en:40,hi:40,target:40}],jobs:[]};}
+    else if(key==='level_path_enabled')payload=false;
     else if(key==='admin_practice_coverage'){assert(adminFixture);payload={cells:[{step:1,language:'en',total:100}],today:{done:1,generated:5,failed:0}};}
     else if(key==='admin_practice_questions'){assert(adminFixture);payload=[];}
     else if(key==='admin_smart_ai_state'){assert(adminFixture);payload={settings:{enabled:true,daily_budget:24,target:60},pools:[],today:{jobs:0,requested:0,accepted:0,failed:0},recent:[]};}
@@ -169,7 +171,7 @@ try{
     await nav.getByRole('button',{name:'Users & admins',exact:true}).click();
     await waitVisible(page.getByText(user.email,{exact:true}));await fit(page,'Admin users '+width);
     await nav.getByRole('button',{name:'Practice bank',exact:true}).click();
-    await waitVisible(page.getByRole('heading',{name:'Practice question bank'}));await fit(page,'Admin practice '+width);
+    await waitVisible(page.getByRole('heading',{name:'500-level practice bank'}));await fit(page,'Admin practice '+width);
     await nav.getByRole('button',{name:'GK & skills',exact:true}).click();
     await waitVisible(page.getByRole('button',{name:'Sample article'}));
     await nav.getByRole('button',{name:'Automation',exact:true}).click();

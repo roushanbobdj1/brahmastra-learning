@@ -6,20 +6,24 @@ import { studyRpc } from './study';
 import { message } from './ui';
 
 type RankEntry = { position: number; name: string; overall: number; weekly: number; streak: number; mine: boolean };
-export function Leaderboard({ opted, settings }: { opted: boolean; settings: () => void }) {
+export function Leaderboard({ opted, settings, levelPath=false }: { opted: boolean; settings: () => void;levelPath?:boolean }) {
   const rankingVersion=useRankingLive();
+  const [weeklyScores,setWeeklyScores]=useState<{week:string;entries:{name:string;position:number;score:number;mine:boolean}[];my_rank:number|null}|null>(null);
+  const [scoreError,setScoreError]=useState('');
+  const [showScores,setShowScores]=useState(false);
+  useEffect(()=>{if(!levelPath||!showScores)return;let live=true;setWeeklyScores(null);setScoreError('');studyRpc<NonNullable<typeof weeklyScores>>('level_weekly_scoreboard').then(x=>{if(live)setWeeklyScores(x);}).catch(e=>{if(live)setScoreError(message(e));});return()=>{live=false;};},[levelPath,showScores,rankingVersion]);
   const [category, setCategory] = useState<'weekly' | 'overall' | 'streak'>('weekly');
   const [data, setData] = useState<{ entries: RankEntry[]; my_rank: number | null } | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
     setData(null); setError('');
-    studyRpc<NonNullable<typeof data>>('study_leaderboard', { category })
+    studyRpc<NonNullable<typeof data>>(levelPath?'level_study_leaderboard':'study_leaderboard', { category })
       .then(value => { if (live) setData(value); })
       .catch(failure => { if (live) setError(message(failure)); });
     return () => { live = false; };
-  }, [category,rankingVersion]);
-  const hours = (seconds: number) => (seconds / 3600).toFixed(2) + ' h';
+  }, [category,rankingVersion,levelPath]);
+  const hours = (value: number) => levelPath?value+' levels':(value / 3600).toFixed(2) + ' h';
   const top = data?.entries.slice(0, 3) ?? [];
   const rest = data?.entries.slice(3) ?? [];
   const score = (entry: RankEntry) => category === 'streak' ? entry.streak + ' days' : hours(entry[category]);
@@ -30,6 +34,8 @@ export function Leaderboard({ opted, settings }: { opted: boolean; settings: () 
       <div className="leaderboard-hero-art" aria-hidden="true"><Star className="leaderboard-star" size={28} fill="currentColor" />
         <span className="leaderboard-trophy"><Trophy size={70} /><span className="leaderboard-smile" /></span><Sparkles size={30} /></div>
     </header>
+    {levelPath&&<div className="segments"><button aria-pressed={!showScores} onClick={()=>setShowScores(false)}>Level rankings</button><button aria-pressed={showScores} onClick={()=>setShowScores(true)}>Weekly test scores</button></div>}
+    {showScores&&levelPath?<section className="panel"><h2>Weekly test ranking</h2>{scoreError&&<p role="alert">{scoreError}</p>}{!weeklyScores&&!scoreError&&<p>Loading scores…</p>}{weeklyScores&&<><p>Week of {weeklyScores.week} · {opted?(weeklyScores.my_rank?'Your rank #'+weeklyScores.my_rank:'Not ranked yet'):'Opt in from your Profile to join.'}</p>{weeklyScores.entries.map((e,i)=><div className="leaderboard-trail" key={i}><p>#{e.position} · {e.name}{e.mine?' (You)':''} · {e.score}/30</p></div>)}{!weeklyScores.entries.length&&<p>No completed tests yet this week.</p>}</>}</section>:<>
     <div className="segments" role="group" aria-label="Leaderboard category">
       <button aria-pressed={category === 'weekly'} onClick={() => setCategory('weekly')}><UiText text={"This week"}/></button>
       <button aria-pressed={category === 'overall'} onClick={() => setCategory('overall')}><UiText text={"All time"}/></button>
@@ -56,5 +62,6 @@ export function Leaderboard({ opted, settings }: { opted: boolean; settings: () 
         </div>)}
       </section>}
     </> : <div className="leaderboard-empty"><Trophy size={44} /><p><UiText text={"No learners have qualified for this board yet."}/></p></div>)}
+  </>}
   </div>;
 }
