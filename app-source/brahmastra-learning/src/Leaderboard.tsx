@@ -6,7 +6,7 @@ import { studyRpc } from './study';
 import { message } from './ui';
 
 type RankEntry = { position: number; name: string; overall: number; weekly: number; streak: number; mine: boolean };
-export function Leaderboard({ opted, settings }: { opted: boolean; settings: () => void }) {
+export function Leaderboard({ opted, settings, levelPath=false }: { opted: boolean; settings: () => void;levelPath?:boolean }) {
   const rankingVersion=useRankingLive();
   const [category, setCategory] = useState<'weekly' | 'overall' | 'streak'>('weekly');
   const [data, setData] = useState<{ entries: RankEntry[]; my_rank: number | null } | null>(null);
@@ -14,12 +14,12 @@ export function Leaderboard({ opted, settings }: { opted: boolean; settings: () 
   useEffect(() => {
     let live = true;
     setData(null); setError('');
-    studyRpc<NonNullable<typeof data>>('study_leaderboard', { category })
+    studyRpc<NonNullable<typeof data>>(levelPath?'level_study_leaderboard':'study_leaderboard', { category })
       .then(value => { if (live) setData(value); })
       .catch(failure => { if (live) setError(message(failure)); });
     return () => { live = false; };
-  }, [category,rankingVersion]);
-  const hours = (seconds: number) => (seconds / 3600).toFixed(2) + ' h';
+  }, [category,rankingVersion,levelPath]);
+  const hours = (value: number) => levelPath?value+' levels':(value / 3600).toFixed(2) + ' h';
   const top = data?.entries.slice(0, 3) ?? [];
   const rest = data?.entries.slice(3) ?? [];
   const score = (entry: RankEntry) => category === 'streak' ? entry.streak + ' days' : hours(entry[category]);
