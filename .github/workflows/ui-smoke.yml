@@ -49,3 +49,14 @@ jobs:
       - run: node tests/ui-smoke.mjs
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
+      - name: Build active 500-level release path with isolated credentials
+        run: npm run build
+        env:
+          VITE_LEVEL_PATH_ENABLED: 'true'
+          VITE_SUPABASE_URL: https://smoke-test.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: smoke-test-publishable-key
+      - name: Test active 500-level release path
+        run: node tests/ui-smoke.mjs
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}
+          LEVEL_PATH_SMOKE: 'true'

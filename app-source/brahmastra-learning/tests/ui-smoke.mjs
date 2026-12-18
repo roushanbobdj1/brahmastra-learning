@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(process.env.BROWSER_SMOKE_MODULE_ROOT + '/package.json');
 const { chromium, webkit, devices } = require('playwright-core');
 const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
+const levelSmoke=process.env.LEVEL_PATH_SMOKE==='true';
 const base = 'http://127.0.0.1:4173';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173','--strictPort'],{stdio:'inherit'});
 let browser;
@@ -73,6 +74,10 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
   const hindiItems=[{id:'perf-hi-a',type:'mcq',language:'hi',prompt:'सही शब्द चुनें — मूल प्रश्न',options:['पुस्तक','घर','पेड़','जल']},{id:'perf-hi-b',type:'mcq',language:'hi',prompt:'दूसरा मूल प्रश्न',options:['जल','घर','पेड़','पुस्तक']}];
   const englishItems=[{id:'perf-a',type:'mcq',language:'en',prompt:'Choose the verb for this practice',options:['go','book','sun','table']},{id:'perf-b',type:'mcq',language:'en',prompt:'Choose another verb',options:['run','book','sun','table']}];
   const practiceItems=displayLanguage==='hi'?hindiItems:displayLanguage==='both'&&mixedFixture?[englishItems[0],hindiItems[1]]:englishItems;
+  let levelSequence=0;
+  const levelAnswers=[],levelHistory=[];
+  const levelOverview={level:1,ownerDraftRelease:true,attemptSize:10,category:'Beginner',categoryLevel:1,entryGrade:'Beginner',ready:true,masterPlus:false,assessment:'practice',curriculum:{en:{topic:'English fixture lesson',rule:'Use verbs.',example:'I go.',objective:'Practice verbs.'},hi:{topic:'हिन्दी अभ्यास पाठ',rule:'क्रिया पहचानें।',example:'मैं जाता हूँ।',objective:'क्रिया सीखें।'}},generationStatus:'ready',nextLevel:2,nextReady:true,mappedLevel:1,stats:{passed:0,answered:0,accuracy:null},weakTopics:[],attempt:null};
+  const levelDashboard=()=>({overview:levelOverview,today,streak:0,passedToday:levelOverview.stats.passed,answeredToday:levelOverview.stats.answered,history:levelHistory});
   let newsAnswers={};
   const newsQuestions=Array.from({length:10},(_,i)=>({id:i+1,en:{question:'Sample news '+(i+1),options:['A','B','C','D']},hi:{question:'Sample news '+(i+1),options:['A','B','C','D']},sourceUrl:'https://example.test',sourceTitle:'Fixture',sourcePublishedOn:today}));
   if(!authGuest)await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
@@ -97,7 +102,43 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else if(key==='editorial_list'){assert(adminFixture);const args=req.postDataJSON();payload={total:1,entries:[{id:'draft-fixture',type:args.entry_type,stage:'draft',data:args.entry_type==='article'?{title:'Sample article',kind:'GK',paragraphs:[]}: {prompt:'Sample draft question',kind:'en',level:'Beginner',mode:'both',options:['A','B','C','D'],answer:0},origin:'manual',revision:1,changed_at:today+'T00:00:00Z'}]};}
     else if(key==='admin_users'){assert(adminFixture);payload={total:1,admins:1,users:[{id:user.id,email:user.email,created_at:today+'T00:00:00Z',last_sign_in_at:null,administrator:true,track:'en',goal:20,timezone:'Asia/Kolkata',quizzes:0}]};}
     else if(key==='admin_level_overview'){assert(adminFixture);payload={settings:{enabled:true,limited_enabled:false,owner_draft_release:true,generation_enabled:false},readyLevels:500,learners:1,attempts:2,passed:1,bank:[{language:'en',total:31000,selected:31000,reviewed:60},{language:'hi',total:31000,selected:31000,reviewed:60}],coverage:[{level:1,category:'Beginner',ready:true,en:40,hi:40,target:40}],jobs:[]};}
-    else if(key==='level_path_enabled')payload=false;
+    else if(key==='admin_level_quality_report'){assert(adminFixture);payload={settings:{review_enabled:true,review_slots:100,master_slots:10,free_tier_confirmed:true},selected:62000,selectedReviewed:120,aiReviewed:0,flagged:0,reviewSlotsUsed:0,masterReady:0,masterLevels:0,masterSlotsUsed:0,ownerDraftRelease:true,latestBatch:null};}
+    else if(key==='level_path_enabled')payload=levelSmoke;
+    else if(key==='level_dashboard'){assert(levelSmoke);payload=levelDashboard();}
+    else if(key==='level_overview'){assert(levelSmoke);payload=levelOverview;}
+    else if(key==='level_study_time'){assert(levelSmoke);payload={secondsToday:120,passedDays:levelOverview.stats.passed?1:0};}
+    else if(key==='level_study_ping'){assert(levelSmoke);payload=120;}
+    else if(key==='level_study_leaderboard'){assert(levelSmoke);payload={entries:[{position:1,name:'Fixture learner',overall:1,weekly:1,streak:1,mine:true}],my_rank:1};}
+    else if(key==='level_weekly_scoreboard'){assert(levelSmoke);payload={week:'2026-12-14',entries:[{position:1,name:'Fixture learner',score:24,mine:true}],my_rank:1};}
+
+    else if(key==='begin_level'){
+      assert(levelSmoke&&(!levelOverview.attempt||levelOverview.attempt.finished));
+      const seq=++levelSequence;
+      const items=Array.from({length:10},(_,i)=>{
+        const lang=displayLanguage==='both'?(i%2?'hi':'en'):displayLanguage;
+        const sample=lang==='hi'?hindiItems[0]:englishItems[0];
+        return {...sample,id:'level-'+seq+'-'+i,prompt:sample.prompt+' '+seq+':'+(i+1)};
+      });
+      levelOverview.attempt={id:'attempt-'+seq,language:displayLanguage,items,answers:{},score:null,passed:null,finished:false};
+      payload=levelOverview;
+    }
+    else if(key==='answer_level'){
+      assert(levelSmoke);const {attempt_id,question_id,response}=req.postDataJSON(),a=levelOverview.attempt;
+      assert.equal(attempt_id,a.id);assert(!a.answers[question_id],'Duplicate answer RPC');
+      const q=a.items.find(i=>i.id===question_id);assert(q&&q.options.includes(response.value));
+      levelAnswers.push({language:q.language,value:response.value});
+      payload={correct:response.value===q.options[0],solution:q.options[0],explanation:'Fixture feedback.',revision:'Try again.'};
+      a.answers[question_id]=payload;levelOverview.stats.answered++;
+    }
+    else if(key==='submit_level'){
+      assert(levelSmoke);const a=levelOverview.attempt;assert.equal(req.postDataJSON().attempt_id,a.id);
+      assert.equal(Object.keys(a.answers).length,10);
+      a.score=Object.values(a.answers).filter(f=>f.correct).length;
+      a.passed=a.score>=8&&['en','hi'].every(l=>{const q=a.items.filter(i=>i.language===l);return !q.length||q.filter(i=>a.answers[i.id].correct).length/q.length>=.8;});
+      a.finished=true;levelHistory.unshift({id:a.id,level:levelOverview.level,language:a.language,score:a.score,passed:a.passed,total:10,day:today,created_at:today+'T00:00:00Z'});
+      if(a.passed){levelOverview.level++;levelOverview.categoryLevel++;levelOverview.nextLevel++;levelOverview.stats.passed++;levelOverview.attempt=null;}
+      payload=levelOverview;
+    }
     else if(key==='admin_practice_coverage'){assert(adminFixture);payload={cells:[{step:1,language:'en',total:100}],today:{done:1,generated:5,failed:0}};}
     else if(key==='admin_practice_questions'){assert(adminFixture);payload=[];}
     else if(key==='admin_smart_ai_state'){assert(adminFixture);payload={settings:{enabled:true,daily_budget:24,target:60},pools:[],today:{jobs:0,requested:0,accepted:0,failed:0},recent:[]};}
@@ -132,11 +173,77 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     else return route.fulfill({status:400,headers,body:JSON.stringify({message:'Unexpected fixture endpoint: '+key})});
     return route.fulfill({status:200,headers,body:JSON.stringify(payload)});
   });
-  return {context,requested,emitSignal,adminUpdate:()=>{adminStudents++;onlineLearners++;emitSignal('admin',null,'content');},advanceOtherDevice:()=>{activeOverview={...activeOverview,step:activeOverview.step+1,learning_day:activeOverview.learning_day+1,pace:{...activeOverview.pace,passed_today:1,remaining_steps:1}};emitSignal('learner',user.id);}};
+  return {context,requested,levelAnswers,levelHistory,emitSignal,adminUpdate:()=>{adminStudents++;onlineLearners++;emitSignal('admin',null,'content');},advanceOtherDevice:()=>{activeOverview={...activeOverview,step:activeOverview.step+1,learning_day:activeOverview.learning_day+1,pace:{...activeOverview.pace,passed_today:1,remaining_steps:1}};emitSignal('learner',user.id);}};
 }
 try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await pause(200);}
   browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  if(levelSmoke){
+    for(const [width,height,language] of [[390,844,'hi'],[1440,900,'both'],[390,844,'en']]){
+      const {context,requested,levelAnswers,levelHistory}=await fixtureContext(width,height,false,language);
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.goto(base);
+      const hi=language==='hi';
+      const btn=(en,hindi)=>page.getByRole('button',{name:hi?hindi:en,exact:true});
+      await waitVisible(page.getByRole('heading',{name:hi?'आज का अध्ययन लक्ष्य':"Today's study target",exact:true}));
+      await waitVisible(page.getByText(hi?'90 / 90 लक्ष्य के शेष दिन':'90 / 90 goal days remaining',{exact:true}));
+      await fit(page,'Level home '+language);
+      assert(requested.includes('level_path_enabled')&&requested.includes('level_dashboard'));
+      await btn('Start practice','अभ्यास शुरू करें').click();
+      if(language!=='hi')await waitVisible(page.getByRole('heading',{name:'English fixture lesson'}));
+      if(language!=='en')await waitVisible(page.getByRole('heading',{name:'हिन्दी अभ्यास पाठ'}));
+      if(language==='hi')assert.equal(await page.getByRole('heading',{name:'English fixture lesson'}).count(),0);
+      if(language==='en')assert.equal(await page.getByRole('heading',{name:'हिन्दी अभ्यास पाठ'}).count(),0);
+      const answerAttempt=async(wrong)=>{
+        for(let i=0;i<10;i++){
+          const question=page.locator('#practice-question');
+          await waitVisible(question);
+          const expectedLang=language==='both'?(i%2?'hi':'en'):language;
+          assert.equal(await question.getAttribute('lang'),expectedLang);
+          const options=page.locator('.practice-option');
+          assert.equal(await options.count(),4);
+          await options.nth(wrong?1:0).click();
+          const check=btn('Check answer','उत्तर जाँचें');
+          await check.click();
+          const next=btn(i===9?'Finish questions':'Next question',i===9?'प्रश्न समाप्त करें':'अगला प्रश्न');
+          await waitVisible(next);
+          await fit(page,'Level question '+language);
+          await next.click();
+        }
+        await btn('Submit level','स्तर जमा करें').click();
+      };
+      await btn('Start level','स्तर शुरू करें').click();
+      if(hi){
+        await answerAttempt(true);
+        await waitVisible(btn('Retry level','स्तर दोबारा करें'));
+        assert.equal(levelHistory[0].passed,false);
+        await btn('Retry level','स्तर दोबारा करें').click();
+      }
+      await answerAttempt(false);
+      await waitVisible(page.getByRole('heading',{name:hi?/स्तर 1.*!/:/Level 1.*Passed!/}));
+      assert.equal(levelHistory[0].passed,true);
+      assert.equal(requested.filter(k=>k==='answer_level').length,hi?20:10);
+      assert.equal(new Set(levelAnswers.map(a=>a.language)).size,language==='both'?2:1);
+      await fit(page,'Level result '+language);
+      await btn('Continue','जारी रखें').click();
+      await waitVisible(btn('Start level','स्तर शुरू करें'));
+      await page.locator(width<800?'.mobile-nav':'.desktop-nav').getByRole('button',{name:hi?'होम':'Home',exact:true}).click();
+      await waitVisible(page.getByText(hi?'89 / 90 लक्ष्य के शेष दिन':'89 / 90 goal days remaining',{exact:true}));
+      await page.locator('.workspace').getByRole('button',{name:hi?'प्रगति देखें':'View progress',exact:true}).click();
+      await waitVisible(page.getByRole('heading',{name:hi?'हाल के स्तर प्रयास':'Recent level attempts'}));
+      await waitVisible(page.locator('.revision-item').filter({hasText:'10/10'}));
+      await page.locator(width<800?'.mobile-nav':'.desktop-nav').getByRole('button',{name:hi?'होम':'Home',exact:true}).click();
+      await page.locator('.workspace').getByRole('button',{name:hi?'रैंकिंग':'Leaderboard',exact:true}).click();
+      await waitVisible(page.locator('.leaderboard-winner').filter({hasText:'Fixture learner'}));
+      await btn('Weekly test scores','साप्ताहिक परीक्षा के अंक').click();
+      await waitVisible(page.getByText(/Fixture learner.*24\/30/));
+      await fit(page,'Level rankings '+language);
+      assert.deepEqual(errors,[]);
+      await context.close();
+      console.log('PASS '+engine+' unified level path '+language+': actual release flag, goal, language, answers, '+(hi?'failure/retry, ':'')+'pass and unlock');
+    }
+  }else{
   // Admin read-only navigation with mocked APIs. No production user data or writes.
   for(const [width,height] of (engine==='webkit'?[[390,844]]:[[1440,900],[390,844],[320,720]])){
     const {context,requested,adminUpdate}=await fixtureContext(width,height,false,'both',false,'ready',false,true);
@@ -171,7 +278,7 @@ try{
     await nav.getByRole('button',{name:'Users & admins',exact:true}).click();
     await waitVisible(page.getByText(user.email,{exact:true}));await fit(page,'Admin users '+width);
     await nav.getByRole('button',{name:'Practice bank',exact:true}).click();
-    await waitVisible(page.getByRole('heading',{name:'500-level practice bank'}));await fit(page,'Admin practice '+width);
+    await waitVisible(page.getByRole('heading',{name:'500-level practice bank'}));await waitVisible(page.getByText('Master Plus generation is blocked during owner-draft release.'));await fit(page,'Admin practice '+width);
     await nav.getByRole('button',{name:'GK & skills',exact:true}).click();
     await waitVisible(page.getByRole('button',{name:'Sample article'}));
     await nav.getByRole('button',{name:'Automation',exact:true}).click();
@@ -697,6 +804,7 @@ try{
   await fit(page,'Offline writing');
   console.log('PASS browser offline: cached production shell, offline reload and IndexedDB draft persistence');
   await guest.close();
+  }
   }
 }finally{
   await browser?.close();server.kill();
