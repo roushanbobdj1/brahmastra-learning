@@ -113,6 +113,10 @@ function saveHome(value: HomePreview) {
   } catch { clearHome(); }
 }
 
+function StartupProblem({detail,retry}:{detail:string;retry:()=>void}) {
+  return <main className="onboarding-main"><section className="panel" role="alert"><h1>Unable to load your online account</h1><p>Your saved learning progress is unchanged. Please try connecting again.</p><p className="inline-error">{detail}</p><button className="button primary" onClick={retry}>Try again</button></section></main>;
+}
+
 function SignedIn({ session }: { session: Session }) {
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [error, setError] = useState('');
@@ -124,7 +128,7 @@ function SignedIn({ session }: { session: Session }) {
     void initialJourney.current.catch(() => undefined);
     void checkAdmin().then(setAdmin).catch(failure => setError(message(failure)));
   }, [session.user.id]);
-  if (error) return <OfflinePage key={session.user.id} owner={savedOfflineOwner()===session.user.id?session.user.id:guestOwner} standalone onBack={()=>location.reload()}/>;
+  if (error) return <StartupProblem detail={error} retry={()=>location.reload()}/>;
   if (admin === null) return <StartupLoader message="Checking your account…"/>;
   if (admin) return <LiveDataProvider userId={session.user.id} admin={true}><div className="admin-shell"><header className="admin-topbar"><div className="admin-identity"><span className="brand-logo"><Zap size={23}/></span><span><strong>Brahmastra</strong><small>Administration console</small></span></div><div className="admin-account"><LiveConnection/><span className="admin-role"><ShieldCheck size={15}/> Administrator</span><button className="button outline" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}><LogOut size={16}/><UiText text={"Sign out"}/></button></div></header>
     <main className="admin-main"><Suspense fallback={<p>Opening studio…</p>}><ContentStudio onPublished={() => undefined}/></Suspense></main></div></LiveDataProvider>;
@@ -293,7 +297,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     window.scrollTo(0,0);
   }
   if (!ready && (!preview || section !== 'home')) return <StartupLoader message="Loading your learning plan…"/>;
-  if (error) return <OfflinePage key={userId} owner={userId} standalone onBack={()=>void reload()}/>;
+  if (error) return <StartupProblem detail={error} retry={()=>void reload()}/>;
   if (!plan) return <main className="onboarding-main"><NewSetup userId={userId} email={session.user.email} initial={null}
     timezone={profile.timezone} reminder={reminder} newLevelPath={false} saved={async () => { await reload(); navigate('home'); }}/></main>;
   if (!overview) return <StartupLoader message={t('Loading progress…')}/>;
@@ -334,7 +338,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {section === 'home' && <>{betaAvailable&&<section className="panel"><h2>Practice Beta</h2><p>Try the new numbered-level practice path in your selected language without affecting your usual learning activities.</p><button className="button primary" onClick={()=>navigate('practice-beta')}>Open Practice Beta <ArrowRight size={17}/></button></section>}<LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/></>}
       {section === 'practice-beta' && (betaAvailable?<LevelPathPractice key={userId} language={plan.language}/>:<section className="panel"><h1>Practice Beta</h1><p>This beta is not available for your language yet.</p><button className="button primary" onClick={()=>navigate('practice')}>Open regular Practice</button></section>)}
-      {section === 'practice' && (!overview.placed?<Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/>:
+      {section === 'practice' && (betaAvailable?<LevelPathPractice key={userId} language={plan.language}/>:!overview.placed?<Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/>:
        showPlacementResult?<section className="panel study-focus"><h1><UiText text={"Your level check"}/></h1><p>{overview.placement?.score}/10 {t('correct')}</p><p>{t('Starting at')} {t(overview.placement?.result_level ?? '')} {t('step')} 1.</p><button className="button primary" onClick={()=>{localStorage.setItem(placementKey,'1');navigate('home');void reload();}}><UiText text={"Continue to Home"}/> <ArrowRight size={17}/></button></section>:
        overview.step>150?<MasterHub key={userId} onMistakes={()=>navigate('revision')} onProgress={()=>navigate('progress')}/>:<Practice key={overview.attempt?.id ?? 'new'} overview={overview} reload={reload} onAnswer={applyPracticeAnswer} onAnswerActivity={trackAnswerActivity}/> )}
       {section === 'math' && <MathLab key={userId} userId={userId} timezone={profile.timezone}/>}
