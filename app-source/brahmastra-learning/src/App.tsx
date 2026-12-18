@@ -299,7 +299,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
   if (!overview) return <StartupLoader message={t('Loading progress…')}/>;
   const placementKey = `brahmastra-placement-seen-${userId}`;
   const showPlacementResult=ready && overview.placement?.score != null && !localStorage.getItem(placementKey);
-  const betaAvailable=newLevelPath&&plan.language==='en';
+  const betaAvailable=newLevelPath&&(['en','hi','both'] as const).includes(plan.language);
   const visibleNavigation=navigation.filter(item=>item.id!=='practice-beta'||betaAvailable);
   const current = Math.min(overview.step,150);
   const inTier = current <= 10 ? current : current <= 30 ? current-10 : current <= 60 ? current-30 : current <= 100 ? current-60 : current-100;
@@ -331,7 +331,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       <div className="learner-live-account"><LiveConnection/><button className="account-avatar" onClick={() => setAccount(true)} aria-label={t("Your account")}>{session.user.email?.charAt(0).toUpperCase() ?? 'U'}</button></div></header>
       <Suspense fallback={<div className="panel" role="status"><p><UiText text={"Opening your learning activity…"}/></p></div>}>
       {!ready && <small role="status">{t('Loading progress…')}</small>}
-      {section === 'home' && <>{betaAvailable&&<section className="panel"><h2>Practice Beta</h2><p>Try the new English level path without affecting your usual learning activities.</p><button className="button primary" onClick={()=>navigate('practice-beta')}>Open Practice Beta <ArrowRight size={17}/></button></section>}<LearnerDashboard plan={plan} overview={overview} history={historyRows}
+      {section === 'home' && <>{betaAvailable&&<section className="panel"><h2>Practice Beta</h2><p>Try the new numbered-level practice path in your selected language without affecting your usual learning activities.</p><button className="button primary" onClick={()=>navigate('practice-beta')}>Open Practice Beta <ArrowRight size={17}/></button></section>}<LearnerDashboard plan={plan} overview={overview} history={historyRows}
         inTier={inTier} tierSize={tierSize} stepsPassed={stepsPassed} assignedSteps={assignedSteps} vocabulary={vocabulary} navigate={navigate}/></>}
       {section === 'practice-beta' && (betaAvailable?<LevelPathPractice key={userId} language={plan.language}/>:<section className="panel"><h1>Practice Beta</h1><p>This beta is not available for your language yet.</p><button className="button primary" onClick={()=>navigate('practice')}>Open regular Practice</button></section>)}
       {section === 'practice' && (!overview.placed?<Practice overview={overview} reload={reload} onAnswerActivity={trackAnswerActivity} placement/>:

@@ -6,7 +6,11 @@ assert.match(app,/mobilePrimary: Section\[\] = \['home', 'practice', 'current-af
 assert.match(app,/className="desktop-nav"/);
 assert.match(app,/kind="more".*active=/);
 assert.match(app,/controls="mobile-more-menu"/);
-assert.match(app,/navigation\.filter\(item => !mobilePrimary\.includes\(item\.id\)\)/);
+assert.match(app,/const betaAvailable=newLevelPath&&\(\['en','hi','both'\] as const\)\.includes\(plan\.language\)/);
+assert.match(app,/const visibleNavigation=navigation\.filter\(item=>item\.id!=='practice-beta'\|\|betaAvailable\)/);
+assert.match(app,/visibleNavigation\.map\(/);
+assert.match(app,/visibleNavigation\.filter\(item => mobilePrimary\.includes\(item\.id\)\)/);
+assert.match(app,/visibleNavigation\.filter\(item => !mobilePrimary\.includes\(item\.id\)\)/);
 for(const key of ['home','practice','current-affairs','quiz'])assert.ok(nav.includes("case '"+key+"'"));
 for(const cls of ['cartoon-door','cartoon-page','cartoon-pencil','cartoon-continents','cartoon-trophy','cartoon-blocks'])assert.ok(css.includes(cls));
 assert.match(nav,/aria-current=\{current/);assert.match(nav,/aria-expanded=\{expanded/);assert.match(nav,/aria-hidden="true"/);
