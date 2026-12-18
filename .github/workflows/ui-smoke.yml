@@ -38,8 +38,12 @@ jobs:
           VITE_SUPABASE_URL: https://smoke-test.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: smoke-test-publishable-key
       - name: Install isolated browser test driver
+        env:
+          # Keep Chromium on its validated driver and use a newer WebKit engine
+          # for the repeated mobile practice transitions on Ubuntu 24.04.
+          DRIVER_VERSION: ${{ matrix.engine == 'webkit' && '1.62.1' || '1.51.1' }}
         run: |
-          npm install --prefix "$RUNNER_TEMP/brahmastra-browser" --no-audit --no-fund --no-package-lock playwright-core@1.51.1
+          npm install --prefix "$RUNNER_TEMP/brahmastra-browser" --no-audit --no-fund --no-package-lock "playwright-core@$DRIVER_VERSION"
           echo "BROWSER_SMOKE_MODULE_ROOT=$RUNNER_TEMP/brahmastra-browser" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
       - name: Install WebKit browser engine

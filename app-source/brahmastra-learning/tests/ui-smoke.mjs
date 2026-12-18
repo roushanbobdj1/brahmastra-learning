@@ -187,7 +187,10 @@ try{
     for(const [width,height,language] of [[390,844,'hi'],[1440,900,'both'],[390,844,'en']]){
       const {context,requested,levelAnswers,levelHistory}=await fixtureContext(width,height,false,language);
       const page=await context.newPage(),errors=[];
+      let stage='opening dashboard';
       page.on('pageerror',e=>errors.push(e.message));
+      page.on('crash',()=>console.error('Page crash',engine,language,stage));
+      page.on('close',()=>{if(stage!=='complete')console.error('Unexpected page close',engine,language,stage);});
       await page.goto(base);
       const hi=language==='hi';
       const btn=(en,hindi)=>page.getByRole('button',{name:hi?hindi:en,exact:true});
@@ -214,9 +217,14 @@ try{
       if(language==='en')assert.equal(await page.getByRole('heading',{name:'हिन्दी अभ्यास पाठ'}).count(),0);
       const answerAttempt=async(wrong)=>{
         for(let i=0;i<10;i++){
-          const question=page.locator('#practice-question');
-          await waitVisible(question);
+          const attempt=levelHistory.length+1;
+          stage='attempt '+attempt+' question '+(i+1);
+          // Every question reuses the same heading ID. Wait for this particular
+          // prompt before interacting, even when the next render is delayed.
           const expectedLang=language==='both'?(i%2?'hi':'en'):language;
+          const prompt=(expectedLang==='hi'?'सही शब्द चुनें — मूल प्रश्न':'Choose the verb for this practice')+' '+attempt+':'+(i+1);
+          const question=page.locator('#practice-question').and(page.getByRole('heading',{name:prompt,exact:true}));
+          await waitVisible(question);
           assert.equal(await question.getAttribute('lang'),expectedLang);
           const options=page.locator('.practice-option');
           assert.equal(await options.count(),4);
@@ -225,6 +233,8 @@ try{
           await check.click();
           const next=btn(i===9?'Finish questions':'Next question',i===9?'प्रश्न समाप्त करें':'अगला प्रश्न');
           await waitVisible(next);
+          assert.equal(levelAnswers.length,(attempt-1)*10+i+1,'One server confirmation per question');
+          assert.equal(levelAnswers.at(-1).language,expectedLang);
           await fit(page,'Level question '+language);
           await next.click();
         }
@@ -263,6 +273,7 @@ try{
       await waitVisible(page.getByText(/Fixture learner.*24\/30/));
       await fit(page,'Level rankings '+language);
       assert.deepEqual(errors,[]);
+      stage='complete';
       await context.close();
       console.log('PASS '+engine+' unified level path '+language+': actual release flag, goal, language, answers, '+(hi?'failure/retry, ':'')+'pass and unlock');
     }
