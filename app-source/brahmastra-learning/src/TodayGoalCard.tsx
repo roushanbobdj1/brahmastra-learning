@@ -5,7 +5,7 @@ import type {PracticeOverview} from './Practice';
 import type {LearningPlan} from './types';
 import './today-goal.css';
 
-function GoalMascot({celebrate}:{celebrate:boolean}){
+export function GoalMascot({celebrate}:{celebrate:boolean}){
  const uid=useId().replace(/[^a-zA-Z0-9_-]/g,'');
  const g=(name:string)=>'url(#'+uid+'-'+name+')';
  return <svg className="goal-mascot" viewBox="0 0 148 132" aria-hidden="true" focusable="false">
