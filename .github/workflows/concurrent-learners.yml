@@ -6,6 +6,8 @@ on:
       - '.github/workflows/concurrent-learners.yml'
       - 'app-source/brahmastra-learning/scripts/test-concurrent-learners.mjs'
       - 'app-source/brahmastra-learning/supabase/migrations/**'
+      - 'app-source/brahmastra-learning/src/**'
+      - 'app-source/brahmastra-learning/tests/ui-smoke.mjs'
   push:
     branches: [main]
     paths:
