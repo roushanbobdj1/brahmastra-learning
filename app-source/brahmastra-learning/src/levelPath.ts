@@ -47,3 +47,9 @@ export const answerWeakRevision=(revisionId:string,value:PracticeResponse)=>stud
 export type LevelHistoryRow={id:string;level:number;language:'en'|'hi'|'both';score:number|null;passed:boolean;total:number;day:string;created_at:string};
 export type LevelDashboardData={overview:LevelOverview;today:string;streak:number;passedToday:number;answeredToday:number;history:LevelHistoryRow[]};
 export const getLevelDashboard=()=>studyRpc<LevelDashboardData>('level_dashboard');
+
+export type LevelStudyTime={secondsToday:number;passedDays:number};
+export const getLevelStudyTime=()=>studyRpc<LevelStudyTime>('level_study_time');
+export const pingLevelStudy=(sessionToken:string)=>studyRpc<number>('level_study_ping',{session_token:sessionToken});
+export type OfflineLevelResult={level:number;score:number;total:number;passed:boolean;alreadyFinished:boolean};
+export const submitOfflineLevel=(attemptId:string,picks:Record<string,PracticeResponse>)=>studyRpc<OfflineLevelResult>('submit_offline_level',{attempt_id:attemptId,picks});
