@@ -1,3 +1,4 @@
+import { refreshApp } from './appUpdates';
 import { UiText, UiLanguageProvider, translateUi } from './learnerLanguage';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -373,7 +374,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
       </Suspense>
-      <footer className="footer">Brahmastra Learning Studio</footer></div></main>
+      <footer className="footer">Brahmastra Learning Studio · <button className="text-button" onClick={refreshApp}>{plan.language === 'hi' ? 'ऐप रीफ़्रेश करें' : 'Refresh app'}</button></footer></div></main>
       {notice && <div className="toast" role="status"><span>{t(notice)}</span><button onClick={() => setNotice('')}><UiText text={"Close"}/></button></div>}
       {account && <AccountDialog session={session} onClose={() => setAccount(false)}/>}
   </div></UiLanguageProvider>;

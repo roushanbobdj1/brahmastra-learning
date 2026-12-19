@@ -12,6 +12,11 @@ async function previousBuild() {
   return builds.at(-1);
 }
 
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'CHECK_APP_ENTRY' || typeof event.data.entry !== 'string') return;
+  event.source?.postMessage({type: 'APP_ENTRY_STATUS', current: urls.includes(event.data.entry)});
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     await (await caches.open(cacheName)).addAll(urls.map(url => new Request(url, { cache: 'reload' })));
