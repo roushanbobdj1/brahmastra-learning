@@ -30,9 +30,10 @@ $$;
 -- An entire day reaches exactly 750 and then stops claiming work.
 do $$
 declare batch jsonb; job jsonb; drafts jsonb;
+  cycles integer := case when current_setting('brahmastra.test_generation_smoke', true) = 'on' then 1 else 30 end;
 begin
   delete from learning_private.practice_generation_runs where run_day=learning_private.common_today();
-  for cycle in 1..30 loop
+  for cycle in 1..cycles loop
     batch:=public.reserve_practice_generation(5);
     if jsonb_array_length(batch->'jobs')<>5 then raise exception 'Incomplete claim during full-day simulation'; end if;
     for job in select value from jsonb_array_elements(batch->'jobs') loop
@@ -45,9 +46,11 @@ begin
       perform public.finish_practice_generation(learning_private.common_today(),(job->>'step')::int,drafts,null);
     end loop;
   end loop;
-  if (select sum(generated) from learning_private.practice_generation_runs where run_day=learning_private.common_today())<>750 then
-    raise exception 'Full-day generation did not reach 750'; end if;
-  if jsonb_array_length(public.reserve_practice_generation(5)->'jobs')<>0 then raise exception 'Daily target permits extra paid generation'; end if;
+  if (select sum(generated) from learning_private.practice_generation_runs where run_day=learning_private.common_today()) is distinct from cycles * 25 then
+    raise exception 'Unexpected question count'; end if;
+  if cycles = 30 then
+    if jsonb_array_length(public.reserve_practice_generation(5)->'jobs')<>0 then raise exception 'Daily target permits extra paid generation'; end if;
+  end if;
 end;
 $$;
 update learning_private.generation_settings set enabled=true,auto_language=true,run_time='00:00';

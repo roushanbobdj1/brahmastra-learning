@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -28,6 +30,22 @@ jobs:
           cache-dependency-path: app-source/brahmastra-learning/package-lock.json
       - run: npm ci
         working-directory: ${{ env.APP_DIR }}
+      - name: Select practice simulation size
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Check the entire PR merge or push. Unknown bases and manual runs use all 750.
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
+             git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
+             git diff --quiet --no-renames "$BASE_SHA" HEAD -- . \
+               ":(exclude)$APP_DIR/src/**" ":(exclude)$APP_DIR/public/**" \
+               ":(exclude)$APP_DIR/index.html" ":(exclude)$APP_DIR/scripts/service-worker.js" \
+               ":(exclude)$APP_DIR/tests/pwa-*.mjs" ":(exclude)**/*.md"; then
+            echo "UI-only change: run one 25-question batch"
+            echo "PRACTICE_SIMULATION=smoke" >> "$GITHUB_ENV"
+          else
+            echo "Running the full 750-question simulation"
+          fi
       - run: npm run test:practice
         working-directory: ${{ env.APP_DIR }}
       - run: npm run build
