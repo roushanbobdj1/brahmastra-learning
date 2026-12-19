@@ -35,7 +35,16 @@ const OfflinePage = lazy(() => import('./OfflinePage').then(module => ({ default
 const MistakeCenter = lazy(() => import('./LearningExtras').then(module => ({default:module.MistakeCenter})));
 const Achievements = lazy(() => import('./LearningExtras').then(module => ({default:module.Achievements})));
 const MasterHub=lazy(()=>import('./MasterHub').then(module=>({default:module.MasterHub})));
-const LevelPathPractice=lazy(()=>import('./LevelPathPractice').then(module=>({default:module.LevelPathPractice})));
+function PracticeUpdateRequired({ language }: { language: 'hi' | 'en' | 'both' }) {
+  return <section className="panel" role="alert">
+    <p>{language === 'hi' ? 'अभ्यास लोड नहीं हुआ। इंटरनेट से जुड़कर ऐप रीफ़्रेश करें।' : 'Practice could not load. Connect to the internet and refresh the app.'}</p>
+    <button className="button primary" onClick={() => location.reload()}>{translateUi(language, 'Refresh')}</button>
+  </section>;
+}
+const LevelPathPractice = lazy<typeof import('./LevelPathPractice').LevelPathPractice>(() => import('./LevelPathPractice').then(
+  module => ({ default: module.LevelPathPractice }),
+  () => ({ default: PracticeUpdateRequired }),
+));
 
 const levelPathBuildEnabled=import.meta.env.VITE_LEVEL_PATH_ENABLED==='true';
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
