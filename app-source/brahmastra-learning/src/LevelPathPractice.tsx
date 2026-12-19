@@ -15,8 +15,18 @@ export function LevelPathPractice({language,onProgress}:{language:'en'|'hi'|'bot
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const action=useRef(false);
-  useEffect(()=>{let alive=true;void getLevelOverview().then(value=>{if(alive){setOverview(value);const items=value.attempt?.items??[];const answers=value.attempt?.answers??{};const first=items.findIndex(q=>!answers[q.id]);setPosition(first<0?items.length:first);}})
-    .catch(failure=>{if(alive)setError(message(failure));});return()=>{alive=false;};},[]);
+  const [retry, setRetry] = useState(0);
+  const refresh = () => { setError(''); setRetry(value => value + 1); };
+  useEffect(()=>{
+    let alive=true;
+    const timeout = window.setTimeout(() => {
+      if (alive) setError(language === 'hi' ? 'अभ्यास लोड होने में समय लग रहा है। दोबारा कोशिश करें।' : 'Practice is taking longer than expected. Try again.');
+    }, 15000);
+    void getLevelOverview().then(value=>{if(alive){setError('');setOverview(value);const items=value.attempt?.items??[];const answers=value.attempt?.answers??{};const first=items.findIndex(q=>!answers[q.id]);setPosition(first<0?items.length:first);}})
+    .catch(failure=>{if(alive)setError(message(failure));})
+    .finally(()=>window.clearTimeout(timeout));
+    return()=>{alive=false;window.clearTimeout(timeout);};
+  },[retry,language]);
   const attempt=overview?.attempt;
   const items=attempt?.items??[];
   const answers=attempt?.answers??{};
@@ -42,12 +52,12 @@ export function LevelPathPractice({language,onProgress}:{language:'en'|'hi'|'bot
       playSound(feedback.correct?'correct':'wrong');
     }).catch(failure=>setError(message(failure))).finally(()=>{action.current=false;setBusy(false);});
   }
-  if(!overview)return <section className="panel" role="status">{error||t('Loading level…')}{error&&<button className="button outline" onClick={()=>void run(getLevelOverview)}>{t('Try again')}</button>}</section>;
+  if(!overview)return <section className="panel" role="status">{error||t('Loading level…')}{error&&<button className="button outline" onClick={refresh}>{t('Try again')}</button>}</section>;
   const plannedSize=overview.attemptSize??20;
   const label=`${t('Practice')} · ${t(overview.category)} · ${t('Level')} ${overview.level}${overview.masterPlus?' ('+t('Master Plus')+')':''}`;
   const assessment=t(overview.assessment==='mastery'?'Category mastery test':overview.assessment==='revision'?'Revision test':'Grammar practice');
   if(passedResult)return <section className="panel practice-state"><h1>{t('Level')} {passedResult.level} · {t('Passed')}!</h1><p>{passedResult.score}/{passedResult.total} {t('correct')} · {t('Level')} {overview.level} {t('unlocked')}.</p><button className="button primary" onClick={()=>{setPassedResult(null);}}>{t('Continue')} <ArrowRight size={17}/></button></section>;
-  if(!overview.ready&&(!attempt||attempt.finished))return <section className="panel practice-state"><h1>{label}</h1><p>{t(overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.')} {t('You can start when a complete reviewed set is ready for your selected language.')}</p></section>;
+  if(!overview.ready&&(!attempt||attempt.finished))return <section className="panel practice-state"><h1>{label}</h1><p>{t(overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.')} {t('You can start when a complete reviewed set is ready for your selected language.')}</p><button className="button outline" onClick={refresh}>{t('Try again')}</button>{error&&<p role="alert">{error}</p>}</section>;
   if(!attempt||attempt.finished)return <section className="panel practice-state"><h1>{label}</h1>
     <p>{assessment}</p>
     {overview.ownerDraftRelease&&<p>{t('Owner draft edition · independent content review is pending.')}</p>}

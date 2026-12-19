@@ -1,3 +1,4 @@
+import { refreshApp } from './appUpdates';
 import { UiText, UiLanguageProvider, translateUi } from './learnerLanguage';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -35,16 +36,7 @@ const OfflinePage = lazy(() => import('./OfflinePage').then(module => ({ default
 const MistakeCenter = lazy(() => import('./LearningExtras').then(module => ({default:module.MistakeCenter})));
 const Achievements = lazy(() => import('./LearningExtras').then(module => ({default:module.Achievements})));
 const MasterHub=lazy(()=>import('./MasterHub').then(module=>({default:module.MasterHub})));
-function PracticeUpdateRequired({ language }: { language: 'hi' | 'en' | 'both' }) {
-  return <section className="panel" role="alert">
-    <p>{language === 'hi' ? 'अभ्यास लोड नहीं हुआ। इंटरनेट से जुड़कर ऐप रीफ़्रेश करें।' : 'Practice could not load. Connect to the internet and refresh the app.'}</p>
-    <button className="button primary" onClick={() => location.reload()}>{translateUi(language, 'Refresh')}</button>
-  </section>;
-}
-const LevelPathPractice = lazy<typeof import('./LevelPathPractice').LevelPathPractice>(() => import('./LevelPathPractice').then(
-  module => ({ default: module.LevelPathPractice }),
-  () => ({ default: PracticeUpdateRequired }),
-));
+import { LevelPathPractice } from './LevelPathPractice';
 
 const levelPathBuildEnabled=import.meta.env.VITE_LEVEL_PATH_ENABLED==='true';
 const ContentStudio = lazy(() => import('./ContentStudio').then(module => ({ default: module.ContentStudio })));
@@ -373,7 +365,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
       {section === 'settings' && <Settings userId={userId} email={session.user.email} profile={profile} reminder={reminder} refresh={reload}
         notify={setNotice} install={() => undefined} installed account={() => setAccount(true)} placement={() => navigate('setup')} offline={() => navigate('offline')}/>}
       </Suspense>
-      <footer className="footer">Brahmastra Learning Studio</footer></div></main>
+      <footer className="footer">Brahmastra Learning Studio · <button className="text-button" onClick={refreshApp}>{plan.language === 'hi' ? 'ऐप रीफ़्रेश करें' : 'Refresh app'}</button></footer></div></main>
       {notice && <div className="toast" role="status"><span>{t(notice)}</span><button onClick={() => setNotice('')}><UiText text={"Close"}/></button></div>}
       {account && <AccountDialog session={session} onClose={() => setAccount(false)}/>}
   </div></UiLanguageProvider>;

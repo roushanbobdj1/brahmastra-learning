@@ -60,3 +60,48 @@ online = false;
 assert.equal(await request(scope, 'navigate'), 'new');
 assert.equal(await request(chunk), 'practice');
 console.log('PASS installed Practice upgrade');
+
+const {watchAppUpdates, refreshApp} = await import('../src/appUpdates.ts');
+const page = new EventTarget();
+let replaced;
+page.location = {href: scope + '?lang=hi#practice', replace: href => { replaced = href; }};
+const doc = Object.assign(new EventTarget(), {
+  baseURI: scope, hidden: true, querySelector: () => ({src: chunk}),
+});
+let updates = 0;
+const workers = Object.assign(new EventTarget(), {
+  register: async (url, options) => {
+    assert.equal(url.href, scope + 'sw.js');
+    assert.equal(options.updateViaCache, 'none');
+    return {update: async () => { updates++; }};
+  },
+});
+workers.controller = {postMessage(data) {
+  listeners.message({data, source: {postMessage(response) {
+    workers.dispatchEvent(Object.assign(new Event('message'), {data:response, source:workers.controller}));
+  }}});
+}};
+const nav = {serviceWorker:workers, onLine:false};
+Object.defineProperty(globalThis, 'navigator', {value:nav, configurable:true});
+Object.assign(globalThis, {document:doc, window:page});
+let available;
+watchAppUpdates(value => { available = value; });
+await new Promise(resolve => setImmediate(resolve));
+assert.equal(available, true);
+assert.equal(updates, 0);
+doc.hidden = false;
+doc.dispatchEvent(new Event('visibilitychange'));
+assert.equal(updates, 0);
+nav.onLine = true;
+page.dispatchEvent(new Event('online'));
+page.dispatchEvent(new Event('pageshow'));
+assert.equal(updates, 1);
+assert.equal(replaced, undefined);
+refreshApp();
+const target = new URL(replaced);
+assert.equal(target.hash, '#practice');
+assert.equal(target.searchParams.get('lang'), 'hi');
+assert.ok(target.searchParams.get('update'));
+workers.controller.postMessage({type:'CHECK_APP_ENTRY',entry:scope + 'assets/LevelPathPractice-C_123456.js'});
+assert.equal(available, false);
+console.log('PASS background resume, version comparison and explicit refresh');
