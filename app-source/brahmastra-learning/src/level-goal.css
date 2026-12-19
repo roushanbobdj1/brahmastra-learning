@@ -1,0 +1,32 @@
+.learning-dashboard .goal-card.orbit {
+  display:grid; grid-template-columns:minmax(0,1fr) 33%; gap:14px 4px;
+  position:relative; isolation:isolate; overflow:hidden; align-self:stretch; align-content:center;
+  border:1px solid #5740bd; border-radius:26px; padding:clamp(16px,3vw,26px);
+  color:white; background:radial-gradient(ellipse at 86% 30%,#8570fc 1%,transparent 55%),linear-gradient(130deg,#24174c,#5033b1 76%,#6859d9);
+  box-shadow:0 9px 22px #37217b24,inset 0 2px 0 #ffffff29;
+}
+.learning-dashboard .goal-card.orbit[data-goal-state=done] {
+  background:radial-gradient(ellipse at 86% 30%,#168f92,transparent 58%),linear-gradient(130deg,#113357,#00635c);
+  border-color:#136269;
+}
+.orbit-copy {align-self:center; min-width:0}
+.orbit-tag,.orbit-action {display:inline-flex;align-items:center;gap:7px;font-weight:850}
+.orbit-tag {font-size:.84rem;color:#ffdf76}
+.learning-dashboard .goal-card.orbit h2 {font-size:clamp(1.4rem,3vw,2.05rem);color:#fff;line-height:1.23;margin:7px 0 10px;letter-spacing:-.025em}
+.orbit-level {font-size:1rem;font-weight:850;color:#b6fff2}
+.orbit-detail {font-size:.84rem;line-height:1.45;color:#fff;margin-top:3px}
+.orbit-fox {align-self:center;justify-self:center;width:112%;max-width:188px;overflow:visible;pointer-events:none}
+.orbit-pilot {animation:orbit-float 3.8s ease-in-out infinite}
+.orbit-star,.orbit-sparks {transform-box:fill-box;transform-origin:center;animation:orbit-shine 2.5s ease-in-out infinite alternate}
+.orbit-sparks {animation-delay:-1s}
+.orbit-track,.orbit-action {grid-column:1/-1}
+.orbit-track>div:first-child {display:flex;justify-content:space-between;gap:6px;color:white;font-size:.84rem;font-weight:700}
+.orbit-steps {display:flex;gap:3px;margin-top:7px}
+.orbit-steps i {flex:1;height:9px;border-radius:8px;background:#ffffff38}
+.orbit-steps i[data-filled=true] {background:#69f8d2;box-shadow:0 0 8px #6cffe86b}
+.learning-dashboard .orbit-action {justify-content:center;min-height:46px;border-radius:16px;background:#ffe17a;color:#30204d;border:0;box-shadow:0 4px 0 #e99a31;padding:9px 15px;font-size:1rem;cursor:pointer;margin-bottom:4px}
+.orbit-action:active {transform:translateY(3px);box-shadow:none}
+.orbit-action:focus-visible {outline:3px solid white;outline-offset:4px}
+@keyframes orbit-float {0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+@keyframes orbit-shine {from{transform:rotate(-7deg) scale(.91)}to{transform:rotate(6deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.orbit-pilot,.orbit-star,.orbit-sparks{animation:none}}

@@ -195,9 +195,12 @@ try{
       const hi=language==='hi';
       const btn=(en,hindi)=>page.getByRole('button',{name:hi?hindi:en,exact:true});
       await waitVisible(page.locator('.learning-dashboard .goal-card'));
-      await waitVisible(page.getByRole('heading',{name:hi?'अभ्यास के लिए तैयार?':'Ready to practise?',exact:true}));
-      await waitVisible(page.getByText(hi?'90 लक्ष्य के शेष दिन':'90 goal days remaining',{exact:true}));
-      await waitVisible(page.getByRole('progressbar',{name:hi?'दैनिक सक्रिय अध्ययन मिनट':'Daily active study minutes'}));
+      const goal = page.locator('.learning-dashboard .orbit');
+      await waitVisible(goal.getByRole('heading',{name:hi?'एक स्तर पास करें':'Pass one level',exact:true}));
+      await waitVisible(goal.locator('.orbit-fox'));
+      assert.equal(await goal.getByRole('progressbar').getAttribute('aria-valuemax'),'10');
+      assert.equal(await goal.getByRole('progressbar').getAttribute('aria-valuenow'),'0');
+      assert.equal(await goal.getByText(/minutes|min plan|मिनट|goal days/i).count(),0);
       await waitVisible(page.getByRole('progressbar',{name:hi?'पाठ्यक्रम की प्रगति':'Curriculum progress'}));
       await waitVisible(page.locator('.mission-board'));
       if(language==='both')await waitVisible(page.locator('.dashboard-word'));
@@ -256,7 +259,9 @@ try{
       await btn('Continue','जारी रखें').click();
       await waitVisible(btn('Start level','स्तर शुरू करें'));
       await page.locator(width<800?'.mobile-nav':'.desktop-nav').getByRole('button',{name:hi?'होम':'Home',exact:true}).click();
-      await waitVisible(page.getByText(hi?'89 लक्ष्य के शेष दिन':'89 goal days remaining',{exact:true}));
+      await waitVisible(goal.getByRole('heading',{name:hi?'आज का लक्ष्य पूरा!':'Goal complete!',exact:true}));
+      await waitVisible(goal.getByText(hi?'स्तर 2':'Level 2',{exact:true}));
+      assert(!requested.includes('level_study_ping') && !requested.includes('level_study_time'));
       await page.locator('.workspace').getByRole('button',{name:hi?'प्रगति देखें':'View progress',exact:true}).click();
       await waitVisible(page.getByRole('heading',{name:hi?'हाल का अभ्यास':'Recent practice'}));
       await waitVisible(page.locator('.progress-recent-list > div').filter({hasText:'10/10'}));

@@ -27,7 +27,7 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
   const t=(text:string)=>translateUi(plan.language,text);
   return <UiLanguageProvider language={plan.language}><div className="journey-page setup-page" lang={plan.language==='hi'?'hi':'en'}>
     <header className="setup-hero"><div><h1>{<UiText text={initial ? 'Learning preferences' : 'Set up your learning'}/>}</h1>
-      <p><UiText text={newLevelPath?"Choose your language and learning preferences. New learners start at Level 1; existing learners keep their mapped progress.":"Choose your current level and adaptive daily learning pace."}/></p></div></header>
+      <p>{newLevelPath ? (plan.language === 'hi' ? 'स्तर 1 से शुरुआत करें। अगला स्तर खोलने के लिए 80% अंक पाएं।' : 'Start at Level 1. Score 80% to unlock the next level.') : <UiText text="Choose your current level and adaptive daily learning pace."/>}</p></div></header>
     <form className="setup-form" onSubmit={submit}>
       <fieldset className="panel setup-section" disabled={working}><legend><UiText text={"Learning plan"}/></legend><div className="journey-fields">
         <label><UiText text={"Name"}/><input required minLength={2} maxLength={32} value={plan.display_name} onChange={event => change({ display_name: event.target.value })}/></label>
@@ -35,7 +35,7 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
           <option value="en"><UiText text={"English"}/></option><option value="hi">हिन्दी</option><option value="both"><UiText text={"Both"}/></option></select></label>
         {!newLevelPath&&!initial && <label><UiText text={"Current level"}/><select value={plan.start_level} onChange={event => change({ start_level: event.target.value as LearningPlan['start_level'] })}>
           {levels.map(level => <option key={level} value={level}>{t(level)}</option>)}</select></label>}
-        {<label><UiText text={"Study each day"}/><select value={plan.minutes} onChange={event => change({ minutes: Number(event.target.value) })}>
+        {!newLevelPath && <label><UiText text={"Study each day"}/><select value={plan.minutes} onChange={event => change({ minutes: Number(event.target.value) })}>
           {[10,15,20,30,45,60].map(minutes => <option key={minutes} value={minutes}>{minutes} {plan.language==='hi'?'मिनट/दिन':'min/day'}{!newLevelPath&&(' · '+(minutes%10===5?Math.floor(minutes/10)+'–'+Math.ceil(minutes/10):minutes/10)+' '+(plan.language==='hi'?'चरण':'steps'))}</option>)}</select></label>}
         <div className="journey-fields" style={{gridColumn:'1 / -1'}}><div><strong><UiText text={newLevelPath?"500 level learning path":"Adaptive learning path"}/></strong><p><UiText text={newLevelPath?"Levels 1–200 have 10 questions, 201–400 have 15, and 401 onwards have 20. Pass with 80%; Both requires 80% in each language. Retry with fresh questions and continue as many ready levels as you pass.":"10 questions per step. Pass with 80%. Each level ends with a mastery check requiring 80% in every selected language."}/></p>{!newLevelPath&&<p>{t('From Beginner to Master: approximately')} {Math.ceil(1500/plan.minutes)} {t('successful study days at this pace, if every step is passed. For 15 or 45 minutes, alternate the lower and higher step goal on successful study days. Time is a planning estimate, not a timer. A daily goal is locked once practice starts; changes apply on your next study day.')}</p>}</div></div>
         <label><UiText text={"GK topics"}/><select value={plan.knowledge} onChange={event => change({ knowledge: event.target.value as LearningPlan['knowledge'] })}>
@@ -44,8 +44,8 @@ export function NewSetup({ userId, email, initial, timezone, reminder, saved, ba
       <fieldset className="panel setup-section" disabled={working}><legend><UiText text={"Preferences"}/></legend><div className="journey-fields">
         <label><UiText text={"Theme"}/><select value={plan.theme ?? 'violet'} onChange={event => change({ theme: event.target.value as LearningPlan['theme'] })}>
           <option value="violet"><UiText text={"Violet"}/></option><option value="ocean"><UiText text={"Ocean"}/></option><option value="sunset"><UiText text={"Sunset"}/></option><option value="forest"><UiText text={"Forest"}/></option></select></label>
-        <label><UiText text={"Reminder time"}/><input type="time" value={schedule.local_time.slice(0,5)} onChange={event => setSchedule(value => ({ ...value, local_time: event.target.value }))}/></label>
         <label className="setup-toggle"><span><UiText text={"Enable reminders"}/></span><input type="checkbox" checked={schedule.enabled} onChange={event => setSchedule(value => ({ ...value, enabled: event.target.checked }))}/></label>
+        {schedule.enabled && <label><UiText text="Reminder time"/><input type="time" value={schedule.local_time.slice(0,5)} onChange={event => setSchedule(value => ({ ...value, local_time: event.target.value }))}/></label>}
         <label className="setup-toggle"><span><UiText text={"Join leaderboard"}/></span><input type="checkbox" checked={plan.leaderboard} onChange={event => change({ leaderboard: event.target.checked })}/></label>
       </div></fieldset>
       {error && <p role="alert" className="inline-error">{error}</p>}

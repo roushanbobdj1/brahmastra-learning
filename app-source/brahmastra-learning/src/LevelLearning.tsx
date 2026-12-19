@@ -22,7 +22,6 @@ import {
   RefreshCw,
   Sparkles,
   Star,
-  Clock3,
 } from 'lucide-react';
 import { addDays } from './api';
 import type { LearningPlan } from './types';
@@ -30,10 +29,9 @@ import './dashboard.css';
 import './dashboard-engagement.css';
 import { DailyMissions, DashboardWord } from './DashboardMissions';
 import type { Word } from './journey';
-import { GoalMascot } from './TodayGoalCard';
+import { LevelGoal } from './LevelGoal';
 import { Module, useProgressActivity } from './ProgressPage';
-import { useEffect, useState } from 'react';
-import { getLevelStudyTime, type LevelDashboardData, type LevelStudyTime } from './levelPath';
+import type { LevelDashboardData } from './levelPath';
 const shortcuts = [
   { id: 'math', label: 'Math Speed Lab', detail: 'Build calculation speed with games', icon: Calculator },
   { id: 'words', label: 'Daily Words', detail: 'Grow your vocabulary', icon: BookOpen },
@@ -52,105 +50,6 @@ const weekdayLabel = new Intl.DateTimeFormat('en', { weekday: 'narrow', timeZone
 
 type Destination = 'practice' | 'progress' | 'quiz' | 'current-affairs' | (typeof shortcuts)[number]['id'];
 type ScreenProps = { plan: LearningPlan; data: LevelDashboardData; navigate: (section: Destination) => void };
-
-function LevelGoal({
-  plan,
-  data,
-  onPractice,
-}: {
-  plan: LearningPlan;
-  data: LevelDashboardData;
-  onPractice: () => void;
-}) {
-  const t = useUiText();
-  const [time, setTime] = useState<LevelStudyTime | null>(null);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setError(false);
-    getLevelStudyTime()
-      .then((v) => {
-        if (active) setTime(v);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [data.today, data.passedToday, data.answeredToday]);
-  const o = data.overview;
-  const active = o.attempt && !o.attempt.finished ? o.attempt : null;
-  const minutes = Math.floor((time?.secondsToday ?? 0) / 60);
-  const done = !!time && minutes >= plan.minutes;
-  return (
-    <section className="goal-card" data-goal-state={done ? 'done' : 'active'} aria-labelledby="learning-goal">
-      <div className="goal-head">
-        <span className="goal-label">
-          <Target size={15} />
-          <UiText text="Today’s goal" />
-        </span>
-        <span className="goal-chip">
-          <Clock3 size={14} />
-          {plan.minutes} <UiText text="min plan" />
-        </span>
-      </div>
-      <div className="goal-main">
-        <div className="goal-copy">
-          <h2 id="learning-goal">
-            <UiText
-              text={done ? 'Goal complete!' : o.assessment === 'mastery' ? 'Mastery check' : 'Ready to practise?'}
-            />
-          </h2>
-          <div className="goal-subtitle">
-            {active ? (
-              <>
-                <strong>
-                  {Object.keys(active.answers).length}/{active.items.length}
-                </strong>{' '}
-                <UiText text="questions answered" />
-              </>
-            ) : (
-              <>
-                <strong>{o.attemptSize ?? 20}</strong> <UiText text="questions · 80% to pass" />
-              </>
-            )}
-          </div>
-        </div>
-        <GoalMascot celebrate={done} />
-      </div>
-      <div className="goal-progress">
-        {time ? (
-          <>
-            <div className="goal-progress-label">
-              <strong>
-                {minutes}/{plan.minutes} <UiText text="minutes" />
-              </strong>
-              <span>
-                {Math.max(0, plan.target_days - time.passedDays)} <UiText text="goal days remaining" />
-              </span>
-            </div>
-            <progress
-              aria-label={t("Daily active study minutes")}
-              max={plan.minutes}
-              value={Math.min(minutes, plan.minutes)}
-            />
-          </>
-        ) : (
-          <span role="status"><UiText text={error ? 'Study time unavailable. Reopen Home to retry.' : 'Loading study time…'} /></span>
-        )}
-      </div>
-      <button className="button goal-action" onClick={onPractice}>
-        <UiText
-          text={
-            active ? 'Resume practice' : o.attempt?.finished && !o.attempt.passed ? 'Retry practice' : 'Start practice'
-          }
-        />
-        <ArrowRight size={18} />
-      </button>
-    </section>
-  );
-}
 
 export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { vocabulary: Word[] }) {
   const t = useUiText();
@@ -179,7 +78,7 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
       </header>
 
       <div className="learning-feature">
-        <LevelGoal data={data} plan={plan} onPractice={() => navigate('practice')} />
+        <LevelGoal data={data} hindi={plan.language === 'hi'} onPractice={() => navigate('practice')} />
 
         <section className="learning-streak" aria-labelledby="learning-streak-title">
           <div className="learning-streak-header">
@@ -248,10 +147,10 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
               <UiText text={'Current level'} />
             </h3>
             <strong>
-              <UiText text={o.category} />
+              <UiText text="Level" /> {o.level}
             </strong>
             <p>
-              <UiText text="Level" /> {o.level} · {data.passedToday} <UiText text="levels passed today" />
+              {data.passedToday} <UiText text="levels passed today" />
             </p>
           </article>
           <article className="learning-metric">
@@ -323,9 +222,6 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
             </button>
           ))}
         </div>
-        <small>
-          <UiText text="Goal days decrease only on days with a passed level. Minutes measure active online study; offline time is not counted." />
-        </small>
         {o.ownerDraftRelease && (
           <small>
             <UiText text="Owner draft edition · independent content review pending" />
@@ -337,11 +233,11 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
 }
 
 const tiers = [
-  { name: 'Beginner', start: 1, end: 100, icon: '✦', tone: 'peach' },
-  { name: 'Foundation', start: 101, end: 200, icon: '✿', tone: 'mint' },
-  { name: 'Intermediate', start: 201, end: 300, icon: '◆', tone: 'sky' },
-  { name: 'Advanced', start: 301, end: 400, icon: '✺', tone: 'lilac' },
-  { name: 'Master', start: 401, end: 500, icon: '★', tone: 'gold' },
+  { start: 1, end: 100, icon: '✦', tone: 'peach' },
+  { start: 101, end: 200, icon: '✿', tone: 'mint' },
+  { start: 201, end: 300, icon: '◆', tone: 'sky' },
+  { start: 301, end: 400, icon: '✺', tone: 'lilac' },
+  { start: 401, end: 500, icon: '★', tone: 'gold' },
 ] as const;
 const number = (value: number | undefined) => (value === undefined ? '—' : value.toLocaleString());
 export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps & { openWeekly: () => void }) {
@@ -371,7 +267,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
             <UiText text={'Look how far you’ve come,'} /> {firstName}!
           </h1>
           <p>
-            <UiText text={o.category} /> · <UiText text="Level" /> {o.level} · <UiText text="Accuracy" />{' '}
+            <UiText text="Level" /> {o.level} · <UiText text="Accuracy" />{' '}
             {o.stats.accuracy == null ? '—' : o.stats.accuracy + '%'}
           </p>
           <p>
@@ -424,10 +320,10 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
             <UiText text="Current level" />
           </small>
           <strong>
-            <UiText text={o.category} />
+            <UiText text="Level" /> {o.level}
           </strong>
           <span>
-            <UiText text="Level" /> {o.level}
+            {data.passedToday} <UiText text="levels passed today" />
           </span>
         </div>
         <div>
@@ -493,13 +389,13 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
             const done = Math.max(0, Math.min(o.level - start, total));
             const locked = o.level < start;
             return (
-              <article className={`progress-level progress-level-${tier.tone}`} key={tier.name}>
+              <article className={`progress-level progress-level-${tier.tone}`} key={start}>
                 <span className="progress-level-icon" aria-hidden="true">
                   {locked ? <LockKeyhole size={22} /> : tier.icon}
                 </span>
                 <div className="progress-level-content">
                   <div className="progress-level-title">
-                    <h3>{<UiText text={tier.name} />}</h3>
+                    <h3>{t("Level")} {start}–{tier.end}</h3>
                     <strong>{<UiText text={`${done}/${total}`} />}</strong>
                   </div>
                   <p>
@@ -521,7 +417,7 @@ export function LevelProgress({ plan, data, navigate, openWeekly }: ScreenProps 
                     <div
                       className="progress-level-meter"
                       role="progressbar"
-                      aria-label={`${t(tier.name)} · ${t("levels completed")}`}
+                      aria-label={`${t("Level")} ${start}–${tier.end} · ${t("levels completed")}`}
                       aria-valuenow={done}
                       aria-valuemin={0}
                       aria-valuemax={total}

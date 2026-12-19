@@ -114,9 +114,9 @@ try{
   const next=(await val('select public.begin_level()')).attempt;overview=await answer(next,{en:16,hi:0});assert.equal(overview.level,level+1);
  }
  await db.query('insert into learning_private.practice_progress values($1,31,true)',[other]);
- await setUser(other);overview=await val('select public.level_overview()');assert.equal(overview.level,201);assert.equal(overview.mappedLevel,201);
+ await setUser(other);overview=await val('select public.level_overview()');assert.equal(overview.level,1);assert.equal(overview.mappedLevel,1);
  assert.equal(await val('select current_step from learning_private.practice_progress where user_id=$1',[other]),31);
- assert.equal(await val('select learning_private.map_legacy_level(151,true)'),501);assert.equal(await val('select learning_private.map_legacy_level(150,false)'),1);
+ assert.equal(await val('select learning_private.map_legacy_level(151,true)'),1);assert.equal(await val('select learning_private.map_legacy_level(150,false)'),1);
  await assert.rejects(val('select public.answer_level($1,$2,$3)',[first.id,first.items[0].id,response(first.items[0],true)]),/No active/);
  await setRole('service_role');await db.exec('select public.set_level_generation(true)');
  const job=await val('select public.claim_level_generation()');assert.equal(job.phase,'generate');
@@ -145,5 +145,5 @@ try{
  const report=await val('select public.level_generation_report()');assert.equal(report.generated,2);assert.equal(report.rejected,1);assert.equal(report.reviewed,1);
  await db.exec('select public.set_level_generation(false); select public.set_level_path_release(false)');
  await setRole('authenticated');await assert.rejects(val('select public.level_overview()'),/not released/);
- console.log('PASS: 500 lesson blueprints; 62,200 capacity gate; all formats; 10/10; 16/20 and 8/10; three disjoint retries and least-recent reuse; checkpoint gating; idempotency; legacy mapping; quota pause; rejected drafts; no answer leak.');
+ console.log('PASS: 500 lesson blueprints; 62,200 capacity gate; all formats; 10/10; 16/20 and 8/10; three disjoint retries and least-recent reuse; checkpoint gating; idempotency; Level 1 entry with legacy history preserved; quota pause; rejected drafts; no answer leak.');
 }finally{await db.close();}
