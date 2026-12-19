@@ -54,7 +54,7 @@ export function LevelPathPractice({language,onProgress}:{language:'en'|'hi'|'bot
   }
   if(!overview)return <section className="panel" role="status">{error||t('Loading level…')}{error&&<button className="button outline" onClick={refresh}>{t('Try again')}</button>}</section>;
   const plannedSize=overview.attemptSize??20;
-  const label=`${t('Practice')} · ${t(overview.category)} · ${t('Level')} ${overview.level}${overview.masterPlus?' ('+t('Master Plus')+')':''}`;
+  const label=`${t('Practice')} · ${t('Level')} ${overview.level}`;
   const assessment=t(overview.assessment==='mastery'?'Category mastery test':overview.assessment==='revision'?'Revision test':'Grammar practice');
   if(passedResult)return <section className="panel practice-state"><h1>{t('Level')} {passedResult.level} · {t('Passed')}!</h1><p>{passedResult.score}/{passedResult.total} {t('correct')} · {t('Level')} {overview.level} {t('unlocked')}.</p><button className="button primary" onClick={()=>{setPassedResult(null);}}>{t('Continue')} <ArrowRight size={17}/></button></section>;
   if(!overview.ready&&(!attempt||attempt.finished))return <section className="panel practice-state"><h1>{label}</h1><p>{t(overview.generationStatus==='quota_wait'?'Generation quota is exhausted; your progress is saved.':overview.generationStatus==='paused'?'Question preparation is paused.':'This level is being prepared.')} {t('You can start when a complete reviewed set is ready for your selected language.')}</p><button className="button outline" onClick={refresh}>{t('Try again')}</button>{error&&<p role="alert">{error}</p>}</section>;

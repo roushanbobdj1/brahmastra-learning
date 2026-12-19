@@ -12,7 +12,6 @@ import { LearnerDashboard, type PracticeHistory } from './LearnerDashboard';
 import { checkAdmin } from './adminApi';
 import { studyRpc } from './study';
 import { getLevelDashboard, type LevelDashboardData } from './levelPath';
-import { useLevelStudyClock } from './useLevelStudyClock';
 import { LevelHome, LevelProgress } from './LevelLearning';
 import { message } from './ui';
 import { StartupLoader } from './StartupLoader';
@@ -221,7 +220,6 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
     ? section==='home'?`spotlight:${vocabularyLevel}`:`games:${vocabularyLevel}`:null;
   const activeVocabulary=vocabularyState?.scope===vocabularyScope?vocabularyState:null;
   const vocabulary=activeVocabulary?.words??[];
-  useLevelStudyClock(ready&&Boolean(levelData)&&['practice','quiz','current-affairs','words','knowledge','writing','revision','games','math'].includes(section),userId);
   useEffect(()=>{
     if(!vocabularyScope)return;
     let active=true;
