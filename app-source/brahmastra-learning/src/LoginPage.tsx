@@ -95,6 +95,6 @@ export function LoginPage({children}:{children:ReactNode}){
     <LoginInstall/>
    </section>
   </div>
-  <footer className="auth-footer">Brahmastra Learning <span aria-hidden="true">·</span> Learn · Practise · Progress</footer>
+  <footer className="auth-footer">Brahmastra Learning <span aria-hidden="true">·</span> <a href="/learn/">Explore learning guides</a></footer>
  </main>;
 }

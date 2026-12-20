@@ -212,6 +212,13 @@ try{
         assert(vocabulary.some(w=>w[language]===shown),'Spotlight uses selected language without altering original words');
       }
       await fit(page,'Level home '+language);
+      const installButton = btn('Install app','ऐप इंस्टॉल करें');
+      await waitVisible(installButton);
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow');
+      await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+      await installButton.waitFor({state:'hidden'});
+      await page.locator('.auth-install-dialog button').click();
+      await page.locator('.auth-install-dialog').waitFor({state:'hidden'});
       assert(requested.includes('level_path_enabled')&&requested.includes('level_dashboard'));
       await btn('Start practice','अभ्यास शुरू करें').click();
       if(language!=='hi')await waitVisible(page.getByRole('heading',{name:'English fixture lesson'}));
@@ -260,6 +267,7 @@ try{
       await waitVisible(btn('Start level','स्तर शुरू करें'));
       await page.locator(width<800?'.mobile-nav':'.desktop-nav').getByRole('button',{name:hi?'होम':'Home',exact:true}).click();
       await waitVisible(goal.getByRole('heading',{name:hi?'आज का लक्ष्य पूरा!':'Goal complete!',exact:true}));
+      assert.equal(await installButton.count(),0);
       await waitVisible(goal.getByText(hi?'स्तर 2':'Level 2',{exact:true}));
       assert(!requested.includes('level_study_ping') && !requested.includes('level_study_time'));
       await page.locator('.workspace').getByRole('button',{name:hi?'प्रगति देखें':'View progress',exact:true}).click();
