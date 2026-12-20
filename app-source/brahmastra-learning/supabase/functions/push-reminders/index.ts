@@ -1,3 +1,4 @@
+import { allowsBrowserOrigin } from '../_shared/browser-origin.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -65,14 +66,15 @@ async function deliver(device: Subscription, test: boolean, tag: string) {
 
 Deno.serve(async (request) => {
   const origin = request.headers.get('origin');
+  const allowedOrigin = allowsBrowserOrigin(origin, appOrigin);
   const cors: Record<string, string> = {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Vary': 'Origin',
   };
-  if (origin && origin === appOrigin) cors['Access-Control-Allow-Origin'] = origin;
+  if (origin && allowedOrigin) cors['Access-Control-Allow-Origin'] = origin;
   const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status, headers: cors });
-  if (origin && origin !== appOrigin) return reply(403, { error: 'Origin not allowed' });
+  if (origin && !allowedOrigin) return reply(403, { error: 'Origin not allowed' });
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (request.method !== 'POST') return reply(405, { error: 'Use POST' });
   if (!projectUrl || !serverKey || !cronSecret || !publicVapid || !privateVapid || !subject) {

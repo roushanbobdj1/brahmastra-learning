@@ -1,3 +1,4 @@
+import {allowsBrowserOrigin} from '../supabase/functions/_shared/browser-origin.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
@@ -27,7 +28,7 @@ async function handler(path,{jobs=[],plan=[],provider,editorial=false,model,news
   let source=await readFile(new URL(path,root),'utf8');
   source=source.replace(/^import .*;\n/gm,'');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  new Function('Deno','createClient','routedGeminiFetch','hasGeminiKey','assessmentThinking','fetchNewsEvidence',code)(Deno,createClient,async (_feature,_model,url,init)=>fetch(url,init),()=>true,thinking,async()=>news);
+  new Function('allowsBrowserOrigin','Deno','createClient','routedGeminiFetch','hasGeminiKey','assessmentThinking','fetchNewsEvidence',code)(allowsBrowserOrigin,Deno,createClient,async (_feature,_model,url,init)=>fetch(url,init),()=>true,thinking,async()=>news);
   const response=await serve(new Request('https://unit.test',{method:'POST',headers:{'x-editorial-cron':'test-secret'},body:'{}'}));
   return {response:await response.json(),status:response.status,calls,requests};
 }
@@ -112,3 +113,25 @@ assert.match(sourceItem.source,/bbc.com/);
 assert.equal(sourceItem.sourcePublishedAt,'2026-12-14');
 assert.equal(sourced.requests.filter(r=>r.body.tools).length,0,'Scheduled news must not depend on Search quota when publisher evidence is ready');
 console.log('PASS publisher-first news generation with publication-date provenance.');
+
+const legacyOrigin='https://roushanbobdj1.github.io', liveOrigin='https://webbuildix.online';
+assert.ok(allowsBrowserOrigin(liveOrigin,legacyOrigin));
+assert.ok(allowsBrowserOrigin(liveOrigin,liveOrigin+'/'));
+assert.equal(allowsBrowserOrigin(legacyOrigin,liveOrigin),false);
+assert.equal(allowsBrowserOrigin(liveOrigin+'.invalid',legacyOrigin),false);
+assert.equal(allowsBrowserOrigin('null','null'),false);
+const config=await readFile(new URL('../config.toml',root),'utf8');
+assert.match(config,/\[functions\.level-bank-review\]\s*verify_jwt\s*=\s*false/);
+const reviewSource=(await readFile(new URL('level-bank-review/index.ts',root),'utf8')).replace(/^import .*;\n/gm,'').replace('export function checkedVerdicts','function checkedVerdicts');
+const reviewCode=ts.transpileModule(reviewSource,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+let reviewHandler,claims=0,secret='';
+const cronEnv={env:{get:k=>k==='EDITORIAL_CRON_SECRET'?secret:''},serve:fn=>{reviewHandler=fn;}};
+new Function('Deno','createClient',reviewCode)(cronEnv,()=>({rpc:async()=>{claims++;return {data:null};}}));
+const reviewRequest=token=>reviewHandler(new Request('https://unit.test',{method:'POST',headers:{'x-editorial-cron':token}}));
+assert.equal((await reviewRequest('')).status,401);
+secret='fixture';
+assert.equal((await reviewRequest('incorrect')).status,401);
+assert.equal(claims,0);
+assert.equal((await reviewRequest(secret)).status,200);
+assert.equal(claims,1);
+console.log('PASS origin allowlist and authenticated review scheduling');

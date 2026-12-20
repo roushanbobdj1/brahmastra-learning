@@ -1,3 +1,4 @@
+import {allowsBrowserOrigin} from '../supabase/functions/_shared/browser-origin.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
@@ -82,8 +83,8 @@ try {
     const feedback = Object.fromEntries(course.rubricKeys.map(key => [key, 'Feedback']));
     return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ marks, feedback }) }] } }] });
   };
-  new Function('Deno', 'createClient', 'routedGeminiFetch', 'hasGeminiKey', 'assessmentThinking', ...Object.keys(course), code)(
-    Deno, createClient, gemini, () => true, () => ({}), ...Object.values(course),
+  new Function('allowsBrowserOrigin','Deno', 'createClient', 'routedGeminiFetch', 'hasGeminiKey', 'assessmentThinking', ...Object.keys(course), code)(
+    allowsBrowserOrigin, Deno, createClient, gemini, () => true, () => ({}), ...Object.values(course),
   );
   const submit = (language, level, requestId=randomUUID(), token='valid', draft='An independently written application') =>
     handler(new Request('https://app.test/application-writing', {
