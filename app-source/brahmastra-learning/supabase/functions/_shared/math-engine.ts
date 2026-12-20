@@ -31,7 +31,7 @@ export type MathTopic=typeof mathTopics[number][0];
 export type MathMode='rapid'|'mental'|'record'|'survival'|'memory'|'daily';
 export type MathLanguage='en'|'hi';
 export type MathQuestion={topic:Exclude<MathTopic,'mixed'>;prompt:string;promptHi?:string;answer:number;options:number[];explanation:string;explanationHi:string};
-export type MathAttempt={id:string;day:string;mode:MathMode;level:MathLevel;topic:MathTopic;correct:number;total:number;seconds:number;bestStreak:number;mistakes:Partial<Record<MathTopic,{correct:number;total:number}>>;duration:number;verified?:boolean;xp?:number};
+export type MathAttempt={id:string;day:string;mode:MathMode;level:MathLevel;topic:MathTopic;correct:number;total:number;seconds:number;bestStreak:number;mistakes:Partial<Record<MathTopic,{correct:number;total:number}>>;duration:number;verified?:boolean;xp?:number;questionKeys?:string[]};
 const modes=['rapid','mental','record','survival','memory','daily'] as const;
 export const clampLevel=(v:number):MathLevel=>Math.max(0,Math.min(4,Math.floor(v))) as MathLevel;
 export function hashSeed(value:string){let h=2166136261;for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),16777619);return h>>>0;}
@@ -45,7 +45,7 @@ export function parseMathAnswer(value:string):number|null {
  const n=Number(normal);return Number.isSafeInteger(n)?n:null;
 }
 function alternatives(answer:number,r:()=>number){const values=new Set([answer]);const scale=Math.max(1,Math.floor(Math.abs(answer)/12));for(let i=0;values.size<4&&i<30;i++){const diff=integer(r,1,Math.min(scale+5,1000));values.add(Math.max(0,answer+(r()<.5?-diff:diff)));}for(let i=1;values.size<4;i++)values.add(answer+i);return shuffle([...values],r);}
-export function makeMathQuestion(topic:MathTopic,level:MathLevel,seed:number,index=0):MathQuestion{
+export function makeMathQuestion(topic:MathTopic,level:MathLevel,seed:number,index=0,expanded=false):MathQuestion{
  const r=mathRandom((seed^Math.imul(index+1,0x9e3779b1))>>>0);
  const eligible=mathTopics.filter(t=>t[0]!=='mixed'&&t[4]<=level);
  const kind=(topic==='mixed'?eligible[integer(r,0,eligible.length-1)][0]:topic) as Exclude<MathTopic,'mixed'>;
@@ -58,11 +58,11 @@ export function makeMathQuestion(topic:MathTopic,level:MathLevel,seed:number,ind
  case 'subtraction':{const x=Math.max(a,b),y=Math.min(a,b);set(x+' − '+y,x-y,'Subtract '+Math.floor(y/10)*10+' first, then '+y%10+'.','पहले '+Math.floor(y/10)*10+' घटाएँ, फिर '+y%10+' घटाएँ।');break;}
  case 'multiplication':{const x=integer(r,2,[9,29,99,199,499][level]),y=integer(r,2,[9,12,29,49,99][level]);const split=Math.floor(y/10)*10;set(x+' × '+y,x*y,split?x+' × '+split+' + '+x+' × '+(y%10)+' = '+x*y:'Use the '+x+' times table: '+x+' × '+y+' = '+x*y,split?y+' को '+split+' और '+y%10+' में बाँटकर अलग-अलग गुणा और जोड़ करें।':x+' का पहाड़ा लगाएँ।');break;}
  case 'division':{const d=integer(r,2,[9,12,25,50,99][level]),q=integer(r,2,[9,20,50,99,199][level]);set(d*q+' ÷ '+d,q,'Check by multiplying: '+d+' × '+q+' = '+d*q+'.','उलटा गुणा जाँचें: '+d+' × '+q+' = '+d*q+'।');break;}
- case 'tables':{const x=integer(r,2,[10,18,25,35,50][level]),y=integer(r,2,12);set(x+' × '+y,x*y,'Recall the '+x+' times table.',''+x+' का पहाड़ा याद करें।');break;}
- case 'squares':{const x=integer(r,2,[20,35,50,75,100][level]);const t=Math.round(x/10)*10,d=x-t;set(x+'²',x*x,'Use (a + b)²: '+t+'² + 2 × '+t+' × ('+d+') + ('+d+')² = '+x*x+'.','निकटतम दहाई '+t+' लेकर (क + ख)² = क² + 2कख + ख² लगाएँ।');break;}
- case 'cubes':{const x=integer(r,2,[8,15,20,30,40][level]);set(x+'³',x**3,x+' × '+x+' = '+x*x+'; multiply once more by '+x+'.','पहले '+x+' का वर्ग '+x*x+' निकालें, फिर '+x+' से गुणा करें।');break;}
- case 'roots':{const x=integer(r,2,[12,25,40,70,100][level]);set('√'+x*x,x,x+' × '+x+' = '+x*x+'.',''+x+' × '+x+' = '+x*x+' इसलिए वर्गमूल '+x+' है।');break;}
- case 'cubeRoots':{const x=integer(r,2,[6,10,15,22,30][level]);set('∛'+x**3,x,x+' × '+x+' × '+x+' = '+x**3+'.',''+x+' को तीन बार गुणा करने से '+x**3+' मिलता है।');break;}
+ case 'tables':{const x=integer(r,2,(expanded?[12,20,30,40,50]:[10,18,25,35,50])[level]),y=integer(r,2,expanded?15:12);set(x+' × '+y,x*y,'Recall the '+x+' times table.',''+x+' का पहाड़ा याद करें।');break;}
+ case 'squares':{const x=integer(r,2,(expanded?[25,45,65,90,120]:[20,35,50,75,100])[level]);const t=Math.round(x/10)*10,d=x-t;set(x+'²',x*x,'Use (a + b)²: '+t+'² + 2 × '+t+' × ('+d+') + ('+d+')² = '+x*x+'.','निकटतम दहाई '+t+' लेकर (क + ख)² = क² + 2कख + ख² लगाएँ।');break;}
+ case 'cubes':{const x=integer(r,2,(expanded?[10,18,25,35,45]:[8,15,20,30,40])[level]);set(x+'³',x**3,x+' × '+x+' = '+x*x+'; multiply once more by '+x+'.','पहले '+x+' का वर्ग '+x*x+' निकालें, फिर '+x+' से गुणा करें।');break;}
+ case 'roots':{const x=integer(r,2,(expanded?[16,32,50,90,120]:[12,25,40,70,100])[level]);set('√'+x*x,x,x+' × '+x+' = '+x*x+'.',''+x+' × '+x+' = '+x*x+' इसलिए वर्गमूल '+x+' है।');break;}
+ case 'cubeRoots':{const x=integer(r,2,(expanded?[8,12,20,28,36]:[6,10,15,22,30])[level]);set('∛'+x**3,x,x+' × '+x+' × '+x+' = '+x**3+'.',''+x+' को तीन बार गुणा करने से '+x**3+' मिलता है।');break;}
  case 'percentage':{const p=[5,10,12.5,20,25,40,50,75][integer(r,0,level<2?4:7)];const denominator=p===12.5?8:100/gcd(p,100);const base=denominator*integer(r,1,[8,16,30,60,100][level]);set(p+'% of '+base,base*p/100,'Multiply '+base+' by '+p+' and divide by 100.',''+base+' को '+p+' से गुणा करके 100 से भाग दें।',base+' का '+p+'%');break;}
  case 'fraction':{const den=[2,4,5,10,20,25,50,100][integer(r,0,Math.min(7,level+3))],num=integer(r,1,den-1);set(num+'/'+den+' = ?%',num*100/den,'Multiply the fraction by 100: '+num+' × 100 ÷ '+den+'.','भिन्न को 100 से गुणा करें: '+num+' × 100 ÷ '+den+'।');break;}
  case 'decimal':{const n=integer(r,1,[9,99,199,499,999][level]);set((n/100).toFixed(2)+' = ?%',n,'Multiply the decimal by 100 (move the decimal point two places right).','दशमलव को 100 से गुणा करें, यानी दशमलव बिंदु दो स्थान दाएँ ले जाएँ।');break;}
@@ -95,11 +95,42 @@ export function summarizeMath(entries:MathAttempt[],today:string,level?:MathLeve
  return {total,correct,accuracy:total?Math.round(100*correct/total):0,average:total?seconds/total:0,streak:roundStreak(entries.map(a=>a.day),today),best,weak,xp:mathXp(entries),days:new Set(entries.map(a=>a.day))};
 }
 
-export type MathConfig={id:string;day:string;mode:MathMode;topic:MathTopic;level:MathLevel;duration:number;seed:number};
+export type MathConfig={id:string;day:string;mode:MathMode;topic:MathTopic;level:MathLevel;duration:number;seed:number;version?:3;recentKeys?:string[]};
 export const roundLimit=(mode:MathMode)=>mode==='rapid'?200:mode==='survival'?50:mode==='memory'?12:10;
 export const terminal=(mode:MathMode,total:number,correct:number)=>total>=roundLimit(mode)||(mode==='survival'&&total-correct>=3);
+// Stable, language-independent identity. Commutative calculations share their key.
+export function mathQuestionKey(q:MathQuestion):string{
+ const nums=q.prompt.match(/\d+(?:\.\d+)?/g)?.map(Number)??[];
+ let canonical=q.topic+':'+q.prompt;
+ if(['addition','multiplication','tables','hcf','lcm','average','work'].includes(q.topic)){
+  canonical=(q.topic==='tables'?'multiplication':q.topic)+':'+nums.sort((a,b)=>a-b).join(',');
+ }else if(q.topic==='divisibility')canonical=q.topic+':'+q.prompt+':'+q.options.slice().sort((a,b)=>a-b).join(',');
+ return hashSeed(canonical).toString(16).padStart(8,'0');
+}
+export function recentMathKeys(keys:unknown):string[]{
+ if(!Array.isArray(keys))return [];
+ const valid=keys.filter((k):k is string=>typeof k==='string'&&/^[0-9a-f]{8}$/.test(k));
+ return [...new Set(valid.reverse())].reverse().slice(-1000);
+}
+function nextFreshMathQuestion(config:MathConfig,index:number,level:MathLevel,seen:Set<string>):MathQuestion{
+ const history=recentMathKeys(config.recentKeys);
+ const ranks=new Map(history.map((key,i)=>[key,i]));
+ const current=new Map([...seen].map((key,i)=>[key,i]));
+ let best:MathQuestion|undefined,bestKey='',bestRank=Infinity;
+ for(let retry=0;retry<=256;retry++){
+  const q=makeMathQuestion(config.topic,level,retry===0?config.seed:config.seed^hashSeed('fresh:'+retry),index,true);
+  const key=mathQuestionKey(q);
+  const rank=current.has(key)?1001+current.get(key)!:ranks.get(key)??-1;
+  if(rank<bestRank){best=q;bestKey=key;bestRank=rank;}
+  if(rank===-1)break;
+ }
+ // When the finite pool is exhausted, prefer an old item outside this round.
+ // If necessary, choose the least recently displayed item in the current round.
+ seen.delete(bestKey);seen.add(bestKey);return best!;
+}
 export function nextMathQuestion(config:MathConfig,index:number,correct:number,seen:Set<string>){
  const level=config.mode==='survival'?clampLevel(config.level+Math.floor(correct/5)):config.level;
+ if(config.version===3&&config.mode!=='daily')return nextFreshMathQuestion(config,index,level,seen);
  let q=makeMathQuestion(config.topic,level,config.seed,index);
  const key=(v:MathQuestion)=>v.topic+':'+v.prompt+(v.topic==='divisibility'?':'+v.options.slice().sort((a,b)=>a-b).join(','):'');
  for(let retry=1;retry<=80&&seen.has(key(q));retry++)q=makeMathQuestion(config.topic,level,config.seed^hashSeed('retry:'+retry),index);
@@ -107,16 +138,16 @@ export function nextMathQuestion(config:MathConfig,index:number,correct:number,s
 }
 export function replayMathRound(config:MathConfig,answers:unknown,seconds:number):MathAttempt|null{
  if(!Array.isArray(answers)||answers.length<1||answers.length>roundLimit(config.mode)||!Number.isFinite(seconds)||seconds<0||seconds>3600)return null;
- const seen=new Set<string>();let correct=0,streak=0,bestStreak=0;const mistakes:MathAttempt['mistakes']={};
+ const seen=new Set<string>();const questionKeys:string[]=[];let correct=0,streak=0,bestStreak=0;const mistakes:MathAttempt['mistakes']={};
  for(let i=0;i<answers.length;i++){
   if(terminal(config.mode,i,correct)||!Number.isSafeInteger(answers[i])||Math.abs(answers[i])>999999999999)return null;
-  const q=nextMathQuestion(config,i,correct,seen);
+  const q=nextMathQuestion(config,i,correct,seen);questionKeys.push(mathQuestionKey(q));
   if((config.mode!=='mental'||q.topic==='divisibility')&&!q.options.includes(answers[i]))return null;
   const ok=Number(answers[i]===q.answer);correct+=ok;streak=ok?streak+1:0;bestStreak=Math.max(bestStreak,streak);
   const m=mistakes[q.topic]??{correct:0,total:0};mistakes[q.topic]={correct:m.correct+ok,total:m.total+1};
  }
  if(config.mode!=='rapid'&&!terminal(config.mode,answers.length,correct))return null;
  if(config.mode==='rapid'&&answers.length<200&&seconds<config.duration-1)return null;
- return {id:config.id,day:config.day,mode:config.mode,topic:config.topic,level:config.level,duration:config.duration,correct,total:answers.length,seconds:config.duration?Math.min(seconds,config.duration):seconds,bestStreak,mistakes};
+ return {id:config.id,day:config.day,mode:config.mode,topic:config.topic,level:config.level,duration:config.duration,correct,total:answers.length,seconds:config.duration?Math.min(seconds,config.duration):seconds,bestStreak,mistakes,...(config.version===3?{questionKeys}: {})};
 }
 export function mathXp(entries:MathAttempt[]){const days=new Set<string>();let xp=0;for(const a of [...entries].reverse()){if(a.mode==='daily'){if(days.has(a.day))continue;days.add(a.day);}xp+=a.verified&&Number.isInteger(a.xp)?a.xp!:a.correct*10;}return xp;}
