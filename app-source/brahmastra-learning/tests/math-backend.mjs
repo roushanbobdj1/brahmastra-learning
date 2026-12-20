@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();
+await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+create schema auth; create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+grant usage on schema auth to authenticated,service_role;
+create table public.learning_plans(user_id uuid primary key,leaderboard boolean);
+insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
+insert into public.learning_plans values ('00000000-0000-4000-8000-000000000001',true),('00000000-0000-4000-8000-000000000002',false);`);
+await db.exec(await readFile(new URL('../supabase/migrations/20261220163000_math_game.sql',import.meta.url),'utf8'));
+const a='00000000-0000-4000-8000-000000000001',b='00000000-0000-4000-8000-000000000002';
+await db.exec("set role service_role");
+async function start(user){const {rows}=await db.query("select (public.math_start_round($1,'daily','mixed',2::smallint,0::smallint,42,(now() at time zone 'Asia/Kolkata')::date)).id as id",[user]);return rows[0].id;}
+async function finish(user,id,correct){return (await db.query("select public.math_finish_round($1,$2,$3::jsonb) as result",[user,id,JSON.stringify({correct})])).rows[0].result;}
+const id=await start(a),id2=await start(a),id3=await start(b);
+await assert.rejects(()=>finish(b,id,10),/Round not found/);
+assert.equal((await finish(a,id,10)).xp,100);
+assert.equal((await finish(a,id,1)).xp,100);
+assert.equal((await finish(a,id2,10)).xp,0);
+assert.equal((await finish(b,id3,10)).xp,100);
+await db.exec("reset role; set role authenticated; select set_config('request.jwt.claim.sub','"+a+"',false)");
+assert.equal((await db.query('select public.math_history() as h')).rows[0].h.xp,100);
+assert.equal((await db.query('select public.math_history() as h')).rows[0].h.entries.length,2);
+assert.equal((await db.query("select * from public.math_rank('day',2::smallint)")).rows.length,1);
+await assert.rejects(()=>db.query('select * from public.math_rounds'),/permission denied/);
+await assert.rejects(()=>finish(a,id,10),/permission denied/);
+await db.exec("select set_config('request.jwt.claim.sub','"+b+"',false)");
+assert.equal((await db.query('select public.math_history() as h')).rows[0].h.entries.length,1);
+await db.exec("reset role; set role anon");
+await assert.rejects(()=>db.query('select public.math_history()'),/permission denied/);
+await db.close();
+console.log('PASS Math database: ownership, restricted writes, idempotent finish, daily XP cap, isolated history and leaderboard opt-out.');

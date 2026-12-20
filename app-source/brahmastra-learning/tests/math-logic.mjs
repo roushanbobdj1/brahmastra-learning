@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
-const source=await readFile(new URL('../src/mathLogic.ts',import.meta.url),'utf8');
+const source=await readFile(new URL('../supabase/functions/_shared/math-engine.ts',import.meta.url),'utf8');
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const {mathTopics,makeMathQuestion,parseMathAnswer,roundStreak,validMathAttempt,summarizeMath,hashSeed}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {mathTopics,makeMathQuestion,parseMathAnswer,roundStreak,validMathAttempt,summarizeMath,hashSeed,nextMathQuestion,replayMathRound,mathXp}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const integerParts=s=>s.match(/\d+/g).map(Number);
 let n=0;
 for(const [topic] of mathTopics)for(let level=0;level<5;level++)for(let i=0;i<200;i++){
@@ -30,7 +30,13 @@ for(const [topic] of mathTopics)for(let level=0;level<5;level++)for(let i=0;i<20
  case 'divisibility':assert.equal(q.options.filter(x=>x%p[0]===0).length,1);assert.equal(q.answer%p[0],0);break;
  case 'hcf':{const expected=Array.from({length:Math.min(...p)},(_,i)=>i+1).filter(x=>p.every(v=>v%x===0)).at(-1);assert.equal(q.answer,expected);break;}
  case 'lcm':{let expected=Math.max(...p);while(p.some(x=>expected%x))expected++;assert.equal(q.answer,expected);break;}
- case 'series':assert.equal(q.answer,p[3]+p[1]-p[0]);break;
+ case 'series':assert.equal(q.answer,p[3]+(p[3]-p[2])+(p[3]-p[2]-(p[2]-p[1])));break;
+ case 'profitLoss':assert.equal(q.answer,p[0]*(100+(q.prompt.includes('profit')?p[1]:-p[1]))/100);break;
+ case 'ratio':assert.equal(q.answer,p[1]*p[2]/p[0]);break;
+ case 'average':assert.equal(q.answer,p.reduce((a,b)=>a+b,0)/p.length);break;
+ case 'work':assert.equal(q.answer,p[0]*p[1]/(p[0]+p[1]));break;
+ case 'speed':assert.equal(q.answer,q.prompt.includes('for')?p[0]*p[1]:p[0]/p[1]);break;
+ case 'remainder':assert.equal(q.answer,p[0]%p[1]);break;
  }
  n++;
 }
@@ -43,3 +49,11 @@ const attempt={id:'a',day:'2026-12-17',mode:'rapid',level:0,topic:'mixed',correc
 assert(validMathAttempt(attempt));assert(!validMathAttempt({...attempt,correct:11}));assert(!validMathAttempt({...attempt,seconds:-1}));assert(!validMathAttempt({...attempt,mistakes:{addition:{total:1,correct:2}}}));
 const stats=summarizeMath([attempt],attempt.day);assert.equal(stats.best,4);assert.equal(stats.accuracy,40);assert.equal(stats.streak,1);assert.equal(stats.weak,'addition');assert.equal(stats.xp,40);
 console.log('PASS Math Speed Lab: '+n+' deterministic calculation questions, unique options, independent answer checks, Hindi digits, streak and progress validation.');
+
+const config={id:'round',day:'2026-12-20',mode:'daily',topic:'mixed',level:2,duration:0,seed:42};
+const seen=new Set(),answers=[];for(let i=0;i<10;i++)answers.push(nextMathQuestion(config,i,i,seen).answer);
+assert.equal(replayMathRound(config,answers,20).correct,10);
+assert.equal(replayMathRound(config,answers.slice(0,9),20),null);
+assert.equal(replayMathRound(config,[...answers,1],20),null);
+assert.equal(replayMathRound(config,[999999,...answers.slice(1)],20),null);
+assert.equal(mathXp([{...attempt,mode:'daily'},{...attempt,mode:'daily',id:'b'}]),40);
