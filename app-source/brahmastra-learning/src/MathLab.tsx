@@ -3,7 +3,7 @@ import {ArrowLeft,ArrowRight,BookOpen,Brain,Calculator,Check,ChevronDown,Chevron
 import {dayIn,addDays,supabase} from './api';
 import {useUiLanguage} from './learnerLanguage';
 import {playGameSound} from './gameSound';
-import {mathLevels,mathTopics,nextMathQuestion,clampLevel,hashSeed,parseMathAnswer,summarizeMath,validMathAttempt,type MathAttempt,type MathConfig,type MathLanguage,type MathLevel,type MathMode,type MathQuestion,type MathTopic} from './mathLogic';
+import {mathLevels,mathTopics,nextMathQuestion,clampLevel,hashSeed,parseMathAnswer,summarizeMath,validMathAttempt,mathQuestionKey,recentMathKeys,type MathAttempt,type MathConfig,type MathLanguage,type MathLevel,type MathMode,type MathQuestion,type MathTopic} from './mathLogic';
 import {mathTricks} from './mathTricks';
 import './math-lab.css';
 const LEVEL_HI=['शुरुआती','बुनियादी','मध्यम','उन्नत','विशेषज्ञ'];
@@ -24,6 +24,8 @@ type Wrong={q:MathQuestion;given:number};
 type RoundData={correct:number;total:number;streak:number;bestStreak:number;mistakes:MathAttempt['mistakes'];wrong:Wrong[]};
 function emptyRound():RoundData{return {correct:0,total:0,streak:0,bestStreak:0,mistakes:{},wrong:[]};}
 function readProgress(key:string){try{const value:unknown=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(value)?value.filter(validMathAttempt).slice(0,500):[];}catch{return [];}}
+function readQuestionHistory(key:string){try{return recentMathKeys(JSON.parse(localStorage.getItem(key+':questions-v3')??'[]'));}catch{return [];}}
+function rememberQuestions(key:string,keys:string[]){try{localStorage.setItem(key+':questions-v3',JSON.stringify(recentMathKeys([...readQuestionHistory(key),...keys])));}catch{/* practice remains available */}}
 function todayIn(_timezone:string){return dayIn('Asia/Kolkata');}
 function readLanguage(key:string,fallback:MathLanguage){try{return localStorage.getItem(key)==='hi'?'hi':localStorage.getItem(key)==='en'?'en':fallback;}catch{return fallback;}}
 function labelTopic(topic:MathTopic,t:Translator){const entry=mathTopics.find(x=>x[0]===topic)!;return t(entry[1],entry[2]);}
@@ -69,7 +71,7 @@ export function MathLab({userId,timezone}:{userId:string;timezone:string}){
     for(const a of [...readProgress(key),...remote])all.set(a.id,a);
     const merged=[...new Map([...remote,...readProgress(key)].map(a=>[a.id,all.get(a.id)!])).values()].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,500);
     try{localStorage.setItem(key,JSON.stringify(merged));}catch{setSaveError(true);}
-    setEntries(merged);setCloudXP(Number(data.xp)||0);setCloud('online');
+    rememberQuestions(key,[...remote.slice().reverse().flatMap(a=>recentMathKeys(a.questionKeys)),...readQuestionHistory(key)]);setEntries(merged);setCloudXP(Number(data.xp)||0);setCloud('online');
    }catch{if(active)setCloud('offline');}
   }
   void sync();window.addEventListener('online',sync);return()=>{active=false;window.removeEventListener('online',sync);};
@@ -92,9 +94,9 @@ export function MathLab({userId,timezone}:{userId:string;timezone:string}){
   const min=mathTopics.find(x=>x[0]===nextTopic)?.[4]??0;nextLevel=clampLevel(Math.max(min,nextLevel));
   const id=typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const seed=mode==='daily'?hashSeed('math-daily-v2:'+date):hashSeed(id);
-  let config:Config={id,day:date,mode,topic:nextTopic,level:nextLevel,duration:mode==='rapid'?duration:0,seed};
+  let config:Config={id,day:date,mode,topic:nextTopic,level:nextLevel,duration:mode==='rapid'?duration:0,seed,version:3,recentKeys:mode==='daily'?[]:readQuestionHistory(key)};
   try{if(supabase&&navigator.onLine){
-   const {data,error}=await supabase.functions.invoke('math-game',{body:{action:'start',mode,topic:config.topic,level:config.level,duration:config.duration},signal:AbortSignal.timeout(8000)});
+   const {data,error}=await supabase.functions.invoke('math-game',{body:{action:'start',mode,topic:config.topic,level:config.level,duration:config.duration,version:3},signal:AbortSignal.timeout(8000)});
    if(!error&&data?.config){config={...data.config,online:true};setCloud('online');}else setCloud('offline');
   }}catch{setCloud('offline');}finally{setStarting(false);startingRef.current=false;setRound(config);}
  }
@@ -163,12 +165,12 @@ export function MathLab({userId,timezone}:{userId:string;timezone:string}){
     {rankStatus==='loading'?<p role="status">{t('Loading ranking…','रैंकिंग लोड हो रही है…')}</p>:rankStatus==='error'?<p role="status">{t('Ranking is unavailable.','रैंकिंग उपलब्ध नहीं है।')}</p>:!rank.length?<p>{t('No verified scores yet.','अभी कोई सत्यापित स्कोर नहीं है।')}</p>:<div className="ml-history">{rank.map((r,i)=><div key={r.player}><span><strong>{i+1}. {r.is_you?t('You','आप'):r.player}</strong><small>{r.rounds} {t('rounds','राउंड')}</small></span><strong>{r.xp} XP</strong></div>)}</div>}
    </section>}
    </>}
-   {round&&<MathRound key={round.id} config={round} language={language} t={t} history={entries} save={save} back={()=>setRound(null)} again={()=>begin(round.mode,round.topic,round.level)}/>}
+   {round&&<MathRound key={round.id} config={round} language={language} t={t} history={entries} historyKey={key} save={save} back={()=>setRound(null)} again={()=>begin(round.mode,round.topic,round.level)}/>}
    <p className="ml-device-note">{t('Math scores are separate from your language-learning progress.','गणित के अंक भाषा-अभ्यास की प्रगति से अलग हैं।')}</p>
    {saveError&&<p className="ml-warning" role="alert">{t('Device storage is unavailable. This session’s progress may not persist after reload.','डिवाइस स्टोरेज उपलब्ध नहीं है। पेज दोबारा खोलने पर प्रगति सुरक्षित न रहे।')}</p>}
  </div>;
 }
-function MathRound({config,language,t,history,save,back,again}:{config:Config;language:MathLanguage;t:Translator;history:MathAttempt[];save:(attempt:MathAttempt,answers:number[],online:boolean)=>void;back:()=>void;again:()=>void}){
+function MathRound({config,language,t,history,historyKey,save,back,again}:{config:Config;language:MathLanguage;t:Translator;history:MathAttempt[];historyKey:string;save:(attempt:MathAttempt,answers:number[],online:boolean)=>void;back:()=>void;again:()=>void}){
  const limit=config.mode==='rapid'?200:config.mode==='survival'?50:config.mode==='memory'?12:10;
  const [data,setData]=useState<RoundData>(emptyRound);
  const dataRef=useRef(data);
@@ -182,6 +184,7 @@ function MathRound({config,language,t,history,save,back,again}:{config:Config;la
  const answers=useRef<number[]>([]);
  const [currentLevel,setCurrentLevel]=useState(config.level);
  const [question,setQuestion]=useState(()=>nextMathQuestion(config,0,0,new Set<string>()));
+ useEffect(()=>{rememberQuestions(historyKey,[mathQuestionKey(question)]);},[historyKey,question]);
  const [remaining,setRemaining]=useState(config.duration);
  const [elapsed,setElapsed]=useState(0);
  const [input,setInput]=useState('');
