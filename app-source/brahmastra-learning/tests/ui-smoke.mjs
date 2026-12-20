@@ -3,9 +3,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
 import { createRequire } from 'node:module';
 const require = createRequire(process.env.BROWSER_SMOKE_MODULE_ROOT + '/package.json');
 const { chromium, webkit, devices } = require('playwright-core');
+const mathSource=await readFile(new URL('../supabase/functions/_shared/math-engine.ts',import.meta.url),'utf8');
+const mathJs=ts.transpileModule(mathSource,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {replayMathRound}=await import('data:text/javascript;base64,'+Buffer.from(mathJs).toString('base64'));
 const engine=process.env.BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const levelSmoke=process.env.LEVEL_PATH_SMOKE==='true';
 const base = 'http://127.0.0.1:4173';
@@ -78,6 +82,7 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
   const levelAnswers=[],levelHistory=[];
   const levelOverview={level:1,ownerDraftRelease:true,attemptSize:10,category:'Beginner',categoryLevel:1,entryGrade:'Beginner',ready:true,masterPlus:false,assessment:'practice',curriculum:{en:{topic:'English fixture lesson',rule:'Use verbs.',example:'I go.',objective:'Practice verbs.'},hi:{topic:'हिन्दी अभ्यास पाठ',rule:'क्रिया पहचानें।',example:'मैं जाता हूँ।',objective:'क्रिया सीखें।'}},generationStatus:'ready',nextLevel:2,nextReady:true,mappedLevel:1,stats:{passed:0,answered:0,accuracy:null},weakTopics:[],attempt:null};
   const levelDashboard=()=>({overview:levelOverview,today,streak:0,passedToday:levelOverview.stats.passed,answeredToday:levelOverview.stats.answered,history:levelHistory});
+  const mathRounds=new Map(),mathEntries=[];
   let newsAnswers={};
   const newsQuestions=Array.from({length:10},(_,i)=>({id:i+1,en:{question:'Sample news '+(i+1),options:['A','B','C','D']},hi:{question:'Sample news '+(i+1),options:['A','B','C','D']},sourceUrl:'https://example.test',sourceTitle:'Fixture',sourcePublishedOn:today}));
   if(!authGuest)await context.addInitScript(value=>localStorage.setItem('sb-smoke-test-auth-token',JSON.stringify(value)),session);
@@ -93,6 +98,19 @@ async function fixtureContext(width,height,completed=false,displayLanguage=plan.
     if(url.pathname==='/auth/v1/otp'){assert(authGuest);assert.equal(req.postDataJSON().email,user.email);payload={};}
     else if(url.pathname==='/auth/v1/verify'){assert(authGuest);const body=req.postDataJSON();assert.equal(body.email,user.email);assert.equal(body.type,'email');if(body.token!=='123456')return route.fulfill({status:403,headers,body:JSON.stringify({code:'otp_expired',msg:'Invalid verification code'})});payload=session;}
     else if(url.pathname==='/auth/v1/user')payload=user;
+    else if(key==='math_history')payload={entries:mathEntries,xp:mathEntries.reduce((sum,a)=>sum+a.xp,0)};
+    else if(key==='math_rank')payload=mathEntries.length?[{player:'Player TEST',xp:100,rounds:1,is_you:true}]:[];
+    else if(key==='math-game'){
+      const body=req.postDataJSON();
+      if(body.action==='start'){
+        const id='00000000-0000-4000-8000-'+String(mathRounds.size+1).padStart(12,'0');
+        const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+        const config={id,day,mode:body.mode,topic:body.topic,level:body.level,duration:body.duration,seed:42};mathRounds.set(id,config);payload={config};
+      }else{
+        const attempt=replayMathRound(mathRounds.get(body.id),body.answers,20);assert(attempt,'Server replay matches client answers');
+        const verified={...attempt,verified:true,xp:attempt.correct*10};mathEntries.unshift(verified);payload={attempt:verified};
+      }
+    }
     else if(key==='is_content_admin')payload=adminFixture;
     else if(key==='editorial_overview'){assert(adminFixture);payload={drafts:12,published:82,questions:60,settings:{enabled:true,run_time:'05:30:00',counts:{en:6,hi:6,gk:6,current:6},auto_language:true},coverage:[{kind:'en',topic:'Grammar',total:30},{kind:'hi',topic:'Writing',total:20},{kind:'gk',topic:'Science',total:10}],runs:[{id:'fixture-run',scope:'scheduled',status:'completed',count:8,started_at:today+'T01:00:00Z'}]};}
     else if(key==='admin_study_health'){assert(adminFixture);payload={students:adminStudents,active:40,study_days:250,study_hours:48.5,quiz_editions:30,word_editions:30,knowledge_editions:29,today:{quiz:10,words:10,knowledge:3},tomorrow:{quiz:4,words:0,knowledge:0}};}
@@ -829,8 +847,12 @@ try{
     await page.getByRole('button',{name:hi?'सभी खेल':'All games',exact:true}).click();
     await page.getByRole('button',{name:hi?'प्रगति':'Progress',exact:true}).last().click();
     await waitVisible(page.getByRole('heading',{name:hi?'आपकी गणित यात्रा':'Your math journey'}));
+    await page.waitForFunction(id=>JSON.parse(localStorage.getItem('brahmastra-math-v1:'+id))?.[0]?.verified===true,user.id);
     const saved=await page.evaluate(id=>JSON.parse(localStorage.getItem('brahmastra-math-v1:'+id)),user.id);
     assert.equal(saved.length,1);assert.equal(saved[0].correct,10);assert.equal(saved[0].total,10);
+    await page.getByRole('button',{name:hi?'रैंकिंग':'Ranking',exact:true}).click();
+    await waitVisible(page.getByRole('heading',{name:hi?'गणित लीडरबोर्ड':'Math leaderboard'}));await waitVisible(page.getByText('100 XP',{exact:true}));
+    assert(requested.includes('math-game')&&requested.includes('math_history')&&requested.includes('math_rank'));
     await page.reload();await waitVisible(page.getByTestId('math-lab'));
     assert.match(await page.locator('.ml-streak strong').textContent(),/^1/);
     await page.getByRole('button',{name:hi?'तरकीबें':'Tricks',exact:true}).click();

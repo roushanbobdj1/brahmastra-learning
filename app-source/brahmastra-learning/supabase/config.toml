@@ -25,3 +25,7 @@ verify_jwt = false
 
 [functions.level-bank-review]
 verify_jwt = false
+
+# Math game validates the user JWT with Auth before all service-role operations.
+[functions.math-game]
+verify_jwt = false
