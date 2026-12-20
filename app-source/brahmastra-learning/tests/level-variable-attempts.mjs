@@ -77,5 +77,62 @@ try{
  const job=await rpc('claim_level_generation');
  assert.equal(job.level,1);assert.equal(job.language,'hi');assert.equal(job.needed,8);
  await rpc('set_level_generation',false);
+ // Upgrade the isolated level schema with the same release columns and review ledger.
+ const readSql = name => readFile(new URL('../supabase/migrations/'+name+'.sql',import.meta.url),'utf8');
+ const unified = await readSql('20261218150000_unified_level_learning');
+ await db.exec(unified.slice(0,unified.indexOf('-- Unified 500-level')));
+ const ledger = await readSql('20261218170000_independent_level_review_quota_guard');
+ await db.exec(ledger.slice(0,ledger.indexOf('create or replace function public.claim_level_bank_review')));
+ await db.exec(`
+   create table learning_private.weekly_quizzes(user_id uuid,week_start date,questions jsonb,result jsonb,primary key(user_id,week_start));
+   create table public.profiles(user_id uuid,timezone text);
+   create function learning_private.common_today() returns date language sql as $$select current_date$$;
+   create function learning_private.require_editor() returns void language plpgsql as $$begin return; end$$;
+ `);
+ await db.exec(await readSql('202612140023_gemini_usage'));
+ await db.exec(await readSql('20261220133000_backend_consistency'));
+ await db.exec("select public.record_gemini_call('practice-review','gemini-test',200,5,3,8)");
+ assert.equal((await db.query("select total_tokens::int n from learning_private.gemini_usage where feature='practice-review'")).rows[0].n,8);
+ assert.equal((await db.query("select has_table_privilege('authenticated','learning_private.playable_level_questions','select') allowed")).rows[0].allowed,false);
+ await db.exec(`
+   update learning_private.level_question_bank set owner_release_selected=true;
+   update learning_private.level_path_settings set enabled=true, owner_draft_release=true;
+   update learning_private.level_catalog set ready=true where level_number=2;
+ `);
+ await user(2,'en',19);
+ const draft=(await begin()).attempt;
+ assert.equal(draft.items.length,10);
+ assert.equal((await db.query("select count(*)::int n from learning_private.level_question_bank where reviewed and id=any($1::text[])",[draft.items.map(i=>i.id)])).rows[0].n,0);
+ await db.exec(`
+   with batch as (insert into learning_private.level_bank_review_batches(level_number,language,items) values(2,'en','[{}]') returning id)
+   insert into learning_private.level_bank_review_results(question_id,batch_id,content_hash,outcome,reason)
+   select q.id,batch.id,'fixture','flagged','test' from batch cross join learning_private.playable_level_questions q where q.level_number=2 limit 31;
+ `);
+ assert.equal((await begin()).attempt.id,draft.id);
+ const report=await rpc('admin_level_overview');
+ assert.equal(report.coverage.find(x=>x.level===2).en,9);
+ assert.equal((await finish(draft,()=>false)).ready,false);
+ assert.equal((await begin()).attempt.id,draft.id);
+ await db.exec('update learning_private.level_path_settings set owner_draft_release=false');
+ assert.equal((await db.query('select count(*)::int n from learning_private.playable_level_questions where level_number=2')).rows[0].n,0);
+ const switching=await user(100,'en',20);
+ const first=(await begin()).attempt;
+ await db.query("update public.learning_plans set language='hi' where user_id=$1",[switching]);
+ assert.equal((await begin()).attempt.id,first.id);
+ await finish(first,()=>false);
+ const retry=(await begin()).attempt;
+ assert.equal(retry.language,'hi');
+ assert.ok(retry.items.every(q=>q.language==='hi'));
+ const weeklyUser=await user(401,'en',21);
+ await finish((await begin()).attempt,()=>true);
+ const excluded=(await db.query(`
+   insert into learning_private.level_bank_review_results(question_id,batch_id,content_hash,outcome,reason)
+   select q.id,(select id from learning_private.level_bank_review_batches limit 1),'fixture','flagged','test'
+   from learning_private.playable_level_questions q where q.level_number=401 and q.language='en'
+     and q.question->>'type'='mcq' limit 1 returning question_id`)).rows[0].question_id;
+ const weekly=(await db.query("select learning_private.level_weekly_quiz($1,'Asia/Kolkata') result",[weeklyUser])).rows[0].result;
+ assert.equal(weekly.questions.length,30);
+ assert.ok(weekly.questions.every(q=>q.id!==excluded && !('answer' in q)));
+ console.log('PASS owner-selected practice, review quarantine, saved attempts, language switch and usage totals');
  console.log('PASS: revised 62k target, paused migration, existing 20-item resume, exact 10/15/20 sizes, 3 fresh retries, 80% overall + bilingual, closed reviewed bank gates, no automatic generation');
 }finally{await db.close();}

@@ -1,3 +1,4 @@
+import { allowsBrowserOrigin } from '../_shared/browser-origin.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import { routedGeminiFetch, hasGeminiKey } from '../_shared/gemini-router.ts';
 import { assessmentThinking } from '../_shared/gemini-usage.ts';
@@ -83,9 +84,7 @@ async function decideGrade(job: WritingJob, model: string): Promise<WorkerDecisi
 Deno.serve(async request => {
   const appOrigin = env('APP_ORIGIN');
   const origin = request.headers.get('origin');
-  // The project's GitHub Pages URL redirects browsers to its custom domain.
-  const allowedOrigin = origin === appOrigin ||
-    (appOrigin === 'https://roushanbobdj1.github.io' && origin === 'https://webbuildix.online');
+  const allowedOrigin = allowsBrowserOrigin(origin, appOrigin);
   const headers = {
     'Access-Control-Allow-Origin': origin && allowedOrigin ? origin : appOrigin,
     'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',

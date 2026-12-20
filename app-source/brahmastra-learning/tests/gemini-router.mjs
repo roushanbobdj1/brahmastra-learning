@@ -40,3 +40,6 @@ env.GEMINI_QUESTION_API_KEY='';
 assert.equal((await invoke('practice-generator')).status,503);
 assert.equal(calls.length,5,'No cross-key fallback');
 console.log('PASS dual workload routing, shared safety pool, admission denial, fail-closed and no quota fallback.');
+assert.equal(exports.hasGeminiKey('speaking-coach'),false);
+assert.equal((await invoke('speaking-coach')).status,503);
+assert.equal(calls.length,5);

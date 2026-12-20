@@ -1,3 +1,4 @@
+import { allowsBrowserOrigin } from '../_shared/browser-origin.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.95.3';
 import { fetchNewsEvidence, type NewsEvidence } from '../_shared/news-evidence.ts';
 import { assessmentThinking } from '../_shared/gemini-usage.ts';
@@ -254,14 +255,15 @@ async function secretMatches(candidate: string, expected: string) {
 
 Deno.serve(async request => {
   const appOrigin = env('APP_ORIGIN');
+  const origin = request.headers.get('origin');
+  const allowedOrigin = allowsBrowserOrigin(origin, appOrigin);
   const cors = {
-    'Access-Control-Allow-Origin': appOrigin, 'Vary': 'Origin', 'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': origin && allowedOrigin ? origin : appOrigin, 'Vary': 'Origin', 'Content-Type': 'application/json',
     'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
   };
   const response = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
-  const origin = request.headers.get('origin');
-  if (origin && origin !== appOrigin) return response({ error: 'Origin not permitted' }, 403);
+  if (origin && !allowedOrigin) return response({ error: 'Origin not permitted' }, 403);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (request.method !== 'POST') return response({ error: 'Use POST' }, 405);
   const scheduled = await secretMatches(request.headers.get('x-editorial-cron') || '', env('EDITORIAL_CRON_SECRET'));

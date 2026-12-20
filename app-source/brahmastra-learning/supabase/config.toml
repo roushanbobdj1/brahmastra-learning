@@ -19,6 +19,9 @@ verify_jwt = false
 [functions.current-affairs-daily]
 verify_jwt = false
 
-# Cron secret is checked inside the worker. No cron is installed by this draft.
+# These scheduled workers validate EDITORIAL_CRON_SECRET before accessing the database.
 [functions.level-generator]
+verify_jwt = false
+
+[functions.level-bank-review]
 verify_jwt = false
