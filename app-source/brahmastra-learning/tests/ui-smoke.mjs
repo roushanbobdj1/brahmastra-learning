@@ -195,6 +195,27 @@ try{
       const hi=language==='hi';
       const btn=(en,hindi)=>page.getByRole('button',{name:hi?hindi:en,exact:true});
       await waitVisible(page.locator('.learning-dashboard .goal-card'));
+      // The fixture blocks service workers. Simulate the active worker's reply.
+      await page.evaluate(() => {
+        const workers = navigator.serviceWorker;
+        workers.dispatchEvent(new MessageEvent('message', {
+          source: workers.controller, data: {type:'APP_ENTRY_STATUS', current:false}
+        }));
+      });
+      const notice = page.locator('.app-update');
+      await waitVisible(notice);
+      await waitVisible(notice.getByRole('button',{name:hi?'अपडेट करें':'Update app',exact:true}));
+      for (const w of width < 800 ? [320, width] : [width]) {
+        await page.setViewportSize({width:w,height});
+        assert(await notice.evaluate(card => {
+          const rect = card.getBoundingClientRect();
+          return rect.left >= 10 && rect.right <= innerWidth - 10 &&
+            [card,...card.querySelectorAll('button')].every(el =>
+              el.scrollWidth <= el.clientWidth && el.offsetHeight >= 44);
+        }), 'Update notice must fit at '+w+'px in '+language);
+      }
+      await notice.getByRole('button',{name:hi?'बाद में':'Later',exact:true}).click();
+      await notice.waitFor({state:'detached'});
       const goal = page.locator('.learning-dashboard .orbit');
       await waitVisible(goal.getByRole('heading',{name:hi?'एक स्तर पास करें':'Pass one level',exact:true}));
       await waitVisible(goal.locator('.orbit-fox'));
