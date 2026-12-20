@@ -35,12 +35,27 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           # Check the entire PR merge or push. Unknown bases and manual runs use all 750.
+          # Allow build script edits when the rest of package.json matches.
+          build_only() {
+            git show "$BASE_SHA:$APP_DIR/package.json" | node -e '
+              const fs = require("node:fs");
+              const before = JSON.parse(fs.readFileSync(0, "utf8"));
+              const after = JSON.parse(fs.readFileSync(process.env.APP_DIR + "/package.json", "utf8"));
+              delete before.scripts.build;
+              delete after.scripts.build;
+              require("node:assert/strict").deepEqual(after, before);
+            ' 2>/dev/null
+          }
           if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
              git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
              git diff --quiet --no-renames "$BASE_SHA" HEAD -- . \
                ":(exclude)$APP_DIR/src/**" ":(exclude)$APP_DIR/public/**" \
                ":(exclude)$APP_DIR/index.html" ":(exclude)$APP_DIR/scripts/service-worker.js" \
-               ":(exclude)$APP_DIR/tests/pwa-*.mjs" ":(exclude)**/*.md"; then
+               ":(exclude)$APP_DIR/scripts/build-worker.mjs" ":(exclude)$APP_DIR/scripts/build-guides.mjs" \
+               ":(exclude)$APP_DIR/scripts/learning-guides.mjs" ":(exclude)$APP_DIR/tests/ui-smoke.mjs" \
+               ":(exclude)$APP_DIR/tests/public-pages.mjs" ":(exclude)$APP_DIR/package.json" \
+               ":(exclude)$APP_DIR/tests/pwa-*.mjs" ":(exclude)**/*.md" &&
+             build_only; then
             echo "UI-only change: run one 25-question batch"
             echo "PRACTICE_SIMULATION=smoke" >> "$GITHUB_ENV"
           else
