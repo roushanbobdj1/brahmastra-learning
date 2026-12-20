@@ -11,6 +11,7 @@ insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('0000000
 insert into public.learning_plans values ('00000000-0000-4000-8000-000000000001',true),('00000000-0000-4000-8000-000000000002',false);`);
 await db.exec(await readFile(new URL('../supabase/migrations/20261220163000_math_game.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../content/release-audit/math-repeat-v3.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../content/release-audit/math-api-fallback.sql',import.meta.url),'utf8'));
 const a='00000000-0000-4000-8000-000000000001',b='00000000-0000-4000-8000-000000000002';
 await db.exec("set role service_role");
 async function start(user){const {rows}=await db.query("select (public.math_start_round($1,'daily','mixed',2::smallint,0::smallint,42,(now() at time zone 'Asia/Kolkata')::date)).id as id",[user]);return rows[0].id;}
@@ -27,6 +28,11 @@ await db.query("select public.math_finish_round($1,$2,$3::jsonb)",[a,previous.id
 const next=await startV3(a);
 assert.equal(next.engine_version,3);
 assert.deepEqual(next.recent_question_keys,['12345678','87654321']);
+const reserve=async(user,id)=>(await db.query('select public.math_reserve_api_fallback($1,$2) as allowed',[user,id])).rows[0].allowed;
+assert.equal(await reserve(b,next.id),false);
+assert.equal(await reserve(a,next.id),true);
+assert.equal(await reserve(a,next.id),false);
+assert.equal(await reserve(a,(await startV3(a)).id),false);
 assert.deepEqual((await startV3(b)).recent_question_keys,[]);
 assert.deepEqual((await startV3(a,'daily')).recent_question_keys,[]);
 await db.exec("reset role; set role authenticated; select set_config('request.jwt.claim.sub','"+a+"',false)");
@@ -36,6 +42,7 @@ assert.equal((await db.query("select * from public.math_rank('day',2::smallint)"
 await assert.rejects(()=>db.query('select * from public.math_rounds'),/permission denied/);
 await assert.rejects(()=>finish(a,id,10),/permission denied/);
 await assert.rejects(()=>startV3(a),/permission denied/);
+await assert.rejects(()=>reserve(a,next.id),/permission denied/);
 await db.exec("select set_config('request.jwt.claim.sub','"+b+"',false)");
 assert.equal((await db.query('select public.math_history() as h')).rows[0].h.entries.length,1);
 await db.exec("reset role; set role anon");

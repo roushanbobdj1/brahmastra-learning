@@ -95,7 +95,7 @@ export function summarizeMath(entries:MathAttempt[],today:string,level?:MathLeve
  return {total,correct,accuracy:total?Math.round(100*correct/total):0,average:total?seconds/total:0,streak:roundStreak(entries.map(a=>a.day),today),best,weak,xp:mathXp(entries),days:new Set(entries.map(a=>a.day))};
 }
 
-export type MathConfig={id:string;day:string;mode:MathMode;topic:MathTopic;level:MathLevel;duration:number;seed:number;version?:3;recentKeys?:string[]};
+export type MathConfig={id:string;day:string;mode:MathMode;topic:MathTopic;level:MathLevel;duration:number;seed:number;version?:3|4;recentKeys?:string[];apiRecipes?:MathRecipe[]};
 export const roundLimit=(mode:MathMode)=>mode==='rapid'?200:mode==='survival'?50:mode==='memory'?12:10;
 export const terminal=(mode:MathMode,total:number,correct:number)=>total>=roundLimit(mode)||(mode==='survival'&&total-correct>=3);
 // Stable, language-independent identity. Commutative calculations share their key.
@@ -112,6 +112,46 @@ export function recentMathKeys(keys:unknown):string[]{
  const valid=keys.filter((k):k is string=>typeof k==='string'&&/^[0-9a-f]{8}$/.test(k));
  return [...new Set(valid.reverse())].reverse().slice(-1000);
 }
+// External AI proposes integers only. The shared engine validates and computes every question.
+export type MathRecipe={topic:Exclude<MathTopic,'mixed'>;level:MathLevel;values:number[]};
+export function mathRecipeQuestion(recipe:MathRecipe):MathQuestion|null{
+ if(!recipe||!Array.isArray(recipe.values)||recipe.values.length<1||recipe.values.length>4||!recipe.values.every(Number.isSafeInteger)||!Number.isInteger(recipe.level)||recipe.level<0||recipe.level>4)return null;
+ const {topic,level}=recipe, v=recipe.values;
+ const entry=mathTopics.find(x=>x[0]===topic);if(!entry||entry[4]>level||!recipe.values.every(x=>x>=0&&x<=100000))return null;
+ const [a,b,c]=v,cap=[12,60,180,500,1200][level];
+ const inRange=(x:number,min:number,max:number)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+ const pair=(max=cap)=>v.length===2&&inRange(a,2,max)&&inRange(b,2,max);
+ const single=(max:number)=>v.length===1&&inRange(a,2,max);
+ let prompt='',promptHi:string|undefined,answer=0,options:number[]|undefined;
+ switch(topic){
+ case 'addition':if(!pair())return null;prompt=a+' + '+b;answer=a+b;break;
+ case 'subtraction':if(!pair()||a<b)return null;prompt=a+' − '+b;answer=a-b;break;
+ case 'multiplication':case 'tables':if(!pair([12,30,60,100,200][level])||b>[15,20,30,50,100][level])return null;prompt=a+' × '+b;answer=a*b;break;
+ case 'division':if(v.length!==2||!inRange(a,2,[12,20,35,60,100][level])||!inRange(b,2,cap))return null;prompt=a*b+' ÷ '+a;answer=b;break;
+ case 'squares':if(!single([30,50,75,100,150][level]))return null;prompt=a+'²';answer=a*a;break;
+ case 'cubes':if(!single([12,22,30,40,50][level]))return null;prompt=a+'³';answer=a**3;break;
+ case 'roots':if(!single([20,40,60,100,150][level]))return null;prompt='√'+a*a;answer=a;break;
+ case 'cubeRoots':if(!single([10,15,25,32,40][level]))return null;prompt='∛'+a**3;answer=a;break;
+ case 'percentage':if(v.length!==2||!inRange(a,1,100)||!inRange(b,2,cap*10)||a*b%100!==0)return null;prompt=a+'% of '+b;promptHi=b+' का '+a+'%';answer=a*b/100;break;
+ case 'fraction':if(v.length!==2||!inRange(b,2,100)||!inRange(a,1,b-1)||a*100%b!==0)return null;prompt=a+'/'+b+' = ?%';answer=a*100/b;break;
+ case 'decimal':if(v.length!==1||!inRange(a,1,[15,120,250,600,1200][level]))return null;prompt=(a/100).toFixed(2)+' = ?%';answer=a;break;
+ case 'simplification':if(v.length!==3||!inRange(a,2,level*8+10)||!inRange(b,2,15)||!inRange(c,2,12))return null;prompt=level>=3?'('+a+' + '+b+') × '+c:a+' + '+b+' × '+c;answer=level>=3?(a+b)*c:a+b*c;break;
+ case 'approximation':if(v.length!==2||b!==(level<2?10:level<4?100:1000)||!inRange(a,1,12*b))return null;prompt='Round '+a+' to nearest '+b;promptHi=a+' को निकटतम '+b+' तक गोल करें';answer=Math.floor((a+b/2)/b)*b;break;
+ case 'divisibility':if(v.length!==2||!inRange(a,3,[5,8,10,12,15][level])||!inRange(b,2,cap))return null;answer=a*b;prompt='Which number is divisible by '+a+'?';promptHi='कौन-सी संख्या '+a+' से पूर्णतः विभाजित है?';options=shuffle([answer,answer+1,answer+2,answer+a+1],mathRandom(hashSeed(prompt+answer)));break;
+ case 'hcf':case 'lcm':if(!pair([15,25,45,75,110][level]))return null;prompt=topic.toUpperCase()+'('+a+', '+b+')';promptHi=(topic==='hcf'?'म.स.':'ल.स.')+'('+a+', '+b+')';answer=topic==='hcf'?gcd(a,b):a*b/gcd(a,b);break;
+ case 'series':if(v.length!==3||!inRange(a,1,cap)||!inRange(b,2,[6,12,18,30,60][level])||!inRange(c,0,level))return null;prompt=[a,a+b,a+2*b+c,a+3*b+3*c,'?'].join(', ');answer=a+4*b+6*c;break;
+ case 'profitLoss':if(v.length!==3||!inRange(a,100,cap*100)||!inRange(b,1,50)||!inRange(c,0,1)||a*b%100!==0)return null;prompt='Cost ₹'+a+', '+(c?'profit ':'loss ')+b+'%: selling price?';promptHi='क्रय मूल्य ₹'+a+', '+b+'% '+(c?'लाभ':'हानि')+': विक्रय मूल्य?';answer=a*(100+(c?b:-b))/100;break;
+ case 'ratio':if(v.length!==3||!inRange(a,2,level*5+6)||!inRange(b,2,level*6+7)||!inRange(c,2,level*8+6))return null;prompt=a+' : '+b+' = '+a*c+' : ?';answer=b*c;break;
+ case 'average':if(v.length!==3||!inRange(a,1,cap)||!inRange(b,1,cap)||!inRange(c,1,cap)||(a+b+c)%3!==0)return null;prompt='Average of '+v.join(', ');promptHi=v.join(', ')+' का औसत?';answer=(a+b+c)/3;break;
+ case 'work':if(v.length!==3||!inRange(a,2,level+5)||!inRange(b,2,level+6)||!inRange(c,1,level+4))return null;{const x=a*(a+b)*c,y=b*(a+b)*c;prompt='A: '+x+' days, B: '+y+' days. Together?';promptHi='क: '+x+' दिन, ख: '+y+' दिन। साथ में कितने दिन?';answer=a*b*c;}break;
+ case 'speed':if(v.length!==3||!inRange(a,5,[30,60,100,150,200][level])||!inRange(b,1,level*2+5)||!inRange(c,0,1))return null;if(c){prompt=a*b+' km in '+b+' h: speed (km/h)?';promptHi=a*b+' किमी '+b+' घंटे में: चाल (किमी/घंटा)?';answer=a;}else{prompt=a+' km/h for '+b+' h: distance (km)?';promptHi=a+' किमी/घंटा से '+b+' घंटे: दूरी (किमी)?';answer=a*b;}break;
+ case 'remainder':if(v.length!==3||!inRange(a,2,level*10+8)||!inRange(b,1,cap)||!inRange(c,0,a-1))return null;prompt='Remainder of '+(a*b+c)+' ÷ '+a;promptHi=(a*b+c)+' ÷ '+a+' का शेषफल?';answer=c;break;
+ default:return null;
+ }
+ if(!Number.isSafeInteger(answer)||answer<0||!prompt)return null;
+ const rng=mathRandom(hashSeed(topic+prompt+answer));
+ return {topic,prompt,promptHi,answer,options:options??alternatives(answer,rng),explanation:'Correct result: '+answer+'. Apply the relevant calculation rule.',explanationHi:'सही परिणाम: '+answer+'। संबंधित गणना नियम लगाएँ।'};
+}
 function nextFreshMathQuestion(config:MathConfig,index:number,level:MathLevel,seen:Set<string>):MathQuestion{
  const history=recentMathKeys(config.recentKeys);
  const ranks=new Map(history.map((key,i)=>[key,i]));
@@ -124,13 +164,20 @@ function nextFreshMathQuestion(config:MathConfig,index:number,level:MathLevel,se
   if(rank<bestRank){best=q;bestKey=key;bestRank=rank;}
   if(rank===-1)break;
  }
+ if(bestRank>=0&&config.version===4){
+  for(const recipe of (config.apiRecipes??[]).slice(0,20)){
+   if(recipe.level!==level||(config.topic!=='mixed'&&recipe.topic!==config.topic))continue;
+   const q=mathRecipeQuestion(recipe);if(!q)continue;
+   const key=mathQuestionKey(q);if(!current.has(key)&&!ranks.has(key)){best=q;bestKey=key;break;}
+  }
+ }
  // When the finite pool is exhausted, prefer an old item outside this round.
  // If necessary, choose the least recently displayed item in the current round.
  seen.delete(bestKey);seen.add(bestKey);return best!;
 }
 export function nextMathQuestion(config:MathConfig,index:number,correct:number,seen:Set<string>){
  const level=config.mode==='survival'?clampLevel(config.level+Math.floor(correct/5)):config.level;
- if(config.version===3&&config.mode!=='daily')return nextFreshMathQuestion(config,index,level,seen);
+ if((config.version===3||config.version===4)&&config.mode!=='daily')return nextFreshMathQuestion(config,index,level,seen);
  let q=makeMathQuestion(config.topic,level,config.seed,index);
  const key=(v:MathQuestion)=>v.topic+':'+v.prompt+(v.topic==='divisibility'?':'+v.options.slice().sort((a,b)=>a-b).join(','):'');
  for(let retry=1;retry<=80&&seen.has(key(q));retry++)q=makeMathQuestion(config.topic,level,config.seed^hashSeed('retry:'+retry),index);
@@ -148,6 +195,6 @@ export function replayMathRound(config:MathConfig,answers:unknown,seconds:number
  }
  if(config.mode!=='rapid'&&!terminal(config.mode,answers.length,correct))return null;
  if(config.mode==='rapid'&&answers.length<200&&seconds<config.duration-1)return null;
- return {id:config.id,day:config.day,mode:config.mode,topic:config.topic,level:config.level,duration:config.duration,correct,total:answers.length,seconds:config.duration?Math.min(seconds,config.duration):seconds,bestStreak,mistakes,...(config.version===3?{questionKeys}: {})};
+ return {id:config.id,day:config.day,mode:config.mode,topic:config.topic,level:config.level,duration:config.duration,correct,total:answers.length,seconds:config.duration?Math.min(seconds,config.duration):seconds,bestStreak,mistakes,...((config.version===3||config.version===4)?{questionKeys}: {})};
 }
 export function mathXp(entries:MathAttempt[]){const days=new Set<string>();let xp=0;for(const a of [...entries].reverse()){if(a.mode==='daily'){if(days.has(a.day))continue;days.add(a.day);}xp+=a.verified&&Number.isInteger(a.xp)?a.xp!:a.correct*10;}return xp;}

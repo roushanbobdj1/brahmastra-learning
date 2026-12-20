@@ -96,7 +96,7 @@ export function MathLab({userId,timezone}:{userId:string;timezone:string}){
   const seed=mode==='daily'?hashSeed('math-daily-v2:'+date):hashSeed(id);
   let config:Config={id,day:date,mode,topic:nextTopic,level:nextLevel,duration:mode==='rapid'?duration:0,seed,version:3,recentKeys:mode==='daily'?[]:readQuestionHistory(key)};
   try{if(supabase&&navigator.onLine){
-   const {data,error}=await supabase.functions.invoke('math-game',{body:{action:'start',mode,topic:config.topic,level:config.level,duration:config.duration,version:3},signal:AbortSignal.timeout(8000)});
+   const {data,error}=await supabase.functions.invoke('math-game',{body:{action:'start',mode,topic:config.topic,level:config.level,duration:config.duration,version:4},signal:AbortSignal.timeout(8000)});
    if(!error&&data?.config){config={...data.config,online:true};setCloud('online');}else setCloud('offline');
   }}catch{setCloud('offline');}finally{setStarting(false);startingRef.current=false;setRound(config);}
  }

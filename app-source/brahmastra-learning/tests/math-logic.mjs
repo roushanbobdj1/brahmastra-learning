@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 const source=await readFile(new URL('../supabase/functions/_shared/math-engine.ts',import.meta.url),'utf8');
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const {mathTopics,makeMathQuestion,parseMathAnswer,roundStreak,validMathAttempt,summarizeMath,hashSeed,nextMathQuestion,replayMathRound,mathXp,mathQuestionKey,recentMathKeys}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {mathTopics,makeMathQuestion,parseMathAnswer,roundStreak,validMathAttempt,summarizeMath,hashSeed,nextMathQuestion,replayMathRound,mathXp,mathQuestionKey,recentMathKeys,mathRecipeQuestion}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const integerParts=s=>s.match(/\d+/g).map(Number);
 let n=0;
 for(const [topic] of mathTopics)for(let level=0;level<5;level++)for(let i=0;i<200;i++){
@@ -81,3 +81,17 @@ for(let i=0;i<10;i++){
  assert.deepEqual(fresh,old);
 }
 console.log('PASS Math repeat checks: commutative equivalents, cross-mode history, finite-pool fallback, server replay and daily compatibility.');
+
+const recipes={addition:[10,12],subtraction:[12,10],multiplication:[10,12],division:[8,12],tables:[11,12],squares:[28],cubes:[18],roots:[35],cubeRoots:[22],percentage:[25,100],fraction:[3,4],decimal:[110],simplification:[3,4,5],approximation:[123,100],divisibility:[7,12],hcf:[20,30],lcm:[20,30],series:[2,4,1],profitLoss:[1000,25,1],ratio:[3,4,5],average:[3,6,9],work:[3,4,2],speed:[60,2,1],remainder:[7,10,3]};
+const expected={addition:22,subtraction:2,multiplication:120,division:12,tables:132,squares:784,cubes:5832,roots:35,cubeRoots:22,percentage:25,fraction:75,decimal:110,simplification:23,approximation:100,divisibility:84,hcf:10,lcm:60,series:24,profitLoss:1250,ratio:20,average:6,work:24,speed:60,remainder:3};
+for(const [topic,values] of Object.entries(recipes)){
+ const q=mathRecipeQuestion({topic,level:2,values});
+ assert(q,topic);assert.equal(q.answer,expected[topic],topic);assert.equal(new Set(q.options).size,4);assert(q.options.includes(q.answer));
+}
+assert.equal(mathRecipeQuestion({topic:'squares',level:0,values:[9999]}),null);
+assert.equal(mathRecipeQuestion({topic:'fraction',level:2,values:[1,3]}),null);
+const exhaustedConfig={...small,mode:'memory',duration:0,version:4,recentKeys:Array.from({length:24},(_,i)=>mathQuestionKey({topic:'squares',prompt:(i+2)+'²'})),apiRecipes:[{topic:'squares',level:0,values:[30]}]};
+const apiSeen=new Set(),apiQs=Array.from({length:12},(_,i)=>nextMathQuestion(exhaustedConfig,i,i,apiSeen));
+assert.equal(apiQs[0].answer,900);assert.equal(replayMathRound(exhaustedConfig,apiQs.map(q=>q.answer),25).correct,12);
+assert.notEqual(nextMathQuestion({...exhaustedConfig,version:3},0,0,new Set()).answer,900);
+console.log('PASS validated API recipes across all 24 topics, invalid inputs, exhaustion fallback and versioned replay.');
