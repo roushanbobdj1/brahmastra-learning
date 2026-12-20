@@ -1,3 +1,4 @@
+import { LoginInstall } from './LoginInstall';
 import { UiText, useUiText } from './learnerLanguage';
 import {
   ArrowRight,
@@ -75,6 +76,7 @@ export function LevelHome({ plan, data, navigate, vocabulary }: ScreenProps & { 
         <h1>
           <UiText text={'Hi,'} /> {name}!
         </h1>
+        <LoginInstall dashboard hindi={plan.language === 'hi'} />
       </header>
 
       <div className="learning-feature">

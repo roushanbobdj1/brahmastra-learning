@@ -1,3 +1,4 @@
+import { LoginInstall } from './LoginInstall';
 import { UiText } from './learnerLanguage';
 import { ArrowRight, BookOpen, CalendarDays, Check, CloudDownload, Flame, Gamepad2, Lightbulb, Mountain, PenLine, Target, TrendingUp, Trophy, RotateCcw, Medal, Calculator } from 'lucide-react';
 import { addDays, streakDays } from './api';
@@ -59,6 +60,7 @@ export function LearnerDashboard({ plan, overview, history, inTier, tierSize, st
     <header className="learning-welcome">
       <time dateTime={today}><CalendarDays size={16} aria-hidden="true"/>{dateFormat.format(studyDate(today))}</time>
       <h1><UiText text={"Hi,"}/> {name}!</h1>
+        <LoginInstall dashboard hindi={plan.language === 'hi'} />
     </header>
 
     <div className="learning-feature">

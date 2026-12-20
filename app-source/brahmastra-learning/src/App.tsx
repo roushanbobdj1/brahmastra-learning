@@ -64,11 +64,30 @@ function route(): Section {
   return key === 'setup' || navigation.some(item => item.id === key) ? key as Section : 'home';
 }
 
+const publicTitle = document.title;
+const metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+const publicDescription = metaDescription?.content || '';
+function usePrivatePage(label: string | null) {
+  useEffect(() => {
+    if (!label) return;
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    document.title = label + ' | Brahmastra Learning';
+    if (metaDescription) metaDescription.content = label + ' in your Brahmastra Learning account.';
+    if (robots) robots.content = 'noindex,nofollow';
+    return () => {
+      document.title = publicTitle;
+      if (metaDescription) metaDescription.content = publicDescription;
+      if (robots) robots.content = 'index,follow';
+    };
+  }, [label]);
+}
+
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(!supabase);
   const online=useOnline();
   const [offlineOpen,setOfflineOpen]=useState(()=>!navigator.onLine);
+  usePrivatePage(offlineOpen || !online ? 'Offline & Downloads' : null);
   useEffect(()=>{if(!online)setOfflineOpen(true);},[online]);
   useEffect(()=>{if(!online||!session)return;const owner=session.user.id;const saved=savedOfflineOwner();if(saved&&saved!==owner)forgetOfflineOwner();const sync=()=>{if(!document.hidden){void syncOffline(owner).catch(()=>undefined);void syncOfflineLevel(owner).catch(()=>undefined);}};sync();window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);};},[online,session?.user.id]);
   useEffect(() => {
@@ -122,6 +141,7 @@ function StartupProblem({detail,retry}:{detail:string;retry:()=>void}) {
 
 function SignedIn({ session }: { session: Session }) {
   const [admin, setAdmin] = useState<boolean | null>(null);
+  usePrivatePage(admin ? 'Content Studio' : null);
   const [error, setError] = useState('');
   const initialJourney = useRef<ReturnType<typeof loadJourney> | null>(null);
   useEffect(() => {
@@ -193,6 +213,7 @@ function Learner({ session, firstPlan }: { session: Session; firstPlan: ReturnTy
   const [preview] = useState(() => section === 'home' && !levelPathBuildEnabled ? readHome(userId) : null);
   const [plan, setPlan] = useState<LearningPlan | null>(preview?.plan ?? null);
   const t=(text:string)=>translateUi(plan?.language,text);
+  usePrivatePage(t(!plan ? 'Learning preferences' : navigation.find(item => item.id === section)?.label ?? 'Learning preferences'));
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [reminder, setReminder] = useState<Reminder>(initialReminder);
   const [vocabularyState,setVocabularyState]=useState<{scope:VocabularyScope;words:Word[];error?:string}|null>(null);

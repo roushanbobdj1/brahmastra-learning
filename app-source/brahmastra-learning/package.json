@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-worker.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-worker.mjs && node tests/public-pages.mjs",
     "preview": "vite preview",
     "seed:sql": "node scripts/seed.mjs",
     "seed:practice": "node scripts/seed-practice.mjs",
