@@ -133,6 +133,36 @@ try{
  const weekly=(await db.query("select learning_private.level_weekly_quiz($1,'Asia/Kolkata') result",[weeklyUser])).rows[0].result;
  assert.equal(weekly.questions.length,30);
  assert.ok(weekly.questions.every(q=>q.id!==excluded && !('answer' in q)));
+ // Owner releases remain playable while reviewed replacements are generated.
+ await db.exec(await readSql('20261220160000_owner_bank_repair_generation'));
+ await db.exec("update learning_private.level_path_settings set owner_draft_release=true,enabled=true");
+ await service();await rpc('set_level_generation',true);
+ const repair=await rpc('claim_level_generation');
+ assert.equal(repair.repair,true);
+ assert.equal(repair.level,2);
+ assert.equal(repair.language,'en');
+ const flagged=(await db.query(`select b.* from learning_private.level_bank_review_results r
+   join learning_private.level_question_bank b on b.id=r.question_id
+   join learning_private.level_questions a on a.question_id=b.id
+   where r.outcome='flagged' and b.owner_release_selected and a.level_number=$1
+   and b.language=$2 and b.question->>'format'=$3 and b.question->>'skill'=$4
+   order by a.position limit 1`,[repair.level,repair.language,repair.format,repair.preferredSkill])).rows[0];
+ assert.ok(flagged);
+ const original=await db.query("select count(*)::int n from learning_private.level_question_bank where owner_release_selected");
+ const newQuestion={...flagged.question,prompt:flagged.question.prompt+' Fresh replacement practice fixture'};
+ await rpc('stage_level_generation',repair.id,JSON.stringify([{question:newQuestion,solution:flagged.solution}]));
+ const review=await rpc('claim_level_generation');
+ assert.equal(review.phase,'review');assert.equal(review.id,repair.id);
+ const done=await rpc('finish_level_generation',repair.id,JSON.stringify([{index:0,approved:true,semanticKey:'unique replacement fixture independent reasoning'}]));
+ assert.equal(done.reviewed,1);
+ const oldRow=(await db.query("select owner_release_selected from learning_private.level_question_bank where id=$1",[flagged.id])).rows[0];
+ assert.equal(oldRow.owner_release_selected,false);
+ assert.equal((await db.query("select count(*)::int n from learning_private.level_question_bank where owner_release_selected")).rows[0].n,original.rows[0].n);
+ assert.equal((await db.query("select count(*)::int n from learning_private.playable_level_questions where level_number=2 and language='en'")).rows[0].n,10);
+ assert.equal((await db.query("select count(*)::int n from learning_private.level_bank_review_results where question_id=$1 and outcome='flagged'",[flagged.id])).rows[0].n,1);
+ assert.equal((await db.query("select items from learning_private.level_attempts where id=$1",[draft.id])).rows[0].items.length,10);
+ await rpc('set_level_generation',false);
+ console.log('PASS owner bank repair: approved replacement, exact selection count, flagged history preserved');
  console.log('PASS owner-selected practice, review quarantine, saved attempts, language switch and usage totals');
  console.log('PASS: revised 62k target, paused migration, existing 20-item resume, exact 10/15/20 sizes, 3 fresh retries, 80% overall + bilingual, closed reviewed bank gates, no automatic generation');
 }finally{await db.close();}
